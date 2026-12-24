@@ -1,8 +1,8 @@
 # Next
 
-NEXT: plan the slices (02-plan)
-Where: phone, Claude app, Code tab, new session on fnt | Other place: laptop, Claude desktop app
+NEXT: the letter test (05-slice-0-the-letter-test)
+Where: phone, Claude app, Code tab, new session on fnt
 Paste:
-  Attach the vault. Read system/pipeline/stages/plan.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
-You are done when you see a list of slices and one question.
-Notes:
+  Read docs/idea.md and backlog/05-slice-0-the-letter-test.md. Build slice 0.
+You are done when you see ten letters in five settings on your phone, and you say pass or fail.
+Notes: the first page has no letters of its own yet. Slices 1 to 9 and the look (03-design) wait for a pass.

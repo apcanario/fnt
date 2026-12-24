@@ -3,19 +3,7 @@
 
 ## Ready
 
-### 02-plan · Plan the slices (S · needs Pedro · blocked by 01-idea)
-
-Stage `system/pipeline/stages/plan.md` in the vault. Its step 1 is done: this repo exists. Add one item per slice; change or drop `04-slice-1` to fit.
-
-#### For Pedro
-Device: phone
-App: Claude
-Button: Code, new session on this repo
-Paste: Attach the vault. Read system/pipeline/stages/plan.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
-You see: a list of slices and one question
-Minutes: about 10
-
-### 03-design · Choose the look (M · needs Pedro · blocked by 02-plan)
+### 03-design · Choose the look (M · needs Pedro · blocked by 05-slice-0-the-letter-test)
 
 Stage `system/pipeline/stages/design.md` in the vault. The tools and the start file: `design/README.md`.
 
@@ -26,10 +14,6 @@ Button: Code, new session on this repo
 Paste: Attach the vault. Read system/pipeline/stages/design.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
 You see: three looks, A, B and C
 Minutes: about 10
-
-### 04-slice-1 · Build slice 1 (M · blocked by 03-design)
-
-The first narrow and complete path through the app. The plan stage writes what it is. It also adds the nightly full run: `python3 node_modules/toolkit/template/tasks.py nightly` (a change in `.github/` needs the label `guard-change` on the pull request).
 
 ### 05-slice-0-the-letter-test · Slice 0: the letter test (M)
 
@@ -76,3 +60,17 @@ The random button has a wildness slider. The link holds all values.
 ### 01-idea · Write the idea (S)
 
 Done before this repo was made: the stage `idea.md` of the vault. The 12 headings are in `docs/idea.md`.
+
+## Dropped
+
+### 04-slice-1 · Build slice 1 (M · blocked by 03-design · closed 2026-12-24)
+
+The first narrow and complete path through the app. The plan stage writes what it is. It also adds the nightly full run: `python3 node_modules/toolkit/template/tasks.py nightly` (a change in `.github/` needs the label `guard-change` on the pull request).
+
+Dropped: 05 to 14 are the slices.
+
+### 02-plan · Plan the slices (S · blocked by 01-idea · closed 2026-12-24)
+
+Stage `system/pipeline/stages/plan.md` in the vault. Its step 1 is done: this repo exists. Add one item per slice; change or drop `04-slice-1` to fit.
+
+Dropped: the ten slices were given with the idea. They are 05 to 14.

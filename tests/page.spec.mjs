@@ -4,7 +4,7 @@ import { serve, verifySite } from 'toolkit/verify';
 
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
-verifySite({ base: 'dist', allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure'] });
+verifySite({ base: 'dist', allowEmpty: ['images', 'diagram', 'shots', 'cover'] });
 
 const SCREENS = { phone: { width: 360, height: 740 }, desk: { width: 1280, height: 800 } };
 
@@ -29,12 +29,14 @@ for (const [screen, viewport] of Object.entries(SCREENS)) for (const colorScheme
   });
 }
 
-test('the level is kept', async ({ browser }) => {
-  const site = await serve('dist'), page = await browser.newPage();
+test('a person can write in the text area, and the page says that the letters are not there yet', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage(SCREENS.phone);
   await page.goto(site.origin);
-  await page.locator('#level').press('End');
-  await page.reload();
-  await expect(page.locator('#level')).toHaveValue('100');
+  const text = page.getByLabel('Your text');
+  await expect(text).toHaveValue('The quick brown fox jumps over the lazy dog');
+  await text.fill('Hamburg');
+  await expect(text).toHaveValue('Hamburg');
+  await expect(page.getByText('The letters of fnt are in the making.')).toBeVisible();
   await page.close();
   site.close();
 });

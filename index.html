@@ -17,24 +17,10 @@
 </head>
 <body>
   <main>
-    <header>
-      <h1>fnt</h1>
-      <p class="lead">Make a whole Latin typeface with sliders, and export it as font files</p>
-    </header>
-    <button type="button" id="go" data-part="button" data-el="button" aria-pressed="false">Start</button>
-    <div data-part="slider" data-el="slider" data-text="{value} %">
-      <label data-el="label" for="level">Level</label>
-      <output data-el="output" for="level">50 %</output>
-      <input data-el="input" id="level" type="range" min="0" max="100" value="50">
-    </div>
-    <details data-part="disclosure" data-el="disclosure" name="install">
-      <summary data-el="summary">Android</summary>
-      <div data-el="body">Open the browser menu, then Add to Home screen.</div>
-    </details>
-    <details data-part="disclosure" data-el="disclosure" name="install">
-      <summary data-el="summary">iPhone</summary>
-      <div data-el="body">Press Share, then Add to Home Screen.</div>
-    </details>
+    <h1>fnt</h1>
+    <label for="text">Your text</label>
+    <textarea id="text" rows="4" aria-describedby="state">The quick brown fox jumps over the lazy dog</textarea>
+    <p id="state">The letters of fnt are in the making. This text is in a font of your phone.</p>
   </main>
 </body>
 </html>

@@ -3,7 +3,7 @@ id: 03-design
 type: code
 size: M
 state: ready
-blocked_by: [02-plan]
+blocked_by: [05-slice-0-the-letter-test]
 touches: design/, DESIGN.md, src/
 needs_pedro: Paste the line below in a new session. Then answer A, B or C.
 place: C-cloud
