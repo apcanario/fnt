@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The full run of the random tests: 201 settings when `GATE_TIER` is `full`.
 - The letter test: a text in the made font, six fixed settings, eight sliders and nine more under a fold (serif thickness, serif curve, aperture, x-height, ascenders, descenders, capital height, capital widths, ink traps), two forms of a and of g, the version of the letters, limits that say why, ten letters to mark, one line with the result, and one TTF file to save.
 - The engine in `src/engine/` and `src/font/`: letters, spacing and kerning, overlaps, corners, old print, the TTF writer. No package runs in the page.
 - Tests: random settings inside the limits, the darkest letters with the nearest ends, a finger on the page at three widths, the time of one slider step, and the OpenType Sanitizer on the saved files.
@@ -19,6 +20,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- After a reload on a wide screen, the page stands where it was.
 - The outlines in a saved file do not cross any more. `paper` does this as the last step.
 - With Old print on, the letters stayed coarse after a slide.
 - Ink traps show on the page when only their slider is moved.
