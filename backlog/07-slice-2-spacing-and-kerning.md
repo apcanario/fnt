@@ -4,7 +4,7 @@ type: code
 size: M
 state: ready
 blocked_by: [06-slice-1-all-letters-figures-punctuation]
-touches: src/engine/spacing-table.ts, src/font/, tests/
+touches: src/engine/spacing.ts, src/font/, tests/
 needs_pedro:
 place: C-cloud
 model:

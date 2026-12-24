@@ -19,7 +19,7 @@ Minutes: about 10
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page has version 4 of the letters: proportions by measure, sliders for the heights and the widths of the capitals, a second g, ink traps. Pedro looked at versions 2 and 3 early, and those looks do not count. New drawings for high contrast (Test 5) come later as one more swap.
+The page has letters 5: new strokes in the letters with serifs, and the measured spacing. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it. What is known and not finished stands in a list on the page.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 

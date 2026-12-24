@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { broken, START } from '../engine/sliders.ts';
+import { broken, START, values } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 import { Settings } from './settings.ts';
@@ -13,7 +13,7 @@ test('a change never touches a test: it goes in a setting of the person, with it
 
 test('the line names the marks, the sliders of an own setting, and the tests that nobody opened', () => {
   const all = new Settings(); all.mark('s'); all.mark('a'); all.mark('v'); all.mark('v'); all.open(all.list[1]); all.own();
-  expect(all.line()).toBe('Letters 4b. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 0, corners 0, old print 0, spacing 50, serif thickness 25, serif curve 80, aperture 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, a with one storey, g with one storey): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
+  expect(all.line()).toBe('Letters 5. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, a with one storey, g with one storey): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
 });
 
 test('delete opens the neighbour, and a test cannot go', () => {
@@ -38,9 +38,27 @@ test('marks for older letters do not come back beside new ones, the settings do'
   expect(again.list.flatMap(x => [...x.marks])).toEqual([]); expect(again.list[0].seen).toBe(false); expect([again.now.name, again.now.s.width]).toEqual(['Mine 1', 70]);
 });
 
-test('a memory from an older page: a slider that is new gets its start value, and other tests are refused', () => {
-  const all = new Settings(); all.own(); all.now.s.serifs = 50; const old = structuredClone(all.pack()); delete (old.store[6].s as Partial<Setting>).trap; delete (old.store[6].s as Partial<Setting>).xh;
-  const again = new Settings(); again.unpack(old); expect([again.now.s.trap, again.now.s.xh, again.now.s.serifs]).toEqual([START.trap, START.xh, 19]); // 55 units, as before
-  Object.assign(old.store[6].s, { weight: 53, width: 58, contrast: 17, shape: 16, serifs: 89 }); again.unpack(old); expect(broken(again.now.s)).toEqual([]); // allowed before, not today
+// the length and the thickness of a serif, in units, as letters 3 and 4 made them
+const before = (s: Setting, letters: string) => { const { V } = values(s); return [letters === '3' ? 1.1 * s.serifs : 138 * (s.serifs / 100) ** 0.55, V * (0.1 + 0.9 * s.thick / 100)]; };
+const now = (s: Setting) => { const { sL, U, thick } = values(s); return [sL, U * (0.45 + 0.8 * thick)]; };
+
+test('a setting for older letters keeps its serifs, and a slider that is new gets its start value', () => {
+  for (const letters of ['3', '4b']) {
+    const all = new Settings(); all.own(); Object.assign(all.now.s, { contrast: 40, serifs: 30, thick: 40, g: 0 }); const old = structuredClone(all.pack()), s = old.store[6].s, was = before(s, letters); old.letters = letters;
+    if (letters === '3') { delete old.letters; for (const k of ['trap', 'xh'] as const) delete (s as Partial<Setting>)[k]; }
+    const again = new Settings(); again.unpack(old); const t = again.now.s, is = now(t);
+    expect(Math.abs(is[0] - was[0]), `length, letters ${letters}`).toBeLessThan(1.5); expect(Math.abs(is[1] - was[1]), `thickness, letters ${letters}`).toBeLessThan(0.6);
+    expect([t.trap, t.xh, t.g, t.contrast]).toEqual([START.trap, START.xh, 0, 40]);
+  }
+});
+
+test('a setting that is not allowed today gets shorter or thinner serifs, or it goes; other tests are refused', () => {
+  const all = new Settings(); all.own(); const old = structuredClone(all.pack()), s = old.store[6].s as Partial<Setting>; delete s.trap; delete old.letters; const again = new Settings();
+  Object.assign(s, { weight: 53, width: 58, contrast: 17, shape: 16, serifs: 89 }); again.unpack(old); expect(again.now.name).toBe('Mine 1'); expect(again.now.s.serifs).toBeGreaterThan(0); expect(broken(again.now.s)).toEqual([]);
   old.store.splice(5, 1); expect(() => again.unpack(old)).toThrow('other tests');
+});
+
+test('without a choice by hand g follows the serifs; a choice stays, and the line says what the page shows', () => {
+  const all = new Settings(); all.own(); expect(all.line()).toContain('g with one storey'); all.now.s.serifs = 20; expect(all.line()).toContain('g with two storeys'); all.now.s.g = 0; expect(all.line()).toContain('g with one storey');
+  const again = new Settings(); again.own(); again.now.s.serifs = 20; const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.now.s.g).toBeNull();
 });

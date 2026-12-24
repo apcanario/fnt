@@ -26,8 +26,8 @@ function field(seed: number) {
   const h = (i: number, j: number, s: number) => { let v = Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(s + seed, 1274126177); v = Math.imul(v ^ v >>> 13, 1274126177); return ((v ^ v >>> 16) >>> 0) / 4294967295 * 2 - 1; };
   return (x: number, y: number, s: number) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return lerp(lerp(h(i, j, s), h(i + 1, j, s), a), lerp(h(i, j + 1, s), h(i + 1, j + 1, s), a), b); };
 }
-function worn(c: Contour, w: number, seed: number, step = 32): Contour {
-  w = Math.max(0, (w - 0.14) / 0.86); if (w < 0.01) return c; const f = field(seed), Q: { p: Bend; w: number }[] = [], slow = 6 * w, quick = 9 * w;
+function worn(c: Contour, w: number, seed: number, step: number, amp: number): Contour { // amp: under 1 when the thin strokes are thin, so that the wear never eats a hairline
+  w = Math.max(0, (w - 0.14) / 0.86); if (w < 0.01) return c; const f = field(seed), Q: { p: Bend; w: number }[] = [], slow = 6 * w * amp, quick = 9 * w * amp;
   for (const e of cubics(c)) { let P = e.p; const n = Math.max(1, Math.round(len(e) / step)), put = (p: Bend) => { Q.push({ p, w: e.line ? 0.6 + 0.4 * w : 0.04 + 0.6 * w * w + 0.1 * w }); }; for (let i = n; i > 1; i--) { const [a, b] = split(P, 1 / i); put(a); P = b; } put(P); } // curves stay clean longer than straight edges
   // the quick wave comes and goes: most of an edge is clean, some places are not
   const mv = (l: number) => ([x, y]: Point): Point => { const q = quick * Math.max(0, f(x / 95, y / 95, 5) * 1.5 + 0.12); const X = x + slow * f(x / 190, y / 190, 1), Y = y + slow * f(x / 190, y / 190, 2); return q ? [X + l * q * f(x / 46, y / 46, 3), Y + l * q * f(x / 46, y / 46, 4)] : [X, Y]; };
@@ -37,9 +37,10 @@ function worn(c: Contour, w: number, seed: number, step = 32): Contour {
   return back(R.map(p => ({ p, line: false })));
 }
 export type Unions = Record<number, Contour[] | null>; // by seed
-export function finish(contours: Contour[], g: Plan, seed: number, info?: Info, keep?: Unions, step?: number): Contour[] { // keep: the unions of the same geometry, so that Corners and Old print need no new one
+export function finish(contours: Contour[], g: Plan, seed: number, info?: Info, keep?: Unions, step = 32): Contour[] { // keep: the unions of the same geometry, so that Corners and Old print need no new one
   const u = keep?.[seed] ?? union(contours, info); if (keep) keep[seed] = u; if (!u) return contours; const r = Math.max(g.round, 20 * g.wear);
   // with ink traps the outer corners get round first, then the notches are cut: a notch stays open
-  if (g.trapT > 0.01) return inkTraps(u.map(c => roundCorners(c, r, 0)), { ...g, lines: [0, g.xh, g.cap, g.asc, g.desc] }).map(c => worn(c, g.wear, seed, step));
-  return u.map(c => worn(roundCorners(c, r, 1 + 1.2 * Math.min(1, 3 * g.wear)), g.wear, seed, step));
+  const amp = Math.max(0.4, Math.min(1, g.U / 62));
+  if (g.trapT > 0.01) return inkTraps(u.map(c => roundCorners(c, r, 0)), { ...g, lines: [0, g.xh, g.cap, g.asc, g.desc] }).map(c => worn(c, g.wear, seed, step, amp));
+  return u.map(c => worn(roundCorners(c, r, 1 + 1.2 * Math.min(1, 3 * g.wear)), g.wear, seed, step, amp));
 }

@@ -42,7 +42,7 @@ function count(cs: Contour[], step: number) {
   for (let i = 0; i < W * H; i++) {
     if (seen[i]) continue; const v = grid[i], Q = [i]; seen[i] = 1; let n = 0;
     while (Q.length) { const c = Q.pop()!, x = c % W; n++; for (const d of v ? [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1] : [1, -1, W, -W]) { const e = c + d; if (e < 0 || e >= W * H || Math.abs(e % W - x) > 1 || seen[e] || grid[e] !== v) continue; seen[e] = 1; Q.push(e); } }
-    if (v) { if (n > 1) parts++; } else if (n > 2) holes++;
+    if (v) { if (n > 1) parts++; } else if (n > 2 && n * step * step > 20) holes++; // the tip of an ink trap is narrower than the grid: a few cells of white are no hole
   }
   return { parts, holes };
 }
@@ -91,4 +91,5 @@ export function* darkest(): Generator<Setting> {
   for (const contrast of [40, 65, 95]) for (const [serifs, thick, curve] of [[0, START.thick, START.curve], [40, 8, 95], [40, 55, 0]]) for (const shape of [0, 100]) {
     const s = { ...START, contrast, shape, ap: 0 }; s.weight = range(s, 'weight').hi; s.serifs = Math.min(serifs, range(s, 'serifs').hi); s.curve = curve; s.thick = Math.min(thick, range(s, 'thick').hi); yield s;
   }
+  for (const shape of [0, 100]) for (const ap of [0, 15]) { const s = { ...START, weight: 100, contrast: 95, shape, thick: 52, curve: 0, ap }; s.serifs = range(s, 'serifs').hi; yield s; } // the post at the end of s may not touch the spine
 }

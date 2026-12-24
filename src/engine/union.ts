@@ -17,7 +17,22 @@ export function union(cs: Contour[], info: Info = {}): Contour[] | null {
     const r = once(jit ? cs.map((c, i) => shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5))) : cs, info, eps); info.tries = (info.tries ?? 0) + 1; if (!r) continue; if (info.fast) return r; // while a finger moves: no count of the ink
     const e = Math.abs(ink(r) - want) / (want || 1); if (e < err) { err = e; best = r; } if (e < 0.004) break; // the result must hold as much ink as before
   }
-  info.bad = best ? 0 : 1; return best;
+  info.bad = best ? 0 : 1; return best && !info.fast ? best.map(c => level(c, cs)) : best;
+}
+// after a move by a hair: level and upright edges go back to the place where they were drawn, and points on one straight line go
+function level(c: Contour, cs: Contour[]): Contour {
+  const Y = new Set<number>(), X = new Set<number>(); for (const q of cs) { let x = q.x, y = q.y; for (const s of q.segs) { const e = tail(s); if (s[0] === 'L') { if (Math.abs(e[1] - y) < 0.01 && Math.abs(e[0] - x) > 3) Y.add(y); if (Math.abs(e[0] - x) < 0.01 && Math.abs(e[1] - y) > 3) X.add(x); } [x, y] = e; } }
+  const near = (v: number, S: Set<number>) => { let b = v, d = 1.9; for (const s of S) if (Math.abs(s - v) < d) { d = Math.abs(s - v); b = s; } return b; };
+  const n = c.segs.length, end = c.segs.map(tail), was = c.segs.map(tail);
+  for (let i = 0; i < n; i++) { const s = c.segs[i], j = (i + n - 1) % n, a = was[j], b = was[i]; if (s[0] !== 'L') continue; const w = Math.abs(b[0] - a[0]), h = Math.abs(b[1] - a[1]);
+    if (w > 3 && h < 0.02 + 0.01 * w) { const y = near((a[1] + b[1]) / 2, Y); if (Math.abs(end[j][1] - y) < 2) end[j][1] = y; if (Math.abs(end[i][1] - y) < 2) end[i][1] = y; } else if (h > 3 && w < 0.02 + 0.01 * h) { const x = near((a[0] + b[0]) / 2, X); if (Math.abs(end[j][0] - x) < 2) end[j][0] = x; if (Math.abs(end[i][0] - x) < 2) end[i][0] = x; } }
+  const segs = c.segs.map((s, i): Seg => { const j = (i + n - 1) % n, da = [end[j][0] - was[j][0], end[j][1] - was[j][1]], db = [end[i][0] - was[i][0], end[i][1] - was[i][1]]; return s[0] === 'L' ? ['L', ...end[i]] : ['C', s[1] + da[0], s[2] + da[1], s[3] + db[0], s[4] + db[1], ...end[i]]; });
+  // the first point must be the end of the last segment
+  const last = segs[n - 1]; if (Math.abs(was[n - 1][0] - c.x) + Math.abs(was[n - 1][1] - c.y) > 0.05) return c; let P = tail(last); const out: Seg[] = [];
+  for (let i = 0; i < n; i++) { const s = segs[i], e = tail(s), q = segs[(i + 1) % n], f = tail(q); if (s[0] === 'L' && Math.hypot(e[0] - P[0], e[1] - P[1]) < 0.3 && out.length) { continue; }
+    if (s[0] === 'L' && q[0] === 'L' && i < n - 1) { const ux = e[0] - P[0], uy = e[1] - P[1], vx = f[0] - e[0], vy = f[1] - e[1], cr = Math.abs(ux * vy - uy * vx) / (Math.hypot(ux, uy) * Math.hypot(vx, vy) || 1); if (cr < 1e-3 && (ux * vx + uy * vy > 0 || Math.hypot(vx, vy) < 3)) continue; }
+    out.push(s); P = e; }
+  const [x, y] = tail(last); return { x, y, segs: out };
 }
 function ink(cs: Contour[]) { // length of the ink on 14 level lines
   const E: number[] = []; let y0 = 1e9, y1 = -1e9; const put = (a: number, b: number, c: number, d: number) => { E.push(a, b, c, d); y0 = Math.min(y0, b, d); y1 = Math.max(y1, b, d); };

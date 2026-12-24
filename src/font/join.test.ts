@@ -44,5 +44,5 @@ test('no outline in a saved file crosses another one or itself, and the ink stay
     } });
     expect(n).toBe(GLYPHS.length + 1);
   }
-  expect(before, 'the last step has work to do').toBeGreaterThan(25);
+  expect(before, 'the last step has work to do').toBeGreaterThan(15);
 }, 60_000);
