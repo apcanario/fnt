@@ -3,7 +3,8 @@
 import { rng } from '../../engines/random.js';
 import { finish } from './finish.ts';
 import { GLYPHS } from './glyphs.ts';
-import { draw, plan } from './letters.ts';
+import { letter } from './bends.ts';
+import { plan } from './letters.ts';
 import { ALL, broken, range, START, values } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
 import { union, type Info } from './union.ts';
@@ -60,7 +61,7 @@ function faults(s: Setting, chars: string) {
   const v = values(s), g = plan(v), step = Math.max(2.5, Math.min(7, Math.min(v.U, v.V) * 0.3)), most = Math.min(v.U, v.V) < 30 ? 0.02 : 0.01, bad: string[] = []; let gaveUp = 0; // most: the union moves an edge by a part of a unit, and a hairline feels it more
   if (broken(s).length) throw Error(`outside the limits: ${JSON.stringify(s)}`);
   for (const c of chars) {
-    const d = draw(c, g), A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
+    const d = letter(c, g), A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
     if (!d.contours.every(c => [c.x, c.y, ...c.segs.flatMap(([, ...n]) => n)].every(Number.isFinite))) why.push('a place that is no number');
     const [base, mark] = c.normalize('NFD'), parts = mark ? 1 + (mark === '\u0308' ? 2 : mark === '\u0327' ? 0 : 1) : PARTS[c] ?? 1, holes = (base === 'g' && g.gForm ? 2 : HOLES[base] ?? 0) + (mark === '\u030A' ? 1 : 0); // a letter with a mark: the parts and holes of both
     if (A.parts !== parts) why.push(`${A.parts} parts`);
@@ -83,11 +84,11 @@ export const FULL = import.meta.env?.GATE_TIER === 'full';
 /** The quick run takes each letter with an accent in one of three parts, and all other letters in each part. */
 export const part = (k: number) => FULL ? GLYPHS : [...GLYPHS].filter((c, i) => c.normalize('NFD').length === 1 || i % 3 === k % 3).join('');
 
-/** Settings that a person can reach: each slider goes two times to a random place in its free part. */
+/** Settings that a person can reach: each slider goes two times to a random place in its free part. Smooth to square stays at Smooth, it has a test of its own: bends.test.ts. */
 export function* anywhere(seed: number, runs: number): Generator<Setting> {
   const random = rng(seed).next;
   for (let i = 0; i < runs; i++) {
-    const s = { ...START, a: random() < 0.5 ? 0 : 100, g: random() < 0.5 ? 0 : 100 }, keys = ALL.map(([k]) => ({ k, at: random() })).sort((a, b) => a.at - b.at);
+    const s = { ...START, a: random() < 0.5 ? 0 : 100, g: random() < 0.5 ? 0 : 100 }, keys = ALL.filter(([k]) => k !== 'bends').map(([k]) => ({ k, at: random() })).sort((a, b) => a.at - b.at);
     for (const { k } of [...keys, ...keys]) { const { lo, hi } = range(s, k); s[k] = Math.round(lo + random() * (hi - lo)); }
     yield s;
   }

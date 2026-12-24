@@ -5,6 +5,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The slider Smooth to square, with five places: Smooth, Eight sides, Six sides, Cut corners, Square.
+- The slider End cut: how the open ends of letters are cut, from level to upright.
 - 70 more characters: letters with accents for western Europe, æ œ ß ø, and & % @ € ¿ ¡ « » ‹ ›. The font has 150.
 - The slider Sharp points, for A V W M v w.
 - A list on the page of what is known and not finished in the letters, so that nobody marks it.
@@ -19,6 +21,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- Letters 7: a longer arm of a, open ends cut square to the curve, larger whites in black letters, shorter outer serifs on v w x y, more room beside í î ï, and Å and ¿ stay in the line.
 - The quick tests are faster: each letter with an accent comes in one of three parts, and the test of the saved outlines runs in two files. The night run takes all letters.
 - Letters 6: smoother and flatter tops, a softer bowl in R, more white between serifs, and more distance between worn letters.
 - Marks for older letters stay in the copied line, under the version of their letters.
@@ -28,6 +31,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- In a saved file, a level edge between two very small corners keeps its place. It had a slope of one unit.
 - After a quick slide on a slider, the next tap on a button counts. The browser took the slide for a throw, and the tap only stopped it.
 - A mouse that lets go outside of a slider moves nothing when it comes back over it.
 - In a black font with short descenders, the line has room for the foot of g and of the comma.

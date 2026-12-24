@@ -16,7 +16,7 @@ claim:
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page has letters 6: smoother tops after Pedro's marks on letters 5, accents and more signs. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it. What is known and not finished stands in a list on the page.
+The page has letters 7: a longer arm of a, open ends cut square to the curve, and two new sliders, Smooth to square and End cut. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it. What is known and not finished stands in a list on the page.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 

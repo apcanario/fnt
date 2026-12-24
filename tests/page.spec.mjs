@@ -77,16 +77,16 @@ for (const width of [360, 390, 430]) {
   }));
 
   test(`${width} px: the fixed tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
-    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 8)).toEqual([50, 48, 88, 26, 42, 0, 0, 50]);
+    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 9)).toEqual([50, 48, 88, 26, 42, 0, 0, 0, 50]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
-    await expect(line).toHaveText(/^Letters 6\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 6'); await expect(line).not.toHaveText(/Not opened/);
+    await expect(line).toHaveText(/^Letters 7\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 7'); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 6. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 7. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
     await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Ola\u0301 c\u0327a\u0303o'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
@@ -118,10 +118,19 @@ test('a mouse that lets go outside of a slider moves nothing when it comes back'
   } finally { await page.close(); site.close(); }
 });
 
+test('Smooth to square stands at five places with a name, for keys and for a finger, and End cut rests with it', ({ browser }) => phone(browser, 390, async ({ page, row, idle, drag }) => {
+  const square = page.getByRole('slider', { name: 'Smooth to square' }), cut = page.getByRole('slider', { name: 'End cut' }), say = page.getByLabel('Your text'), smooth = await say.screenshot({ animations: 'disabled' }), names = ['Smooth', 'Eight sides', 'Six sides', 'Cut corners', 'Square'];
+  await page.getByText('More sliders').tap(); await expect(cut.locator('.w')).toHaveText(''); for (const [key, name] of [['Home', 'Level'], ['ArrowRight', '1'], ['End', 'Upright']]) { await cut.press(key); await expect(cut.locator('.v')).toHaveText(name); } for (let i = 0; i < 5; i++) await cut.press('PageDown'); await expect(cut.locator('.v')).toHaveText('Square to the curve'); await idle(); const pictures = [smooth.toString('base64')];
+  for (const [i, name] of names.entries()) { if (i) await square.press('ArrowRight'); await expect(square.locator('.v')).toHaveText(name); await expect(square).toHaveAttribute('aria-valuenow', `${25 * i}`); await idle(); if (i) pictures.push((await say.screenshot({ animations: 'disabled' })).toString('base64')); }
+  expect(new Set(pictures).size, 'five pictures').toBe(5); await expect(cut.locator('.w')).toHaveText('rests with Smooth to square'); const before = await say.screenshot({ animations: 'disabled' }); await cut.press('End'); await idle(); expect((await say.screenshot({ animations: 'disabled' })).equals(before), 'End cut changes nothing').toBe(true);
+  const one = page.getByLabel('a with one storey'); await expect(one).toBeDisabled(); await expect(page.getByLabel('a with two storeys')).toHaveAttribute('aria-pressed', 'true');
+  await square.press('Home'); await expect(square.locator('.v')).toHaveText('Smooth'); await expect(cut.locator('.w')).toHaveText(''); await expect(one).toBeEnabled(); await drag(5, 90); const now = Number(await row(5).getAttribute('aria-valuenow')); expect(now).toBeGreaterThan(0); expect(now % 25).toBe(0);
+}));
+
 test('the sliders under the fold move, and the fold opens when one of them is the reason for a stop', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
   const fold = page.locator('#fold'); await expect(fold).not.toHaveAttribute('open'); await chip(2).tap(); await idle(); await page.getByText('More sliders').tap();
-  const before = await values(); for (const [i, dx] of [[8, 60], [9, -80], [10, 50]]) await drag(i, dx); const now = await values();
-  expect(now[8]).toBeGreaterThan(before[8]); expect(now[9]).toBeLessThan(before[9]); expect(now[10]).toBeGreaterThan(before[10]); expect(now.slice(0, 8)).toEqual(before.slice(0, 8));
+  const before = await values(); for (const [i, dx] of [[9, 60], [10, -80], [11, 50]]) await drag(i, dx); const now = await values();
+  expect(now[9]).toBeGreaterThan(before[9]); expect(now[10]).toBeLessThan(before[10]); expect(now[11]).toBeGreaterThan(before[11]); expect(now.slice(0, 9)).toEqual(before.slice(0, 9));
   await page.getByText('More sliders').tap(); await expect(fold).not.toHaveAttribute('open');
   await page.evaluate(() => { const h = history.state, s = h.store[h.at].s; Object.assign(s, { weight: 50, width: 50, contrast: 60, serifs: 0, corners: 0, print: 0, thick: 100, spacing: 50 }); history.replaceState(h, ''); }); await page.reload();
   await page.getByRole('slider', { name: 'Weight' }).press('End'); await expect(page.locator('#sliders .w').first()).toHaveText(/lower Serif thickness/); await expect(fold).toHaveAttribute('open', '');

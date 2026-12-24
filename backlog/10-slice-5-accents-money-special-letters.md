@@ -22,6 +22,6 @@ claim:
 
 **Test:** each character of the list exists; no accent touches its letter or leaves the height of the font, in random settings; í, ì, î and ï lose the dot; the page test types the sentence above.
 
-**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. Open: the rest of the list (º ª Ÿ, + = * ° # and more), and accents on tall capitals, which leave the line at the far ends of the heights (up to about 170 units in 150 random settings).
+**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. Open: the rest of the list (º ª Ÿ, + = * ° # and more), and ç Ç Ä, which leave the line by up to 35 units at the far ends of the heights.
 
 **Serves:** `docs/idea.md` heading 4, full Latin; heading 11, which accents.

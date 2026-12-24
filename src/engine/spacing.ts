@@ -39,7 +39,7 @@ const P = {
     '(': [1.27, 0.99], ')': [0.99, 1.27], '[': [1.16, 1.07], ']': [1.07, 1.16], '/': 1.2, '&': [1.21, 1.09], '@': 1.31, '*': 1, '\u00ab': [1.2, 1.02], '\u00bb': [1.02, 1.2], '-': 0.79, '\u2013': 0.67, '\u2014': 0.67 },
   mark: { low: 0.9, tall: 1.2, dash: 0.72, fig: 1.19, serif: 0.17 }, figK: [0.67, 0.055], // marks do not lose space with serifs: their level is a part of K + 0.17 serif length. The level of figures: 0.67 K + 0.055 cap height stands for 1.19 K at the regular weight
   serif: 0.15,                     // from this serif length (a part of the x-height) a font counts as one with serifs
-  gap: { sans: 22, serif: 20, fine: 13, cap: 1.25, j: 1.8 }, // cap: two capitals; j: a letter with a tail before j. Two letters never come nearer than this on any height: without serifs, with serifs, with hairline serifs (units at x-height 500). Designers for v y, middle and upper quarter: 36 and 55, 16 and 32, 4 and 19. At the middle, readers saw one dark bar over v w x y; at 40 to 50 they saw holes
+  gap: { sans: 22, serif: 25, fine: 17, slab: 5, cap: 1.25, j: 1.8 }, // slab: added in heavy slabs; cap: two capitals; j: a letter with a tail before j. Two letters never come nearer than this on any height: without serifs, with serifs, with hairline serifs (units at x-height 500). Designers for v y, middle and upper quarter: 36 and 55, 16 and 32, 4 and 19. At the middle, readers saw one dark bar over v w x y; at 40 to 50 they saw holes
   slab: { from: 0.15, to: 0.26, less: 7 }, // heavy slabs stand tighter, from this stem to that one (a part of the x-height)
   close: { at: 40, part: 0.45 },  // see above: below this distance between two n, serif to serif
   join: { from: 25, to: 55, part: 0.25 }, // f before b h k l, see guard()
@@ -189,14 +189,14 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   const ct = Math.max(0, Math.min(1, o.ct)), fx = [1, serifs, ct * serifs, ct * (1 - serifs), Math.max(-0.7, Math.min(0.9, (m.stem / xh - 0.18) * 5)), serifs * Math.max(0, Math.min(1, (0.45 - ct) / 0.25))], habit = (t?: number[]) => t ? sc * (t[0] + t[1] * fx[1] + t[2] * fx[2] + t[3] * fx[3] + t[4] * fx[4] + t[5] * fx[5]) : 0;
   for (const c of names) { const b = baseOf(c); G[c].left += habit(HAB.side.get(b + '<')); G[c].right += habit(HAB.side.get(b + '>')); }
   // heavy slabs: designers set the whole face tighter than the level says (6 of 7 families, middle 7 units a side)
-  const tight = p.slab.less * sc * fx[5] * ease((m.stem / xh - p.slab.from) / (p.slab.to - p.slab.from)); for (const c of names) if (G[c].kind === 'low' || G[c].kind === 'cap') { G[c].left -= tight; G[c].right -= tight; }
+  const heavySlab = fx[5] * ease((m.stem / xh - p.slab.from) / (p.slab.to - p.slab.from)), tight = p.slab.less * sc * heavySlab; for (const c of names) if (G[c].kind === 'low' || G[c].kind === 'cap') { G[c].left -= tight; G[c].right -= tight; }
   // long serifs in a heavy face: the feet of two n would nearly touch. Then all letters get a part of what is missing.
   const lack = (p.close.at * sc - (G.n.left + G.n.right - track)) / (6 * sc), add = p.close.part * 3 * sc * (lack > 20 ? lack : Math.log(1 + Math.exp(lack))); for (const c of names) if (G[c].kind === 'low' || G[c].kind === 'cap') { G[c].left += add; G[c].right += add; }
 
   // kerning: the same measure for the pair, on the rows where the two glyphs face each other.
   // It takes a part of what the two sides do not explain (the parts are in P.kern), and never lets the glyphs come nearer than minGap.
   const PH = new Map<string, Map<string, number>>(); for (const [k, t] of HAB.pair) { const [x, y] = k.split(' '); let q = PH.get(x); if (!q) PH.set(x, q = new Map()); q.set(y, habit(t)); }
-  const kp = p.kern, minGap = 16 * sc * o.wear + sc * (p.gap.sans + (p.gap.serif - p.gap.sans) * fx[1] + (p.gap.fine - p.gap.serif) * fx[2]), accGap = p.accent * lv.low;
+  const kp = p.kern, minGap = 16 * sc * o.wear + sc * (p.gap.sans + (p.gap.serif - p.gap.sans) * fx[1] + (p.gap.fine - p.gap.serif) * fx[2] + p.gap.slab * heavySlab), accGap = p.accent * lv.low;
   const near = ({ s: { r, lo, hi } }: Known, { s: { l, lo: lo2, hi: hi2 } }: Known) => { let m = Infinity; for (let i = Math.max(0, Math.min(lo, lo2) - 2), e = Math.min(n - 1, Math.max(hi, hi2) + 2); i <= e; i++) if (r[i] + l[i] < m) m = r[i] + l[i]; return m; }; // the nearest that the two shapes come, with the sidebearings at zero
   // the same on the heights where one of the two has ink that stands apart (a dot, an accent)
   const nearApart = (A: Known, B: Known) => { let m = Infinity; for (const rows of [A.apart, B.apart]) if (rows) for (const i of rows) m = Math.min(m, A.s.r[i] + B.s.l[i]); return m; };

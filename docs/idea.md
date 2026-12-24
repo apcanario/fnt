@@ -63,6 +63,6 @@ The test of heading 7 fails two times.
 Answered by the plan: OTF, WOFF and WOFF2 come after TTF (slice 6c). The characters are those of the public lists Latin Core and Latin Plus, 465 (slices 5a and 5b).
 
 ## 12. Status
-Go for slice 0. The page has letters 6. A look at them is not the final test (`backlog/05`), and the early looks at versions 2 and 3 do not count. Slices 1 to 9 wait for a pass.
+Go for slice 0. The page has letters 7. A look at them is not the final test (`backlog/05`), and the early looks at versions 2 and 3 do not count. Slices 1 to 9 wait for a pass.
 
 Results of the letter test: none yet. Fails: 0 of 2.

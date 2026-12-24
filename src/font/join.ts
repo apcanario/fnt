@@ -35,13 +35,20 @@ const back = (q: Outline): Contour => {
   return c;
 };
 
+/** On the grid of the file a very short curve can have all its points on one place: it goes. */
+function tidy(q: Outline): Outline {
+  const n = q.length / 3, on = (i: number) => q[i % n * 3 + 2] === 1, one = (i: number, j: number) => q[i % n * 3] === q[j % n * 3] && q[i % n * 3 + 1] === q[j % n * 3 + 1], gone = new Set<number>();
+  for (let i = 0; i < n; i++) if (on(i) && !on(i + 1) && on(i + 2) && one(i, i + 1) && one(i, i + 2)) { gone.add((i + 1) % n); gone.add(i); }
+  return gone.size ? q.filter((_, k) => !gone.has(Math.floor(k / 3))) : q;
+}
+
 /** The outlines of a letter as they go in the file, dx to the right. In about 1 of 8,000 letters a needle keeps two sides that pass each other by
  * less than half a unit of the file: then the last joined outline goes in. Our own outline only when `paper` gives nothing. */
 export function outlines(contours: Contour[], dx: number): Outline[] {
   let best: Outline[] = [];
-  for (const tiny of [1.5, 2, 3, 5, 8]) {
-    let q = points(joined(contours, tiny), dx);
-    for (let again = 0; again < 3 && q.length; again++) { if (!crossings(q).length) return q; if (tiny === 1.5) best = q; q = points(joined(q.map(back), tiny), 0); } // a slit that the grid has folded closes in the next round
+  for (const tiny of [0.3, 1.5, 2, 3, 5, 8]) { // the small corners stay when nothing crosses, or a level edge gets a slope
+    const grid = (cs: Contour[], x: number) => points(joined(cs, tiny), x).map(tidy).filter(o => o.length >= 9); let q = grid(contours, dx);
+    for (let again = 0; again < 3 && q.length; again++) { if (!crossings(q).length) return q; if (!best.length) best = q; q = grid(q.map(back), 0); } // a slit that the grid has folded closes in the next round
   }
   return best.length ? best : points(contours, dx);
 }

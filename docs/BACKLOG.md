@@ -19,7 +19,7 @@ Minutes: about 10
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page has letters 6: smoother tops after Pedro's marks on letters 5, accents and more signs. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it. What is known and not finished stands in a list on the page.
+The page has letters 7: a longer arm of a, open ends cut square to the curve, and two new sliders, Smooth to square and End cut. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it. What is known and not finished stands in a list on the page.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 
@@ -105,7 +105,7 @@ Minutes: about 5
 
 **Test:** each character of the list exists; no accent touches its letter or leaves the height of the font, in random settings; í, ì, î and ï lose the dot; the page test types the sentence above.
 
-**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. Open: the rest of the list (º ª Ÿ, + = * ° # and more), and accents on tall capitals, which leave the line at the far ends of the heights (up to about 170 units in 150 random settings).
+**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. Open: the rest of the list (º ª Ÿ, + = * ° # and more), and ç Ç Ä, which leave the line by up to 35 units at the far ends of the heights.
 
 **Serves:** `docs/idea.md` heading 4, full Latin; heading 11, which accents.
 
