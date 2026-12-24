@@ -10,3 +10,6 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-24: The test page moved into the app with no visible change: 495 font files equal byte for byte, and 0 pixels different in ten pairs of pictures (`docs/record.md`).
 - 2026-12-24: Pedro marked letters 5 (round tops too pointed or tilted). The cause was measured in the outlines: two curve pieces met with one direction but not with one curvature. One rule repaired it in all letters (`src/engine/letters.ts`, `even`).
 - 2026-12-24: After a quick slide on a slider, 23 of 24 taps on a button were lost, because the browser took the slide for a throw. After the repair none was lost (`docs/record.md`).
+- 2026-12-24: Pedro had the idea of a slider from smooth to square letters. It has five places with names and no numbers between them, because a letter with twelve sides was read as a badly drawn curve (`src/engine/bends.ts`).
+- 2026-12-24: The new letters went into the app with 0 differences in 41,648 letters, 120 font files and 12 pictures of the page (`docs/record.md`, "Letters 7").
+- 2026-12-24: A reviewer who looked only at pictures found faults that no test had found: dark wedges in very light square letters. The page names what is not finished, so nobody has to report it.
