@@ -6,9 +6,9 @@ import type { Setting } from '../engine/types.ts';
 
 // A setting for letters 3 or 4, where Serifs and Serif thickness meant other units: the values of today that draw the same serif, as near as
 // they go. Letters 3 had no ink traps, and Serifs went from 0 to 110 units in equal steps. Thinner or shorter serifs, when a limit of today
-// forbids it; null when that does not help.
+// forbids it; null when that does not help. g stays as it was drawn: one storey, when nobody chose.
 function today(s: Partial<Setting>): Setting | null {
-  const t: Setting = { ...START, ...s }, long = s.trap === undefined ? 1.1 * t.serifs : 138 * (t.serifs / 100) ** 0.55, { V, U } = values(t);
+  const t: Setting = { ...START, ...s, g: s.g ?? 0 }, long = s.trap === undefined ? 1.1 * t.serifs : 138 * (t.serifs / 100) ** 0.55, { V, U } = values(t);
   t.serifs = Math.round(100 * Math.min(1, long / 152) ** 2);
   t.thick = t.serifs && s.thick !== undefined ? Math.round(100 * Math.max(0, Math.min(1, (V * (0.1 + 0.9 * s.thick / 100) / U - 0.45) / 0.8))) : START.thick; // it was a part of the stem, and it is a part of the thin stroke
   for (const k of ['thick', 'serifs'] as const) while (t[k] && broken(t).some(r => r.by[0] === k)) t[k]--;

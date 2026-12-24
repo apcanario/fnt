@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { GLYPHS } from '../engine/glyphs.ts';
-import { ALL, START } from '../engine/sliders.ts';
+import { ALL, broken, START } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Contour, Setting } from '../engine/types.ts';
 import { build, place } from './build.ts';
@@ -27,7 +27,7 @@ function edges(cs: Contour[]) {
 }
 
 // thin serifs may come as near as 6 units; the hook of f may run into the stem of b h k l, and never through it
-test('at the ends of the heights no two letters touch, and no ink leaves the line', () => {
+test('at the ends of the heights no two letters come too near, and no ink leaves the line', () => {
   const chars = GLYPHS, near: string[] = [];
   for (const t of [START, TESTS[2], TESTS[4]]) for (const xh of [0, 100]) for (const long of [0, 100]) for (const cap of [0, 100]) {
     const s = { ...t, xh, asc: long, desc: long, cap }, { M, pairs, g, low } = place(s, { chars }), kern = new Map(pairs.map(([a, b, k]) => [a + b, k])), E = Object.fromEntries([...chars].map(c => [c, edges(M[c].contours)]));
@@ -37,6 +37,8 @@ test('at the ends of the heights no two letters touch, and no ink leaves the lin
     }
   }
   expect(near).toEqual([]);
+  const black = { ...START, weight: 100, contrast: 60, xh: 100, desc: 0 }, { M, g, low } = place(black), foot = Math.min(...Object.values(M).flatMap(m => [...edges(m.contours).L.keys()].map(i => i * 5)));
+  expect(broken(black)).toEqual([]); expect(foot, 'ink below the line of the plan').toBeLessThan(g.line[1]); expect(foot).toBeGreaterThanOrEqual(low);
 }, 60_000);
 
 test('the pairs of a text alone get the same kerning as all pairs together', () => {

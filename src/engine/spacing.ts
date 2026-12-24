@@ -17,7 +17,7 @@ const P = {
   plat: 60,                        // a part that is thinner than this from top to bottom counts as if it were this thick
   edge: 0.8,                       // rows at the two ends of the zone count more than rows in the middle: 1 + edge * u^2, u = -1..1
   stem: { on: 0.4, tol: 0.03, f0: 0.65, f1: 1, d0: 1.5, d1: 2.2 }, // rhythm of stems, see stemLike()
-  level: { k: 0.4219, a: 0.6, b: 0.301, s: -0.512 }, cap: { a: 1.124, s: 0.118 }, // level K = k counter^a xheight^b exp(s serif / xheight); a from inside the families (weight, width), k, b, s between them (fit.mjs)
+  level: { k: 0.4219, a: 0.6, b: 0.301, s: -0.512 }, cap: { a: 1.124, s: 0.118 }, // level K = k counter^a xheight^b exp(s serif / xheight); a from inside the families (weight, width), k, b, s between them
   // kerning. slope, markSlope: its own reach up and down (ink at another height counts less for a pair than for a side: a v goes under
   // the arm of T; a punctuation mark keeps the reach of the sides). The pair measure gives a raw value: what the two sides do not explain.
   // The kerning is a part of it, as designers do it (fit on 108 open families, fitresp in the report):

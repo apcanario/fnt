@@ -92,7 +92,7 @@ for (const width of [360, 390, 430]) {
 
 test('g follows the serifs until a person chooses its form', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
   const one = page.getByLabel('g with one storey'), two = page.getByLabel('g with two storeys'), serifs = page.getByRole('slider', { name: 'Serifs' }), pressed = async (b, on) => expect(b).toHaveAttribute('aria-pressed', `${on}`);
-  await pressed(one, true); await serifs.press('PageUp'); await pressed(two, true); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('Home'); await pressed(one, true);
+  await pressed(one, true); await one.tap(); await expect(page.locator('#line')).not.toHaveText(/Mine 1/); await serifs.press('PageUp'); await pressed(two, true); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('Home'); await pressed(one, true);
   await one.tap(); await serifs.press('PageUp'); await idle(); await pressed(one, true); await page.reload(); await pressed(one, true); await pressed(two, false);
 }));
 

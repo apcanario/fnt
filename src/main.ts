@@ -69,7 +69,7 @@ function go(x: Entry) { all.open(x); stop = null; show(); font.paint(); }
 function tell(q: string, text: string) { $(q).textContent = text; setTimeout(() => { if ($(q).textContent === text) $(q).textContent = ''; }, 5000); }
 
 $('#drop').onclick = () => { all.drop(); go(all.now); };
-for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.onclick = () => { const v = Number(b.dataset[k]); if (v === all.now.s[k]) return; /* a tap on the form that follows the serifs keeps it from now on */ all.own(); all.now.s[k] = v; stop = null; show(); font.paint(); };
+for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.onclick = () => { const v = Number(b.dataset[k]); if (v === (all.now.test ? form(k, all.now.s) : all.now.s[k])) return; /* in an own setting, a tap on the form that follows the serifs keeps it from now on */ all.own(); all.now.s[k] = v; stop = null; show(); font.paint(); };
 for (const c of TEN) $('#ten').append(button(c, () => { all.mark(c); show(); }));
 
 // ---- take it along ----

@@ -45,7 +45,7 @@ const now = (s: Setting) => { const { sL, U, thick } = values(s); return [sL, U 
 test('a setting for older letters keeps its serifs, and a slider that is new gets its start value', () => {
   for (const letters of ['3', '4b']) {
     const all = new Settings(); all.own(); Object.assign(all.now.s, { contrast: 40, serifs: 30, thick: 40, g: 0 }); const old = structuredClone(all.pack()), s = old.store[6].s, was = before(s, letters); old.letters = letters;
-    if (letters === '3') { delete old.letters; for (const k of ['trap', 'xh'] as const) delete (s as Partial<Setting>)[k]; }
+    if (letters === '3') { delete old.letters; for (const k of ['trap', 'xh', 'asc', 'desc', 'cap', 'capw', 'g'] as const) delete (s as Partial<Setting>)[k]; }
     const again = new Settings(); again.unpack(old); const t = again.now.s, is = now(t);
     expect(Math.abs(is[0] - was[0]), `length, letters ${letters}`).toBeLessThan(1.5); expect(Math.abs(is[1] - was[1]), `thickness, letters ${letters}`).toBeLessThan(0.6);
     expect([t.trap, t.xh, t.g, t.contrast]).toEqual([START.trap, START.xh, 0, 40]);
