@@ -4,14 +4,20 @@ type: code
 size: M
 state: ready
 blocked_by: [05-slice-0-the-letter-test]
-touches: src/, tests/
+touches: src/engine/, tests/
 needs_pedro:
 place: C-cloud
 model:
-done_when: each of the three has its slider, two equal letters side by side differ in old print, and the gate is green
+done_when: the slider Ink traps goes from none, over a small cut that helps small print, to large open cuts at title size, and random settings show no flaw, and the gate is green
 claim:
 ---
 
-# Slice 8: ink traps, waves, old print with twins
+# Slice 1c: ink traps, from none to decoration
 
-Twins: more than one drawing of the same letter, so that old print does not repeat itself.
+**After it, a person can** give the font ink traps, from none to so large that they are its decoration.
+
+**The known risk:** in the research a rule for all joins put a flaw in 30 % of random settings, most of them in e. So each join has a place that is set by hand, letter by letter. Letters with no such place get no trap. The cut sits in the inner corner and has a depth and an opening that grow together.
+
+**Test:** the number of traps of each letter is the number of its places; the parts and the holes stay the same with and without traps; a trap never cuts a stroke through, at each weight. A fresh reviewer looks at 0, 30 and 100 at title size and at 17 px.
+
+**Serves:** `docs/idea.md` heading 4, ink traps.

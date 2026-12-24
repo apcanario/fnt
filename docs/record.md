@@ -14,6 +14,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The repo is made | about 14:13 | about 14:13 | | the first commit | | notes |
 | 2026-12-24 | The repo starts from the template (FNT-0) | 14:14 | open | | the app, the first page, the idea, the board, this record | the template command waited 3 minutes for a yes, and two sessions made the same start; see "Commands" | measured |
 | 2026-12-24 | The letter test moves into the app (FNT-1, part 1) | 15:01 | 15:32 | 31 | the engine, the page and their tests in `src/`; then version 3 of the letters | see "The move" | measured |
+| 2026-12-24 | The plan (FNT-1, part 2) | 15:32 | 17:05 | 13 of work | 20 slices, one repair, two decisions | see "The plan" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -71,10 +72,29 @@ A wider run by hand, 140 random settings of version 3: no broken letter; the ove
 
 **To improve:** the page test of a new product should find the browser of the container by itself (place: toolkit `verify/run.ts`, `verifyConfig`; here it is in `tests/page.spec.mjs`). `requirements.txt` was in no list of `.agent/gate.toml` until 24 December 2026, 17:15 UTC.
 
+## The plan (FNT-1, part 2)
+| Start | End | Minutes | What |
+|---|---|---|---|
+| 15:32 | 15:37 | 5 | the draft of the plan, outside the repo; overlap code against `paper` measured; one fresh review of 3 minutes with 20 findings, all taken in |
+| 15:39 | 15:43 | 4 | new points of Pedro taken in: proportions first, decorative forms, large ink traps, the letters as a stream |
+| 17:03 | 17:05 | 2 | two more changes of Pedro: the decorative controls are boxes where they are yes or no; their list comes from a map of the places of a letter, and no name is fixed before |
+
+**Done two times:** parts of the plan, because the new points came after the review.
+
+**To improve: the check `guard` did not start in this repo.** Each run ended as a failure at its start, because GitHub blocks the event `pull_request_target` in public repos by default since December. Pull request 2 was green at 15:33 and was merged at 17:13: 100 minutes of waiting for one setting of the repo. The first run after the change was green in 11 seconds. Place: the template, and the list of steps for a new product.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
 | `f78a1de` | gate plan | 14:20:15 | 14:21:11 | 14:21:19 | 56 | 8 | green; the next push stopped the rest of the run |
+| `2a1681f` | gate plan | 15:31:46 | 15:31:53 | 15:31:59 | 7 | 6 | green |
+| | gate part 1 (types) | 15:32:00 | 15:32:05 | 15:32:35 | 5 | 30 | green |
+| | gate part 2 (unit) | 15:32:00 | 15:32:05 | 15:32:55 | 5 | 50 | green |
+| | gate part 3 (page) | 15:32:00 | 15:32:06 | 15:33:10 | 6 | 64 | green |
+| | gate part 4 (release) | 15:32:00 | 15:32:06 | 15:32:47 | 6 | 41 | green |
+| | gate | 15:33:10 | 15:33:15 | 15:33:25 | 5 | 10 | green; 100 seconds from the push to green |
+| | guard | 15:31:46 | | 15:31:46 | | | did not start, two times |
+| | guard | 17:12:42 | | 17:12:53 | | 11 | green, after the change of the setting; the run, waiting included |
 
 ## Deploys
 None yet. The first one comes with the first merge.

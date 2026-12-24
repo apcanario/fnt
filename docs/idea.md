@@ -13,17 +13,19 @@ Pedro wants a typeface of his own for text and titles, and wants to make it on t
 
 ## 4. Smallest version worth shipping
 - **The typeface:** full Latin, for text and titles. Display is not first.
-- **The controls:** each one is a slider from 0 to 100. Where a form jumps, the slider has steps (an a with one or two storeys). There are 34.
+- **The controls:** each one is a slider from 0 to 100. Where a form jumps, the slider has steps (an a with one or two storeys). There are 34 from the research, and more since: the widths of the capitals, and the decorative ones.
+- **Decorative controls:** a short list, each one named by the place of the letter that it changes. The list comes from a map of the places that decorative typefaces change (`backlog/26`). A degree is a slider. Yes or no is a box to tick: the one exception to "each one is a slider".
 - **Simple mode, 8 sliders:** Weight, Width, Contrast, Serifs, Shape, Corners, Old print, Spacing. The others are in an advanced mode.
 - **At a limit:** the slider stops, shows its free range and names the slider that blocks it.
 - **Calculated:** spacing and kerning.
-- **In the first version:** ligatures, ink traps, waves, small caps, slanted italics.
+- **Proportions first:** the heights and the widths each have a slider, from compact to tall.
+- **In the first version:** ligatures, ink traps (from none to so large that they are decoration), decorative controls, waves, small caps, slanted italics.
 - **Preview:** one text area.
 - **Random:** one button, with a wildness slider and locks.
 - **Keep and share:** many fonts on the device, and a link that holds all values.
 - **Export:** TTF first, one file for each ticked weight, 1 to 9.
 
-The ten slices are in `backlog/`.
+The slices are in `backlog/`: 20 after the letter test. A slice that did not fit one session is cut (a, b, c). The letters are a stream of their own: they are drawn and measured outside of this repo and come in as a swap of `letters.ts`, `sliders.ts` and `spacing.ts` in `src/engine/`. A slice that needs a change in these three files asks the stream for it.
 
 ## 5. Out of scope
 - Scripts other than Latin.
@@ -31,21 +33,21 @@ The ten slices are in `backlog/`.
 - For the first version: italics with forms of their own. The italics are slanted.
 
 ## 6. Appetite
-Not set. The limit that exists is heading 8. The next slices start only after a pass of slice 0.
+After slice 3, the first font that installs, we stop and look again. The letter test has no date. The next slices start only after a pass of slice 0.
 
 ## 7. Riskiest assumption, and the cheapest test of it
 **Assumption:** Pedro would set his own page in these letters.
 
-**Test:** ten letters (a e f g i n o s v R) in five settings, on his phone. This is slice 0.
+**Test:** ten letters (a e f g i n o s v R) in the fixed settings, on his phone: five at first, six since the first look. This is slice 0.
 
 ## 8. Kill criterion
 The test of heading 7 fails two times.
 
 ## 9. Locked
 - Phone first, in the browser. Free for everyone.
-- Each control is a slider.
+- Each control is a slider. The only exception: the decorative controls that are yes or no are boxes.
 - **Method:** a skeleton, a pen and parts, put together by rules.
-- The TTF writer is our own. `paper` (MIT) removes the overlaps.
+- The TTF writer is our own. `paper` (MIT) removes the overlaps in a saved file; the live page uses our own code (`docs/decisions/0001-overlaps.md`).
 - No GPL code.
 - No name of a famous typeface.
 
@@ -54,11 +56,13 @@ The test of heading 7 fails two times.
 - Display letters first: text and titles come first.
 
 ## 11. Open questions
+- Which decorative controls? The map and Pedro's choice from it, slice 1b.
 - What does the app look like? The look is chosen later.
-- Which formats come after TTF? Slice 6.
-- Which accents, money signs and special letters? Slice 5.
+- Does each slider show the band where most published fonts are? An idea, not decided. The range stays wide in each case. It belongs to the choice of the look.
+
+Answered by the plan: OTF, WOFF and WOFF2 come after TTF (slice 6c). The characters are those of the public lists Latin Core and Latin Plus, 465 (slices 5a and 5b).
 
 ## 12. Status
-Go for slice 0. Slices 1 to 9 wait for a pass.
+Go for slice 0. The page is live with version 3 of the letters; an early look at it does not count. The test that counts comes with version 4 (`backlog/25`). Slices 1 to 9 wait for a pass.
 
 Results of the letter test: none yet. Fails: 0 of 2.

@@ -15,45 +15,318 @@ Paste: Attach the vault. Read system/pipeline/stages/design.md in it and run it 
 You see: three looks, A, B and C
 Minutes: about 10
 
-### 05-slice-0-the-letter-test · Slice 0: the letter test (M)
+### 05-slice-0-the-letter-test · Slice 0: the letter test (M · needs Pedro · blocked by 25-letters-version-4-proportions)
 
-Ten letters (a e f g i n o s v R) in five settings, on the phone. The question: would Pedro set his own page in these letters? A fail is counted in `docs/idea.md`. Two fails stop the product. Slices 1 to 9 start only after a pass.
+The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-### 06-slice-1-all-letters-figures-punctuation · Slice 1: all letters, figures, punctuation (M · blocked by 05-slice-0-the-letter-test)
+The page is live, with version 3 of the letters. Pedro looked at it early, and that look does not count: the proportions were not right yet. The test that counts is the one with version 4.
 
-The full basic set, from the skeleton, the pen and the parts of slice 0. The controls are sliders from 0 to 100, with steps where a form jumps. The simple mode has 8.
+**Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 
-### 07-slice-2-spacing-and-kerning · Slice 2: spacing and kerning (M · blocked by 05-slice-0-the-letter-test)
+**Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
 
-Both are calculated. No person sets a pair by hand.
+**Serves:** `docs/idea.md` headings 7 and 8.
 
-### 08-slice-3-writer-and-export · Slice 3: writer and export (M · blocked by 05-slice-0-the-letter-test)
+#### For Pedro
+Device: phone
+App: the browser, https://apcanario.github.io/fnt/
+Button: each test, then each letter that is wrong; then the sliders, until one setting is good; then Copy
+Paste: the copied line, in a session on fnt
+You see: the word Copied
+Minutes: about 10
 
-Our own TTF writer. `paper` (MIT) removes the overlaps. No GPL code.
+### 06-slice-1-all-letters-figures-punctuation · Slice 1: the rest of the keyboard, and a g with two storeys (M · blocked by 05-slice-0-the-letter-test)
 
-### 09-slice-4-the-advanced-mode-and-the-messages-at-a · Slice 4: the advanced mode and the messages at a limit (M · blocked by 05-slice-0-the-letter-test)
+**After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today the form of a is two buttons.
 
-The simple mode keeps its 8 sliders. The others are in the advanced mode.
+**There already:** a to z, A to Z, 0 to 9, and 18 signs. **New:** `# $ % & * + < = > @ [ \ ] ^ _ { | } ~` and the backtick, and the second form of g.
 
-### 10-slice-5-accents-money-special-letters · Slice 5: accents, money, special letters (M · blocked by 05-slice-0-the-letter-test)
+**Repair in the same slice:** the letters that the reviews called weak: those that are left after version 4.
 
-The first step of this slice writes the list of the signs.
+**Test:** the random settings of `src/engine/hold.ts` with the new characters and both forms of g; in the page, all 95 characters give no "Not drawn yet". The type reviewer sees only pictures, does not know the settings, and judges the ten letters, the 20 new signs, the second g, and the letters that were repaired.
 
-### 11-slice-6-weights-slant-names-zip-other-formats · Slice 6: weights, slant, names, zip, other formats (M · blocked by 05-slice-0-the-letter-test)
+**Serves:** `docs/idea.md` heading 4, the typeface.
 
-The italics of the first version are slanted. The first step of this slice names the other formats.
+### 07-slice-2-spacing-and-kerning · Slice 2: spacing and kerning for a large font (M · blocked by 06-slice-1-all-letters-figures-punctuation)
 
-### 12-slice-7-small-caps-ligatures-reach-and-collision · Slice 7: small caps, ligatures, reach and collisions (M · blocked by 05-slice-0-the-letter-test)
+**After it, a person can** read a paragraph with figures, quotes and brackets in it, and nothing stands apart or touches.
 
-The reach is how far a part of a letter such as f, g, t or j goes over or under the letter beside it. Where two letters collide, the font has an answer.
+**Why groups:** today each pair stands alone in the file. With 575 characters that is 330,000 pairs. Letters with the same side share one group.
 
-### 13-slice-8-ink-traps-waves-old-print-with-twins · Slice 8: ink traps, waves, old print with twins (M · blocked by 05-slice-0-the-letter-test)
+**The rule itself** (`spacing.ts`) comes from the letters stream. **Look at first:** the right side of n in the slab is tight ("um" clots); quotes and figures were seen in one picture only.
 
-Twins: more than one drawing of the same letter, so that old print does not repeat itself.
+**Test:** read the pairs back from the file and compare each one with the rule; the nearest pair in random settings; the size of the file. A blind comparison, before and after, in the fixed settings.
 
-### 14-slice-9-random-with-locks-fonts-on-the-device-li · Slice 9: random with locks, fonts on the device, link (M · blocked by 05-slice-0-the-letter-test)
+**Serves:** `docs/idea.md` heading 4, calculated spacing and kerning. No person sets a pair by hand.
 
-The random button has a wildness slider. The link holds all values.
+### 08-slice-3-writer-and-export · Slice 3: one file that installs, with a name (M · needs Pedro · blocked by 07-slice-2-spacing-and-kerning, 27-no-crossings-in-the-saved-file)
+
+**After it, a person can** name their font, save it, and install it on a computer. This is the first usable font. RSTR takes the file as soon as its own upload of fonts is there; this slice does not wait for it.
+
+**In it:** the name in the file, with a rule for two settings with one name; the weight class; the marks that a computer reads. The file is made in a worker, so the page does not stop. The part of the page that saves gets a file of its own, so that the next slices do not meet in one place.
+
+**Test:** the OpenType Sanitizer on each fixed setting and on random ones; the names and the weight class read back from the file; saving with no network.
+
+**After this slice we stop and look again** (heading 6 of the idea). Then three slices can run beside each other: accents (5a), the advanced mode (4a) and the family of weights (6a). When one must wait, accents come first.
+
+**Serves:** `docs/idea.md` headings 3 and 4, the use from the first day.
+
+#### For Pedro
+Device: laptop
+App: the file manager, then any text program
+Button: open the TTF file, press Install, then choose the font in the text program
+Paste: nothing
+You see: your font under its own name
+Minutes: about 5
+
+### 09-slice-4-the-advanced-mode-and-the-messages-at-a · Slice 4a: the advanced mode (M · blocked by 03-design, 08-slice-3-writer-and-export)
+
+**After it, a person can** switch between the simple mode with 8 sliders and the advanced mode, and find each slider in its group.
+
+**It runs beside 5a and 6a:** it changes the sliders and the page, not the writer and not the part that saves.
+
+**There already in the simple page, to move into the groups:** serif thickness, serif curve, aperture, the four heights, the widths of the capitals, form of a, form of g, ink traps. The decorative controls, sliders and boxes, are a group of their own.
+
+**Contrast and Horizontal strokes are one value seen from two sides.** The setting keeps Vertical and Horizontal strokes. The simple Contrast leaves Vertical at 100 and lowers Horizontal. When the level strokes are the thicker ones, Contrast stands at 0 and says "reversed in advanced".
+
+**At a limit:** the slider stops, shows its free range and names the slider that blocks it. When that one is in the advanced mode, a button opens it.
+
+**Test:** random settings with all sliders; for each rule: when A stops because of B, then B stops because of A. On the page at 360 px: each slider can be reached and moved with a thumb. At 1280 px the sliders and the text stand side by side.
+
+**Serves:** `docs/idea.md` heading 4, the controls and the limits.
+
+### 10-slice-5-accents-money-special-letters · Slice 5a: letters with accents (M · blocked by 08-slice-3-writer-and-export)
+
+**After it, a person can** write Portuguese, and the other languages of western and central Europe.
+
+**It runs beside 4a and 6a:** the accents get a file of their own, and the page needs no change.
+
+**First step:** write the list of characters in the repo as data, with the source of the list. Accents are drawn one time and put on a letter at a fixed place. The letters that are no letter with an accent (ß æ œ ø ð þ ł ı) have rules of their own.
+
+**Test:** each character of the list exists; no accent touches its letter or leaves the height of the font, in random settings; í, ì, î and ï lose the dot; the page test types the sentence above.
+
+**Serves:** `docs/idea.md` heading 4, full Latin; heading 11, which accents.
+
+### 11-slice-6-weights-slant-names-zip-other-formats · Slice 6a: a family of weights in one zip (M · blocked by 08-slice-3-writer-and-export)
+
+**After it, a person can** save a family. Light, Regular, Medium and Bold are ticked at the start.
+
+**It runs beside 4a and 5a:** it changes the writer and the part of the page that saves, and no letter.
+
+**Heavy weights at low contrast:** in the file, the level strokes stop at their limit and the upright ones go on. The row of weights says so. This is the one place where a value gives way by itself.
+
+**Test:** the stems grow from each weight to the next; the names 1, 2, 16 and 17 and the weight class of each file; the sanitizer on all nine; the progress line moves; saving with no network.
+
+**Serves:** `docs/idea.md` heading 4, export.
+
+### 12-slice-7-small-caps-ligatures-reach-and-collision · Slice 7a: small caps (M · blocked by 10-slice-5-accents-money-special-letters, 11-slice-6-weights-slant-names-zip-other-formats)
+
+**After it, a person can** use small caps in a program that has a switch for them, and in one that has none.
+
+The capital is drawn again, lower, with nearly the same pen. It is not a smaller picture of the capital: that is too light.
+
+**Test:** in the browser, a word with the feature on has small caps and without it has not; the stem of a small cap is near the stem of a small letter; random settings.
+
+**Serves:** `docs/idea.md` heading 4, small caps.
+
+### 13-slice-8-ink-traps-waves-old-print-with-twins · Slice 1c: ink traps, from none to decoration (M · blocked by 05-slice-0-the-letter-test)
+
+**After it, a person can** give the font ink traps, from none to so large that they are its decoration.
+
+**The known risk:** in the research a rule for all joins put a flaw in 30 % of random settings, most of them in e. So each join has a place that is set by hand, letter by letter. Letters with no such place get no trap. The cut sits in the inner corner and has a depth and an opening that grow together.
+
+**Test:** the number of traps of each letter is the number of its places; the parts and the holes stay the same with and without traps; a trap never cuts a stroke through, at each weight. A fresh reviewer looks at 0, 30 and 100 at title size and at 17 px.
+
+**Serves:** `docs/idea.md` heading 4, ink traps.
+
+### 14-slice-9-random-with-locks-fonts-on-the-device-li · Slice 9a: many fonts on the device, and a link (M · blocked by 03-design, 08-slice-3-writer-and-export)
+
+**After it, a person can** keep their fonts, come back to them, and send one to somebody.
+
+No account. The link holds all slider values, one bit for each box, a version and a number for the wear, and nothing else. Decision `0002` says what may never change in it.
+
+**Test:** 20,000 random links open the same setting, boxes too; links of an older version, kept in the repo as data, still open; a font is there after a restart of the browser; a full or refused storage says so and loses nothing on the page.
+
+**Serves:** `docs/idea.md` heading 4, keep and share.
+
+### 15-the-nightly-full-run · The nightly full run (S · needs Pedro · blocked by 05-slice-0-the-letter-test)
+
+**What it gives:** faults that a small number of random settings does not find.
+
+It adds a workflow, so the pull request needs the label `guard-change` from a person. The random tests take the small count when `GATE_TIER` is `small`, and 200 settings in the full run.
+
+**Test:** one run started by hand is green, and its log names the number of settings.
+
+#### For Pedro
+Device: phone
+App: GitHub
+Button: the pull request of this item, Labels, guard-change
+Paste: nothing
+You see: the label on the pull request
+Minutes: about 1
+
+### 16-slice-4b-the-fine-sliders · Slice 4b: the fine sliders (M · blocked by 09-slice-4-the-advanced-mode-and-the-messages-at-a)
+
+**After it, a person can** tune how strokes end and join, how strong the kerning is, and if the figures have ascenders.
+
+"Made for" adds space and thickness on top of the others and moves no other slider.
+
+**Look at first:** Joins changes the corners that the ink traps cut. The test of slice 1c stays green.
+
+**Test:** random settings with all sliders; each slider at 0, 50 and 100 changes what its name says and nothing else, measured on the outlines; kerning 0 writes no pair.
+
+**Serves:** `docs/idea.md` heading 4, the controls.
+
+### 17-slice-5b-money-mathematics-and-the-rest · Slice 5b: money, mathematics and the rest (M · blocked by 10-slice-5-accents-money-special-letters)
+
+**After it, a person can** write a price, a fraction and a simple formula, and the note under "Take the font" names nothing that is missing.
+
+**In it:** € £ ¥ and the other money signs, fractions, raised figures, mathematical signs, arrows. The small figures are drawn again with a thicker pen, not made smaller.
+
+**Test:** each character of the lists exists and holds together in random settings; all money signs have the width of a figure; the time to make the whole font.
+
+**Serves:** `docs/idea.md` heading 4, full Latin; heading 11, which signs.
+
+### 18-slice-6b-slant · Slice 6b: slant (M · blocked by 11-slice-6-weights-slant-names-zip-other-formats)
+
+**After it, a person can** add italics to the family.
+
+The skeleton leans and the pen comes after it, so the strokes keep their thickness.
+
+**Test:** upright stems have the same thickness at each slant; the marks for italic in each file; the sanitizer on an upright and a slanted file of each weight.
+
+**Serves:** `docs/idea.md` heading 4, slanted italics.
+
+### 19-slice-7b-ligatures · Slice 7b: ligatures (M · blocked by 10-slice-5-accents-money-special-letters)
+
+**After it, a person can** write "office" and "The" and see letters that are joined on purpose.
+
+**In it:** ff fi fl ffi ffl fj Th, then ct and st.
+
+**Test:** in the browser, each ligature shows at its step and not at step 0; the letters behind it can still be searched and copied; random settings, with the parts and the holes of each ligature.
+
+**Serves:** `docs/idea.md` heading 4, ligatures.
+
+### 20-slice-8b-waves-and-old-print-with-twins · Slice 8b: waves, and old print with twins (M · blocked by 24-slice-7c-reach-with-collisions)
+
+**After it, a person can** make lines that are not straight, and an old print that does not repeat itself.
+
+Twins has three steps: all equal, two forms, three forms. With Old print and Waves at 0 it does nothing.
+
+**The known risk:** the size of the file. A worn font of 81 characters is 50 kB today, so 575 characters are about 350 kB for each weight, and more with each twin. The page says the size before it saves.
+
+**Test:** in the browser, the two e in "ee" differ with Old print on and are equal at 0; random settings; the size of a whole font for each number of twins.
+
+**Serves:** `docs/idea.md` heading 4, waves; heading 4, old print.
+
+### 21-slice-9b-random-with-locks · Slice 9b: random, with locks (M · blocked by 09-slice-4-the-advanced-mode-and-the-messages-at-a)
+
+**After it, a person can** play: find a font that they did not look for, and keep what they like of it.
+
+Wildness 0 moves each free slider by 3 at most; 100 takes any place inside the limits. A decorative box can be locked like a slider; it changes only when Wildness is over 50. One step back brings the last font again.
+
+**Test:** 10,000 presses: each result is inside the limits, a locked slider or box is as it was, wildness 0 moves nothing by more than 3; one step back gives the same setting.
+
+**Serves:** `docs/idea.md` heading 4, random.
+
+### 22-slice-6c-the-other-formats · Slice 6c: the other formats (M · blocked by 11-slice-6-weights-slant-names-zip-other-formats)
+
+**After it, a person can** take a small file for a website, or an OTF for a program that wants one.
+
+The page loads a packer only when a person asks for its format, and it works with no network.
+
+**The known risk:** the free package that writes OTF loses the kerning. Our own table of the kerning goes into the file after it; the research tested this way.
+
+**Test:** the sanitizer on each format; one word with a kerned pair has the same width in all four, in the browser; saving with no network.
+
+**Serves:** `docs/idea.md` heading 4, export; heading 11, which formats.
+
+### 23-slice-4c-the-pen-angle · Slice 4c: the pen angle (M · blocked by 09-slice-4-the-advanced-mode-and-the-messages-at-a)
+
+**After it, a person can** give the letters the slope of a pen that is held at an angle.
+
+**The known risk:** a round letter has its thickest place at its side today. When this place moves, a bow needs 8 points, not 4. All round letters change, so this slice stands alone.
+
+**Test:** at 0 each outline is the same as before, compared number by number; the angle of the thickest place of o, measured on the outline; random settings.
+
+**Serves:** `docs/idea.md` heading 4, the controls.
+
+### 24-slice-7c-reach-with-collisions · Slice 7c: reach, with collisions (M · blocked by 19-slice-7b-ligatures)
+
+**After it, a person can** let the f hang over its neighbour, and the font finds an answer where two letters meet.
+
+**The answers, in this order:** a ligature; a shorter form of the letter in front of an accent, a b, h, k, l, a bracket or a quote, and for g, j and y side by side; more space, last.
+
+**Test:** each letter that reaches, beside each other character, at Reach 0, 50 and 100: joined on purpose, or at least 14 units apart.
+
+**Serves:** `docs/idea.md` heading 4, the controls.
+
+### 25-letters-version-4-proportions · Letters, version 4: proportions first (M)
+
+**After it, a person can** make a compact font (large small letters, short ascenders and descenders) or a tall one, and choose between capitals of even width and capitals of old proportions.
+
+**Five sliders under "More sliders":** small letter height, capital height, ascenders, descenders, widths of the capitals. Both ends of each look meant, not squeezed.
+
+**Version 4 also brings** the second form of g and a slider for ink traps, so slices 1 and 1c get smaller. When this item is done, their files say what is left.
+
+**The letters are drawn outside of this repo,** in the letters stream, and measured against the proportions of many open families. We match proportions, never outlines. No name of another typeface is in the app.
+
+**What the app must change for it, first:** the heights are fixed numbers today in the rows of the spacing (`src/font/build.ts`, `src/engine/spacing-table.ts`: from -268 to 792 and from -220 to 760) and in the writer (`src/font/ttf.ts`). They must come from the plan of the setting. The line height of the file follows the heights.
+
+**Test:** the swap is proved as before: the same settings give equal files in the stream and here. No ink outside of the rows that the spacing sees, at both ends of each height. Random settings with the new sliders. Two lines of text do not touch at the line height of the file.
+
+**Serves:** `docs/idea.md` headings 4 and 7.
+
+### 26-slice-1b-decorative-forms · Slice 1b: decorative controls, the boxes (M · needs Pedro · blocked by 05-slice-0-the-letter-test)
+
+**After it, a person can** tick a box and change one place of the letters, in all letters that have this place. Two or more boxes work together.
+
+**There is no list of controls yet, on purpose.** Decorative typefaces are references, not styles to add. In Pedro's words, 24 December, they "help define where and what we want to customize for more decorative typefaces".
+
+**First step, in the letters stream:**
+1. A map of the places of a letter that decorative faces change: which place, in which letters, and what happens to it.
+2. From the map, a short list of controls. Each one is named by its place, not by a style. What has a degree is a slider (slice 1d). What is yes or no is a box, for example the upright stroke of E there or not, the middle of the O empty or not.
+3. Pedro agrees the list, with drawings in our own letters. This item then gets the names of the boxes.
+
+**The known risk:** a letter that cannot be read, or that looks like another one (E and three lines, O with something in it and a zero). The page says it when a letter is weak at 17 px.
+
+**Test:** each box alone, each pair of boxes, and all boxes together, in random settings: the parts and the holes are the ones that belong to the boxes. With all boxes off, each font file is equal to the one before this slice. Pairs that can be mixed up (O and 0, E and the sign of three lines, I and l) differ in their ink. A box can be ticked with a thumb and with the keyboard. A fresh reviewer reads ten words.
+
+**Serves:** `docs/idea.md` headings 4 and 9.
+
+#### For Pedro
+Device: phone
+App: Claude
+Button: open the page with the map and the drawings
+Paste: the numbers of the controls that you want
+You see: the short list of boxes and sliders that will be built
+Minutes: about 5
+
+### 27-no-crossings-in-the-saved-file · No crossings in the saved file (M · blocked by 25-letters-version-4-proportions)
+
+**The fault:** Corners and Old print work after the overlaps are gone, and they make new crossings (56 of 1,200 random letters). The OpenType Sanitizer accepts such a file, but a program can show a white spot there.
+
+**The repair:** decision `0001`: `paper` takes the overlaps away as the last step, for the saved file only. The page loads it when a person saves.
+
+It is a repair of the test page, so it does not wait for a pass. It must be there before slice 3 is shown.
+
+**Test:** a search for crossings in the saved outlines, in the fixed settings and in random ones with Corners and Old print on: red on the code of today, green after it. The ink of each letter before and after. The time to save, and saving with no network.
+
+**Serves:** `docs/idea.md` heading 4, export.
+
+### 28-slice-1d-decorative-sliders · Slice 1d: decorative controls, the sliders (M · blocked by 26-slice-1b-decorative-forms)
+
+**After it, a person can** move, grow or break one place of the letters by degrees, far past what a text face does.
+
+The names come from the map and the short list of slice 1b. No name is fixed before that. The size of the ink traps is one of these controls already, and has slice 1c.
+
+**First step:** when the list has more than three sliders, cut this item in two.
+
+**The known risk:** each of them works against another control, for example against the serifs or Old print. Each limit names its slider.
+
+**Test:** at the start values each font file is equal to the one before this slice. Random settings with the new sliders, with the parts and the holes. No crossing in the saved file, and its size.
+
+**Serves:** `docs/idea.md` heading 4, the controls.
 
 ## Done
 

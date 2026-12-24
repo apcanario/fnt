@@ -11,6 +11,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The repo from the project template: an installable first page, the guard, the gate, the board and the deploy workflow.
 - The idea (`docs/idea.md`), the ten slices (`backlog/`) and the first notes of the case (`portfolio/notes.md`).
 - The record of what each step took (`docs/record.md`).
+- The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
