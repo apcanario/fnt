@@ -1,14 +1,15 @@
 # Next
 
-FNT-1, part 1, the letter test is in the app: DONE
-Did: the engine and the test page are in `src/`, in TypeScript, with version 3 of the letters: three more sliders, and ends that stay when the contrast rises.
-Evidence: `npm run check` -> green. The numbers are in `docs/record.md`.
-Not verified: a real phone, Safari, Firefox, the installed font on a computer.
-For Pedro: the letter test. It takes about 10 minutes.
+FNT-1, part 2, the plan: DONE
+Did: 20 slices after the letter test, each with "done when", blockers and test; two decisions; the letters as a stream of their own.
+Evidence: `python3 .agent/board.py check` -> no failure.
+Not verified: nothing in the plan is built yet.
+Rulings: the letter test that counts is the one with version 4. It has no date. After slice 3 we stop and look again. RSTR does not block slice 3.
+For Pedro: one yes to the list.
 
-NEXT: judge the letters (05-slice-0-the-letter-test)
-Where: phone, browser: https://apcanario.github.io/fnt/
-Do: open Test 1 to 6 and tap each letter that is wrong. Then move the sliders until you have one setting that you would use for your own page. Tap Copy, and paste the line in a session on fnt.
-Pass: at most one wrong letter in each test, one setting of your own that you would use, and it still looks right the next day.
-You are done when you see "Copied." and you paste the line.
+NEXT: take version 4 of the letters into the app; the letters stream has it ready (25-letters-version-4-proportions)
+Where: cloud session on fnt
+Paste:
+  Read AGENTS.md and backlog/25-letters-version-4-proportions.md. Take version 4 of the letters into the app and prove the swap equal.
+Then: the crossings in the saved file (27-no-crossings-in-the-saved-file), and Pedro does the letter test (05-slice-0-the-letter-test), about 10 minutes on the phone.
 Notes:
