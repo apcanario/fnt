@@ -32,3 +32,4 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 
 ## Product rules
 - The files that the template owns are named in `toolkit/template/README.md`. Do not edit them here.
+- Each session writes its row in `docs/record.md` at its end: the times, the checks, the pushes, what went wrong. The repo is public: no session id, no name of a private repo.
