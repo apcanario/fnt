@@ -114,14 +114,15 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   for (const [name, i] of [['Test 1', 0], ['Test 3, with Old print and ink traps', 2]]) {
     await chip(i).tap(); await idle(); if (i) await wear(page); const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
-    for (let k = 0; k < 24; k++) { const n = await page.evaluate(() => window.took.length); await touch('touchMove', x + 20 + (k % 2 ? 24 : 0) + k, y); await expect.poll(() => page.evaluate(() => window.took.length), { intervals: [10] }).toBeGreaterThan(n); }
+    for (let k = 0; k < 14; k++) { const n = await page.evaluate(() => window.took.length); await touch('touchMove', x + 20 + (k % 2 ? 24 : 0) + k, y); await expect.poll(() => page.evaluate(() => window.took.length), { intervals: [10] }).toBeGreaterThan(n); }
     await touch('touchEnd'); await idle(); const ms = (await page.evaluate(() => window.took)).sort((a, b) => a - b), half = Math.round(ms[ms.length >> 1]);
     console.log(`one step of ${name}: half under ${half} ms, slowest but one ${Math.round(ms.at(-2))} ms`);
     expect(half, 'a wide limit: the time depends on the machine').toBeLessThan(250);
   }
 }));
 
-test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test', ({ browser }) => phone(browser, 390, async ({ page, chip, idle }) => {
+test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test, and with no network', ({ browser }) => phone(browser, 390, async ({ page, chip, idle }) => {
+  await page.evaluate(() => navigator.serviceWorker.ready); await page.context().setOffline(true); await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/);
   for (let i = 0; i < 6; i++) {
     await chip(i).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
     expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));

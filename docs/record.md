@@ -16,6 +16,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The letter test moves into the app (FNT-1, part 1) | 15:01 | 15:32 | 31 | the engine, the page and their tests in `src/`; then version 3 of the letters | see "The move" | measured |
 | 2026-12-24 | The plan (FNT-1, part 2) | 15:32 | 17:05 | 13 of work | 20 slices, one repair, two decisions | see "The plan" | measured |
 | 2026-12-24 | Version 4 of the letters comes into the app (FNT-1, part 3) | 17:14 | 17:41 | 27 | the letters, the page, four repairs; the version of the letters stands on the page | see "Version 4" | measured |
+| 2026-12-24 | No crossings in the saved file (`backlog/27`) | 17:41 | 18:01 | 20 | the last step for a saved file | see "The last step" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -114,6 +115,21 @@ A correction for the pictures of version 3 above: at 390 px the sections far dow
 
 **To improve:** the letters stream and this repo have two copies of the same rules, and each finds faults that the other cannot see. The random test and the look at the live page should run in both places.
 
+## The last step (`backlog/27`)
+| | Before | After |
+|---|---|---|
+| Random letters with a crossing, of 7,680 | 183 | 1 |
+| Largest change of the ink | | 0.3 % |
+| Time for a whole font, 80 letters | | about 0.3 seconds |
+
+The one that is left is a needle in a G: its two sides pass each other by less than half a unit of the file.
+
+The page starts without the package. The offline shell fetches it at the first visit, 108 kB packed, so that saving works with no network.
+
+**What went wrong:** the first search for crossings counted too few, because it asked for a depth and the steps of a curve are short. The first test counted ink on 2,200 lines for each letter and was stopped after 200 seconds; with the exact formula it takes 5. And that test read the letters, not the file: the box for a missing letter still crossed itself in each file.
+
+**Review:** one fresh reviewer, 7 findings, 1 of them to be repaired (the box). All are repaired. It looked at 10,000 letters more: 257 with a crossing before, 0 after, and no letter lost a part.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -128,12 +144,15 @@ A correction for the pictures of version 3 above: at 390 px the sections far dow
 | | guard | 17:12:42 | | 17:12:53 | | 11 | green, after the change of the setting; the run, waiting included |
 | `a58cc06` | gate, whole run | 17:14:39 | | 17:15:29 | | 50 | green; merged 17:15:42 |
 | | guard, whole run | 17:14:39 | | 17:14:51 | | 12 | green |
+| `a6e8d57` | gate, whole run | 17:40:35 | | 17:42:16 | | 101 | green; merged 17:42:36 |
+| | guard, whole run | 17:40:35 | | 17:40:44 | | 9 | green |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
 |---|---|---|---|
 | `46f281f` | 14:29:45 | 14:34:33 | 288 |
 | `b08077a` | 17:13:30 | 17:14:23 | 53 |
+| `cfb89e3` | 17:42:39 | 17:43:38 | 59 |
 
 The times are those of the whole run, waiting included.
 

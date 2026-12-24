@@ -25,9 +25,11 @@ Chosen option: "Our own code for the live page, `paper` for the saved file", bec
 
 **`paper` runs last,** after Corners and Old print. In 1,200 random letters there was no crossing after our own code, and 56 after corners and wear.
 
+**Built on 24 December 2026** (`src/font/join.ts`), with ink traps on too: 183 of 7,680 random letters had a crossing before, 1 after; the ink changes by 0.3 % at most; about 4 ms for a letter, 0.3 seconds for a font. The one is a needle in a G whose two sides pass each other by less than half a unit of the file. `paper` alone was not enough: half of the crossings came back when the points went to the grid of the file. So edges shorter than 1.5 units go, each letter is searched again before it is written, and joined again when it still crosses.
+
 ### Consequences
 
 * Good, because a saved font has no crossing, and no letter with sharp corners by accident.
-* Good, because the page loads `paper` only when a person saves.
+* Good, because the page runs `paper` only when a person saves. But the offline shell fetches it at the first visit (108 kB packed), or saving would not work with no network.
 * Bad, because the same letter goes through two programs. The test of `backlog/27` compares their ink and looks for crossings.
-* It can be undone in one file. If `paper` fails on a letter, the file takes our own outline and the test names the letter.
+* It can be undone in one file. If `paper` gives nothing for a letter, the file takes our own outline.

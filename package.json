@@ -19,6 +19,7 @@
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource/space-mono": "5.3.1",
     "@playwright/test": "1.66.1",
+    "paper": "0.17.0",
     "toolkit": "github:apcanario/toolkit#120115c64c73b24225c33cc41faa06f3f215f847",
     "typescript": "7.1.2",
     "vite": "8.4.5",

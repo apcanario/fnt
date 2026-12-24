@@ -7,7 +7,7 @@ import { space, type Profile } from '../engine/spacing.ts';
 import { edges, isLetter, kern, nearest, sides, trackOf, wordSpace, type Placed } from '../engine/spacing-table.ts';
 import type { Contour, Point, Seg, Setting } from '../engine/types.ts';
 import type { Info } from '../engine/union.ts';
-import { FINE, points, writeTTF, type Glyph } from './ttf.ts';
+import { FINE, points, writeTTF, type Glyph, type Outline } from './ttf.ts';
 
 // a box with a cross: this letter does not exist yet
 const line = (...[[x, y], ...rest]: Point[]): Contour => ({ x, y, segs: rest.map(([a, b]): Seg => ['L', a, b]) });
@@ -31,6 +31,7 @@ export interface BuildOptions {
   missing?: string[];  // other characters, to show as the box with a cross
   fast?: boolean;      // quicker and a little coarser, while a finger moves a slider
   clean?: boolean;     // take the overlaps away, for a file
+  outlines?: (contours: Contour[], dx: number) => Outline[]; // the last step: from a letter, dx to the right, to the points of the file
   name?: string;
   kept?: Kept;
 }
@@ -54,9 +55,14 @@ export function place(s: Setting, o: BuildOptions = {}) {
 
 /** The bytes of a TTF file. */
 export function build(s: Setting, o: BuildOptions = {}) {
-  const { g, list, clean, M, pairs, word, top } = place(s, o);
-  const glyphs: Glyph[] = [{ adv: NONE.adv, q: points(NONE.contours), cps: (o.missing ?? []).map(c => c.codePointAt(0)!) }, { adv: word, q: [], cps: [32, 160] }], id: Record<string, number> = {};
-  for (const c of list) { id[c] = glyphs.length; glyphs.push({ adv: M[c].adv, q: points(M[c].contours, M[c].lsb), cps: [c.charCodeAt(0)] }); }
+  const { g, list, clean, M, pairs, word, top } = place(s, o), outline = o.outlines ?? points;
+  const glyphs: Glyph[] = [{ adv: NONE.adv, q: outline(NONE.contours, 0), cps: (o.missing ?? []).map(c => c.codePointAt(0)!) }, { adv: word, q: [], cps: [32, 160] }], id: Record<string, number> = {};
+  for (const c of list) { id[c] = glyphs.length; glyphs.push({ adv: M[c].adv, q: outline(M[c].contours, M[c].lsb), cps: [c.charCodeAt(0)] }); }
   return writeTTF({ family: o.name ?? 'Test', glyphs: glyphs.map(q => ({ ...q, adv: q.adv * FINE })), kern: pairs.map(([a, b, k]) => [id[a], id[b], Math.round(k * FINE)]), overlap: !clean,
     upm: Math.round(1000 * g.em * FINE), asc: Math.round(top * FINE), desc: Math.round(g.line[1] * FINE), cap: Math.round(g.cap * FINE), xh: g.xh * FINE });
+}
+
+/** The file that a person saves: no outline in it crosses another one or itself. */
+export async function fontFile(s: Setting, name: string) {
+  const { outlines } = await import('./join.ts'); return build(s, { clean: true, name, outlines });
 }

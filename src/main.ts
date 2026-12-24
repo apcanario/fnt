@@ -3,7 +3,7 @@ import { draw, plan, VERSION } from './engine/letters.ts';
 import { ALL, MORE, range, values, type Stop } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
-import { build } from './font/build.ts';
+import { fontFile } from './font/build.ts';
 import { liveFont, missing } from './ui/live-font.ts';
 import { Settings, type Entry, type Packed } from './ui/settings.ts';
 import { slider } from './ui/slider.ts';
@@ -79,10 +79,16 @@ $('#copy').onclick = async () => {
     tell('#copied', ok ? 'Copied.' : 'Marked. Hold the text to copy it.');
   }
 };
-$('#save').onclick = () => {
+let saving = false;
+$('#save').onclick = async () => {
+  if (saving) return; saving = true; // a second tap makes no second file
   const { s, name } = all.now, code = (Object.values(s).reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([build(s, { clean: true, name: family })], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', `${a.download} is in your downloads.`);
+  tell('#saved', 'Making the file.');
+  try {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fontFile(s, family)], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', `${a.download} is in your downloads.`);
+  } catch (e) { console.error(e); $('#saved').textContent = 'The file was not made. Tap Save TTF again.'; }
+  saving = false;
 };
 
 // ---- the memory of the tab: a reload keeps the work, nothing is sent ----

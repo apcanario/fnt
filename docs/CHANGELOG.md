@@ -19,6 +19,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- The outlines in a saved file do not cross any more. `paper` does this as the last step.
 - With Old print on, the letters stayed coarse after a slide.
 - Ink traps show on the page when only their slider is moved.
 - The line of a font has room for capitals that are higher than the ascenders, and letters with long ends are kept apart.
