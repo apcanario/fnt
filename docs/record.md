@@ -69,7 +69,7 @@ A wider run by hand, 140 random settings of version 3: no broken letter; the ove
 
 **Done two times:** the types of `letters.ts`, because version 3 came while version 2 was in review. The second time took about 3 minutes, with the script of the first time.
 
-**To improve:** the page test of a new product should find the browser of the container by itself (place: toolkit `verify/run.ts`, `verifyConfig`; here it is in `tests/page.spec.mjs`). `requirements.txt` is in no list of `.agent/gate.toml`.
+**To improve:** the page test of a new product should find the browser of the container by itself (place: toolkit `verify/run.ts`, `verifyConfig`; here it is in `tests/page.spec.mjs`). `requirements.txt` was in no list of `.agent/gate.toml` until 24 December 2026, 17:15 UTC.
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
