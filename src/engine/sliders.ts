@@ -4,12 +4,13 @@ import type { Setting, SliderKey, Values } from './types.ts';
 
 const mix = (a: number, b: number, v: number) => a + (b - a) * v / 100;
 export const SLIDERS: [SliderKey, string][] = [['weight', 'Weight'], ['width', 'Width'], ['contrast', 'Contrast'], ['serifs', 'Serifs'], ['shape', 'Shape'], ['corners', 'Corners'], ['print', 'Old print'], ['spacing', 'Spacing']];
-export const MORE: [SliderKey, string][] = [['thick', 'Serif thickness'], ['curve', 'Serif curve'], ['ap', 'Aperture']]; // under the fold
+export const MORE: [SliderKey, string][] = [['thick', 'Serif thickness'], ['curve', 'Serif curve'], ['ap', 'Aperture'], ['xh', 'X-height'], ['asc', 'Ascenders'], ['desc', 'Descenders'], ['cap', 'Capital height'], ['capw', 'Capital widths'], ['trap', 'Ink traps']]; // under the fold. X-height: small (tall letters) to large (compact). Capital widths: even to old (narrow E and S, wide O)
 export const ALL = [...SLIDERS, ...MORE];
-export const START: Setting = { weight: 35, width: 50, contrast: 20, serifs: 0, shape: 50, corners: 0, print: 0, spacing: 50, a: 0, thick: 25, curve: 80, ap: 50 };
+export const START: Setting = { weight: 35, width: 50, contrast: 20, serifs: 0, shape: 50, corners: 0, print: 0, spacing: 50, a: 0, g: 0, thick: 25, curve: 80, ap: 50, xh: 50, asc: 50, desc: 50, cap: 50, capw: 50, trap: 0 };
 export function values(s: Setting): Values {
-  const wd = s.width < 50 ? 0.55 + 0.45 * s.width / 50 : 1 + 0.8 * (s.width - 50) / 50, pen = mix(16, 210, s.weight) * (1 + (wd < 1 ? 0.45 : 0.25) * Math.min(0.3, wd - 1)), V = pen, U = pen * (1 - 0.88 * s.contrast / 100);
-  return { V, U, wd, form: s.shape / 100, sL: mix(0, 110, s.serifs), round: mix(0, 45, s.corners), wear: s.print / 100, track: (s.spacing - 50) / 50, aForm: s.a >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100 };
+  const side = (k: SliderKey) => (s[k] - 50) / 50, hx = side('xh'), em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx; // a small x-height gets a larger em, so its strokes are a little thicker against it
+  const wd = s.width < 50 ? 0.55 + 0.45 * s.width / 50 : 1 + 0.8 * (s.width - 50) / 50, pen = mix(16, 210, s.weight) * (1 + (wd < 1 ? 0.45 : 0.25) * Math.min(0.3, wd - 1)) * em ** 0.75, V = pen, U = pen * (1 - 0.88 * s.contrast / 100);
+  return { h: { x: hx, a: side('asc'), d: side('desc'), c: side('cap'), w: side('capw') }, V, U, wd, form: s.shape / 100, sL: 138 * (s.serifs / 100) ** 0.55, round: mix(0, 45, s.corners), wear: s.print / 100, track: (s.spacing - 50) / 50, aForm: s.a >= 50 ? 1 : 0, gForm: s.g >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100, trapT: s.trap / 100 };
 }
 
 // ---- limits ----
@@ -17,13 +18,14 @@ export function values(s: Setting): Values {
 type Rule = { by: SliderKey[]; room: (v: Values) => number };
 const thinner = (v: Values) => Math.min(v.U, v.V);
 const RULES: Rule[] = [
-  { by: ['weight', 'contrast', 'width'], room: v => 130 - v.U },                  // level strokes thicker than this fill up e, a and s
-  { by: ['weight', 'contrast', 'width'], room: v => v.U - 10 },                    // a hairline that still prints
-  { by: ['serifs', 'width', 'weight', 'shape'], room: v => 0.42 * plan(v).cN - v.sL },     // serifs inside n may not touch
-  { by: ['corners', 'weight', 'contrast', 'width'], room: v => 0.48 * thinner(v) - v.round },
-  { by: ['print', 'weight', 'contrast', 'width'], room: v => 0.25 * thinner(v) - 12 * v.wear },
-  { by: ['spacing', 'serifs', 'width', 'weight', 'shape'], room: v => { const g = plan(v), n = (0.545 - 0.045 * g.geo) * g.cN + 0.1 * g.V; return n + (g.track < 0 ? 0.45 : 0.9) * n * g.track - 0.9 * g.sL - 8; } },
-  { by: ['thick', 'weight', 'width'], room: v => 120 - v.V * (0.1 + 0.9 * v.thick) }, // a slab thicker than this fills the counters
+  { by: ['contrast', 'width', 'weight', 'xh'], room: v => v.U / v.V - 0.32 * Math.min(1, Math.max(0, (1 - v.wd) / 0.36)) * Math.min(1, Math.max(0, (v.V - 60) / 50)) }, // narrow and dark with hairlines: the ends of c and G have no room
+  { by: ['weight', 'contrast', 'width', 'xh'], room: v => 130 - v.U },                  // level strokes thicker than this fill up e, a and s
+  { by: ['weight', 'contrast', 'width', 'xh'], room: v => v.U - 10 },                    // a hairline that still prints
+  { by: ['serifs', 'width', 'weight', 'shape', 'xh'], room: v => 0.42 * plan(v).cN - v.sL },     // serifs inside n may not touch
+  { by: ['thick', 'weight', 'width', 'xh'], room: v => 120 - v.V * (0.1 + 0.9 * v.thick) }, // a slab thicker than this fills the counters
+  { by: ['corners', 'weight', 'contrast', 'width', 'xh'], room: v => 0.48 * thinner(v) - v.round },
+  { by: ['print', 'weight', 'contrast', 'width', 'xh'], room: v => 0.25 * thinner(v) - 12 * v.wear },
+  { by: ['spacing', 'serifs', 'width', 'weight', 'shape', 'xh'], room: v => { const g = plan(v), n = (0.545 - 0.045 * g.geo) * g.cN + 0.1 * g.V; return n + (g.track < 0 ? 0.45 : 0.9) * n * g.track - 0.9 * g.sL - 8; } },
 ];
 const ok = (r: Rule, s: Setting) => r.room(values(s)) >= -1e-6;
 export const broken = (s: Setting) => RULES.filter(r => !ok(r, s));

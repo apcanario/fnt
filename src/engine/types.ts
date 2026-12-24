@@ -9,9 +9,9 @@ export interface Contour { x: number; y: number; segs: Seg[] }
 export interface Letter { contours: Contour[]; width: number }
 export type Point = [number, number];
 
-export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap';
-/** What a person has set: each slider from 0 to 100, and the form of a (0: two storeys, 100: one). */
-export type Setting = Record<SliderKey | 'a', number>;
+export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap';
+/** What a person has set: each slider from 0 to 100, and two forms: a (0: two storeys, 100: one) and g (0: one storey, 100: two). */
+export type Setting = Record<SliderKey | 'a' | 'g', number>;
 
 /** The sliders in units: what a letter is drawn from. */
 export interface Values {
@@ -24,9 +24,12 @@ export interface Values {
   wear: number;   // old print
   track: number;  // spacing: -1 to 1
   aForm: number;  // 1: a with one storey
+  gForm: number;  // 1: g with two storeys
   thick: number;  // serif thickness: 0 to 1
   curve: number;  // serif curve: 0 is square, 1 runs into the stem
   ap: number;     // aperture: 0 is nearly closed, 1 is wide open
+  trapT: number;  // ink traps: 0 is none, 1 is as large as they go
+  h: { x: number; a: number; d: number; c: number; w: number }; // x-height, ascenders, descenders, capital height, capital widths: -1 to 1, 0 is natural
 }
 
 /**
@@ -34,9 +37,19 @@ export interface Values {
  * Another `letters.ts` can take its place when it gives `plan(values)` with these, and `draw(character, plan)`.
  */
 export interface Plan extends Values {
-  xh: number;     // height of the small letters
+  xh: number;     // height of the small letters: always 500, the em changes around it
   cap: number;    // height of the capitals
+  asc: number;    // the top of b, and (below zero) the foot of p
+  desc: number;
+  em: number;     // the em of the font, in parts of 1000
+  line: Point;    // how far a line of text reaches up and down
   cN: number;     // the counter of n
+  cF: number;     // the counter of the figures
+  ck: number;     // how much thicker the strokes of the capitals are
+  ct: number;     // contrast: 0 is equal strokes
+  hv: number;     // how heavy: 0 to 1
   geo: number;    // how near to true circles
   z: number;      // how far the serifs have grown in: 0 to 1
+  sT: number;     // thickness of a serif, and how high its curve goes
+  sBy: number;
 }

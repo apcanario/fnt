@@ -11,7 +11,7 @@ export interface Profile { L: number[]; R: number[]; y0: number; step: number; m
 type Profiles = Record<string, Profile>;
 export interface Measures { xh: number; cap: number; stem: number; counter: number; serif: number }
 type Level = { low: number; cap: number };
-export interface SpaceOptions { xh: number; cap: number; track: number }
+export interface SpaceOptions { xh: number; cap: number; minGap: number; track: number }
 
 const P = {
   g: [15, 60], w: [0.3, 0.7],      // the two scales (units at x-height 500) and their weights; the weights add up to 1
@@ -66,7 +66,7 @@ export function space(names: string[], prof: Profiles, o: SpaceOptions) {
   for (const c of names) { left[c] = K(c) + val[c].l; right[c] = K(c) + val[c].r; }
   // kerning: the same measure for the pair, on the rows where the two letters face each other.
   // It takes a part (gain) of what the two sides do not explain, and never lets the letters come nearer than minGap.
-  const kp = p.kern, minGap = 22, wt = new Float64Array(n), t1 = kp.from * sc, t2 = kp.full * sc;
+  const kp = p.kern, minGap = o.minGap, wt = new Float64Array(n), t1 = kp.from * sc, t2 = kp.full * sc;
   for (const a of names) for (const b of names) {
     const ra = rho[a], rb = rho[b], nz = Math.min(val[a].nz, val[b].nz); for (let i = 0; i < n; i++) wt[i] = ra[i] > rb[i] ? ra[i] : rb[i];
     let k = -val[a].r - val[b].l; for (let j = 0; j < ng; j++) k += p.w[j] * g[j] * Math.log(Math.max(sum(E[a].r[j], E[b].l[j], wt) / nz, 1e-5));

@@ -54,11 +54,11 @@ function faults(s: Setting) {
     const d = draw(c, g), A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
     if (!d.contours.every(c => [c.x, c.y, ...c.segs.flatMap(([, ...n]) => n)].every(Number.isFinite))) why.push('a place that is no number');
     if (A.parts !== (PARTS[c] ?? 1)) why.push(`${A.parts} parts`);
-    if (A.holes !== (HOLES[c] ?? 0)) why.push(`${A.holes} holes`);
+    if (A.holes !== (c === 'g' && g.gForm ? 2 : HOLES[c] ?? 0)) why.push(`${A.holes} holes`);
     if (!u) gaveUp++; // the page then shows the letter with its overlaps: the ink is right, only its corners stay sharp
     else {
       const off = Math.abs(A.area - count(u, step).area) / A.area; if (off > 0.01) why.push(`union: ${(100 * off).toFixed(1)} % of the ink`);
-      if (g.round > 0.3 || g.wear > 0.01) { const f = count(finish(d.contours, g, 5), step); if (f.parts !== A.parts || f.holes !== A.holes) why.push(`corners and wear: ${f.parts} parts, ${f.holes} holes`); }
+      if (g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01) { const f = count(finish(d.contours, g, 5), g.trapT > 0.01 ? 2 : step); if (f.parts !== A.parts || f.holes !== A.holes) why.push(`corners, wear and traps: ${f.parts} parts, ${f.holes} holes`); }
     }
     if (why.length) bad.push(`${c}: ${why.join(', ')} at ${JSON.stringify(s)}`);
   }
@@ -69,7 +69,7 @@ function faults(s: Setting) {
 export function* anywhere(seed: number, runs: number): Generator<Setting> {
   const random = rng(seed).next;
   for (let i = 0; i < runs; i++) {
-    const s = { ...START, a: random() < 0.5 ? 0 : 100 }, keys = ALL.map(([k]) => ({ k, at: random() })).sort((a, b) => a.at - b.at);
+    const s = { ...START, a: random() < 0.5 ? 0 : 100, g: random() < 0.5 ? 0 : 100 }, keys = ALL.map(([k]) => ({ k, at: random() })).sort((a, b) => a.at - b.at);
     for (const { k } of [...keys, ...keys]) { const { lo, hi } = range(s, k); s[k] = Math.round(lo + random() * (hi - lo)); }
     yield s;
   }
