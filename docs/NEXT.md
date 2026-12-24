@@ -1,9 +1,9 @@
 # Next
 
-No crossings in the saved file (27-no-crossings-in-the-saved-file): DONE
-Did: `paper` joins each letter as the last step of a saved file. The page has version 4b of the letters.
-Evidence: `npm run check` -> green. The numbers are in `docs/record.md`.
-Not verified: a real phone, Safari, Firefox, the installed font on a computer.
+Letters 5 are in the app: DONE
+Did: the letters with new strokes, one spacing rule for all signs, and a list on the page of what is known and not finished.
+Evidence: equal to their source in 41,067 letters and 768 font files; `npm run check` -> green. The numbers are in `docs/record.md`.
+Not verified: a real phone, Safari, Firefox, the installed font on a computer, the night run on GitHub (it needs one start by hand).
 For Pedro: the letter test. It takes about 10 minutes.
 
 NEXT: judge the letters (05-slice-0-the-letter-test)

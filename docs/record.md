@@ -19,6 +19,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | No crossings in the saved file (`backlog/27`) | 17:41 | 18:01 | 20 | the last step for a saved file | see "The last step" | measured |
 | 2026-12-24 | The full run of the random tests, and the place after a reload | 18:05 | 18:11 | 6 | the part of `backlog/15` that is in no guarded file; the fault that was open since part 1 | the first full run: 6 of 16,080 letters do not hold together, M four times and t two times, all with ink traps and Corners | measured |
 | 2026-12-24 | The night run on GitHub (`backlog/15`) | 18:15 | 18:19 | 4 | the workflow of the template, for a person to approve | the full unit tests take 92 seconds here | measured |
+| 2026-12-24 | Letters 5 come into the app | 18:51 | 19:09 | 18 | the letters, one spacing rule for all signs, a list of what is not finished | see "Letters 5" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -132,6 +133,25 @@ The page starts without the package. The offline shell fetches it at the first v
 
 **Review:** one fresh reviewer, 7 findings, 1 of them to be repaired (the box). All are repaired. It looked at 10,000 letters more: 257 with a crossing before, 0 after, and no letter lost a part.
 
+## Letters 5
+| | Compared with the source | Different |
+|---|---|---|
+| Letters, 507 settings | 41,067 | 0 |
+| Font files, 256 settings, each in three ways | 768 | 0 |
+| Pictures of the page, 6 tests at 390 and 1280 px | 12 | 0 |
+
+The pictures were compared without the note and the words "letters 5", which the source does not have.
+
+**What this repo adds:** a setting from an older page keeps its serifs, though two sliders have other units now; the line has room for the foot of g and of the comma in a black font with short descenders; a list on the page of what is known and not finished.
+
+**A rule that is new:** two hairline serifs may come as near as 6 units, and the hook of f runs into the stem of b h k l. The test of this repo asked for 8 units between all pairs, so it follows the new rule now.
+
+**What went wrong:** the foot of the line was rounded down and not to the nearest number, one pixel in one of twelve pictures; the comparison found it. The list stood too near to its heading; the rule pack found it.
+
+**Review:** one fresh reviewer, 6 findings, none of them a broken letter or file. All are repaired: the form of g in the oldest settings, a tap that made a setting without need, a wrong sentence in the list, two tests, small text.
+
+**Open, for the letters stream:** in a wide font with low contrast and long serifs, the inner serifs of M touch its middle strokes (weight 54, width 81, contrast 13, serifs 82, capital height 2, capital widths 16). With Spacing near 0 and strong Old print, a few capitals come to 0 to 2 units (V T, H V). The full random run: 4 of 16,080 letters do not hold together, two of them in the thinnest letters (weight 2).
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -152,6 +172,9 @@ The page starts without the package. The offline shell fetches it at the first v
 | | guard, whole run | 18:00:17 | | 18:00:28 | | 11 | green |
 | `b57dab0` | gate, whole run | 18:11:10 | | 18:12:56 | | 106 | green; merged 18:14:39 |
 | | guard, whole run | 18:11:10 | | 18:11:20 | | 10 | green |
+| `05818ae` | gate, whole run | 18:18:13 | | 18:20:45 | | 152 | green; merged 18:41:15 |
+| | guard, whole run | 18:18:13 | | 18:18:25 | | 12 | red, as planned: it waits for the label of a person |
+| | guard, whole run | 18:40:45 | | 18:40:58 | | 13 | green, with the label |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -161,6 +184,7 @@ The page starts without the package. The offline shell fetches it at the first v
 | `cfb89e3` | 17:42:39 | 17:43:38 | 59 |
 | `b6abffa` | 18:02:42 | 18:03:47 | 65 |
 | `d9d9061` | 18:14:41 | 18:16:01 | 80 |
+| `ea84ab0` | 18:41:18 | 18:42:10 | 52 |
 
 The times are those of the whole run, waiting included.
 

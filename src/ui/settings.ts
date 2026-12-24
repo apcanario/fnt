@@ -1,14 +1,18 @@
 // The settings on the page: the fixed tests, and the ones that a person makes by moving a slider. Which letters are marked wrong in each.
 import { VERSION } from '../engine/letters.ts';
-import { ALL, broken, START } from '../engine/sliders.ts';
+import { ALL, broken, gOf, START, values } from '../engine/sliders.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 
-// Before version 4 of the letters, Serifs went from 0 to 110 units in equal steps, and the limits were others. The same length stands at
-// another place now. Shorter serifs, when a limit of today forbids it; null when that does not help.
+// A setting for letters 3 or 4, where Serifs and Serif thickness meant other units: the values of today that draw the same serif, as near as
+// they go. Letters 3 had no ink traps, and Serifs went from 0 to 110 units in equal steps. Thinner or shorter serifs, when a limit of today
+// forbids it; null when that does not help. g stays as it was drawn: one storey, when nobody chose.
 function today(s: Partial<Setting>): Setting | null {
-  const t: Setting = { ...START, ...s }; if (s.trap !== undefined) return t;
-  t.serifs = Math.round(100 * (1.1 * t.serifs / 138) ** (1 / 0.55)); while (t.serifs && broken(t).length) t.serifs--;
+  const t: Setting = { ...START, ...s, g: s.g ?? 0 }, long = s.trap === undefined ? 1.1 * t.serifs : 138 * (t.serifs / 100) ** 0.55, { V, U } = values(t);
+  t.serifs = Math.round(100 * Math.min(1, long / 152) ** 2);
+  t.thick = t.serifs && s.thick !== undefined ? Math.round(100 * Math.max(0, Math.min(1, (V * (0.1 + 0.9 * s.thick / 100) / U - 0.45) / 0.8))) : START.thick; // it was a part of the stem, and it is a part of the thin stroke
+  for (const k of ['thick', 'serifs'] as const) while (t[k] && broken(t).some(r => r.by[0] === k)) t[k]--;
+  while (t.serifs && broken(t).length) t.serifs--;
   return broken(t).length ? null : t;
 }
 
@@ -41,7 +45,7 @@ export class Settings {
     const shut = this.list.filter(x => x.test && !x.seen).map(x => x.name.slice(5));
     const say = this.list.filter(x => x.test ? x.seen : x.marks.size || x === this.now).map(x => {
       const wrong = TEN.filter(c => x.marks.has(c)), values = ALL.map(([k, n]) => `${n.toLowerCase()} ${x.s[k]}`).join(', ');
-      return `${x.name}${x.test ? '' : ` (${values}, a with ${x.s.a ? 'one storey' : 'two storeys'}, g with ${x.s.g ? 'two storeys' : 'one storey'})`}: ${wrong.length ? `wrong ${wrong.join(' ')}` : 'opened, no letter marked'}.`;
+      return `${x.name}${x.test ? '' : ` (${values}, a with ${x.s.a ? 'one storey' : 'two storeys'}, g with ${gOf(x.s) ? 'two storeys' : 'one storey'})`}: ${wrong.length ? `wrong ${wrong.join(' ')}` : 'opened, no letter marked'}.`;
     });
     return [`Letters ${VERSION}.`, ...say, ...(shut.length ? [`Not opened: Test ${shut.join(', ')}.`] : [])].join(' ');
   }
@@ -51,7 +55,7 @@ export class Settings {
   unpack(p: Packed) {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
     const same = p.letters === VERSION;
-    this.list = p.store.flatMap((x, i) => { const s = x.test ? { ...TESTS[i] } : today(x.s); return s ? [{ ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }] : []; });
+    this.list = p.store.flatMap((x, i) => { const s = x.test ? { ...TESTS[i] } : same ? { ...START, ...x.s } : today(x.s); return s ? [{ ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }] : []; });
     this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }
 }

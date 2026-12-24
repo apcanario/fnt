@@ -4,7 +4,7 @@ type: code
 size: M
 state: ready
 blocked_by: [08-slice-3-writer-and-export]
-touches: src/engine/accents.ts, src/engine/glyphs.ts, src/engine/spacing-table.ts, tests/
+touches: src/engine/accents.ts, src/engine/glyphs.ts, src/engine/spacing.ts, tests/
 needs_pedro:
 place: C-cloud
 model:

@@ -7,7 +7,7 @@ export interface TrapPlan { V: number; U: number; trapT: number; sL: number; sT:
 type Piece = Point[]; // a line has 2 points, a curve 4
 interface Steps { X: number[]; Y: number[]; I: number[]; T: number[]; S: number[]; n: number; len: number }
 interface Corner { x: number; y: number; ka: number; kb: number; sa: number; sb: number; dIn: Point; dOut: Point; turn: number; turn2: number; spread: number }
-interface Trap extends Corner { ci: number; white: number; gain: number; b: Point; deep: number }
+interface Trap extends Corner { ci: number; white: number; gain: number; b: Point; deep: number; sq: number; cross: number }
 interface Mouth { x: number; y: number; k: number; f: number } // a place on the outline: on step k, at the part f of it
 
 // ---- small tools ----
@@ -106,7 +106,7 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   if (!(deep > 0) || !contours.length) return contours;
   const P = contours.map(pieces), Fs = P.map(Q => steps(Q, 0.05)), T = TRAP;
   // 1. the real inner corners: the outline turns to the right there (the ink is on the left)
-  const real: Trap[] = []; Fs.forEach((F, ci) => { for (const c of corners(F, T.look, T.look2)) { const white = 180 + Math.max(c.turn, c.turn2) / RAD; if (c.turn < 0 && white < T.whiteEnd) real.push({ ...c, ci, white, gain: 0, deep: 0, b: unit(c.dIn[0] - c.dOut[0], c.dIn[1] - c.dOut[1]) }); } });
+  const real: Trap[] = []; Fs.forEach((F, ci) => { for (const c of corners(F, T.look, T.look2)) { const white = 180 + Math.max(c.turn, c.turn2) / RAD; if (c.turn < 0 && white < T.whiteEnd) real.push({ ...c, ci, white, gain: 0, deep: 0, sq: 0, cross: 0, b: unit(c.dIn[0] - c.dOut[0], c.dIn[1] - c.dOut[1]) }); } });
   // 2. how much of a notch each corner gets
   for (const c of real) c.gain = fade((T.whiteEnd - c.white) / (T.whiteEnd - T.white));
   if (p.sL > 0) for (const c of real) if (c.white > 72 && p.lines.some(y => Math.abs(c.y - y) < p.sT + p.sBy + 16)) c.gain = 0; // the corners of serifs stay whole
@@ -115,8 +115,11 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   for (const c of todo) { // the ink behind the corner: the shortest of a fan of rays (one ray could run along a stroke and miss a thin place)
     const s0 = 0.3 + c.spread; let thick = Infinity;
     for (const a of T.fan) thick = Math.min(thick, s0 + ray(Fs, c.x + c.b[0] * s0, c.y + c.b[1] * s0, rot(c.b, a)));
-    c.deep = Math.min(deep * c.gain, size.part * thick);
+    c.sq = fade((c.white - 52) / 30); c.deep = Math.min(deep * c.gain * (1 - 0.1 * c.sq), size.part * thick * (1 - 0.12 * c.sq)); // sq: a square corner, as in E t x 4: there the cut is a narrow wedge, or the stroke gets a waist
   }
+  // a crossing (t, x, 4): three or more notches round one place. They stay small, so that the strokes keep their weight in the middle
+  for (const c of todo) { let near = 0; for (const q of todo) if (q !== c && q.white > 46) near += fade((2 * p.V - hyp(q.x - c.x, q.y - c.y)) / (0.5 * p.V)); c.cross = clamp(near - 1, 0, 1) * fade((c.white - 40) / 12); }
+  for (const c of todo) c.deep *= 1 - 0.42 * c.cross;
   const tipOf = (c: Trap): Point => [c.x + c.b[0] * c.deep, c.y + c.b[1] * c.deep];
   for (let again = true, it = 0; again && it < 16; it++) { again = false;
     for (let i = 0; i < todo.length; i++) for (let j = i + 1; j < todo.length; j++) {
@@ -127,7 +130,7 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   // 4. cut the notches, one after the other, each into the outline as it is by then
   for (const c of todo) {
     const now = corners(Fs[c.ci], T.look).reduce((m, q) => (hyp(q.x - c.x, q.y - c.y) < hyp(m.x - c.x, m.y - c.y) ? q : m));
-    const made = c.deep >= least && hyp(now.x - c.x, now.y - c.y) < 0.5 ? notch(P[c.ci], Fs, c.ci, now, c.b, c.deep, size.open) : null;
+    const made = c.deep >= least && hyp(now.x - c.x, now.y - c.y) < 0.5 ? notch(P[c.ci], Fs, c.ci, now, c.b, c.deep, size.open + ((p.wear ? 0.5 : 0.36) - size.open) * c.sq) : null;
     if (made) { P[c.ci] = made; Fs[c.ci] = steps(made, 0.05); }
   }
   return P.map(toContour);
@@ -154,7 +157,7 @@ function notch(Q: Piece[], Fs: Steps[], ci: number, c: Corner, b: Point, depth: 
   for (let attempt = 0; attempt < 8 && depth >= T.least; attempt++, depth *= 0.7) {
     let d = depth, A: Mouth | null = null, B: Mouth | null = null;
     for (let pass = 0; pass < 2; pass++) { // a narrow mouth (a short side): a notch that is less deep
-      A = side(c.ka, -1, runIn * 0.45, open / 2 * d); B = side(c.kb, 1, runOut * 0.45, open / 2 * d); if (!A || !B) return null;
+      A = side(c.ka, -1, runIn * 0.2, open / 2 * d); B = side(c.kb, 1, runOut * 0.2, open / 2 * d); if (!A || !B) return null;
       const wide = Math.abs(off(A.x, A.y)) + Math.abs(off(B.x, B.y)); if (wide < 0.6 * T.mouth * d) d = wide / (0.6 * T.mouth); else break;
     }
     if (d < T.least || !A || !B) return null;
@@ -162,6 +165,9 @@ function notch(Q: Piece[], Fs: Steps[], ci: number, c: Corner, b: Point, depth: 
     // a side may not cut across white where the edge is a curve: seen from the tip, the mouth is the widest point of the edge
     for (let k = (c.ka - 1 + F.n) % F.n, w = wideOf(A.x, A.y), g = 0, e = A.k; k !== e && g < F.n; k = (k - 1 + F.n) % F.n, g++) { const v = wideOf(F.X[k], F.Y[k]); if (v > w + 1e-9) { w = v; A = { k, f: 0, x: F.X[k], y: F.Y[k] }; } }
     for (let k = (c.kb + 1) % F.n, w = wideOf(B.x, B.y), g = 0, e = (B.k + 1) % F.n; k !== e && g < F.n; k = (k + 1) % F.n, g++) { const v = wideOf(F.X[k], F.Y[k]); if (v > w + 1e-9) { w = v; B = { k, f: 0, x: F.X[k], y: F.Y[k] }; } }
+    // a short step of the outline just outside the mouth (two strokes that meet a little beside each other, as in x) goes into the mouth
+    const nearStep = (M: Mouth, dir: 1 | -1): Mouth => { for (const q of corners(F, 3, 0)) if (q.ka !== c.ka && Math.abs(q.turn) > 12 * RAD) { const far = dir > 0 ? q.kb : q.ka, l = dir > 0 ? ((F.S[far] - (F.S[M.k] + (F.S[M.k + 1] - F.S[M.k]) * M.f)) % F.len + F.len) % F.len : ((F.S[M.k] + (F.S[M.k + 1] - F.S[M.k]) * M.f - F.S[far]) % F.len + F.len) % F.len; if (l > 0.01 && l < Math.min(20, 0.5 * d)) return { k: far, f: 0, x: F.X[far], y: F.Y[far] }; } return M; };
+    if (d > 12) for (let i = 0; i < 2; i++) { A = nearStep(A, -1); B = nearStep(B, 1); }
     const ia = F.I[A.k], ta = placeT(F, A.k, A.f), ib = F.I[B.k], tb = placeT(F, B.k, B.f), n = Q.length;
     // the new sides must stay inside the ink: they may not cross the outline, and the tip keeps its distance from all other edges
     const sA = F.S[A.k] + (F.S[A.k + 1] - F.S[A.k]) * A.f, sB = F.S[B.k] + (F.S[B.k + 1] - F.S[B.k]) * B.f;

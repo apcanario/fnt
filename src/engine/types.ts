@@ -10,8 +10,8 @@ export interface Letter { contours: Contour[]; width: number }
 export type Point = [number, number];
 
 export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap';
-/** What a person has set: each slider from 0 to 100, and two forms: a (0: two storeys, 100: one) and g (0: one storey, 100: two). */
-export type Setting = Record<SliderKey | 'a' | 'g', number>;
+/** What a person has set: each slider from 0 to 100, and two forms: a (0: two storeys, 100: one) and g (0: one storey, 100: two; null: nobody chose, so it follows the serifs). */
+export type Setting = Record<SliderKey | 'a', number> & { g: number | null };
 
 /** The sliders in units: what a letter is drawn from. */
 export interface Values {
@@ -44,12 +44,8 @@ export interface Plan extends Values {
   em: number;     // the em of the font, in parts of 1000
   line: Point;    // how far a line of text reaches up and down
   cN: number;     // the counter of n
-  cF: number;     // the counter of the figures
-  ck: number;     // how much thicker the strokes of the capitals are
-  ct: number;     // contrast: 0 is equal strokes
-  hv: number;     // how heavy: 0 to 1
   geo: number;    // how near to true circles
-  z: number;      // how far the serifs have grown in: 0 to 1
+  Vo: number;     // thickness of the sides of o
   sT: number;     // thickness of a serif, and how high its curve goes
   sBy: number;
 }

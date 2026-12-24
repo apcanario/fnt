@@ -1,6 +1,6 @@
 // The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
 import { draw, plan, VERSION } from './engine/letters.ts';
-import { ALL, MORE, range, values, type Stop } from './engine/sliders.ts';
+import { ALL, gOf, MORE, range, values, type Stop } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
@@ -40,6 +40,7 @@ function set(k: SliderKey, to: number) {
 
 // ---- what the page shows ----
 const FORMS = ['a', 'g'] as const;
+const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : s.a;
 function picture(letter: 'a' | 'g', s: Setting) { // each button shows its own form
   const g = plan(values(s)), { contours, width } = draw(letter, g), r = (n: number) => Math.round(n * 10) / 10;
   const d = contours.map(c => `M${r(c.x)} ${r(c.y)}` + c.segs.map(([kind, ...n]) => kind + n.map(r).join(' ')).join('') + 'Z').join('');
@@ -50,7 +51,7 @@ function show() {
   if (stop && isMore(stop.k)) $<HTMLDetailsElement>('#fold').open = true; // the slider that blocks must be in view
   const { s, marks, name, test } = all.now;
   for (const { k, row } of rows) { const { lo, hi } = range(s, k); row.show({ value: s[k], lo, hi, stop: stop?.on === k ? `Stops at ${stop.at}: ${stop.up ? 'raise' : 'lower'} ${label[stop.k]}` : '', blocks: stop?.k === k }); }
-  for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === s[k]}`);
+  for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`);
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.innerHTML = picture(k, { ...s, [k]: Number(b.dataset[k]) });
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
@@ -68,7 +69,7 @@ function go(x: Entry) { all.open(x); stop = null; show(); font.paint(); }
 function tell(q: string, text: string) { $(q).textContent = text; setTimeout(() => { if ($(q).textContent === text) $(q).textContent = ''; }, 5000); }
 
 $('#drop').onclick = () => { all.drop(); go(all.now); };
-for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.onclick = () => { const v = Number(b.dataset[k]); if (v === all.now.s[k]) return; all.own(); all.now.s[k] = v; stop = null; show(); font.paint(); };
+for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.onclick = () => { const v = Number(b.dataset[k]); if (v === (all.now.test ? form(k, all.now.s) : all.now.s[k])) return; /* in an own setting, a tap on the form that follows the serifs keeps it from now on */ all.own(); all.now.s[k] = v; stop = null; show(); font.paint(); };
 for (const c of TEN) $('#ten').append(button(c, () => { all.mark(c); show(); }));
 
 // ---- take it along ----
@@ -82,7 +83,7 @@ $('#copy').onclick = async () => {
 let saving = false;
 $('#save').onclick = async () => {
   if (saving) return; saving = true; // a second tap makes no second file
-  const { s, name } = all.now, code = (Object.values(s).reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
+  const { s, name } = all.now, code = (Object.values({ ...s, g: gOf(s) }).reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
   tell('#saved', 'Making the file.');
   try {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fontFile(s, family)], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
