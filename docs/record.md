@@ -23,7 +23,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | A tap after a quick slide | 19:50 | 20:02 | 12 | a quick slide on a slider does not take the next tap away | before: 23 of 24 taps gave no click; after: 0 of 24. The first test tapped a covered button and was red for the wrong reason. The review found three more cases, all repaired | measured |
 | 2026-12-24 | Letters 6 come into the app | 20:47 | 21:06 | 19 | 150 characters, smoother tops, the slider Sharp points; marks for older letters stay in the copied line | see "Letters 6" | measured |
 | 2026-12-24 | Letters 7 come into the app | 22:05 | 22:24 | 19 | the sliders Smooth to square and End cut, a longer arm of a, larger whites in black letters | see "Letters 7" | measured |
-| 2026-12-24 | Letters 8 come into the app | 22:55 | 23:13 | 18 | a new leg of R, joins and openings repaired, and the quick pictures while a finger moves | see "Letters 8" | measured |
+| 2026-12-24 | Letters 8 come into the app | 22:55 | 23:15 | 20 | a new leg of R, joins and openings repaired, and the quick pictures while a finger moves | see "Letters 8" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -205,6 +205,8 @@ The pictures were compared without the words that this page has of its own.
 | Font files, as they came: a third of them as they are while a finger moves | 120 | 0 |
 | Font files, after the repairs below: full ones | 80 | 0 |
 | Pictures of the page, 6 tests at 390 and 1280 px | 12 | 0 |
+
+One more line came after the first look: the leg of R stands a little more to the right in light weights. Pedro said that R is right. The numbers above and the full random run are from after it.
 
 **The list on the page:** each line was looked at with letters 7 and letters 8 one above the other. Four lines are out, because the fault is gone: the bare ends of 6 and 9; the uneven balls; the dark wedges and gaps in very light letters; the link of g. Seven stay. 8 has the same drawing as in letters 7. The cedilla is finished at Smooth and not at the other places. a c 5 stay open in dark letters now and & does not, so that line stays as it is.
 
