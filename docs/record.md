@@ -167,7 +167,7 @@ The pictures were compared without the note and the words "letters 6". After the
 
 **The full random run:** 9 of 30,150 letters do not hold together, 5 of them the @ in very narrow, dark letters. The limit is 60.
 
-**Faster tests:** the count of parts and holes goes by runs of a line and not by cells, 5 times faster and equal in 12,600 letters. So the check stays under 60 seconds with almost two times as many characters.
+**Faster tests:** the count of parts and holes goes by runs of a line and not by cells, 5 times faster and equal in 12,600 letters. The slowest unit test is two files now. So the check stays under 60 seconds with almost two times as many characters: the quick run takes 2,064 random letters, before 1,920, and each accent in one of three parts. The night run takes all.
 
 **A limit is wider:** in letters with strokes under 30 units, the union may change the ink by 2 % and not by 1 %. It moves an edge by a part of a unit, and a hairline feels that. The parts and holes after the union are counted in each letter now.
 
