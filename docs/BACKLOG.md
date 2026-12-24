@@ -288,18 +288,6 @@ Paste: the numbers of the controls that you want
 You see: the short list of boxes and sliders that will be built
 Minutes: about 5
 
-### 27-no-crossings-in-the-saved-file · No crossings in the saved file (M · blocked by 25-letters-version-4-proportions)
-
-**The fault:** Corners and Old print work after the overlaps are gone, and they make new crossings (56 of 1,200 random letters). The OpenType Sanitizer accepts such a file, but a program can show a white spot there.
-
-**The repair:** decision `0001`: `paper` takes the overlaps away as the last step, for the saved file only. The page loads it when a person saves.
-
-It is a repair of the test page, so it does not wait for a pass. It must be there before slice 3 is shown.
-
-**Test:** a search for crossings in the saved outlines, in the fixed settings and in random ones with Corners and Old print on: red on the code of today, green after it. The ink of each letter before and after. The time to save, and saving with no network.
-
-**Serves:** `docs/idea.md` heading 4, export.
-
 ### 28-slice-1d-decorative-sliders · Slice 1d: decorative controls, the sliders (M · blocked by 26-slice-1b-decorative-forms)
 
 **After it, a person can** move, grow or break one place of the letters by degrees, far past what a text face does.
@@ -315,6 +303,20 @@ The names come from the map and the short list of slice 1b. No name is fixed bef
 **Serves:** `docs/idea.md` heading 4, the controls.
 
 ## Done
+
+### 27-no-crossings-in-the-saved-file · No crossings in the saved file (M · blocked by 25-letters-version-4-proportions · closed 2026-12-24)
+
+**The fault:** Corners and Old print work after the overlaps are gone, and they make new crossings (56 of 1,200 random letters). The OpenType Sanitizer accepts such a file, but a program can show a white spot there.
+
+**The repair:** decision `0001`: `paper` takes the overlaps away as the last step, for the saved file only. The page loads it when a person saves.
+
+It is a repair of the test page, so it does not wait for a pass. It must be there before slice 3 is shown.
+
+**Test:** a search for crossings in the saved outlines, in the fixed settings and in random ones with Corners and Old print on: red on the code of today, green after it. The ink of each letter before and after. The time to save, and saving with no network.
+
+**Serves:** `docs/idea.md` heading 4, export.
+
+**Built.** 1 of 7,680 random letters still has a crossing: a needle whose two sides pass each other by less than half a unit of the file. See decision `0001`.
 
 ### 25-letters-version-4-proportions · Letters, version 4: proportions first (M · closed 2026-12-24)
 
