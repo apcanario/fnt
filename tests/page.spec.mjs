@@ -1,6 +1,6 @@
 // The built page in Chromium. Yours: write a test here for each thing that a person can do.
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { chromium, expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
@@ -79,14 +79,14 @@ for (const width of [360, 390, 430]) {
     for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 8)).toEqual([50, 48, 88, 26, 42, 0, 0, 50]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
-    await expect(line).toHaveText(/^Letters 5\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 5'); await expect(line).not.toHaveText(/Not opened/);
+    await expect(line).toHaveText(/^Letters 6\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 6'); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 5. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
-    await say.fill('Olá fox ç'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: á ç');
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 6. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
 
@@ -163,5 +163,13 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
     expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));
     const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
     expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
+    if (i !== 2) continue; // a word with accents: the saved font draws it as the page does
+    await page.getByLabel('Your text').fill('Ação, pão & avó 5 €'); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
+    const [ink, other] = await page.evaluate(async bytes => {
+      const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const text = 'Ação, pão & avó 5 €';
+      const [a, b] = [getComputedStyle(document.documentElement).getPropertyValue('--made'), 'saved'].map(f => { const c = new OffscreenCanvas(1400, 220).getContext('2d'); c.font = `120px ${f}`; c.fillText(text, 10, 150); return c.getImageData(0, 0, 1400, 220).data; });
+      let ink = 0, other = 0; for (let i = 3; i < a.length; i += 4) { if (a[i] > 127) ink++; if (a[i] > 127 !== b[i] > 127) other++; } return [ink, other];
+    }, [...readFileSync(await file.path())]);
+    expect(ink).toBeGreaterThan(10_000); expect(other / ink, 'the part of the ink that is different').toBeLessThan(0.01);
   }
 }));

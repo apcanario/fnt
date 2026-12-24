@@ -18,12 +18,13 @@ function today(s: Partial<Setting>): Setting | null {
 
 export interface Entry { name: string; s: Setting; marks: Set<string>; seen: boolean; test: boolean }
 /** The same in plain data, for the memory of the tab. */
-export interface Packed { letters?: string; mines: number; at: number; store: (Omit<Entry, 'marks'> & { marks: string[] })[] }
+export interface Packed { letters?: string; earlier?: string; mines: number; at: number; store: (Omit<Entry, 'marks'> & { marks: string[] })[] }
 
 export class Settings {
   list: Entry[] = TESTS.map((s, i) => ({ name: `Test ${i + 1}`, s: { ...s }, marks: new Set(), seen: !i, test: true }));
   now = this.list[0];
   private mines = 0;
+  private earlier = ''; // the result for older letters, when it had a mark: it stays in the line, under its own version
 
   /** A test stays as it is: the first change of it goes in a new setting of the person. */
   own() {
@@ -41,21 +42,22 @@ export class Settings {
   mark(letter: string) { const m = this.now.marks; if (!m.delete(letter)) m.add(letter); }
 
   /** All settings and marks in one line, to copy or to read out. */
-  line() {
+  line(letters: string | undefined = VERSION) {
     const shut = this.list.filter(x => x.test && !x.seen).map(x => x.name.slice(5));
     const say = this.list.filter(x => x.test ? x.seen : x.marks.size || x === this.now).map(x => {
       const wrong = TEN.filter(c => x.marks.has(c)), values = ALL.map(([k, n]) => `${n.toLowerCase()} ${x.s[k]}`).join(', ');
       return `${x.name}${x.test ? '' : ` (${values}, a with ${x.s.a ? 'one storey' : 'two storeys'}, g with ${gOf(x.s) ? 'two storeys' : 'one storey'})`}: ${wrong.length ? `wrong ${wrong.join(' ')}` : 'opened, no letter marked'}.`;
     });
-    return [`Letters ${VERSION}.`, ...say, ...(shut.length ? [`Not opened: Test ${shut.join(', ')}.`] : [])].join(' ');
+    return [`Letters ${letters ?? 3}.`, ...say, ...(shut.length ? [`Not opened: Test ${shut.join(', ')}.`] : []), ...(this.earlier ? [this.earlier] : [])].join(' ');
   }
 
-  pack(): Packed { return { letters: VERSION, mines: this.mines, at: this.list.indexOf(this.now), store: this.list.map(x => ({ ...x, marks: [...x.marks] })) }; }
-  /** Marks for older letters say nothing about these ones, so they go; the settings stay. Throws when it is the memory of a page with other tests. */
+  pack(): Packed { return { letters: VERSION, earlier: this.earlier, mines: this.mines, at: this.list.indexOf(this.now), store: this.list.map(x => ({ ...x, marks: [...x.marks] })) }; }
+  /** Marks for older letters say nothing about these ones: they go from the buttons and stay in the line. The settings stay. Throws when it is the memory of a page with other tests. */
   unpack(p: Packed) {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
-    const same = p.letters === VERSION;
-    this.list = p.store.flatMap((x, i) => { const s = x.test ? { ...TESTS[i] } : same ? { ...START, ...x.s } : today(x.s); return s ? [{ ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }] : []; });
+    const same = p.letters === VERSION, units = same || p.letters === '5'; this.earlier = p.earlier ?? '';
+    if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, s: { ...START, ...x.s }, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters); }
+    this.list = p.store.flatMap((x, i) => { const s = x.test ? { ...TESTS[i] } : units ? { ...START, ...x.s } : today(x.s); return s ? [{ ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }] : []; });
     this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }
 }

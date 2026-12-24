@@ -13,7 +13,7 @@ test('a change never touches a test: it goes in a setting of the person, with it
 
 test('the line names the marks, the sliders of an own setting, and the tests that nobody opened', () => {
   const all = new Settings(); all.mark('s'); all.mark('a'); all.mark('v'); all.mark('v'); all.open(all.list[1]); all.own();
-  expect(all.line()).toBe('Letters 5. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, a with one storey, g with one storey): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
+  expect(all.line()).toBe('Letters 6. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
 });
 
 test('delete opens the neighbour, and a test cannot go', () => {
@@ -32,10 +32,13 @@ test('the memory of the tab gives the same settings back', () => {
   expect(again.line()).toBe(all.line()); expect(again.now.name).toBe('Mine 1'); again.open(again.list[0]); again.own(); expect(again.now.name).toBe('Mine 2');
 });
 
-test('marks for older letters do not come back beside new ones, the settings do', () => {
-  const all = new Settings(); all.mark('s'); all.open(all.list[1]); all.own(); all.now.s.width = 70; all.mark('g');
-  const again = new Settings(); again.unpack({ ...structuredClone(all.pack()), letters: '3' });
-  expect(again.list.flatMap(x => [...x.marks])).toEqual([]); expect(again.list[0].seen).toBe(false); expect([again.now.name, again.now.s.width]).toEqual(['Mine 1', 70]);
+test('marks for older letters go from the buttons and stay in the line under their version, the settings stay', () => {
+  const all = new Settings(); all.mark('s'); all.open(all.list[1]); all.own(); Object.assign(all.now.s, { width: 70, serifs: 30 }); all.mark('g'); const old = { ...structuredClone(all.pack()), letters: '5' }; delete (old.store[6].s as Partial<Setting>).point;
+  const again = new Settings(); again.unpack(old);
+  expect(again.list.flatMap(x => [...x.marks])).toEqual([]); expect(again.list[0].seen).toBe(false); expect([again.now.name, again.now.s.width, again.now.s.serifs, again.now.s.point]).toEqual(['Mine 1', 70, 30, 0]);
+  expect(again.line()).toMatch(/^Letters 6\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
+  const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.line()).toBe(again.line());
+  const none = new Settings(); none.unpack({ ...structuredClone(new Settings().pack()), letters: '5' }); expect(none.line()).toBe(new Settings().line());
 });
 
 // the length and the thickness of a serif, in units, as letters 3 and 4 made them
