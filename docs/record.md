@@ -18,6 +18,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | Version 4 of the letters comes into the app (FNT-1, part 3) | 17:14 | 17:41 | 27 | the letters, the page, four repairs; the version of the letters stands on the page | see "Version 4" | measured |
 | 2026-12-24 | No crossings in the saved file (`backlog/27`) | 17:41 | 18:01 | 20 | the last step for a saved file | see "The last step" | measured |
 | 2026-12-24 | The full run of the random tests, and the place after a reload | 18:05 | 18:11 | 6 | the part of `backlog/15` that is in no guarded file; the fault that was open since part 1 | the first full run: 6 of 16,080 letters do not hold together, M four times and t two times, all with ink traps and Corners | measured |
+| 2026-12-24 | The night run on GitHub (`backlog/15`) | 18:15 | 18:19 | 4 | the workflow of the template, for a person to approve | the full unit tests take 92 seconds here | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -149,6 +150,8 @@ The page starts without the package. The offline shell fetches it at the first v
 | | guard, whole run | 17:40:35 | | 17:40:44 | | 9 | green |
 | `5e4b9af` | gate, whole run | 18:00:17 | | 18:02:32 | | 135 | green; merged 18:02:39 |
 | | guard, whole run | 18:00:17 | | 18:00:28 | | 11 | green |
+| `b57dab0` | gate, whole run | 18:11:10 | | 18:12:56 | | 106 | green; merged 18:14:39 |
+| | guard, whole run | 18:11:10 | | 18:11:20 | | 10 | green |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -157,6 +160,7 @@ The page starts without the package. The offline shell fetches it at the first v
 | `b08077a` | 17:13:30 | 17:14:23 | 53 |
 | `cfb89e3` | 17:42:39 | 17:43:38 | 59 |
 | `b6abffa` | 18:02:42 | 18:03:47 | 65 |
+| `d9d9061` | 18:14:41 | 18:16:01 | 80 |
 
 The times are those of the whole run, waiting included.
 
