@@ -73,6 +73,9 @@ function faults(s: Setting) {
   return { bad, gaveUp };
 }
 
+/** The nightly run on GitHub sets GATE_TIER to "full". It takes many more settings than a pull request. */
+export const FULL = import.meta.env?.GATE_TIER === 'full';
+
 /** Settings that a person can reach: each slider goes two times to a random place in its free part. */
 export function* anywhere(seed: number, runs: number): Generator<Setting> {
   const random = rng(seed).next;

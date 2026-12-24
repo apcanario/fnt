@@ -35,6 +35,7 @@ p.note { margin: 0 0 12px; color: var(--soft); font-size: 15px; }
 button { font: 500 16px/1.2 var(--ui); color: var(--ink); background: #1d1d22; border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: 8px 14px; cursor: pointer; touch-action: manipulation; }
 button[aria-pressed=true] { border-color: var(--acc); color: var(--acc); }
 button:focus-visible,.s:focus-visible,[contenteditable]:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+#sliders:empty { height: 448px; } /* 8 sliders of 56 px, before the script adds them: so a reload finds its place again */
 .s { position: relative; height: 56px; touch-action: pan-y; cursor: pointer; border-radius: 8px; user-select: none; -webkit-user-select: none; }
 .s .t { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; line-height: 22px; padding-top: 4px; }
 .s .n { font-weight: 500; }
@@ -69,6 +70,7 @@ button:focus-visible,.s:focus-visible,[contenteditable]:focus-visible { outline:
 p.note,.show p { max-width: 34em; }
 @media (min-width: 760px) {
   #say { height: min(132px,34vh); }
+  #sliders:empty { height: 224px; }
   .sl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
   .show h3 { font-size: 60px; }
   .ten { grid-template-columns: repeat(10,1fr); }

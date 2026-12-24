@@ -37,6 +37,14 @@ for (const [screen, viewport] of Object.entries(SCREENS)) for (const colorScheme
   });
 }
 
+for (const [width, height] of [[1000, 700], [390, 760]]) test(`${width} px: a reload keeps the place on the page`, async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width, height } }), place = () => page.evaluate(() => Math.round(scrollY));
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await page.evaluate(() => scrollTo(0, 400)); await page.waitForTimeout(200);
+    await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); await page.waitForTimeout(200); expect(Math.abs(await place() - 400)).toBeLessThan(5);
+  } finally { await page.close(); site.close(); }
+});
+
 // ---- a person with a phone: real touch events, three widths ----
 const made = page => page.evaluate(() => document.documentElement.style.getPropertyValue('--made')); // a new name for each new font on the page
 async function phone(browser, width, run) {
