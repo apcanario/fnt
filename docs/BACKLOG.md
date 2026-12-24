@@ -3,6 +3,34 @@
 
 ## Ready
 
+### 02-plan · Plan the slices (S · needs Pedro · blocked by 01-idea)
+
+Stage `system/pipeline/stages/plan.md` in the vault. Its step 1 is done: this repo exists. Add one item per slice; change or drop `04-slice-1` to fit.
+
+#### For Pedro
+Device: phone
+App: Claude
+Button: Code, new session on this repo
+Paste: Attach the vault. Read system/pipeline/stages/plan.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
+You see: a list of slices and one question
+Minutes: about 10
+
+### 03-design · Choose the look (M · needs Pedro · blocked by 02-plan)
+
+Stage `system/pipeline/stages/design.md` in the vault. The tools and the start file: `design/README.md`.
+
+#### For Pedro
+Device: phone
+App: Claude
+Button: Code, new session on this repo
+Paste: Attach the vault. Read system/pipeline/stages/design.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
+You see: three looks, A, B and C
+Minutes: about 10
+
+### 04-slice-1 · Build slice 1 (M · blocked by 03-design)
+
+The first narrow and complete path through the app. The plan stage writes what it is. It also adds the nightly full run: `python3 node_modules/toolkit/template/tasks.py nightly` (a change in `.github/` needs the label `guard-change` on the pull request).
+
 ### 05-slice-0-the-letter-test · Slice 0: the letter test (M)
 
 Ten letters (a e f g i n o s v R) in five settings, on the phone. The question: would Pedro set his own page in these letters? A fail is counted in `docs/idea.md`. Two fails stop the product. Slices 1 to 9 start only after a pass.
@@ -42,3 +70,9 @@ Twins: more than one drawing of the same letter, so that old print does not repe
 ### 14-slice-9-random-with-locks-fonts-on-the-device-li · Slice 9: random with locks, fonts on the device, link (M · blocked by 05-slice-0-the-letter-test)
 
 The random button has a wildness slider. The link holds all values.
+
+## Done
+
+### 01-idea · Write the idea (S)
+
+Done before this repo was made: the stage `idea.md` of the vault. The 12 headings are in `docs/idea.md`.

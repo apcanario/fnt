@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>fnt</title>
+  <meta name="description" content="Make a whole Latin typeface with sliders, and export it as font files">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/lib/lib.css">
+  <link rel="stylesheet" href="/src/tokens.css">
+  <link rel="stylesheet" href="/src/app.css">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>fnt</h1>
+      <p class="lead">Make a whole Latin typeface with sliders, and export it as font files</p>
+    </header>
+    <button type="button" id="go" data-part="button" data-el="button" aria-pressed="false">Start</button>
+    <div data-part="slider" data-el="slider" data-text="{value} %">
+      <label data-el="label" for="level">Level</label>
+      <output data-el="output" for="level">50 %</output>
+      <input data-el="input" id="level" type="range" min="0" max="100" value="50">
+    </div>
+    <details data-part="disclosure" data-el="disclosure" name="install">
+      <summary data-el="summary">Android</summary>
+      <div data-el="body">Open the browser menu, then Add to Home screen.</div>
+    </details>
+    <details data-part="disclosure" data-el="disclosure" name="install">
+      <summary data-el="summary">iPhone</summary>
+      <div data-el="body">Press Share, then Add to Home Screen.</div>
+    </details>
+  </main>
+</body>
+</html>
