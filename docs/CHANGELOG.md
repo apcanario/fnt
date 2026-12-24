@@ -21,6 +21,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- Letters 8: the leg of R stands under the side of its bowl and leans outwards, 6 and 9 end in balls like the other figures, and the square forms have cleaner joins and more open whites.
 - Letters 7: a longer arm of a, open ends cut square to the curve, larger whites in black letters, shorter outer serifs on v w x y, more room beside í î ï, and Å and ¿ stay in the line.
 - The quick tests are faster: each letter with an accent comes in one of three parts, and the test of the saved outlines runs in two files. The night run takes all letters.
 - Letters 6: smoother and flatter tops, a softer bowl in R, more white between serifs, and more distance between worn letters.
@@ -31,6 +32,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- While a finger moves a slider, no letter loses its round corners for a step. A mouse that lets go in the middle of a slide leaves the page ready.
 - In a saved file, a level edge between two very small corners keeps its place. It had a slope of one unit.
 - After a quick slide on a slider, the next tap on a button counts. The browser took the slide for a throw, and the tap only stopped it.
 - A mouse that lets go outside of a slider moves nothing when it comes back over it.

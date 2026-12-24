@@ -100,13 +100,16 @@ const TRAP = { look: 2.5, look2: 8, white: 110, whiteEnd: 125, between: 1.25, be
 // The two sizes of a trap. t: the slider from 0 to 1; thin, V: the thinner stroke and the stem. In the first half the depth grows to
 // 0.42 of the thin stroke, with a narrow mouth: the cut that helps small print. In the second half it grows on, from the stem, and
 // the mouth opens: the cut becomes a decoration.
-const trapSize = (t: number, thin: number, V: number) => { t = clamp(t, 0, 1); const a = Math.min(70, 0.42 * thin), b = Math.max(a, Math.min(120, 0.62 * V) * fade((thin / V - 0.2) / 0.4)), k = fade((t - 0.45) / 0.55); return { deep: t < 0.5 ? a * t * 2 : a + (b - a) * (t - 0.5) * 2, open: 0.5 + 0.6 * k, part: 0.45 + 0.13 * k }; };
+const trapSize = (t: number, thin: number, V: number) => { t = clamp(t, 0, 1); const a = Math.min(70, 0.42 * thin), b = Math.max(a, Math.min(120, 0.62 * V) * fade((thin / V - 0.2) / 0.4)), k = fade((t - 0.45) / 0.55); return { deep: t < 0.5 ? a * t * 2 : a + (b - a) * (t - 0.5) * 2, open: 0.72 + 0.38 * k, part: 0.45 + 0.13 * k }; };
 export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   const thin = Math.min(p.V, p.U), size = trapSize(p.trapT, thin, p.V), deep = size.deep, least = TRAP.least + 34 * p.wear; size.open = Math.max(size.open, 0.5 + 0.9 * p.wear); // Old print: no notch so small that the uneven edge closes it
   if (!(deep > 0) || !contours.length) return contours;
   const P = contours.map(pieces), Fs = P.map(Q => steps(Q, 0.05)), T = TRAP;
   // 1. the real inner corners: the outline turns to the right there (the ink is on the left)
   const real: Trap[] = []; Fs.forEach((F, ci) => { for (const c of corners(F, T.look, T.look2)) { const white = 180 + Math.max(c.turn, c.turn2) / RAD; if (c.turn < 0 && white < T.whiteEnd) real.push({ ...c, ci, white, gain: 0, deep: 0, sq: 0, cross: 0, b: unit(c.dIn[0] - c.dOut[0], c.dIn[1] - c.dOut[1]) }); } });
+  // a ball at the end of a hairline: one side of its corner is a small round of ink. No cut there
+  const ball = 0.75 * Math.max(0.55 * p.V, 0.66 * p.U), roundAt = (c: typeof real[number]) => { const F = Fs[c.ci], Q = P[c.ci]; for (const s of [1, -1]) { const w = (d: number) => walk(F, s > 0 ? c.kb : c.ka, s * d), a = w(ball * 0.1), b = w(ball * 0.3), e = w(ball * 1.5), f = w(ball * 1.7); if (Q[F.I[b.k]].length < 4 || Q[F.I[e.k]].length < 4) continue; if (turnOf(unit(b.x - a.x, b.y - a.y), unit(f.x - e.x, f.y - e.y)) * s > 1.05) return true; } return false; };
+  for (let i = real.length - 1; i >= 0; i--) if (roundAt(real[i])) real.splice(i, 1);
   // 2. how much of a notch each corner gets
   for (const c of real) c.gain = fade((T.whiteEnd - c.white) / (T.whiteEnd - T.white));
   if (p.sL > 0) for (const c of real) if (c.white > 72 && p.lines.some(y => Math.abs(c.y - y) < p.sT + p.sBy + 16)) c.gain = 0; // the corners of serifs stay whole
@@ -119,7 +122,7 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   }
   // a crossing (t, x, 4): three or more notches round one place. They stay small, so that the strokes keep their weight in the middle
   for (const c of todo) { let near = 0; for (const q of todo) if (q !== c && q.white > 46) near += fade((2 * p.V - hyp(q.x - c.x, q.y - c.y)) / (0.5 * p.V)); c.cross = clamp(near - 1, 0, 1) * fade((c.white - 40) / 12); }
-  for (const c of todo) c.deep *= 1 - 0.42 * c.cross;
+  for (const c of todo) { c.deep *= 1 - 0.42 * c.cross; let d = 1e9; for (const q of todo) if (q !== c) d = Math.min(d, hyp(q.x - c.x, q.y - c.y)); if (d < 0.7 * thin) c.deep = Math.min(c.deep, 0.25 * d); } // two corners of a short bar, as in the k of slabs: the bar stays whole
   const tipOf = (c: Trap): Point => [c.x + c.b[0] * c.deep, c.y + c.b[1] * c.deep];
   for (let again = true, it = 0; again && it < 16; it++) { again = false;
     for (let i = 0; i < todo.length; i++) for (let j = i + 1; j < todo.length; j++) {
@@ -130,7 +133,7 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   // 4. cut the notches, one after the other, each into the outline as it is by then
   for (const c of todo) {
     const now = corners(Fs[c.ci], T.look).reduce((m, q) => (hyp(q.x - c.x, q.y - c.y) < hyp(m.x - c.x, m.y - c.y) ? q : m));
-    const made = c.deep >= least && hyp(now.x - c.x, now.y - c.y) < 0.5 ? notch(P[c.ci], Fs, c.ci, now, c.b, c.deep, size.open + ((p.wear ? 0.5 : 0.36) - size.open) * c.sq) : null;
+    const made = c.deep >= least && hyp(now.x - c.x, now.y - c.y) < 0.5 ? notch(P[c.ci], Fs, c.ci, now, c.b, c.deep, size.open + ((p.wear ? 0.56 : 0.5) - size.open) * c.sq) : null;
     if (made) { P[c.ci] = made; Fs[c.ci] = steps(made, 0.05); }
   }
   return P.map(toContour);

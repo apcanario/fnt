@@ -13,3 +13,5 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-24: Pedro had the idea of a slider from smooth to square letters. It has five places with names and no numbers between them, because a letter with twelve sides was read as a badly drawn curve (`src/engine/bends.ts`).
 - 2026-12-24: The new letters went into the app with 0 differences in 41,648 letters, 120 font files and 12 pictures of the page (`docs/record.md`, "Letters 7").
 - 2026-12-24: A reviewer who looked only at pictures found faults that no test had found: dark wedges in very light square letters. The page names what is not finished, so nobody has to report it.
+- 2026-12-24: Pedro marked one letter in letters 7: the leg of R in Test 5, which leaned inwards. Letters 8 have a new leg. Four faults left the list on the page (`docs/record.md`, "Letters 8").
+- 2026-12-24: A change that should make a slider step faster came with a fault that no test saw: a letter lost its round corners for one step, 516 times in 37,920 letters. After the repair: 0. The step is not measurably faster (`src/font/fast.test.ts`).

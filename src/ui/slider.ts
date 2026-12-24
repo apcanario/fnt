@@ -20,7 +20,7 @@ export function slider(name: string, on: SliderActions) {
   const width = () => e.clientWidth - 22; // the bar has 11 px on each side, for half a knob
   e.addEventListener('pointerdown', ev => { if (pid !== null || ev.button) return; pid = ev.pointerId; x0 = sx = ev.clientX; sy = ev.clientY; v0 = on.value(); moved = false; across = false; undo = on.start(); });
   e.addEventListener('pointermove', ev => {
-    if (ev.pointerId !== pid) return; if (!ev.buttons) { pid = null; e.removeAttribute('data-slides'); return; } // the mouse let go outside, before it began to slide
+    if (ev.pointerId !== pid) return; if (!ev.buttons) { pid = null; e.removeAttribute('data-slides'); if (moved) on.hold(false); return; } // the mouse let go outside
     const dx = ev.clientX - sx, far = Math.abs(ev.clientX - x0), flat = far > Math.abs(ev.clientY - sy);
     if (flat && far > 16) across = true; e.toggleAttribute('data-slides', across || flat); // after 16 px across the browser does not scroll any more
     if (!moved) { if (Math.abs(dx) < 8 || Math.abs(dx) < 1.5 * Math.abs(ev.clientY - sy)) return; moved = true; e.setPointerCapture(ev.pointerId); on.hold(true); sx = ev.clientX; }

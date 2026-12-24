@@ -1,5 +1,6 @@
 // Own writer for one static TrueType file: outlines, widths, cmap, kerning (GPOS), names.
 import type { Contour, Seg } from '../engine/types.ts';
+import { hyp } from '../engine/union.ts';
 
 /** One outline in points of TrueType: x, y and 1 (on the line) or 0 (a handle), again and again. */
 export type Outline = number[];
@@ -14,10 +15,10 @@ class B { a: Uint8Array<ArrayBuffer>; n = 0; constructor(n = 256) { this.a = new
   tag(s: string) { for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i)); return this; } add(b: B | Uint8Array) { const v = b instanceof B ? b.a.subarray(0, b.n) : b; this.need(v.length); this.a.set(v, this.n); this.n += v.length; return this; } pad() { while (this.n % 4) this.u8(0); return this; } }
 export function points(cs: Contour[], dx = 0): Outline[] { // cubic curves -> quadratic ones; TrueType turns the other way
   return cs.map(c => { const P: Outline = []; let x = c.x, y = c.y; const put = (a: number, b: number, on: 0 | 1) => { const X = Math.round((a + dx) * FINE), Y = Math.round(b * FINE), l = P.length; if (on && l && P[l - 1] === 1 && P[l - 3] === X && P[l - 2] === Y) return; P.push(X, Y, on); }; put(x, y, 1);
-    for (const s of c.segs) { if (s[0] === 'L') { put(s[1], s[2], 1); x = s[1]; y = s[2]; continue; } const [, a, b, d, e, X, Y]: Seg = s, D = Math.hypot(x - 3 * a + 3 * d - X, y - 3 * b + 3 * e - Y), n = Math.max(1, Math.min(8, Math.ceil(Math.cbrt(D / 20.8 / 0.15))));
+    for (const s of c.segs) { if (s[0] === 'L') { put(s[1], s[2], 1); x = s[1]; y = s[2]; continue; } const [, a, b, d, e, X, Y]: Seg = s, D = hyp(x - 3 * a + 3 * d - X, y - 3 * b + 3 * e - Y), n = Math.max(1, Math.min(8, Math.ceil(Math.cbrt(D / 20.8 / 0.15))));
       const at = (t: number) => { const u = 1 - t, i = u * u * u, j = 3 * u * u * t, k = 3 * u * t * t, l = t * t * t; return [i * x + j * a + k * d + l * X, i * y + j * b + k * e + l * Y]; }, der = (t: number) => { const u = 1 - t, i = 3 * u * u, j = 6 * u * t, k = 3 * t * t; return [i * (a - x) + j * (d - a) + k * (X - d), i * (b - y) + j * (e - b) + k * (Y - e)]; };
       let p = [x, y], v = der(0); for (let i = 1; i <= n; i++) { const q = i === n ? [X, Y] : at(i / n), w = der(i / n), h = 1 / n / 4, g = v[0] * w[1] - v[1] * w[0], X1 = q[0] - p[0], Y1 = q[1] - p[1], f = (X1 * w[1] - Y1 * w[0]) / g, r = (v[0] * Y1 - v[1] * X1) / g, m = 0.95 / n; // the middle point is where the two directions meet: so the next piece goes on without a corner
-        if (Math.abs(g) > 0.02 * Math.hypot(...v) * Math.hypot(...w) && f > 0 && r > 0 && f < m && r < m) put(p[0] + v[0] * f, p[1] + v[1] * f, 0); else put((p[0] + q[0]) / 2 + (v[0] - w[0]) * h, (p[1] + q[1]) / 2 + (v[1] - w[1]) * h, 0); put(q[0], q[1], 1); p = q; v = w; } x = X; y = Y; }
+        if (Math.abs(g) > 0.02 * hyp(v[0], v[1]) * hyp(w[0], w[1]) && f > 0 && r > 0 && f < m && r < m) put(p[0] + v[0] * f, p[1] + v[1] * f, 0); else put((p[0] + q[0]) / 2 + (v[0] - w[0]) * h, (p[1] + q[1]) / 2 + (v[1] - w[1]) * h, 0); put(q[0], q[1], 1); p = q; v = w; } x = X; y = Y; }
     let l = P.length; if (l > 3 && P[l - 1] === 1 && P[l - 3] === P[0] && P[l - 2] === P[1]) l -= 3; const R: Outline = []; for (let i = l - 3; i >= 0; i -= 3) R.push(P[i], P[i + 1], P[i + 2]); return R; }).filter(R => R.length >= 9);
 }
 export function writeTTF({ family, glyphs, kern = [], overlap = false, upm, asc, desc, xh, cap }: FontFile) { const weight = 400, em = (v: number) => Math.round(v * upm / 1000); // glyphs: [{cps: [..], adv, q: points()}], the first one is .notdef
