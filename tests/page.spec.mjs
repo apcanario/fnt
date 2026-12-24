@@ -164,12 +164,14 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
     const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
     expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
     if (i !== 2) continue; // a word with accents: the saved font draws it as the page does
-    await page.getByLabel('Your text').fill('Ação, pão & avó 5 €'); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
-    const [ink, other] = await page.evaluate(async bytes => {
+    const was = await made(page); await page.getByLabel('Your text').fill('Ação, pão & avó 5 €'); await expect.poll(() => made(page)).not.toBe(was); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
+    const [ink, same, planted] = await page.evaluate(async bytes => {
       const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const text = 'Ação, pão & avó 5 €';
-      const [a, b] = [getComputedStyle(document.documentElement).getPropertyValue('--made'), 'saved'].map(f => { const c = new OffscreenCanvas(1400, 220).getContext('2d'); c.font = `120px ${f}`; c.fillText(text, 10, 150); return c.getImageData(0, 0, 1400, 220).data; });
-      let ink = 0, other = 0; for (let i = 3; i < a.length; i += 4) { if (a[i] > 127) ink++; if (a[i] > 127 !== b[i] > 127) other++; } return [ink, other];
+      const draw = (font, text) => { const c = new OffscreenCanvas(1400, 260).getContext('2d'); c.rotate(0.03); c.font = `120px ${font}`; c.fillText(text, 10, 150); return c.getImageData(0, 0, 1400, 260).data.filter((_, i) => i % 4 === 3).map(a => a > 127 ? 1 : 0); }; // at an angle, or some browsers fit each letter to the pixels
+      const live = draw(getComputedStyle(document.documentElement).getPropertyValue('--made'), text), ink = live.reduce((n, a) => n + a, 0), off = other => other.reduce((n, a, i) => n + (a !== live[i]), 0) / ink;
+      return [ink, off(draw('saved', text)), off(draw('saved', text.replace('ó', 'o')))];
     }, [...readFileSync(await file.path())]);
-    expect(ink).toBeGreaterThan(10_000); expect(other / ink, 'the part of the ink that is different: one accent is 0.8 %').toBeLessThan(0.002);
+    console.log(`saved file against the page: ${(100 * same).toFixed(2)} % of the ink is different; with one accent taken away ${(100 * planted).toFixed(2)} %`);
+    expect(ink).toBeGreaterThan(10_000); expect(same, 'the part of the ink that is different').toBeLessThan(0.002); expect(planted, 'the test sees one missing accent').toBeGreaterThan(0.004);
   }
 }));
