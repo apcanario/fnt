@@ -1,0 +1,12 @@
+# Written by copier. Do not edit: `copier update` reads it (toolkit template/README.md).
+_commit: v0.27.0-123-g120115c
+_src_path: https://github.com/apcanario/toolkit
+description: Make a whole Latin typeface with sliders, and export it as font files
+engines:
+- random
+kind: app
+look: none
+name: fnt
+targets:
+- web
+title: fnt

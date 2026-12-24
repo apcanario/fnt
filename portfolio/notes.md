@@ -1,0 +1,9 @@
+# Notes for the case study
+
+One dated line per thing worth telling, with a pointer to a commit or a file.
+
+- 2026-12-24: Pedro dictated the idea. The research and the first work on the product were on the same day.
+- 2026-12-24: Two rounds of questions set the scope: 34 sliders, 8 of them in a simple mode, and no predefined choices (`docs/idea.md`, headings 4 and 9).
+- 2026-12-24: The research tested its claims by writing font files.
+- 2026-12-24: The riskiest assumption, its test and the kill criterion were written before the app had a letter (`docs/idea.md`, headings 7 and 8).
+- 2026-12-24: The work was cut in ten slices. Slices 1 to 9 are blocked until the letter test passes (`backlog/`).

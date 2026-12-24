@@ -1,0 +1,9 @@
+/* The first page: native elements, and the values of tokens.css. Yours. */
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ks-bg); color: var(--ks-fg); font: 1rem/1.5 var(--ks-font-text); accent-color: var(--ks-accent); }
+main { display: grid; gap: 16px; max-width: 34rem; margin: 0 auto; padding: 32px 16px calc(32px + env(safe-area-inset-bottom)); }
+h1 { font: 700 2rem/1.15 var(--ks-font); overflow-wrap: anywhere; }
+#state { color: var(--ks-muted); }
+:focus-visible { outline: 3px solid var(--ks-accent); outline-offset: 2px; }
+
+textarea { width: 100%; padding: 16px; border: var(--ks-border) solid var(--ks-line); border-radius: var(--ks-radius); background: var(--ks-surface); color: inherit; font: 1.5rem/1.4 var(--ks-font-text); resize: vertical; }
