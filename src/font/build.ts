@@ -40,7 +40,7 @@ export function place(s: Setting, o: BuildOptions = {}) {
   const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const raw = Object.fromEntries(list.map(c => [c, letter(c, g)])), of = (c: string) => (raw[c] ?? letter(c, g)).contours, M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
   const { glyphs, pairs, word } = layout(Object.fromEntries([...new Set(['n', 'l', 'H', ...list])].map(c => [c, of(c)])), { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, only: o.only });
-  for (const c of list) M[c] = { ...beside(c, raw[c], glyphs[c]), contours: clean ? finish(raw[c].contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 96 : 32) : raw[c].contours };
+  for (const c of list) M[c] = { ...beside(c, raw[c], glyphs[c]), contours: clean ? finish(raw[c].contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32) : raw[c].contours };
   // the line: a black comma, g or turned question mark goes lower than short descenders, and the ring of a capital goes higher than short ascenders
   let [high, low] = g.line; for (const c of 'g,¿Å') for (const y of of(c).flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6]))) { low = Math.min(low, y - (c === '¿' ? 4 : 24)); high = Math.max(high, y + 4); }
   return { g, list, clean, M, pairs: pairs.filter(([a, b]) => M[a] && M[b]), word, high, low };
@@ -51,7 +51,7 @@ export function build(s: Setting, o: BuildOptions = {}) {
   const { g, list, clean, M, pairs, word, high, low } = place(s, o), outline = o.outlines ?? points;
   const glyphs: Glyph[] = [{ adv: NONE.adv, q: outline(NONE.contours, 0), cps: (o.missing ?? []).map(c => c.codePointAt(0)!) }, { adv: word, q: [], cps: [32, 160] }], id: Record<string, number> = {};
   for (const c of list) { id[c] = glyphs.length; glyphs.push({ adv: M[c].adv, q: outline(M[c].contours, M[c].lsb), cps: [c.charCodeAt(0)] }); }
-  return writeTTF({ family: o.name ?? 'Test', glyphs: glyphs.map(q => ({ ...q, adv: q.adv * FINE })), kern: pairs.map(([a, b, k]) => [id[a], id[b], Math.round(k * FINE)]), overlap: !clean,
+  return writeTTF({ family: o.name ?? 'Test', glyphs: glyphs.map(q => ({ ...q, adv: q.adv * FINE })), kern: pairs.map(([a, b, k]) => [id[a], id[b], Math.round(k * FINE)]), overlap: !clean || !!o.fast,
     upm: Math.round(1000 * g.em * FINE), asc: Math.round(high * FINE), desc: Math.round(low * FINE), cap: Math.round(g.cap * FINE), xh: g.xh * FINE });
 }
 

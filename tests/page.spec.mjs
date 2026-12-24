@@ -80,13 +80,13 @@ for (const width of [360, 390, 430]) {
     for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 9)).toEqual([50, 48, 88, 26, 42, 0, 0, 0, 50]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
-    await expect(line).toHaveText(/^Letters 7\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 7'); await expect(line).not.toHaveText(/Not opened/);
+    await expect(line).toHaveText(/^Letters 8\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 8'); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 7. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 8. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
     await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Ola\u0301 c\u0327a\u0303o'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
