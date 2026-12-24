@@ -171,7 +171,7 @@ The pictures were compared without the note and the words "letters 6". After the
 
 **A limit is wider:** in letters with strokes under 30 units, the union may change the ink by 2 % and not by 1 %. It moves an edge by a part of a unit, and a hairline feels that. The parts and holes after the union are counted in each letter now.
 
-**What went wrong:** the first two runs on GitHub were red. A new test compared a line with accents on the page and in the saved file, and allowed 0.2 % of the ink to differ. The browser there is newer and fits letters to the pixels, so 3.1 % was different; with that setting switched on, the same number came here. The first repair, to draw at an angle, was not enough there (1.2 %, and 2.0 % with one accent taken away). Now each of the 150 letters is compared alone, with a limit of 3 % of its own ink, and in each of the 53 letters with an accent the test takes the accent away and must see it (at least 6.5 % here).
+**What went wrong:** the first three runs on GitHub were red, and no letter was wrong. A new test compares letters with accents on the page and in the saved file. The browser on GitHub moves the edges of a letter to the pixels, and not in the same way in two fonts: 3.1 % of the ink was different, and with that setting switched on the same number came here. To draw at an angle did not help there (1.2 %), nor to compare each letter alone (4.5 % of ý; a lost accent is 6.1 % of Ò). Now the test starts its own browser with that setting off, and compares each of the 150 letters. In each of the 53 letters with an accent it takes the accent away, and must see it.
 
 **Review:** one fresh reviewer, 8 findings, all repaired. The one that counts: marks for the oldest letters stood in the line under the new version.
 

@@ -157,7 +157,6 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
   }
 }));
 
-const LETTER = 0.03; // the part of the ink of one letter that may be different in the saved file
 test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test, and with no network', ({ browser }) => phone(browser, 390, async ({ page, chip, idle }) => {
   await page.evaluate(() => navigator.serviceWorker.ready); await page.context().setOffline(true); await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/);
   for (let i = 0; i < 6; i++) {
@@ -165,17 +164,24 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
     expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));
     const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
     expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
-    if (i !== 2) continue; // letters with accents: the saved font draws each one as the page does, and a letter that lost its accent would be seen
+  }
+}));
+
+test('each of the letters looks the same in the saved file, and a letter that lost its accent would be seen', async () => {
+  // A browser can move the edge of a letter to the next pixel, and not in the same way in two fonts: up to 4.5 % of ý. This one does not.
+  const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] });
+  await phone(exact, 390, async ({ page, chip, idle }) => {
+    await chip(2).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
     const text = 'Ação, pão & avó 5 €', was = await made(page); await page.getByLabel('Your text').fill(`${text} ${GLYPHS}`); await expect.poll(() => made(page)).not.toBe(was); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
     const { widths, letters } = await page.evaluate(async ([bytes, text, glyphs]) => {
       const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const live = getComputedStyle(document.documentElement).getPropertyValue('--made'), c = new OffscreenCanvas(420, 460).getContext('2d', { willReadFrequently: true });
       const width = font => { c.font = `200px ${font}`; return c.measureText(text).width; };
       const draw = (font, letter) => { c.clearRect(0, 0, 420, 460); c.font = `240px ${font}`; c.fillText(letter, 60, 320); const d = c.getImageData(0, 0, 420, 460).data; return Uint8Array.from({ length: d.length / 4 }, (_, i) => d[4 * i + 3] > 127 ? 1 : 0); };
-      const off = (a, b) => { let ink = 0, other = 0; for (let i = 0; i < a.length; i++) { ink += a[i]; if (a[i] !== b[i]) other++; } return other / ink; }; // the browser may fit letters to the pixels, so a part of an edge can differ
+      const off = (a, b) => { let ink = 0, other = 0; for (let i = 0; i < a.length; i++) { ink += a[i]; if (a[i] !== b[i]) other++; } return other / ink; };
       return { widths: [width(live), width('saved')], letters: [...glyphs].map(letter => { const page = draw(live, letter), base = letter.normalize('NFD')[0]; return { letter, same: off(page, draw('saved', letter)), lost: base === letter ? null : off(page, draw('saved', base)) }; }) };
     }, [[...readFileSync(await file.path())], text, GLYPHS]);
-    const most = letters.toSorted((a, b) => b.same - a.same)[0], least = letters.filter(x => x.lost !== null).toSorted((a, b) => a.lost - b.lost)[0], say = (x, n) => `${(100 * n).toFixed(1)} % of ${x.letter}`;
-    console.log(`the saved file against the page: at most ${say(most, most.same)} is different; a lost accent is at least ${say(least, least.lost)}; the line is ${widths.map(w => w.toFixed(1)).join(' and ')} wide`);
-    expect(most.same, `${most.letter} in the saved file`).toBeLessThan(LETTER); expect(least.lost, `the test sees that ${least.letter} lost its accent`).toBeGreaterThan(1.5 * LETTER); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
-  }
-}));
+    const worst = letters.toSorted((a, b) => b.same - a.same), most = worst[0], least = letters.filter(x => x.lost !== null).toSorted((a, b) => a.lost - b.lost)[0], say = (x, n) => `${(100 * n).toFixed(1)} % of ${x.letter}`;
+    console.log(`the saved file against the page: ${worst.slice(0, 3).map(x => say(x, x.same)).join(', ')} is different; a lost accent is at least ${say(least, least.lost)}; the line is ${widths.map(w => w.toFixed(1)).join(' and ')} wide`);
+    expect(most.same, `${most.letter} in the saved file`).toBeLessThan(0.01); expect(least.lost, `the test sees that ${least.letter} lost its accent`).toBeGreaterThan(0.05); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+  }).finally(() => exact.close());
+});
