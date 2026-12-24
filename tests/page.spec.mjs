@@ -96,6 +96,27 @@ test('g follows the serifs until a person chooses its form', ({ browser }) => ph
   await one.tap(); await serifs.press('PageUp'); await idle(); await pressed(one, true); await page.reload(); await pressed(one, true); await pressed(two, false);
 }));
 
+test('after a quick slide the next tap on a button counts', ({ browser }) => phone(browser, 390, async ({ page, row, chip, touch }) => {
+  const y = (await row(1).boundingBox()).y + 40, b = await chip(1).boundingBox(), before = await row(1).getAttribute('aria-valuenow');
+  await page.evaluate(() => { window.taps = { up: 0, click: 0 }; document.querySelector('#tests').addEventListener('pointerup', () => taps.up++); document.querySelector('#tests').addEventListener('click', () => taps.click++); });
+  const level = [[22, 0], [44, 0], [66, 0], [88, 0], [110, 0]], back = level.map(([x, y]) => [-x, y]), slope = level.map(([x]) => [x, -0.8 * x]), there = [[25, 0], [50, 3], [60, 6], [40, 9], [8, 12]], strokes = [level, back, slope, there, slope, there, slope, there];
+  for (let i = 1; i <= strokes.length; i++) {
+    await touch('touchStart', 180, y); for (const [dx, dy] of strokes[i - 1]) await touch('touchMove', 180 + dx, y + dy); await touch('touchEnd'); // it leaves the glass while it moves
+    if (i === 1) expect(await row(1).getAttribute('aria-valuenow'), 'the slide moved the slider').not.toBe(before);
+    await touch('touchStart', b.x + 20, b.y + 20); await touch('touchEnd');
+    await expect.poll(() => page.evaluate(() => taps), { message: `tap ${i}`, timeout: 1500 }).toEqual({ up: i, click: i });
+  }
+}));
+
+test('a mouse that lets go outside of a slider moves nothing when it comes back', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: SCREENS.desk }), width = page.getByRole('slider', { name: 'Width' });
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); const b = await width.boundingBox(), x = b.x + b.width / 2, y = b.y + 40, value = await width.getAttribute('aria-valuenow');
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 90); await page.mouse.up(); await page.mouse.move(x, y); await page.mouse.move(x + 90, y, { steps: 5 }); expect(await width.getAttribute('aria-valuenow')).toBe(value);
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 90, y, { steps: 5 }); await page.mouse.up(); expect(await width.getAttribute('aria-valuenow')).not.toBe(value);
+  } finally { await page.close(); site.close(); }
+});
+
 test('the sliders under the fold move, and the fold opens when one of them is the reason for a stop', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
   const fold = page.locator('#fold'); await expect(fold).not.toHaveAttribute('open'); await chip(2).tap(); await idle(); await page.getByText('More sliders').tap();
   const before = await values(); for (const [i, dx] of [[8, 60], [9, -80], [10, 50]]) await drag(i, dx); const now = await values();
