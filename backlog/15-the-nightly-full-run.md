@@ -18,7 +18,9 @@ claim:
 
 **There already:** the random tests take 201 settings when `GATE_TIER` is `full`, and 24 on a pull request or by hand. The full tests take about 75 seconds on four processors, and their log names each letter that does not hold together.
 
-**Left to do, all in guarded files:** the workflow (`python3 node_modules/toolkit/template/tasks.py nightly` writes it), the line `nightly` under `[on_purpose]` in `.agent/profile.toml`, and the label `guard-change` from a person.
+**The night run:** `.github/workflows/full-nightly.yml`, written by the template. It starts at 03:30 UTC each day, and by hand. When it fails, or takes more than 10 minutes, it opens or updates one issue, "Full run failed".
+
+**Left to do:** the label and the merge, then one run by hand.
 
 **Test:** one run started by hand is green, and its log names the number of settings.
 
