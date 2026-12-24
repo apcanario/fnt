@@ -10,16 +10,19 @@ const SIDE: Record<string, [number, number]> = {
 const isFigure = (c: string) => c >= '0' && c <= '9';
 export const isLetter = (c: string) => /[a-z]/i.test(c);
 function basic(g: Plan) { return ((0.545 - 0.045 * g.geo) * g.cN + 0.1 * g.V) / 2; }
-/** The white at the left and at the right of a figure or a sign that is w wide. All figures get the same width. */
+/** The white at the left and at the right of a figure or a sign that is w wide. All figures but 1 get the same width. */
 export function sides(ch: string, g: Plan, w: number): [number, number] {
   const S = basic(g), T = trackOf(g) / 2;
-  if (isFigure(ch)) { const adv = 2 * g.V * 1.03 + g.cN * 1.02 + 1.35 * S + 0.25 * g.sL; return [(adv - w) / 2 + T, (adv - w) / 2 + T]; }
+  if (isFigure(ch)) { // 1 is narrower when it is slim; the white over its flag counts too
+    const side = (1.16 * S + 14) * g.cap / 690 + 0.25 * g.sL, full = 2 * g.V * (1.05 - 0.07 * g.hv) * g.ck + g.cF + side, adv = ch === '1' ? Math.min(full, w + side + (g.z >= 0.5 ? 0 : 24)) : full, tail = ch === '1' ? (g.z < 0.5 ? 0 : 0.1) * side : 0;
+    return [(adv - w) / 2 + T, (adv - w) / 2 + T - tail];
+  }
   const [l, r] = SIDE[ch]; return [l * S + T, r * S + T];
 }
 export const trackOf = (g: Plan) => { const n = 2 * basic(g); return g.track < 0 ? g.track * 0.45 * n : g.track * 0.9 * n; };
 export const wordSpace = (g: Plan) => Math.max(182 + 0.22 * g.cN + trackOf(g), 90);
 
-const Y0 = -220, Y1 = 760, ST = 28, N = Math.ceil((Y1 - Y0) / ST);
+const Y0 = -524, Y1 = 1312, ST = 28, N = Math.ceil((Y1 - Y0) / ST);
 export interface Edges { L: Float32Array; R: Float32Array }
 export interface Placed { adv: number; lsb: number; e: Edges }
 export function edges(cs: Contour[]): Edges { // left and right edge of the ink in each band of height

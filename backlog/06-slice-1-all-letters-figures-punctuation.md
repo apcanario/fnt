@@ -12,11 +12,11 @@ done_when: each of the 95 characters of a basic keyboard is drawn, Form of a and
 claim:
 ---
 
-# Slice 1: the rest of the keyboard, and a g with two storeys
+# Slice 1: the rest of the keyboard
 
-**After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today the form of a is two buttons.
+**After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today each form is two buttons.
 
-**There already:** a to z, A to Z, 0 to 9, and 18 signs. **New:** `# $ % & * + < = > @ [ \ ] ^ _ { | } ~` and the backtick, and the second form of g.
+**There already:** a to z, A to Z, 0 to 9, and 18 signs. **New:** `# $ % & * + < = > @ [ \ ] ^ _ { | } ~` and the backtick. The second form of g is there since version 4.
 
 **Repair in the same slice:** the letters that the reviews called weak: those that are left after version 4.
 

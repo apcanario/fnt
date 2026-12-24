@@ -1,5 +1,6 @@
 // After the overlaps are gone: round corners, and the look of old print.
 import type { Contour, Plan, Point } from './types.ts';
+import { inkTraps } from './traps.ts';
 import { union, type Info } from './union.ts';
 
 type Bend = [Point, Point, Point, Point]; // start, two handles, end
@@ -26,7 +27,7 @@ function field(seed: number) {
   return (x: number, y: number, s: number) => { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, a = f * f * (3 - 2 * f), b = g * g * (3 - 2 * g); return lerp(lerp(h(i, j, s), h(i + 1, j, s), a), lerp(h(i, j + 1, s), h(i + 1, j + 1, s), a), b); };
 }
 function worn(c: Contour, w: number, seed: number, step = 32): Contour {
-  if (w < 0.01) return c; const f = field(seed), Q: { p: Bend; w: number }[] = [], slow = 6 * w, quick = 9 * w;
+  w = Math.max(0, (w - 0.14) / 0.86); if (w < 0.01) return c; const f = field(seed), Q: { p: Bend; w: number }[] = [], slow = 6 * w, quick = 9 * w;
   for (const e of cubics(c)) { let P = e.p; const n = Math.max(1, Math.round(len(e) / step)), put = (p: Bend) => { Q.push({ p, w: e.line ? 0.6 + 0.4 * w : 0.04 + 0.6 * w * w + 0.1 * w }); }; for (let i = n; i > 1; i--) { const [a, b] = split(P, 1 / i); put(a); P = b; } put(P); } // curves stay clean longer than straight edges
   // the quick wave comes and goes: most of an edge is clean, some places are not
   const mv = (l: number) => ([x, y]: Point): Point => { const q = quick * Math.max(0, f(x / 95, y / 95, 5) * 1.5 + 0.12); const X = x + slow * f(x / 190, y / 190, 1), Y = y + slow * f(x / 190, y / 190, 2); return q ? [X + l * q * f(x / 46, y / 46, 3), Y + l * q * f(x / 46, y / 46, 4)] : [X, Y]; };
@@ -38,5 +39,7 @@ function worn(c: Contour, w: number, seed: number, step = 32): Contour {
 export type Unions = Record<number, Contour[] | null>; // by seed
 export function finish(contours: Contour[], g: Plan, seed: number, info?: Info, keep?: Unions, step?: number): Contour[] { // keep: the unions of the same geometry, so that Corners and Old print need no new one
   const u = keep?.[seed] ?? union(contours, info); if (keep) keep[seed] = u; if (!u) return contours; const r = Math.max(g.round, 20 * g.wear);
+  // with ink traps the outer corners get round first, then the notches are cut: a notch stays open
+  if (g.trapT > 0.01) return inkTraps(u.map(c => roundCorners(c, r, 0)), { ...g, lines: [0, g.xh, g.cap, g.asc, g.desc] }).map(c => worn(c, g.wear, seed, step));
   return u.map(c => worn(roundCorners(c, r, 1 + 1.2 * Math.min(1, 3 * g.wear)), g.wear, seed, step));
 }

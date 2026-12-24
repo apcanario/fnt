@@ -68,27 +68,41 @@ for (const width of [360, 390, 430]) {
   }));
 
   test(`${width} px: the fixed tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
-    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 8)).toEqual([80, 20, 40, 0, 80, 0, 0, 50]);
+    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 8)).toEqual([50, 48, 88, 26, 42, 0, 0, 50]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
-    await expect(line).toHaveText(/Test 5: wrong g\./); await expect(line).not.toHaveText(/Not opened/);
+    await expect(line).toHaveText(/^Letters 4b\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 4b'); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 4b. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
     await say.fill('Olá fox ç'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: á ç');
   }));
 }
 
-test('the three sliders under the fold move, and the fold opens when one of them is the reason for a stop', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
+test('the sliders under the fold move, and the fold opens when one of them is the reason for a stop', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
   const fold = page.locator('#fold'); await expect(fold).not.toHaveAttribute('open'); await chip(2).tap(); await idle(); await page.getByText('More sliders').tap();
   const before = await values(); for (const [i, dx] of [[8, 60], [9, -80], [10, 50]]) await drag(i, dx); const now = await values();
   expect(now[8]).toBeGreaterThan(before[8]); expect(now[9]).toBeLessThan(before[9]); expect(now[10]).toBeGreaterThan(before[10]); expect(now.slice(0, 8)).toEqual(before.slice(0, 8));
   await page.getByText('More sliders').tap(); await expect(fold).not.toHaveAttribute('open');
   await page.evaluate(() => { const h = history.state, s = h.store[h.at].s; Object.assign(s, { weight: 50, width: 50, contrast: 60, serifs: 0, corners: 0, print: 0, thick: 100, spacing: 50 }); history.replaceState(h, ''); }); await page.reload();
   await page.getByRole('slider', { name: 'Weight' }).press('End'); await expect(page.locator('#sliders .w').first()).toHaveText(/lower Serif thickness/); await expect(fold).toHaveAttribute('open', '');
+}));
+
+// Old print at 30 and ink traps at 50, with the keys
+async function wear(page) {
+  if (!await page.locator('#fold').getAttribute('open').then(o => o !== null)) await page.getByText('More sliders').tap();
+  for (const [name, n] of [['Old print', 3], ['Ink traps', 5]]) for (let i = 0; i < n; i++) await page.getByRole('slider', { name }).press('PageUp');
+}
+
+test('ink traps show on the page, and when the finger lifts the letters are drawn one more time, in full', ({ browser }) => phone(browser, 390, async ({ page, idle, touch, knob }) => {
+  const say = page.getByLabel('Your text'), plain = await say.screenshot({ animations: 'disabled' });
+  await page.getByText('More sliders').tap(); const traps = page.getByRole('slider', { name: 'Ink traps' }); await traps.press('End'); await expect(traps).toHaveAttribute('aria-valuenow', '100'); await idle();
+  expect((await say.screenshot({ animations: 'disabled' })).equals(plain)).toBe(false);
+  const slide = async () => { const [x, y] = await knob(1); await touch('touchStart', x, y); for (const dx of [12, 20, 28]) { await touch('touchMove', x + dx, y); await page.waitForTimeout(30); } await idle(); const held = await made(page); await touch('touchEnd'); await idle(); expect(await made(page)).not.toBe(held); };
+  await slide(); await traps.press('Home'); for (let i = 0; i < 3; i++) await page.getByRole('slider', { name: 'Old print' }).press('PageUp'); await idle(); await slide(); // with ink traps alone, then with Old print alone
 }));
 
 test('the letters follow the finger, with a processor four times slower', ({ browser }) => phone(browser, 390, async ({ page, cdp, chip, idle, touch, knob }) => {
@@ -98,8 +112,8 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
     new MutationObserver(() => { const now = style.getPropertyValue('--made'); if (now === name || !t) return; name = now; const t0 = t; t = 0; requestAnimationFrame(() => requestAnimationFrame(() => window.took.push(performance.now() - t0))); }).observe(document.documentElement, { attributeFilter: ['style'] });
   });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  for (const [name, i] of [['Test 1', 0], ['Test 3, with Old print', 2]]) {
-    await chip(i).tap(); await idle(); const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
+  for (const [name, i] of [['Test 1', 0], ['Test 3, with Old print and ink traps', 2]]) {
+    await chip(i).tap(); await idle(); if (i) await wear(page); const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
     for (let k = 0; k < 24; k++) { const n = await page.evaluate(() => window.took.length); await touch('touchMove', x + 20 + (k % 2 ? 24 : 0) + k, y); await expect.poll(() => page.evaluate(() => window.took.length), { intervals: [10] }).toBeGreaterThan(n); }
     await touch('touchEnd'); await idle(); const ms = (await page.evaluate(() => window.took)).sort((a, b) => a - b), half = Math.round(ms[ms.length >> 1]);
     console.log(`one step of ${name}: half under ${half} ms, slowest but one ${Math.round(ms.at(-2))} ms`);

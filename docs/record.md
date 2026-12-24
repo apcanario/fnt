@@ -15,6 +15,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The repo starts from the template (FNT-0) | 14:14 | open | | the app, the first page, the idea, the board, this record | the template command waited 3 minutes for a yes, and two sessions made the same start; see "Commands" | measured |
 | 2026-12-24 | The letter test moves into the app (FNT-1, part 1) | 15:01 | 15:32 | 31 | the engine, the page and their tests in `src/`; then version 3 of the letters | see "The move" | measured |
 | 2026-12-24 | The plan (FNT-1, part 2) | 15:32 | 17:05 | 13 of work | 20 slices, one repair, two decisions | see "The plan" | measured |
+| 2026-12-24 | Version 4 of the letters comes into the app (FNT-1, part 3) | 17:14 | 17:41 | 27 | the letters, the page, four repairs; the version of the letters stands on the page | see "Version 4" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -83,6 +84,36 @@ A wider run by hand, 140 random settings of version 3: no broken letter; the ove
 
 **To improve: the check `guard` did not start in this repo.** Each run ended as a failure at its start, because GitHub blocks the event `pull_request_target` in public repos by default since December. Pull request 2 was green at 15:33 and was merged at 17:13: 100 minutes of waiting for one setting of the repo. The first run after the change was green in 11 seconds. Place: the template, and the list of steps for a new product.
 
+## Version 4 of the letters (FNT-1, part 3)
+**Equal before and after,** against the source, before any change of our own:
+
+| What | Compared | Different |
+|---|---|---|
+| Outlines | 41,067 letters, 507 settings | 0 |
+| Font files, byte for byte | 318 | 0 |
+| Pictures of the page, six tests, at 390 and 1280 px | 12 pairs, 46.4 million pixels | 0 pixels |
+
+A correction for the pictures of version 3 above: at 390 px the sections far down were not drawn yet in both pages, so those six pairs compare the upper part only. Here all sections were drawn.
+
+**Changed on purpose after that:**
+- Ink traps show on the live page when only their slider is moved. In the source only the saved file had them.
+- With Old print on, the letters stayed coarse after a slide. This fault was made here, with version 3, and is live since 17:14, until this change is merged.
+- The last look at touching letters sees all ink. It stopped at 1060 units, and tall letters go higher. In 240 random settings 28 files changed, all of them with such ink.
+- A line of the font has room for capitals that are higher than the ascenders.
+- The page and the copied result say which letters they show. Marks for older letters do not come back beside new ones.
+
+**Tests in `npm run check`:** 50 seconds in all. New: each slider changes the live letters; at the ends of the heights no two of 80 characters touch; ink traps on the page.
+
+**Red checks, 7 causes:** two faults of the page, found by new tests before their repair; an ink count that was too coarse for level strokes; a hole count that was too coarse for ink traps; a limit of 5 seconds, two times; an old number in a test. One command was refused by the safety check of the session, because it could not read it. It deleted nothing, and ran after the text was put in a file.
+
+**Review:** one fresh reviewer, 15 minutes, 6 findings, 2 of them to be repaired: the conversion of older Serifs values used a wrong scale, and the hole count. Five are repaired. Open, for the letters stream: two letters in 88 random settings break, a d at contrast 95 and an a at weight 1.
+
+**A newer state of the letters** came while this one was in work. It was carried over in a copy and is equal too, but there the openings of a black s close. So it waits for its repair.
+
+**Done two times:** the types of `letters.ts`, because version 4 is drawn new. The newer state took 2 minutes: a merge word by word, not line by line.
+
+**To improve:** the letters stream and this repo have two copies of the same rules, and each finds faults that the other cannot see. The random test and the look at the live page should run in both places.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -95,9 +126,16 @@ A wider run by hand, 140 random settings of version 3: no broken letter; the ove
 | | gate | 15:33:10 | 15:33:15 | 15:33:25 | 5 | 10 | green; 100 seconds from the push to green |
 | | guard | 15:31:46 | | 15:31:46 | | | did not start, two times |
 | | guard | 17:12:42 | | 17:12:53 | | 11 | green, after the change of the setting; the run, waiting included |
+| `a58cc06` | gate, whole run | 17:14:39 | | 17:15:29 | | 50 | green; merged 17:15:42 |
+| | guard, whole run | 17:14:39 | | 17:14:51 | | 12 | green |
 
 ## Deploys
-None yet. The first one comes with the first merge.
+| Commit | Created | Completed | Seconds |
+|---|---|---|---|
+| `46f281f` | 14:29:45 | 14:34:33 | 288 |
+| `b08077a` | 17:13:30 | 17:14:23 | 53 |
+
+The times are those of the whole run, waiting included.
 
 ## What to improve
 **1. To be fixed: a session cannot start a product by itself.** The template command has `--trust`, which runs `tasks.py`. A session may not do that alone, so a new product stops there and waits for a person. Place: toolkit `copier.yml` (`_tasks`), `template/tasks.py`, `template/README.md`. Three ways to repair it, none of them tried:

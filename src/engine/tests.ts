@@ -5,10 +5,10 @@ import type { Setting } from './types.ts';
 export const TEN = [...'aefginosvR'];
 const test = (o: Partial<Setting>): Setting => ({ ...START, ...o });
 export const TESTS = [
-  test({ weight: 33, contrast: 18, shape: 60 }),
-  test({ weight: 30, contrast: 10, shape: 0, a: 100 }),
-  test({ weight: 38, contrast: 55, serifs: 50, shape: 35, corners: 12, print: 12, thick: 10, curve: 95, ap: 58 }), // old-style book serif
-  test({ weight: 45, width: 60, contrast: 38, serifs: 55, shape: 80, thick: 56, curve: 0 }),
-  test({ weight: 80, width: 20, contrast: 40, shape: 80 }),
-  test({ weight: 36, contrast: 22, serifs: 50, shape: 35, corners: 12, print: 12, thick: 15, curve: 95, ap: 58 }),
+  test({ weight: 34, contrast: 18, shape: 58 }), // even sans
+  test({ weight: 30, contrast: 10, shape: 0, a: 100 }), // circles and lines
+  test({ weight: 38, width: 47, spacing: 46, contrast: 58, serifs: 28, shape: 35, g: 100, thick: 31, curve: 90, corners: 8, ap: 55, xh: 42 }), // old-style book serif
+  test({ weight: 40, width: 36, contrast: 9, shape: 88 }), // narrow, with straight sides
+  test({ weight: 50, width: 48, contrast: 88, serifs: 26, shape: 42, g: 100, thick: 9, curve: 12, ap: 40 }), // high contrast, thin flat serifs
+  test({ weight: 43, spacing: 46, contrast: 30, serifs: 26, shape: 80, g: 100, thick: 60, curve: 0 }), // slab
 ];
