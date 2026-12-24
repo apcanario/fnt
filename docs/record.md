@@ -23,6 +23,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | A tap after a quick slide | 19:50 | 20:02 | 12 | a quick slide on a slider does not take the next tap away | before: 23 of 24 taps gave no click; after: 0 of 24. The first test tapped a covered button and was red for the wrong reason. The review found three more cases, all repaired | measured |
 | 2026-12-24 | Letters 6 come into the app | 20:47 | 21:06 | 19 | 150 characters, smoother tops, the slider Sharp points; marks for older letters stay in the copied line | see "Letters 6" | measured |
 | 2026-12-24 | Letters 7 come into the app | 22:05 | 22:24 | 19 | the sliders Smooth to square and End cut, a longer arm of a, larger whites in black letters | see "Letters 7" | measured |
+| 2026-12-24 | Letters 8 come into the app | 22:55 | 23:13 | 18 | a new leg of R, joins and openings repaired, and the quick pictures while a finger moves | see "Letters 8" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -197,6 +198,28 @@ The pictures were compared without the words that this page has of its own.
 
 **A picture:** `docs/pictures/end-cut-upright.png` shows C G J S, the figures and ? at Upright, as they were in the first drawing of the slider and as they are now.
 
+## Letters 8
+| | Compared with the source | Different |
+|---|---|---|
+| Letters, 274 settings, a part of them at each stop of Smooth to square | 41,648 | 0 |
+| Font files, as they came: a third of them as they are while a finger moves | 120 | 0 |
+| Font files, after the repairs below: full ones | 80 | 0 |
+| Pictures of the page, 6 tests at 390 and 1280 px | 12 | 0 |
+
+**The list on the page:** each line was looked at with letters 7 and letters 8 one above the other. Four lines are out, because the fault is gone: the bare ends of 6 and 9; the uneven balls; the dark wedges and gaps in very light letters; the link of g. Seven stay. 8 has the same drawing as in letters 7. The cedilla is finished at Smooth and not at the other places. a c 5 stay open in dark letters now and & does not, so that line stays as it is.
+
+**The full random run:** 13 of 30,150 smooth letters do not hold together (limit 60), 8 of them the @ in dark letters. With Smooth to square, 80 settings at the four stops: 12 of 12,000 letters change too much (limit 24); most are ( ) @.
+
+**Review:** two fresh reviewers.
+- **The code:** no way for a coarse picture to get into a saved file. Four faults while a finger moves, all repaired here, so the quick pictures are not equal to the source any more; the full ones are.
+  - The quick step joined the parts of a letter with fewer points, and often no outline came out: the letter lost its corners for one step. In 25 slides over their whole length, 37,920 letters: 516 lost, and 144 with letters 7. Now such a letter goes the full way: 0.
+  - From 14 to 31 the slider Corners did not change the quick picture. Each step does now.
+  - A mouse that let go in the middle of a slide, with no word to the page, left the page in the quick state. Older than letters 8.
+  - No test looked at the quick pictures. `src/font/fast.test.ts` does, and the test of the mouse has the case above; it is red without the repair.
+- **The letters, by eye:** nothing broken at Smooth in the six tests, and R K k right there from the lightest to the darkest. With Smooth to square, faults that no line of the page names: a gap in the a with one storey, a dark wedge in 3 and in the cedilla, all at Weight 0; the tail of a at Eight sides in Test 5 at its lightest; and a step at the leg of R at Eight sides and Square when Width and Weight are both near their end. They are in the drawing that came.
+
+**The time of a slider step**, a processor four times slower, letters 7 and the last code of letters 8 in turns, three runs each. Test 1: 61, 69, 79 and 64, 64, 73 ms. Test 3 with Old print and ink traps: 132, 127, 149 and 141, 129, 127 ms. So no gain that can be told from the noise. One run of the whole check was red here with 259 ms (limit 250), while two reviews and the full random run used the same four processors. The limit stays.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -229,6 +252,8 @@ The pictures were compared without the words that this page has of its own.
 | `a5baaae` | gate, whole run | 21:11:29 | | 21:13:14 | | 105 | red, the same test |
 | `2af60cc` | gate, whole run | 21:15:26 | | 21:17:35 | | 129 | red, the same test |
 | `df40059` | gate, whole run | 21:19:39 | | 21:21:22 | | 103 | green; merged 21:22:07 |
+| `8df12ed` | gate, whole run | 22:23:25 | | 22:25:04 | | 99 | green |
+| `f54c9f4` | gate, whole run | 22:25:56 | | 22:27:43 | | 107 | green; merged 22:36:55 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -242,6 +267,7 @@ The pictures were compared without the words that this page has of its own.
 | `60bf6f5` | 19:11:05 | 19:12:08 | 63 |
 | `afb34f7` | 20:03:44 | 20:04:48 | 64 |
 | `c6885c5` | 21:22:10 | 21:22:58 | 48 |
+| `3bade14` | 22:36:57 | 22:37:56 | 59 |
 
 The times are those of the whole run, waiting included.
 

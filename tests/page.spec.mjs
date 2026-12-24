@@ -115,6 +115,9 @@ test('a mouse that lets go outside of a slider moves nothing when it comes back'
     await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); const b = await width.boundingBox(), x = b.x + b.width / 2, y = b.y + 40, value = await width.getAttribute('aria-valuenow');
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 90); await page.mouse.up(); await page.mouse.move(x, y); await page.mouse.move(x + 90, y, { steps: 5 }); expect(await width.getAttribute('aria-valuenow')).toBe(value);
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 90, y, { steps: 5 }); await page.mouse.up(); expect(await width.getAttribute('aria-valuenow')).not.toBe(value);
+    // and in the middle of a slide: the next move comes with no button, and the page goes on as after a finger that lifts
+    const line = page.locator('#line'), was = await line.textContent(); await page.mouse.down(); await page.mouse.move(x, y, { steps: 5 }); expect(await line.textContent(), 'while it slides the line waits').toBe(was);
+    await width.evaluate(e => e.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, buttons: 0, bubbles: true }))); await expect(line).not.toHaveText(was); await page.mouse.up();
   } finally { await page.close(); site.close(); }
 });
 

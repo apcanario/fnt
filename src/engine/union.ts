@@ -14,16 +14,17 @@ function part(s: Piece, t0: number, t1: number): Piece { // the piece of s from 
 const NP = 8;
 // two edges that lie on each other can confuse the test for ink; then each part moves by a hair and it goes again
 export function union(cs: Contour[], info: Info = {}): Contour[] | null {
-  const want = info.fast ? 0 : ink(cs); let best: Contour[] | null = null, err = 1e9;
+  if (info.fast) { const r = once(cs, info, 0.3, 5); info.tries = (info.tries ?? 0) + 1; if (r) return r; } // while a finger moves: fewer steps for each curve, and no count of the ink. When no outline comes out, the full way
+  const want = ink(cs); let best: Contour[] | null = null, err = 1e9;
   for (const [eps, jit] of [[0.3, 0], [0.1, 0], [0.3, 0.45], [0.12, 0.8], [0.3, 1.1], [0.2, -0.6], [0.3, -1], [0.1, 1.5], [0.3, -1.6]]) {
-    const r = once(jit ? cs.map((c, i) => shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5))) : cs, info, eps); info.tries = (info.tries ?? 0) + 1; if (!r) continue; if (info.fast) return r; // while a finger moves: no count of the ink
+    const r = once(jit ? cs.map((c, i) => shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5))) : cs, info, eps); info.tries = (info.tries ?? 0) + 1; if (!r) continue;
     const e = Math.abs(ink(r) - want) / (want || 1); if (e < err) { err = e; best = r; } if (e < 0.004) break; // the result must hold as much ink as before
   }
-  if (!best && !info.fast) for (const jit of [0, 0.7, -0.9, 1.3]) { // the last way: one part after the other. Only when the ink stays the same
+  if (!best) for (const jit of [0, 0.7, -0.9, 1.3]) { // the last way: one part after the other. Only when the ink stays the same
     let acc: Contour[] | null = []; for (const [i, c] of cs.entries()) { const m = jit ? shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5)) : c, two: Contour[] = [...acc, m]; acc = acc.length ? once(two, info, 0.3) ?? once(two, info, 0.1) ?? once([...acc, shift(m, 0.6, -0.5)], info, 0.2) : two; if (!acc) break; }
     if (acc && Math.abs(ink(acc) - want) / (want || 1) < 0.004) { best = acc; break; }
   }
-  info.bad = best ? 0 : 1; return best && !info.fast ? best.map(c => level(c, cs)) : best;
+  info.bad = best ? 0 : 1; return best && best.map(c => level(c, cs));
 }
 // after a move by a hair: level and upright edges go back to the place where they were drawn, and points on one straight line go
 function level(c: Contour, cs: Contour[]): Contour {
@@ -48,8 +49,8 @@ function ink(cs: Contour[]) { // length of the ink on 14 level lines
 const tail = (s: Seg): Point => s[0] === 'L' ? [s[1], s[2]] : [s[5], s[6]];
 const shift = (c: Contour, dx: number, dy: number): Contour => ({ x: c.x + dx, y: c.y + dy, segs: c.segs.map(s => s[0] === 'L' ? ['L', s[1] + dx, s[2] + dy] : ['C', s[1] + dx, s[2] + dy, s[3] + dx, s[4] + dy, s[5] + dx, s[6] + dy]) });
 type Kept = { i: number; t0: number; t1: number; a: Point; b: Point; m: Point; rev: boolean };
-function once(cs: Contour[], info: Info, EPS: number): Contour[] | null {
-  const S: Piece[] = [], F: Float64Array[] = [], box: number[][] = [], np = info.fast ? 5 : NP; // while a finger moves, fewer steps for each curve
+function once(cs: Contour[], info: Info, EPS: number, np = NP): Contour[] | null {
+  const S: Piece[] = [], F: Float64Array[] = [], box: number[][] = [];
   for (const c of cs) { let x = c.x, y = c.y; for (const g of c.segs) { const [X, Y] = tail(g); if (Math.abs(X - x) + Math.abs(Y - y) > 0.02) S.push(g[0] === 'L' ? [x, y, X, Y] : [x, y, g[1], g[2], g[3], g[4], X, Y]); x = X; y = Y; } }
   for (const s of S) { const n = s.length === 4 ? 1 : np, f = new Float64Array(2 * n + 2); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i <= n; i++) { let X, Y; if (i === n) { X = s[s.length - 2]; Y = s[s.length - 1]; } else if (!i) { X = s[0]; Y = s[1]; } else { const t = i / n, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t; X = A * s[0] + B * s[2] + C * s[4] + D * s[6]; Y = A * s[1] + B * s[3] + C * s[5] + D * s[7]; } f[2 * i] = X; f[2 * i + 1] = Y; if (X < a) a = X; if (Y < b) b = Y; if (X > c) c = X; if (Y > d) d = Y; } F.push(f); box.push([a, b, c, d]); }
   const cuts = S.map(() => [0, 1]), T = 1e-4;
