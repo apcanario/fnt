@@ -20,6 +20,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The full run of the random tests, and the place after a reload | 18:05 | 18:11 | 6 | the part of `backlog/15` that is in no guarded file; the fault that was open since part 1 | the first full run: 6 of 16,080 letters do not hold together, M four times and t two times, all with ink traps and Corners | measured |
 | 2026-12-24 | The night run on GitHub (`backlog/15`) | 18:15 | 18:19 | 4 | the workflow of the template, for a person to approve | the full unit tests take 92 seconds here | measured |
 | 2026-12-24 | Letters 5 come into the app | 18:51 | 19:09 | 18 | the letters, one spacing rule for all signs, a list of what is not finished | see "Letters 5" | measured |
+| 2026-12-24 | A tap after a quick slide | 19:50 | 20:02 | 12 | a quick slide on a slider does not take the next tap away | before: 23 of 24 taps gave no click; after: 0 of 24. The first test tapped a covered button and was red for the wrong reason. The review found three more cases, all repaired | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -175,6 +176,9 @@ The pictures were compared without the note and the words "letters 5", which the
 | `05818ae` | gate, whole run | 18:18:13 | | 18:20:45 | | 152 | green; merged 18:41:15 |
 | | guard, whole run | 18:18:13 | | 18:18:25 | | 12 | red, as planned: it waits for the label of a person |
 | | guard, whole run | 18:40:45 | | 18:40:58 | | 13 | green, with the label |
+| `f9ba0e5` | gate, whole run | 19:08:48 | | 19:10:51 | | 123 | green; merged 19:11:02 |
+| | guard, whole run | 19:08:48 | | 19:08:59 | | 11 | green |
+| `60bf6f5` | night run, by hand | 19:34:14 | | 19:34:15 | | 1 | did not start: the Actions policy of the repo must allow it (`backlog/15`) |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -185,6 +189,7 @@ The pictures were compared without the note and the words "letters 5", which the
 | `b6abffa` | 18:02:42 | 18:03:47 | 65 |
 | `d9d9061` | 18:14:41 | 18:16:01 | 80 |
 | `ea84ab0` | 18:41:18 | 18:42:10 | 52 |
+| `60bf6f5` | 19:11:05 | 19:12:08 | 63 |
 
 The times are those of the whole run, waiting included.
 

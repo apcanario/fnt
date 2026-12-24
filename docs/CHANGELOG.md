@@ -23,6 +23,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- After a quick slide on a slider, the next tap on a button counts. The browser took the slide for a throw, and the tap only stopped it.
+- A mouse that lets go outside of a slider moves nothing when it comes back over it.
 - In a black font with short descenders, the line has room for the foot of g and of the comma.
 - After a reload on a wide screen, the page stands where it was.
 - The outlines in a saved file do not cross any more. `paper` does this as the last step.
