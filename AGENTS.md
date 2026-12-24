@@ -22,7 +22,12 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - A file that the page loads by its address goes in `public/`. All else is imported. What is in neither way is not in the build.
 - Logic goes in files with no page in them, with a test beside it: `src/<name>.test.ts`.
 
+- `src/engine/`: from the sliders to outlines and spacing. `letters.ts` draws and can be replaced whole: it gives `plan(values)` and `draw(character, plan)`, see `types.ts`. The sliders and their limits are data in `sliders.ts`.
+- `src/font/`: from a setting to a TTF file (`build`). `src/ui/` and `src/main.ts`: the page.
+- After a change of a letter or a limit: `src/engine/hold.ts` tries random settings and counts parts, holes and ink. It cannot see an ugly letter: look at the page too.
+
 ## Commands
+- One time in a new clone: `npm ci`, and `pip install -r requirements.txt` (the OpenType Sanitizer, for the test of the saved font).
 - `npm run dev`: the page while you work, with no build.
 - `npm run types`: the type check.
 - `npm test`: the unit tests, and the locks of the copies.
