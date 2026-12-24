@@ -1,6 +1,13 @@
 // The built page in Chromium. Yours: write a test here for each thing that a person can do.
-import { expect, test } from '@playwright/test';
+import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { promisify } from 'node:util';
+import { chromium, expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
+
+// A cloud container has a browser of its own, and not the build that this Playwright asks for. scripts/release/pwa.mjs does the same.
+const BROWSER = '/opt/pw-browsers/chromium';
+if (!process.env.VERIFY_CHROMIUM && !existsSync(chromium.executablePath()) && existsSync(BROWSER)) test.use({ launchOptions: { executablePath: BROWSER } });
 
 // The rule pack, five widths in both themes. A rule that finds nothing to read is red, unless `allowEmpty` names it: put it in
 // when the page has no such thing, take it out when it has. verify-report.json says which rule was red, and where.
@@ -24,19 +31,78 @@ for (const [screen, viewport] of Object.entries(SCREENS)) for (const colorScheme
       await context.setOffline(true);
       await page.reload({ waitUntil: 'networkidle' });
       expect(await page.locator('body').innerText()).toBe(words);
+      await expect.poll(() => made(page), 'the letters are made with no network').toMatch(/^made/);
       expect(bad, 'with no network').toEqual([]);
     } finally { await context.close(); site.close(); }
   });
 }
 
-test('a person can write in the text area, and the page says that the letters are not there yet', async ({ browser }) => {
-  const site = await serve('dist'), page = await browser.newPage(SCREENS.phone);
-  await page.goto(site.origin);
-  const text = page.getByLabel('Your text');
-  await expect(text).toHaveValue('The quick brown fox jumps over the lazy dog');
-  await text.fill('Hamburg');
-  await expect(text).toHaveValue('Hamburg');
-  await expect(page.getByText('The letters of fnt are in the making.')).toBeVisible();
-  await page.close();
-  site.close();
-});
+// ---- a person with a phone: real touch events, three widths ----
+const made = page => page.evaluate(() => document.documentElement.style.getPropertyValue('--made')); // a new name for each new font on the page
+async function phone(browser, width, run) {
+  const site = await serve('dist'), context = await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await context.newPage(), bad = [];
+  page.on('pageerror', e => bad.push(String(e))); page.on('console', m => m.type() === 'error' && bad.push(m.text()));
+  page.on('request', r => { if (!r.url().startsWith(site.origin) && !/^(data|blob):/.test(r.url())) bad.push(`a request to ${r.url()}`); });
+  await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/);
+  const cdp = await context.newCDPSession(page), row = i => page.getByRole('slider').nth(i), chip = i => page.locator('#tests button').nth(i);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const idle = async () => { let n; do { n = await made(page); await page.waitForTimeout(120); } while (n !== await made(page)); };
+  const values = () => page.getByRole('slider').evaluateAll(l => l.map(e => Number(e.getAttribute('aria-valuenow'))));
+  const knob = async i => { await row(i).evaluate(e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(60); const b = await row(i).boundingBox(); return [b.x + 11 + (b.width - 22) * (await values())[i] / 100, b.y + 40]; };
+  const drag = async (i, dx) => { const [x, y] = await knob(i); await touch('touchStart', x, y); for (let k = 1; k <= 12; k++) { await touch('touchMove', x + dx * k / 12, y); await page.waitForTimeout(8); } await touch('touchEnd'); await idle(); };
+  try { await run({ page, cdp, row, chip, touch, idle, values, knob, drag }); expect(bad).toEqual([]); } finally { await context.close(); site.close(); }
+}
+
+for (const width of [360, 390, 430]) {
+  test(`${width} px: a finger moves one slider, a limit says why, a scroll changes nothing`, ({ browser }) => phone(browser, width, async ({ page, row, touch, values, knob, drag }) => {
+    const others = (list, i) => list.filter((_, j) => j !== i);
+    let before = await values(); await drag(1, 60); let now = await values();
+    expect(now[1]).toBeGreaterThan(before[1]); expect(others(now, 1)).toEqual(others(before, 1));
+    before = now; await drag(0, 400); now = await values(); const why = row(0).locator('.w');
+    await expect(why).toHaveText(/^Stops at \d+: raise Contrast$/); expect(now[0]).toBeLessThan(100); expect(others(now, 0)).toEqual(others(before, 0));
+    expect(await why.evaluate(e => e.scrollWidth <= e.clientWidth), 'the message fits').toBe(true);
+    before = await values(); const [, y] = await knob(4), top = await page.evaluate(() => scrollY); await touch('touchStart', 220, y);
+    for (const x of [229, 231, 233]) { await touch('touchMove', x, y); await page.waitForTimeout(8); } expect(await values(), 'the slide has begun').not.toEqual(before);
+    for (let k = 4; k <= 12; k++) { await touch('touchMove', 230, y - k * 14); await page.waitForTimeout(8); } await touch('touchEnd');
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 50); expect(await values()).toEqual(before);
+  }));
+
+  test(`${width} px: the five tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
+    for (let i = 0; i < 5; i++) { await chip(i).tap(); await idle(); } expect(await values()).toEqual([80, 20, 40, 0, 80, 0, 0, 50]);
+    const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
+    await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
+    await expect(line).toHaveText(/Test 5: wrong g\./); await expect(line).not.toHaveText(/Not opened/);
+    const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
+    expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
+    const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
+    const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '21'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '11');
+    const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5.'); // a memory in an older shape
+    await say.fill('Olá fox ç'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: á ç');
+  }));
+}
+
+test('the letters follow the finger, with a processor four times slower', ({ browser }) => phone(browser, 390, async ({ page, cdp, chip, idle, touch, knob }) => {
+  await page.evaluate(() => { // from the finger to the picture with the new font
+    window.took = []; let t = 0, name = ''; const style = document.documentElement.style;
+    addEventListener('pointermove', () => { t ||= performance.now(); }, true);
+    new MutationObserver(() => { const now = style.getPropertyValue('--made'); if (now === name || !t) return; name = now; const t0 = t; t = 0; requestAnimationFrame(() => requestAnimationFrame(() => window.took.push(performance.now() - t0))); }).observe(document.documentElement, { attributeFilter: ['style'] });
+  });
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  for (const [name, i] of [['Test 1', 0], ['Test 3, with Old print', 2]]) {
+    await chip(i).tap(); await idle(); const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
+    for (let k = 0; k < 24; k++) { const n = await page.evaluate(() => window.took.length); await touch('touchMove', x + 20 + (k % 2 ? 24 : 0) + k, y); await expect.poll(() => page.evaluate(() => window.took.length), { intervals: [10] }).toBeGreaterThan(n); }
+    await touch('touchEnd'); await idle(); const ms = (await page.evaluate(() => window.took)).sort((a, b) => a - b), half = Math.round(ms[ms.length >> 1]);
+    console.log(`one step of ${name}: half under ${half} ms, slowest but one ${Math.round(ms.at(-2))} ms`);
+    expect(half, 'a wide limit: the time depends on the machine').toBeLessThan(250);
+  }
+}));
+
+test('Save TTF gives a file that the OpenType Sanitizer takes, for each of the five tests', ({ browser }) => phone(browser, 390, async ({ page, chip, idle }) => {
+  for (let i = 0; i < 5; i++) {
+    await chip(i).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
+    expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));
+    const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
+    expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
+  }
+}));

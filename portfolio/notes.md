@@ -7,3 +7,4 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-24: The research tested its claims by writing font files.
 - 2026-12-24: The riskiest assumption, its test and the kill criterion were written before the app had a letter (`docs/idea.md`, headings 7 and 8).
 - 2026-12-24: The work was cut in ten slices. Slices 1 to 9 are blocked until the letter test passes (`backlog/`).
+- 2026-12-24: The test page moved into the app with no visible change: 495 font files equal byte for byte, and 0 pixels different in ten pairs of pictures (`docs/record.md`).
