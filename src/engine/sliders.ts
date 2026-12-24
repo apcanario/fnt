@@ -3,16 +3,22 @@ import { plan } from './letters.ts';
 import type { Setting, SliderKey, Values } from './types.ts';
 
 const mix = (a: number, b: number, v: number) => a + (b - a) * v / 100;
-export const SLIDERS: [SliderKey, string][] = [['weight', 'Weight'], ['width', 'Width'], ['contrast', 'Contrast'], ['serifs', 'Serifs'], ['shape', 'Shape'], ['corners', 'Corners'], ['print', 'Old print'], ['spacing', 'Spacing']];
-export const MORE: [SliderKey, string][] = [['thick', 'Serif thickness'], ['curve', 'Serif curve'], ['ap', 'Aperture'], ['xh', 'X-height'], ['asc', 'Ascenders'], ['desc', 'Descenders'], ['cap', 'Capital height'], ['capw', 'Capital widths'], ['trap', 'Ink traps'], ['point', 'Sharp points']]; // under the fold. X-height: small (tall letters) to large (compact). Capital widths: even to old (narrow E and S, wide O)
+export const SLIDERS: [SliderKey, string][] = [['weight', 'Weight'], ['width', 'Width'], ['contrast', 'Contrast'], ['serifs', 'Serifs'], ['shape', 'Shape'], ['bends', 'Smooth to square'], ['corners', 'Corners'], ['print', 'Old print'], ['spacing', 'Spacing']];
+export const MORE: [SliderKey, string][] = [['thick', 'Serif thickness'], ['curve', 'Serif curve'], ['ap', 'Aperture'], ['cut', 'End cut'], ['xh', 'X-height'], ['asc', 'Ascenders'], ['desc', 'Descenders'], ['cap', 'Capital height'], ['capw', 'Capital widths'], ['trap', 'Ink traps'], ['point', 'Sharp points']]; // under the fold. X-height: small (tall letters) to large (compact). Capital widths: even to old (narrow E and S, wide O)
 export const ALL = [...SLIDERS, ...MORE];
-export const START: Setting = { weight: 35, width: 50, contrast: 20, serifs: 0, shape: 50, corners: 0, print: 0, spacing: 50, a: 0, g: null, thick: 50, curve: 80, ap: 50, xh: 50, asc: 50, desc: 50, cap: 50, capw: 50, trap: 0, point: 0 };
+export const START: Setting = { weight: 35, width: 50, contrast: 20, serifs: 0, shape: 50, corners: 0, print: 0, spacing: 50, a: 0, g: null, thick: 50, curve: 80, ap: 50, xh: 50, asc: 50, desc: 50, cap: 50, capw: 50, trap: 0, point: 0, bends: 0, cut: 50 };
+/** A slider that stands only at some places: their names, from 0 to 100 in equal steps. */
+export const STOPS: Partial<Record<SliderKey, string[]>> = { bends: ['Smooth', 'Eight sides', 'Six sides', 'Cut corners', 'Square'] };
+/** The form of a: at Cut corners and Square a letter a with one storey would be an o, so it always has two there. */
+export const aOf = (s: Setting) => s.bends > 62 ? 0 : s.a;
 /** The form of g: a choice made by hand always counts; without one a letter with serifs gets two storeys, a letter without serifs one. */
 export const gOf = (s: Setting) => s.g ?? (s.serifs > 0 ? 100 : 0);
+/** Places of a slider that have a name; between them it shows its number. */
+export const NAMES: Partial<Record<SliderKey, Record<number, string>>> = { cut: { 0: 'Level', 50: 'Square to the curve', 100: 'Upright' } };
 export function values(s: Setting): Values {
   const side = (k: SliderKey) => (s[k] - 50) / 50, hx = side('xh'), em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx; // a small x-height gets a larger em, so its strokes are a little thicker against it
   const wd = s.width < 50 ? 0.55 + 0.45 * s.width / 50 : 1 + 0.8 * (s.width - 50) / 50, pen = mix(16, 210, s.weight) * (1 + (wd < 1 ? 0.45 : 0.25) * Math.min(0.3, wd - 1)) * em ** 0.75, V = pen, U = pen * (1 - 0.88 * s.contrast / 100);
-  return { h: { x: hx, a: side('asc'), d: side('desc'), c: side('cap'), w: side('capw') }, V, U, wd, form: s.shape / 100, sL: 152 * (s.serifs / 100) ** 0.5, round: mix(0, 45, s.corners), wear: s.print / 100, track: (s.spacing - 50) / 50, aForm: s.a >= 50 ? 1 : 0, gForm: gOf(s) >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100, point: s.point / 100, trapT: s.trap / 100 };
+  return { h: { x: hx, a: side('asc'), d: side('desc'), c: side('cap'), w: side('capw') }, V, U, wd, form: s.shape / 100, sL: 152 * (s.serifs / 100) ** 0.5, bends: Math.round(s.bends / 25), cutQ: (s.cut - 50) / 50, round: mix(0, 45, s.corners), wear: s.print / 100, track: (s.spacing - 50) / 50, aForm: s.a >= 50 ? 1 : 0, gForm: gOf(s) >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100, point: s.point / 100, trapT: s.trap / 100 };
 }
 
 // ---- limits ----

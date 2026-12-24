@@ -1,6 +1,7 @@
 // The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
-import { draw, plan, VERSION } from './engine/letters.ts';
-import { ALL, gOf, MORE, range, values, type Stop } from './engine/sliders.ts';
+import { letter } from './engine/bends.ts';
+import { plan, VERSION } from './engine/letters.ts';
+import { ALL, aOf, gOf, MORE, NAMES, range, STOPS, values, type Stop } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
@@ -24,34 +25,35 @@ function fit() { // the box keeps its height, so nothing below jumps; long text 
 
 // ---- the sliders ----
 const isMore = (k: SliderKey) => MORE.some(m => m[0] === k);
+const gap = (k: SliderKey) => STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; // from one place of a slider to the next
 const rows = ALL.map(([k, name]) => {
   const row = slider(name, {
-    value: () => all.now.s[k], to: v => set(k, v),
+    step: gap(k),    value: () => all.now.s[k], to: v => set(k, v),
     hold: on => { sliding = on; font.fast(on); if (on) return; show(); const { print, corners, trap } = all.now.s; if (print || corners || trap) font.paint(); }, // the last picture has all points
     start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s[k] = v; stop = null; show(); font.paint(); }; },
   });
   $(isMore(k) ? '#more' : '#sliders').append(row.e); return { k, row };
 });
 function set(k: SliderKey, to: number) {
-  const s = all.now.s, want = Math.round(Math.max(0, Math.min(100, to))), { lo, hi, byLo, byHi } = range(s, k), v = Math.max(lo, Math.min(hi, want)), by = want > hi ? byHi : want < lo ? byLo : null;
+  const s = all.now.s, want = Math.round(Math.max(0, Math.min(100, to)) / gap(k)) * gap(k), { lo, hi, byLo, byHi } = range(s, k), v = Math.max(lo, Math.min(hi, want)), by = want > hi ? byHi : want < lo ? byLo : null;
   stop = by && { ...by, on: k, at: v };
   if (v !== s[k]) { all.own(); all.now.s[k] = v; font.paint(); } show();
 }
 
 // ---- what the page shows ----
 const FORMS = ['a', 'g'] as const;
-const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : s.a;
-function picture(letter: 'a' | 'g', s: Setting) { // each button shows its own form
-  const g = plan(values(s)), { contours, width } = draw(letter, g), r = (n: number) => Math.round(n * 10) / 10;
+const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : aOf(s);
+function picture(which: 'a' | 'g', s: Setting) { // each button shows its own form
+  const g = plan(values(s)), { contours, width } = letter(which, g), r = (n: number) => Math.round(n * 10) / 10;
   const d = contours.map(c => `M${r(c.x)} ${r(c.y)}` + c.segs.map(([kind, ...n]) => kind + n.map(r).join(' ')).join('') + 'Z').join('');
-  return `<svg viewBox="-20 -540 ${width + 60} ${560 - g.desc}" height="${letter === 'a' ? 30 : 36}" aria-hidden="true"><path fill="currentColor" transform="scale(1 -1)" d="${d}"/></svg>`;
+  return `<svg viewBox="-20 -540 ${width + 60} ${560 - g.desc}" height="${which === 'a' ? 30 : 36}" aria-hidden="true"><path fill="currentColor" transform="scale(1 -1)" d="${d}"/></svg>`;
 }
 let listed = 0; // how many settings the lists show
 function show() {
   if (stop && isMore(stop.k)) $<HTMLDetailsElement>('#fold').open = true; // the slider that blocks must be in view
   const { s, marks, name, test } = all.now;
-  for (const { k, row } of rows) { const { lo, hi } = range(s, k); row.show({ value: s[k], lo, hi, stop: stop?.on === k ? `Stops at ${stop.at}: ${stop.up ? 'raise' : 'lower'} ${label[stop.k]}` : '', blocks: stop?.k === k }); }
-  for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`);
+  for (const { k, row } of rows) { const { lo, hi } = range(s, k), rests = k === 'cut' && s.bends > 0; row.show({ value: s[k], say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${s[k]}`, lo, hi, note: rests ? `rests with ${label.bends}` : '', stop: stop?.on === k ? `Stops at ${stop.at}: ${stop.up ? 'raise' : 'lower'} ${label[stop.k]}` : '', blocks: stop?.k === k }); }
+  for (const k of FORMS) for (const b of $$(`[data-${k}]`)) { b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`); (b as HTMLButtonElement).disabled = form(k, { ...s, [k]: Number(b.dataset[k]) }) !== Number(b.dataset[k]); }
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.innerHTML = picture(k, { ...s, [k]: Number(b.dataset[k]) });
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);

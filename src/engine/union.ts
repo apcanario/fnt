@@ -17,6 +17,10 @@ export function union(cs: Contour[], info: Info = {}): Contour[] | null {
     const r = once(jit ? cs.map((c, i) => shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5))) : cs, info, eps); info.tries = (info.tries ?? 0) + 1; if (!r) continue; if (info.fast) return r; // while a finger moves: no count of the ink
     const e = Math.abs(ink(r) - want) / (want || 1); if (e < err) { err = e; best = r; } if (e < 0.004) break; // the result must hold as much ink as before
   }
+  if (!best && !info.fast) for (const jit of [0, 0.7, -0.9, 1.3]) { // the last way: one part after the other. Only when the ink stays the same
+    let acc: Contour[] | null = []; for (const [i, c] of cs.entries()) { const m = jit ? shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5)) : c, two: Contour[] = [...acc, m]; acc = acc.length ? once(two, info, 0.3) ?? once(two, info, 0.1) ?? once([...acc, shift(m, 0.6, -0.5)], info, 0.2) : two; if (!acc) break; }
+    if (acc && Math.abs(ink(acc) - want) / (want || 1) < 0.004) { best = acc; break; }
+  }
   info.bad = best ? 0 : 1; return best && !info.fast ? best.map(c => level(c, cs)) : best;
 }
 // after a move by a hair: level and upright edges go back to the place where they were drawn, and points on one straight line go
@@ -77,4 +81,4 @@ function once(cs: Contour[], info: Info, EPS: number): Contour[] | null {
     const R: Kept[] = []; for (const e of ring) { const l = R.at(-1); if (l && l.i === e.i && !l.rev && !e.rev && Math.abs(l.t1 - e.t0) < 1e-6) R[R.length - 1] = { ...l, t1: e.t1, b: e.b }; else R.push({ ...e }); } if (R.length > 1) { const a = R[0], l = R[R.length - 1]; if (a.i === l.i && !a.rev && !l.rev && Math.abs(l.t1 - a.t0) < 1e-6) { a.t0 = l.t0; a.a = l.a; R.pop(); } }
     const segs: Seg[] = [], [x, y] = R[0].a, c: Contour = { x, y, segs }; R.forEach((e, k) => { let p = part(S[e.i], e.t0, e.t1); if (e.rev) p = p.length === 4 ? [p[2], p[3], p[0], p[1]] : [p[6], p[7], p[4], p[5], p[2], p[3], p[0], p[1]]; const end = R[(k + 1) % R.length].a; if (p.length === 4) { const l = segs.at(-1); if (l && l[0] === 'L') { const [px, py] = segs.length > 1 ? tail(segs[segs.length - 2]) : [c.x, c.y]; if (Math.abs((l[1] - px) * (end[1] - py) - (l[2] - py) * (end[0] - px)) < 0.02 * Math.hypot(end[0] - px, end[1] - py)) { l[1] = end[0]; l[2] = end[1]; return; } } segs.push(['L', ...end]); } else segs.push(['C', p[2], p[3], p[4], p[5], ...end]); }); return c; }).filter(c => c.segs.length > 1 && Math.abs(area(c)) > 4);
 }
-function area(c: Contour) { let s = 0, x = c.x, y = c.y; for (const g of c.segs) { if (g[0] === 'L') { s += x * g[2] - g[1] * y; x = g[1]; y = g[2]; } else { const q = [x, y, g[1], g[2], g[3], g[4], g[5], g[6]]; let px = x, py = y; for (let i = 1; i <= 12; i++) { const p = at(q, i / 12); s += px * p[1] - p[0] * py; px = p[0]; py = p[1]; } x = px; y = py; } } return s / 2; }
+export function area(c: Contour) { let s = 0, x = c.x, y = c.y; for (const g of c.segs) { if (g[0] === 'L') { s += x * g[2] - g[1] * y; x = g[1]; y = g[2]; } else { const q = [x, y, g[1], g[2], g[3], g[4], g[5], g[6]]; let px = x, py = y; for (let i = 1; i <= 12; i++) { const p = at(q, i / 12); s += px * p[1] - p[0] * py; px = p[0]; py = p[1]; } x = px; y = py; } } return s / 2; }

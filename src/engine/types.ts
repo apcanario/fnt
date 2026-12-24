@@ -5,11 +5,11 @@ export type Line = ['L', number, number];
 export type Curve = ['C', number, number, number, number, number, number];
 export type Seg = Line | Curve;
 /** A closed outline. Outlines of one letter may overlap (fill: nonzero). Units: 1/1000 of the font size. */
-export interface Contour { x: number; y: number; segs: Seg[] }
+export interface Contour { x: number; y: number; segs: Seg[]; bends?: Point[] } // bends: the corners that Smooth to square made; Corners rounds them more than the end of a stroke
 export interface Letter { contours: Contour[]; width: number }
 export type Point = [number, number];
 
-export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap' | 'point';
+export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap' | 'point' | 'bends' | 'cut';
 /** What a person has set: each slider from 0 to 100, and two forms: a (0: two storeys, 100: one) and g (0: one storey, 100: two; null: nobody chose, so it follows the serifs). */
 export type Setting = Record<SliderKey | 'a', number> & { g: number | null };
 
@@ -20,6 +20,8 @@ export interface Values {
   wd: number;     // width: 1 is normal
   form: number;   // 0: circles, 1: squarer
   sL: number;     // length of the serifs
+  bends: number;  // from smooth to square: 0 to 4, see STOPS in sliders.ts
+  cutQ: number;   // the cut of open ends: -1 level, 0 square to the curve, 1 upright
   round: number;  // corners
   wear: number;   // old print
   track: number;  // spacing: -1 to 1
@@ -47,6 +49,9 @@ export interface Plan extends Values {
   cN: number;     // the counter of n
   geo: number;    // how near to true circles
   Vo: number;     // thickness of the sides of o
+  Vc: number;     // thickness of the strokes of the capitals, upright and level
+  Uc: number;
+  os: number;     // how far a round letter goes past the line
   sT: number;     // thickness of a serif, and how high its curve goes
   sBy: number;
 }

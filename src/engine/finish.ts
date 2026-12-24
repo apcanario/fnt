@@ -1,7 +1,8 @@
 // After the overlaps are gone: round corners, and the look of old print.
 import type { Contour, Plan, Point } from './types.ts';
 import { inkTraps } from './traps.ts';
-import { union, type Info } from './union.ts';
+import { soften } from './bends.ts';
+import { area, union, type Info } from './union.ts';
 
 type Bend = [Point, Point, Point, Point]; // start, two handles, end
 type Edge = { p: Bend; line: boolean };
@@ -38,9 +39,10 @@ function worn(c: Contour, w: number, seed: number, step: number, amp: number): C
 }
 export type Unions = Record<number, Contour[] | null>; // by seed
 export function finish(contours: Contour[], g: Plan, seed: number, info?: Info, keep?: Unions, step = 32): Contour[] { // keep: the unions of the same geometry, so that Corners and Old print need no new one
-  const u = keep?.[seed] ?? union(contours, info); if (keep) keep[seed] = u; if (!u) return contours; const r = Math.max(g.round, 20 * g.wear);
+  const u = keep?.[seed] ?? union(contours, info)?.filter(c => !g.bends || Math.abs(area(c)) > 60) ?? null; if (keep) keep[seed] = u; if (!u) return contours; const r = Math.max(g.round, 20 * g.wear);
   // with ink traps the outer corners get round first, then the notches are cut: a notch stays open
+  const bent = contours.flatMap(c => c.bends ?? []), t = Math.max(g.V, g.U), round = (c: Contour, swell?: number) => g.bends ? soften(c, r, r / 45, bent, t, g.bends) : roundCorners(c, r, swell);
   const amp = Math.max(0.4, Math.min(1, g.U / 62));
-  if (g.trapT > 0.01) return inkTraps(u.map(c => roundCorners(c, r, 0)), { ...g, lines: [0, g.xh, g.cap, g.asc, g.desc] }).map(c => worn(c, g.wear, seed, step, amp));
-  return u.map(c => worn(roundCorners(c, r, 1 + 1.2 * Math.min(1, 3 * g.wear)), g.wear, seed, step, amp));
+  if (g.trapT > 0.01) return inkTraps(u.map(c => round(c, 0)), { ...g, lines: [0, g.xh, g.cap, g.asc, g.desc] }).map(c => worn(c, g.wear, seed, step, amp));
+  return u.map(c => worn(round(c, 1 + 1.2 * Math.min(1, 3 * g.wear)), g.wear, seed, step, amp));
 }

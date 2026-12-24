@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest';
-import { anywhere, FULL, look } from './hold.ts';
+import { anywhere, FULL, look, part } from './hold.ts';
 import { GLYPHS } from './glyphs.ts';
 
 // one of three files, so that the processors share the work: see hold.ts
 test('random settings inside the limits: each letter holds together', () => {
-  const runs = FULL ? 67 : 6, { bad, sharp } = look(anywhere(2, runs)); expect(sharp).toBeLessThan(0.005);
+  const runs = FULL ? 67 : 6, { bad, sharp } = look(anywhere(2, runs), part(2)); expect(sharp).toBeLessThan(0.005);
   if (!FULL) return expect(bad).toEqual([]);
   console.log(`${runs} settings, ${bad.length} letters that do not hold together\n${bad.join('\n')}`);
   expect(bad.length / runs / GLYPHS.length, 'the part of all letters').toBeLessThan(0.002); // known: ink traps with Corners or Old print close to tiny pockets

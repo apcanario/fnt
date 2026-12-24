@@ -22,6 +22,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | Letters 5 come into the app | 18:51 | 19:09 | 18 | the letters, one spacing rule for all signs, a list of what is not finished | see "Letters 5" | measured |
 | 2026-12-24 | A tap after a quick slide | 19:50 | 20:02 | 12 | a quick slide on a slider does not take the next tap away | before: 23 of 24 taps gave no click; after: 0 of 24. The first test tapped a covered button and was red for the wrong reason. The review found three more cases, all repaired | measured |
 | 2026-12-24 | Letters 6 come into the app | 20:47 | 21:06 | 19 | 150 characters, smoother tops, the slider Sharp points; marks for older letters stay in the copied line | see "Letters 6" | measured |
+| 2026-12-24 | Letters 7 come into the app | 22:05 | 22:24 | 19 | the sliders Smooth to square and End cut, a longer arm of a, larger whites in black letters | see "Letters 7" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -167,13 +168,34 @@ The pictures were compared without the note and the words "letters 6". After the
 
 **The full random run:** 9 of 30,150 letters do not hold together, 5 of them the @ in very narrow, dark letters. The limit is 60.
 
-**Faster tests:** the count of parts and holes goes by runs of a line and not by cells, 5 times faster and equal in 12,600 letters. So the check stays under 60 seconds with almost two times as many characters.
+**Faster tests:** the count of parts and holes goes by runs of a line and not by cells, 5 times faster and equal in 12,600 letters. The slowest unit test is two files now. So the check stays under 60 seconds with almost two times as many characters: the quick run takes 2,064 random letters, before 1,920, and each accent in one of three parts. The night run takes all.
 
 **A limit is wider:** in letters with strokes under 30 units, the union may change the ink by 2 % and not by 1 %. It moves an edge by a part of a unit, and a hairline feels that. The parts and holes after the union are counted in each letter now.
 
 **What went wrong:** the first three runs on GitHub were red, and no letter was wrong. A new test compares letters with accents on the page and in the saved file. The browser on GitHub moves the edges of a letter to the pixels, and not in the same way in two fonts: 3.1 % of the ink was different, and with that setting switched on the same number came here. To draw at an angle did not help there (1.2 %), nor to compare each letter alone (4.5 % of ý; a lost accent is 6.1 % of Ò). Now the test starts its own browser with that setting off, and compares each of the 150 letters. In each of the 53 letters with an accent it takes the accent away, and must see it.
 
 **Review:** one fresh reviewer, 8 findings, all repaired. The one that counts: marks for the oldest letters stood in the line under the new version.
+
+## Letters 7
+| | Compared with the source | Different |
+|---|---|---|
+| Letters, 274 settings, a part of them at each stop of Smooth to square | 41,648 | 0 |
+| Font files | 120 | 0 |
+| Pictures of the page, 6 tests at 390 and 1280 px | 12 | 0 |
+
+The pictures were compared without the words that this page has of its own.
+
+**One new file:** `src/engine/bends.ts` turns each round part of a letter into straight pieces. It came as plain JavaScript, 187 long lines. It ran first with no types, so the comparison was there before the types were written, and it stayed equal after them. All places that show a letter take `letter()` of that file.
+
+**A fault of this repo, found by a test:** the last step of a saved file dropped each edge shorter than 1.5 units, also when nothing crossed. So a level bar with very small corners got a slope of one unit. It keeps them now, and drops short edges only when a crossing asks for it. 6,342 random letters after it: no crossing.
+
+**The full random run:** 13 of 30,150 smooth letters do not hold together (limit 60), 8 of them the @ in dark letters. With Smooth to square, 80 settings at the four stops: 16 of 12,000 letters lose a white, get a second part or have much more ink (limit 24); most are & ( ) @.
+
+**Review:** two fresh reviewers.
+- **The code:** 8 findings. A debug picture was in the commit; the test of the square forms let an empty letter pass; the page said "one storey" for an a that always has two at Cut corners and Square. All are repaired but one: ç Ç Ä can leave the line by up to 35 units at the far ends (`backlog/10`).
+- **The letters, by eye:** the letters that were repaired just before hold in all six settings; f and r get a tick at the end of Contrast. New: dark wedges in very light letters, gaps in 2 6 9, and openings that close in dark ones, all with Smooth to square. They are in the drawing that came, so the page names them, and the letters stream has them.
+
+**A picture:** `docs/pictures/end-cut-upright.png` shows C G J S, the figures and ? at Upright, as they were in the first drawing of the slider and as they are now.
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
@@ -203,6 +225,10 @@ The pictures were compared without the note and the words "letters 6". After the
 | `60bf6f5` | night run, by hand | 19:34:14 | | 19:34:15 | | 1 | did not start: the Actions policy of the repo must allow it (`backlog/15`) |
 | `34fb246` | gate, whole run | 20:01:15 | | 20:03:14 | | 119 | green; merged 20:03:41 |
 | | guard, whole run | 20:01:15 | | 20:01:29 | | 14 | green |
+| `da1172b` | gate, whole run | 21:05:58 | | 21:07:50 | | 112 | red: the test of the saved letters, see "Letters 6" |
+| `a5baaae` | gate, whole run | 21:11:29 | | 21:13:14 | | 105 | red, the same test |
+| `2af60cc` | gate, whole run | 21:15:26 | | 21:17:35 | | 129 | red, the same test |
+| `df40059` | gate, whole run | 21:19:39 | | 21:21:22 | | 103 | green; merged 21:22:07 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -215,6 +241,7 @@ The pictures were compared without the note and the words "letters 6". After the
 | `ea84ab0` | 18:41:18 | 18:42:10 | 52 |
 | `60bf6f5` | 19:11:05 | 19:12:08 | 63 |
 | `afb34f7` | 20:03:44 | 20:04:48 | 64 |
+| `c6885c5` | 21:22:10 | 21:22:58 | 48 |
 
 The times are those of the whole run, waiting included.
 

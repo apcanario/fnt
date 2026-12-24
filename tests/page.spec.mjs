@@ -77,16 +77,16 @@ for (const width of [360, 390, 430]) {
   }));
 
   test(`${width} px: the fixed tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
-    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 8)).toEqual([50, 48, 88, 26, 42, 0, 0, 50]);
+    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 9)).toEqual([50, 48, 88, 26, 42, 0, 0, 0, 50]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
-    await expect(line).toHaveText(/^Letters 6\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 6'); await expect(line).not.toHaveText(/Not opened/);
+    await expect(line).toHaveText(/^Letters 7\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 7'); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 6. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 7. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
     await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Ola\u0301 c\u0327a\u0303o'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
@@ -118,10 +118,19 @@ test('a mouse that lets go outside of a slider moves nothing when it comes back'
   } finally { await page.close(); site.close(); }
 });
 
+test('Smooth to square stands at five places with a name, for keys and for a finger, and End cut rests with it', ({ browser }) => phone(browser, 390, async ({ page, row, idle, drag }) => {
+  const square = page.getByRole('slider', { name: 'Smooth to square' }), cut = page.getByRole('slider', { name: 'End cut' }), say = page.getByLabel('Your text'), smooth = await say.screenshot({ animations: 'disabled' }), names = ['Smooth', 'Eight sides', 'Six sides', 'Cut corners', 'Square'];
+  await page.getByText('More sliders').tap(); await expect(cut.locator('.w')).toHaveText(''); for (const [key, name] of [['Home', 'Level'], ['ArrowRight', '1'], ['End', 'Upright']]) { await cut.press(key); await expect(cut.locator('.v')).toHaveText(name); } for (let i = 0; i < 5; i++) await cut.press('PageDown'); await expect(cut.locator('.v')).toHaveText('Square to the curve'); await idle(); const pictures = [smooth.toString('base64')];
+  for (const [i, name] of names.entries()) { if (i) await square.press('ArrowRight'); await expect(square.locator('.v')).toHaveText(name); await expect(square).toHaveAttribute('aria-valuenow', `${25 * i}`); await idle(); if (i) pictures.push((await say.screenshot({ animations: 'disabled' })).toString('base64')); }
+  expect(new Set(pictures).size, 'five pictures').toBe(5); await expect(cut.locator('.w')).toHaveText('rests with Smooth to square'); const before = await say.screenshot({ animations: 'disabled' }); await cut.press('End'); await idle(); expect((await say.screenshot({ animations: 'disabled' })).equals(before), 'End cut changes nothing').toBe(true);
+  const one = page.getByLabel('a with one storey'); await expect(one).toBeDisabled(); await expect(page.getByLabel('a with two storeys')).toHaveAttribute('aria-pressed', 'true');
+  await square.press('Home'); await expect(square.locator('.v')).toHaveText('Smooth'); await expect(cut.locator('.w')).toHaveText(''); await expect(one).toBeEnabled(); await drag(5, 90); const now = Number(await row(5).getAttribute('aria-valuenow')); expect(now).toBeGreaterThan(0); expect(now % 25).toBe(0);
+}));
+
 test('the sliders under the fold move, and the fold opens when one of them is the reason for a stop', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
   const fold = page.locator('#fold'); await expect(fold).not.toHaveAttribute('open'); await chip(2).tap(); await idle(); await page.getByText('More sliders').tap();
-  const before = await values(); for (const [i, dx] of [[8, 60], [9, -80], [10, 50]]) await drag(i, dx); const now = await values();
-  expect(now[8]).toBeGreaterThan(before[8]); expect(now[9]).toBeLessThan(before[9]); expect(now[10]).toBeGreaterThan(before[10]); expect(now.slice(0, 8)).toEqual(before.slice(0, 8));
+  const before = await values(); for (const [i, dx] of [[9, 60], [10, -80], [11, 50]]) await drag(i, dx); const now = await values();
+  expect(now[9]).toBeGreaterThan(before[9]); expect(now[10]).toBeLessThan(before[10]); expect(now[11]).toBeGreaterThan(before[11]); expect(now.slice(0, 9)).toEqual(before.slice(0, 9));
   await page.getByText('More sliders').tap(); await expect(fold).not.toHaveAttribute('open');
   await page.evaluate(() => { const h = history.state, s = h.store[h.at].s; Object.assign(s, { weight: 50, width: 50, contrast: 60, serifs: 0, corners: 0, print: 0, thick: 100, spacing: 50 }); history.replaceState(h, ''); }); await page.reload();
   await page.getByRole('slider', { name: 'Weight' }).press('End'); await expect(page.locator('#sliders .w').first()).toHaveText(/lower Serif thickness/); await expect(fold).toHaveAttribute('open', '');
@@ -157,31 +166,28 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
   }
 }));
 
-test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test, and with no network', ({ browser }) => phone(browser, 390, async ({ page, chip, idle }) => {
-  await page.evaluate(() => navigator.serviceWorker.ready); await page.context().setOffline(true); await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/);
-  for (let i = 0; i < 6; i++) {
-    await chip(i).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
-    expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));
-    const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
-    expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
-  }
-}));
-
-test('each of the letters looks the same in the saved file, and a letter that lost its accent would be seen', async () => {
+test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test, and with no network; its letters look as on the page', async () => {
   // A browser can move the edge of a letter to the next pixel, and not in the same way in two fonts: up to 4.5 % of ý. This one does not.
   const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] });
   await phone(exact, 390, async ({ page, chip, idle }) => {
-    await chip(2).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
-    const text = 'Ação, pão & avó 5 €', was = await made(page); await page.getByLabel('Your text').fill(`${text} ${GLYPHS}`); await expect.poll(() => made(page)).not.toBe(was); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
-    const { widths, letters } = await page.evaluate(async ([bytes, text, glyphs]) => {
-      const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const live = getComputedStyle(document.documentElement).getPropertyValue('--made'), c = new OffscreenCanvas(420, 460).getContext('2d', { willReadFrequently: true });
-      const width = font => { c.font = `200px ${font}`; return c.measureText(text).width; };
-      const draw = (font, letter) => { c.clearRect(0, 0, 420, 460); c.font = `240px ${font}`; c.fillText(letter, 60, 320); const d = c.getImageData(0, 0, 420, 460).data; return Uint8Array.from({ length: d.length / 4 }, (_, i) => d[4 * i + 3] > 127 ? 1 : 0); };
-      const off = (a, b) => { let ink = 0, other = 0; for (let i = 0; i < a.length; i++) { ink += a[i]; if (a[i] !== b[i]) other++; } return other / ink; };
-      return { widths: [width(live), width('saved')], letters: [...glyphs].map(letter => { const page = draw(live, letter), base = letter.normalize('NFD')[0]; return { letter, same: off(page, draw('saved', letter)), lost: base === letter ? null : off(page, draw('saved', base)) }; }) };
-    }, [[...readFileSync(await file.path())], text, GLYPHS]);
-    const worst = letters.toSorted((a, b) => b.same - a.same), most = worst[0], least = letters.filter(x => x.lost !== null).toSorted((a, b) => a.lost - b.lost)[0], say = (x, n) => `${(100 * n).toFixed(1)} % of ${x.letter}`;
-    console.log(`the saved file against the page: ${worst.slice(0, 3).map(x => say(x, x.same)).join(', ')} is different; a lost accent is at least ${say(least, least.lost)}; the line is ${widths.map(w => w.toFixed(1)).join(' and ')} wide`);
-    expect(most.same, `${most.letter} in the saved file`).toBeLessThan(0.01); expect(least.lost, `the test sees that ${least.letter} lost its accent`).toBeGreaterThan(0.05); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+    await page.evaluate(() => navigator.serviceWorker.ready); await page.context().setOffline(true); await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/);
+    for (const i of [0, 1, 3, 4, 5, 2]) {
+      await chip(i).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
+      expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));
+      const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
+      expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
+      if (i !== 2) continue; // each letter looks the same in the saved file, and a letter that lost its accent would be seen
+      const text = 'Ação, pão & avó 5 €', was = await made(page); await page.getByLabel('Your text').fill(`${text} ${GLYPHS}`); await expect.poll(() => made(page)).not.toBe(was); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
+      const { widths, letters } = await page.evaluate(async ([bytes, text, glyphs]) => {
+        const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const live = getComputedStyle(document.documentElement).getPropertyValue('--made'), c = new OffscreenCanvas(300, 320).getContext('2d', { willReadFrequently: true });
+        const width = font => { c.font = `200px ${font}`; return c.measureText(text).width; };
+        const draw = (font, letter) => { c.clearRect(0, 0, 300, 320); c.font = `160px ${font}`; c.fillText(letter, 40, 220); const d = c.getImageData(0, 0, 300, 320).data, on = new Uint8Array(d.length / 4); for (let i = 0; i < on.length; i++) on[i] = d[4 * i + 3] >> 7; return on; };
+        const off = (a, b) => { let ink = 0, other = 0; for (let i = 0; i < a.length; i++) { ink += a[i]; if (a[i] !== b[i]) other++; } return other / ink; };
+        return { widths: [width(live), width('saved')], letters: [...glyphs].map(letter => { const page = draw(live, letter), base = letter.normalize('NFD')[0]; return { letter, same: off(page, draw('saved', letter)), lost: base === letter ? null : off(page, draw('saved', base)) }; }) };
+      }, [[...readFileSync(await file.path())], text, GLYPHS]);
+      const worst = letters.toSorted((a, b) => b.same - a.same), most = worst[0], least = letters.filter(x => x.lost !== null).toSorted((a, b) => a.lost - b.lost)[0], say = (x, n) => `${(100 * n).toFixed(1)} % of ${x.letter}`;
+      console.log(`the saved file against the page: ${worst.slice(0, 3).map(x => say(x, x.same)).join(', ')} is different; a lost accent is at least ${say(least, least.lost)}; the line is ${widths.map(w => w.toFixed(1)).join(' and ')} wide`);
+      expect(most.same, `${most.letter} in the saved file`).toBeLessThan(0.01); expect(least.lost, `the test sees that ${least.letter} lost its accent`).toBeGreaterThan(0.05); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+    }
   }).finally(() => exact.close());
 });
