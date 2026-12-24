@@ -19,6 +19,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- The quick tests are faster: each letter with an accent comes in one of three parts, and the test of the saved outlines runs in two files. The night run takes all letters.
 - Letters 6: smoother and flatter tops, a softer bowl in R, more white between serifs, and more distance between worn letters.
 - Marks for older letters stay in the copied line, under the version of their letters.
 - Letters 5: new forms and new strokes in the letters with serifs, and one rule for the spacing of letters, figures and signs. Without a choice by hand, g gets two storeys as soon as there are serifs.
