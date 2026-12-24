@@ -31,9 +31,9 @@ export function place(s: Setting, o: BuildOptions = {}) {
   const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01, info: Info = { fast: o.fast };
   const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const raw = Object.fromEntries(list.map(c => [c, draw(c, g).contours])), M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
-  const { glyphs, pairs, word } = layout({ ...Object.fromEntries([...'nlH'].map(c => [c, raw[c] ?? draw(c, g).contours])), ...raw }, { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), only: o.only });
+  const { glyphs, pairs, word } = layout({ ...Object.fromEntries([...'nlH'].map(c => [c, raw[c] ?? draw(c, g).contours])), ...raw }, { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, only: o.only });
   for (const c of list) M[c] = { ...glyphs[c], contours: clean ? finish(raw[c], g, c.charCodeAt(0), info, kept.unions, o.fast ? 96 : 32) : raw[c] };
-  const low = Math.min(g.line[1], ...[...'g,'].flatMap(c => (raw[c] ?? draw(c, g).contours).flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6])))); // with short descenders in a black font, g and the comma can go below the line of text
+  const low = Math.min(g.line[1], ...[...'g,'].flatMap(c => (raw[c] ?? draw(c, g).contours).flatMap(c => c.segs.map(s => (s[0] === 'L' ? s[2] : s[6]) - 24)))); // the line: a black comma or g goes lower than short descenders
   return { g, list, clean, M, pairs: pairs.filter(([a, b]) => M[a] && M[b]), word, low };
 }
 

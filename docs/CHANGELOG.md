@@ -5,6 +5,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- 70 more characters: letters with accents for western Europe, æ œ ß ø, and & % @ € ¿ ¡ « » ‹ ›. The font has 150.
+- The slider Sharp points, for A V W M v w.
 - A list on the page of what is known and not finished in the letters, so that nobody marks it.
 - The full run of the random tests: 201 settings when `GATE_TIER` is `full`.
 - The full run starts each night at 03:30 UTC on GitHub (`.github/workflows/full-nightly.yml`).
@@ -17,6 +19,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- Letters 6: smoother and flatter tops, a softer bowl in R, more white between serifs, and more distance between worn letters.
+- Marks for older letters stay in the copied line, under the version of their letters.
 - Letters 5: new forms and new strokes in the letters with serifs, and one rule for the spacing of letters, figures and signs. Without a choice by hand, g gets two storeys as soon as there are serifs.
 - Serif thickness is a part of the thin strokes, and it starts at 50. The Serifs slider is steeper. A setting that was kept in the tab gets the numbers of today for the same serifs.
 - The em and the line height of the font follow the heights.

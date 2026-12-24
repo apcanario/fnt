@@ -9,7 +9,7 @@ export interface Contour { x: number; y: number; segs: Seg[] }
 export interface Letter { contours: Contour[]; width: number }
 export type Point = [number, number];
 
-export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap';
+export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap' | 'point';
 /** What a person has set: each slider from 0 to 100, and two forms: a (0: two storeys, 100: one) and g (0: one storey, 100: two; null: nobody chose, so it follows the serifs). */
 export type Setting = Record<SliderKey | 'a', number> & { g: number | null };
 
@@ -28,6 +28,7 @@ export interface Values {
   thick: number;  // serif thickness: 0 to 1
   curve: number;  // serif curve: 0 is square, 1 runs into the stem
   ap: number;     // aperture: 0 is nearly closed, 1 is wide open
+  point: number;  // sharp points of A V W M v w: 0 is flat, 1 is sharp and goes past the line
   trapT: number;  // ink traps: 0 is none, 1 is as large as they go
   h: { x: number; a: number; d: number; c: number; w: number }; // x-height, ascenders, descenders, capital height, capital widths: -1 to 1, 0 is natural
 }

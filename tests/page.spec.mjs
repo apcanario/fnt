@@ -1,9 +1,10 @@
 // The built page in Chromium. Yours: write a test here for each thing that a person can do.
 import { execFile } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { chromium, expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
+import { GLYPHS } from '../src/engine/glyphs.ts';
 
 // A cloud container has a browser of its own, and not the build that this Playwright asks for. scripts/release/pwa.mjs does the same.
 const BROWSER = '/opt/pw-browsers/chromium';
@@ -79,14 +80,14 @@ for (const width of [360, 390, 430]) {
     for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 8)).toEqual([50, 48, 88, 26, 42, 0, 0, 50]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
-    await expect(line).toHaveText(/^Letters 5\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 5'); await expect(line).not.toHaveText(/Not opened/);
+    await expect(line).toHaveText(/^Letters 6\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 6'); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 5. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
-    await say.fill('Olá fox ç'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: á ç');
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 6. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Ola\u0301 c\u0327a\u0303o'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
 
@@ -165,3 +166,22 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
     expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
   }
 }));
+
+test('each of the letters looks the same in the saved file, and a letter that lost its accent would be seen', async () => {
+  // A browser can move the edge of a letter to the next pixel, and not in the same way in two fonts: up to 4.5 % of ý. This one does not.
+  const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] });
+  await phone(exact, 390, async ({ page, chip, idle }) => {
+    await chip(2).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
+    const text = 'Ação, pão & avó 5 €', was = await made(page); await page.getByLabel('Your text').fill(`${text} ${GLYPHS}`); await expect.poll(() => made(page)).not.toBe(was); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
+    const { widths, letters } = await page.evaluate(async ([bytes, text, glyphs]) => {
+      const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const live = getComputedStyle(document.documentElement).getPropertyValue('--made'), c = new OffscreenCanvas(420, 460).getContext('2d', { willReadFrequently: true });
+      const width = font => { c.font = `200px ${font}`; return c.measureText(text).width; };
+      const draw = (font, letter) => { c.clearRect(0, 0, 420, 460); c.font = `240px ${font}`; c.fillText(letter, 60, 320); const d = c.getImageData(0, 0, 420, 460).data; return Uint8Array.from({ length: d.length / 4 }, (_, i) => d[4 * i + 3] > 127 ? 1 : 0); };
+      const off = (a, b) => { let ink = 0, other = 0; for (let i = 0; i < a.length; i++) { ink += a[i]; if (a[i] !== b[i]) other++; } return other / ink; };
+      return { widths: [width(live), width('saved')], letters: [...glyphs].map(letter => { const page = draw(live, letter), base = letter.normalize('NFD')[0]; return { letter, same: off(page, draw('saved', letter)), lost: base === letter ? null : off(page, draw('saved', base)) }; }) };
+    }, [[...readFileSync(await file.path())], text, GLYPHS]);
+    const worst = letters.toSorted((a, b) => b.same - a.same), most = worst[0], least = letters.filter(x => x.lost !== null).toSorted((a, b) => a.lost - b.lost)[0], say = (x, n) => `${(100 * n).toFixed(1)} % of ${x.letter}`;
+    console.log(`the saved file against the page: ${worst.slice(0, 3).map(x => say(x, x.same)).join(', ')} is different; a lost accent is at least ${say(least, least.lost)}; the line is ${widths.map(w => w.toFixed(1)).join(' and ')} wide`);
+    expect(most.same, `${most.letter} in the saved file`).toBeLessThan(0.01); expect(least.lost, `the test sees that ${least.letter} lost its accent`).toBeGreaterThan(0.05); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+  }).finally(() => exact.close());
+});

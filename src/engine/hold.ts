@@ -8,8 +8,8 @@ import { ALL, broken, range, START, values } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
 import { union, type Info } from './union.ts';
 
-const PARTS: Record<string, number> = { i: 2, j: 2, ':': 2, ';': 2, '!': 2, '?': 2, '"': 2, '\u201C': 2, '\u201D': 2 };
-const HOLES: Record<string, number> = { a: 1, b: 1, d: 1, e: 1, g: 1, o: 1, p: 1, q: 1, A: 1, B: 2, D: 1, O: 1, P: 1, Q: 1, R: 1, 4: 1, 6: 1, 8: 2, 9: 1, 0: 1 };
+const PARTS: Record<string, number> = { i: 2, j: 2, ':': 2, ';': 2, '!': 2, '?': 2, '"': 2, '\u201C': 2, '\u201D': 2, '%': 3, '¿': 2, '¡': 2, '«': 2, '»': 2 };
+const HOLES: Record<string, number> = { a: 1, b: 1, d: 1, e: 1, g: 1, o: 1, p: 1, q: 1, A: 1, B: 2, D: 1, O: 1, P: 1, Q: 1, R: 1, 4: 1, 6: 1, 8: 2, 9: 1, 0: 1, æ: 2, œ: 2, ø: 2, Æ: 1, Œ: 1, Ø: 2, '&': 2, '%': 2, '@': 1 };
 
 function polygon(c: Contour) {
   const P: Point[] = [[c.x, c.y]]; let [x, y] = P[0];
@@ -33,17 +33,20 @@ function area(cs: Contour[], gap: number) {
   return sum;
 }
 const offBy = (a: Contour[], b: Contour[], gap: number) => { const A = area(a, gap); return Math.abs(A - area(b, gap)) / A; };
-/** On a grid of `step` units: the parts that hang together, and the holes. */
+/** On a grid of `step` units: the parts that hang together, and the holes. Ink also hangs together over a corner, white does not. */
 function count(cs: Contour[], step: number) {
   const F = cs.map(polygon); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const P of F) for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-  const W = Math.ceil((x1 - x0) / step) + 3, H = Math.ceil((y1 - y0) / step) + 3, grid = new Uint8Array(W * H);
-  for (let j = 0; j < H; j++) { const X = crossings(F, y0 + (j - 0.5) * step + 0.013); let w = 0, k = 0; for (let i = 0; i < W; i++) { const x = x0 + (i - 0.5) * step; while (k < X.length && X[k][0] <= x) w += X[k++][1]; if (w) grid[j * W + i] = 1; } }
-  const seen = new Uint8Array(W * H); let parts = 0, holes = -1; // the white around the letter is not a hole
-  for (let i = 0; i < W * H; i++) {
-    if (seen[i]) continue; const v = grid[i], Q = [i]; seen[i] = 1; let n = 0;
-    while (Q.length) { const c = Q.pop()!, x = c % W; n++; for (const d of v ? [1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1] : [1, -1, W, -W]) { const e = c + d; if (e < 0 || e >= W * H || Math.abs(e % W - x) > 1 || seen[e] || grid[e] !== v) continue; seen[e] = 1; Q.push(e); } }
-    if (v) { if (n > 1) parts++; } else if (n > 2 && n * step * step > 20) holes++; // the tip of an ink trap is narrower than the grid: a few cells of white are no hole
+  const W = Math.ceil((x1 - x0) / step) + 3, H = Math.ceil((y1 - y0) / step) + 3, root: number[] = [], cells: number[] = [], inked: boolean[] = [];
+  const top = (k: number) => { while (root[k] !== k) k = root[k] = root[root[k]]; return k; };
+  type Run = { from: number; to: number; k: number }; let above: Run[] = []; // the cells of one line that are all ink or all white, `to` not included
+  for (let j = 0; j < H; j++) {
+    const row: Run[] = [], run = (from: number, to: number, ink: boolean) => { const last = row.at(-1); if (to <= from) return; if (last && inked[last.k] === ink) { last.to = to; cells[last.k] += to - from; } else { row.push({ from, to, k: root.length }); root.push(root.length); cells.push(to - from); inked.push(ink); } };
+    let w = 0, at = 0; for (const [x, d] of crossings(F, y0 + (j - 0.5) * step + 0.013)) { const was = w !== 0; w += d; if (was === (w !== 0)) continue; const c = Math.min(W, Math.ceil((x - x0) / step + 0.5)); run(at, c, was); at = c; } run(at, W, w !== 0);
+    let n = 0; for (const b of row) { while (n < above.length && above[n].to < b.from) n++; for (let m = n; m < above.length && above[m].from <= b.to; m++) { const a = above[m], ink = inked[b.k]; if (inked[a.k] !== ink || !ink && (a.from >= b.to || b.from >= a.to)) continue; const p = top(a.k), q = top(b.k); if (p !== q) { root[q] = p; cells[p] += cells[q]; } } }
+    above = row;
   }
+  let parts = 0, holes = -1; // the white around the letter is not a hole
+  root.forEach((r, k) => { if (r !== k) return; const n = cells[k]; if (inked[k]) { if (n > 1) parts++; } else if (n > 2 && n * step * step > 20) holes++; }); // the tip of an ink trap is narrower than the grid: a few cells of white are no hole
   return { parts, holes };
 }
 
@@ -54,18 +57,20 @@ export function look(settings: Iterable<Setting>) {
   return { bad, sharp: gaveUp / letters };
 }
 function faults(s: Setting) {
-  const v = values(s), g = plan(v), step = Math.max(2.5, Math.min(7, Math.min(v.U, v.V) * 0.3)), bad: string[] = []; let gaveUp = 0;
+  const v = values(s), g = plan(v), step = Math.max(2.5, Math.min(7, Math.min(v.U, v.V) * 0.3)), most = Math.min(v.U, v.V) < 30 ? 0.02 : 0.01, bad: string[] = []; let gaveUp = 0; // most: the union moves an edge by a part of a unit, and a hairline feels it more
   if (broken(s).length) throw Error(`outside the limits: ${JSON.stringify(s)}`);
   for (const c of GLYPHS) {
     const d = draw(c, g), A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
     if (!d.contours.every(c => [c.x, c.y, ...c.segs.flatMap(([, ...n]) => n)].every(Number.isFinite))) why.push('a place that is no number');
-    if (A.parts !== (PARTS[c] ?? 1)) why.push(`${A.parts} parts`);
-    if (A.holes !== (c === 'g' && g.gForm ? 2 : HOLES[c] ?? 0)) why.push(`${A.holes} holes`);
+    const [base, mark] = c.normalize('NFD'), parts = mark ? 1 + (mark === '\u0308' ? 2 : mark === '\u0327' ? 0 : 1) : PARTS[c] ?? 1, holes = (base === 'g' && g.gForm ? 2 : HOLES[base] ?? 0) + (mark === '\u030A' ? 1 : 0); // a letter with a mark: the parts and holes of both
+    if (A.parts !== parts) why.push(`${A.parts} parts`);
+    if (A.holes !== holes) why.push(`${A.holes} holes`);
     if (!u) gaveUp++; // the page then shows the letter with its overlaps: the ink is right, only its corners stay sharp
     else {
-      let off = offBy(d.contours, u, 1.5); if (off > 0.01) off = offBy(d.contours, u, 0.1); // level strokes need finer lines
-      if (off > 0.01) why.push(`union: ${(100 * off).toFixed(1)} % of the ink`);
-      if (g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01) { const cs = finish(d.contours, g, c.charCodeAt(0)), wrong = (f: typeof A) => f.parts !== A.parts || f.holes !== A.holes; let f = count(cs, g.trapT > 0.01 ? 2 : step); if (wrong(f)) f = count(cs, 0.5); // the tip of a trap is thinner than a coarse grid
+      let off = offBy(d.contours, u, 1.5); if (off > most) off = offBy(d.contours, u, 0.1); // level strokes need finer lines
+      if (off > most) why.push(`union: ${(100 * off).toFixed(1)} % of the ink`);
+      const wrong = (f: typeof A) => f.parts !== A.parts || f.holes !== A.holes; let B = count(u, step); if (wrong(B)) B = count(u, 0.5); if (wrong(B)) why.push(`union: ${B.parts} parts, ${B.holes} holes`); // a lost dot is a small part of the ink
+      if (g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01) { const cs = finish(d.contours, g, c.charCodeAt(0)); let f = count(cs, g.trapT > 0.01 ? 2 : step); if (wrong(f)) f = count(cs, 0.5); // the tip of a trap is thinner than a coarse grid
       if (wrong(f)) why.push(`corners, wear and traps: ${f.parts} parts, ${f.holes} holes`); }
     }
     if (why.length) bad.push(`${c}: ${why.join(', ')} at ${JSON.stringify(s)}`);
