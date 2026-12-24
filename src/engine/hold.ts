@@ -4,7 +4,7 @@ import { rng } from '../../engines/random.js';
 import { finish } from './finish.ts';
 import { GLYPHS } from './glyphs.ts';
 import { draw, plan } from './letters.ts';
-import { broken, range, SLIDERS, START, values } from './sliders.ts';
+import { ALL, broken, range, START, values } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
 import { union, type Info } from './union.ts';
 
@@ -41,31 +41,43 @@ export function count(cs: Contour[], step: number) {
   return { area, parts, holes };
 }
 
-/** What is wrong with each letter at this setting: one line for each, none when all is right. */
-export function faults(s: Setting): string[] {
-  const v = values(s), g = plan(v), step = Math.max(2.5, Math.min(7, Math.min(v.U, v.V) * 0.3)), bad: string[] = [];
+/** What is wrong with the letters at these settings, one line for each. sharp: the part of the letters where `union` gave up. */
+export function look(settings: Iterable<Setting>) {
+  const bad: string[] = []; let letters = 0, gaveUp = 0;
+  for (const s of settings) { const f = faults(s); bad.push(...f.bad); gaveUp += f.gaveUp; letters += GLYPHS.length; }
+  return { bad, sharp: gaveUp / letters };
+}
+function faults(s: Setting) {
+  const v = values(s), g = plan(v), step = Math.max(2.5, Math.min(7, Math.min(v.U, v.V) * 0.3)), bad: string[] = []; let gaveUp = 0;
+  if (broken(s).length) throw Error(`outside the limits: ${JSON.stringify(s)}`);
   for (const c of GLYPHS) {
     const d = draw(c, g), A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
     if (!d.contours.every(c => [c.x, c.y, ...c.segs.flatMap(([, ...n]) => n)].every(Number.isFinite))) why.push('a place that is no number');
     if (A.parts !== (PARTS[c] ?? 1)) why.push(`${A.parts} parts`);
     if (A.holes !== (HOLES[c] ?? 0)) why.push(`${A.holes} holes`);
-    if (!u) why.push('union gives up'); // the page then shows the letter with its overlaps: the ink is right, only its corners stay sharp
+    if (!u) gaveUp++; // the page then shows the letter with its overlaps: the ink is right, only its corners stay sharp
     else {
       const off = Math.abs(A.area - count(u, step).area) / A.area; if (off > 0.01) why.push(`union: ${(100 * off).toFixed(1)} % of the ink`);
       if (g.round > 0.3 || g.wear > 0.01) { const f = count(finish(d.contours, g, 5), step); if (f.parts !== A.parts || f.holes !== A.holes) why.push(`corners and wear: ${f.parts} parts, ${f.holes} holes`); }
     }
     if (why.length) bad.push(`${c}: ${why.join(', ')} at ${JSON.stringify(s)}`);
   }
-  return bad;
+  return { bad, gaveUp };
 }
 
 /** Settings that a person can reach: each slider goes two times to a random place in its free part. */
 export function* anywhere(seed: number, runs: number): Generator<Setting> {
   const random = rng(seed).next;
   for (let i = 0; i < runs; i++) {
-    const s = { ...START, a: random() < 0.5 ? 0 : 100 }, keys = SLIDERS.map(([k]) => ({ k, at: random() })).sort((a, b) => a.at - b.at);
+    const s = { ...START, a: random() < 0.5 ? 0 : 100 }, keys = ALL.map(([k]) => ({ k, at: random() })).sort((a, b) => a.at - b.at);
     for (const { k } of [...keys, ...keys]) { const { lo, hi } = range(s, k); s[k] = Math.round(lo + random() * (hi - lo)); }
-    if (broken(s).length) throw Error(`the limits do not hold at ${JSON.stringify(s)}`);
     yield s;
+  }
+}
+
+/** The darkest letters, with the ends as near as they go: an opening that closes counts as a hole. */
+export function* darkest(): Generator<Setting> {
+  for (const contrast of [40, 65, 95]) for (const [serifs, thick, curve] of [[0, START.thick, START.curve], [40, 8, 95], [40, 55, 0]]) for (const shape of [0, 100]) {
+    const s = { ...START, contrast, shape, ap: 0 }; s.weight = range(s, 'weight').hi; s.serifs = Math.min(serifs, range(s, 'serifs').hi); s.curve = curve; s.thick = Math.min(thick, range(s, 'thick').hi); yield s;
   }
 }

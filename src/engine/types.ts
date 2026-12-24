@@ -9,7 +9,7 @@ export interface Contour { x: number; y: number; segs: Seg[] }
 export interface Letter { contours: Contour[]; width: number }
 export type Point = [number, number];
 
-export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing';
+export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap';
 /** What a person has set: each slider from 0 to 100, and the form of a (0: two storeys, 100: one). */
 export type Setting = Record<SliderKey | 'a', number>;
 
@@ -24,6 +24,9 @@ export interface Values {
   wear: number;   // old print
   track: number;  // spacing: -1 to 1
   aForm: number;  // 1: a with one storey
+  thick: number;  // serif thickness: 0 to 1
+  curve: number;  // serif curve: 0 is square, 1 runs into the stem
+  ap: number;     // aperture: 0 is nearly closed, 1 is wide open
 }
 
 /**

@@ -67,20 +67,29 @@ for (const width of [360, 390, 430]) {
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 50); expect(await values()).toEqual(before);
   }));
 
-  test(`${width} px: the five tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
-    for (let i = 0; i < 5; i++) { await chip(i).tap(); await idle(); } expect(await values()).toEqual([80, 20, 40, 0, 80, 0, 0, 50]);
+  test(`${width} px: the fixed tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
+    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 8)).toEqual([80, 20, 40, 0, 80, 0, 0, 50]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
     await expect(line).toHaveText(/Test 5: wrong g\./); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
-    const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '21'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '11');
+    const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5.'); // a memory in an older shape
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
     await say.fill('Olá fox ç'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: á ç');
   }));
 }
+
+test('the three sliders under the fold move, and the fold opens when one of them is the reason for a stop', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
+  const fold = page.locator('#fold'); await expect(fold).not.toHaveAttribute('open'); await chip(2).tap(); await idle(); await page.getByText('More sliders').tap();
+  const before = await values(); for (const [i, dx] of [[8, 60], [9, -80], [10, 50]]) await drag(i, dx); const now = await values();
+  expect(now[8]).toBeGreaterThan(before[8]); expect(now[9]).toBeLessThan(before[9]); expect(now[10]).toBeGreaterThan(before[10]); expect(now.slice(0, 8)).toEqual(before.slice(0, 8));
+  await page.getByText('More sliders').tap(); await expect(fold).not.toHaveAttribute('open');
+  await page.evaluate(() => { const h = history.state, s = h.store[h.at].s; Object.assign(s, { weight: 50, width: 50, contrast: 60, serifs: 0, corners: 0, print: 0, thick: 100, spacing: 50 }); history.replaceState(h, ''); }); await page.reload();
+  await page.getByRole('slider', { name: 'Weight' }).press('End'); await expect(page.locator('#sliders .w').first()).toHaveText(/lower Serif thickness/); await expect(fold).toHaveAttribute('open', '');
+}));
 
 test('the letters follow the finger, with a processor four times slower', ({ browser }) => phone(browser, 390, async ({ page, cdp, chip, idle, touch, knob }) => {
   await page.evaluate(() => { // from the finger to the picture with the new font
@@ -98,8 +107,8 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
   }
 }));
 
-test('Save TTF gives a file that the OpenType Sanitizer takes, for each of the five tests', ({ browser }) => phone(browser, 390, async ({ page, chip, idle }) => {
-  for (let i = 0; i < 5; i++) {
+test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test', ({ browser }) => phone(browser, 390, async ({ page, chip, idle }) => {
+  for (let i = 0; i < 6; i++) {
     await chip(i).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
     expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));
     const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });

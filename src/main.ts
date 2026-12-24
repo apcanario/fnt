@@ -1,5 +1,5 @@
-// The page of the letter test: a text in the made font, five fixed settings, eight sliders, ten letters to judge, one font file.
-import { range, SLIDERS, type Stop } from './engine/sliders.ts';
+// The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
+import { ALL, MORE, range, type Stop } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { SliderKey } from './engine/types.ts';
 import { build } from './font/build.ts';
@@ -8,7 +8,7 @@ import { Settings, type Entry, type Packed } from './ui/settings.ts';
 import { slider } from './ui/slider.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
-const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(SLIDERS), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
+const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
 let all = new Settings(), stop: (Stop & { on: SliderKey; at: number }) | null = null, sliding = false; // stop: the slider that is at its limit, and what to move
 
 // ---- the font ----
@@ -22,13 +22,14 @@ function fit() { // the box keeps its height, so nothing below jumps; long text 
 }
 
 // ---- the sliders ----
-const rows = SLIDERS.map(([k, name]) => {
+const isMore = (k: SliderKey) => MORE.some(m => m[0] === k);
+const rows = ALL.map(([k, name]) => {
   const row = slider(name, {
     value: () => all.now.s[k], to: v => set(k, v),
-    hold: on => { sliding = on; font.fast(on); if (!on) all.now.s.print || all.now.s.corners ? font.paint() : remember(); }, // the last picture has all points
+    hold: on => { sliding = on; font.fast(on); if (on) return; show(); all.now.s.print || all.now.s.corners && font.paint(); }, // the last picture has all points
     start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s[k] = v; stop = null; show(); font.paint(); }; },
   });
-  $('#sliders').append(row.e); return { k, row };
+  $(isMore(k) ? '#more' : '#sliders').append(row.e); return { k, row };
 });
 function set(k: SliderKey, to: number) {
   const s = all.now.s, want = Math.round(Math.max(0, Math.min(100, to))), { lo, hi, byLo, byHi } = range(s, k), v = Math.max(lo, Math.min(hi, want)), by = want > hi ? byHi : want < lo ? byLo : null;
@@ -37,10 +38,13 @@ function set(k: SliderKey, to: number) {
 }
 
 // ---- what the page shows ----
+let listed = 0; // how many settings the lists show
 function show() {
+  if (stop && isMore(stop.k)) $<HTMLDetailsElement>('#fold').open = true; // the slider that blocks must be in view
   const { s, marks, name, test } = all.now;
   for (const { k, row } of rows) { const { lo, hi } = range(s, k); row.show({ value: s[k], lo, hi, stop: stop?.on === k ? `Stops at ${stop.at}: ${stop.up ? 'raise' : 'lower'} ${label[stop.k]}` : '', blocks: stop?.k === k }); }
   for (const b of $$('[data-a]')) b.setAttribute('aria-pressed', `${Number(b.dataset.a) === s.a}`);
+  if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
   $('#nomine').hidden = mine.length > 0; $('#mine').hidden = !mine.length; $('#drop').hidden = test; if (all.now === mine.at(-1)) $('#mine').scrollLeft = 1e5;
   $('#which').textContent = `Tap each letter that is wrong in ${name}. Tap again to undo.`;
@@ -48,7 +52,7 @@ function show() {
   $('#line').textContent = all.line(); remember();
 }
 function chips(box: HTMLElement, list: Entry[]) {
-  if ([...box.children].map(b => b.textContent).join() !== list.map(x => x.name).join()) box.replaceChildren(...list.map(({ name }) => button(name, () => go(all.list.find(x => x.name === name)!))));
+  if ([...box.children].map(b => b.ariaLabel).join() !== list.map(x => x.name).join()) box.replaceChildren(...list.map(({ name, test }) => { const b = button(test ? name.slice(5) : name, () => go(all.list.find(x => x.name === name)!)); b.ariaLabel = name; return b; }));
   list.forEach((x, i) => box.children[i].setAttribute('aria-pressed', `${x === all.now}`));
 }
 function button(text: string, tap: () => void) { const b = document.createElement('button'); b.textContent = text; b.onclick = tap; return b; }

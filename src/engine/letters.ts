@@ -49,11 +49,11 @@ interface Shape extends Plan {
   Vc: number; Uc: number;               // strokes of the capitals
   Vd: number; thin: number;             // thick and thin slanted stroke
   sT: number; sBx: number; sBy: number; // a serif: thickness, and its curve
+  cup: number; tm: number;              // how hollow a foot is; the least thickness of an end
 }
 export function plan(p: Values): Shape {
   const { V, U, wd, form, sL } = p, g = { ...p } as Shape; g.xh = 500; g.cap = 700; g.asc = 745; g.desc = -228; g.os = lerp(12, 10, form);
   g.ct = 1 - U / V;                                     // contrast: 0 is equal strokes
-  g.old = ramp(g.ct, 0.34, 0.56);                       // 0: slab, square serifs; 1: book serif, with a curve and a slope
   g.z = Math.min(1, sL / 34);                           // the end parts of curves grow in with the first part of Serifs
   g.k = lerp(0.5523, 0.6, form); g.ki = lerp(0.5523, 0.625, form); g.hv = ramp(V, 95, 165); // hv: how heavy
   const nar = clamp((1 - wd) / 0.45, 0, 1) * (0.4 + 0.6 * g.hv); g.k += 0.05 * nar; g.ki += 0.05 * nar; // narrow letters have straighter sides   // roundness, outside and inside
@@ -63,18 +63,22 @@ export function plan(p: Values): Shape {
   g.th = ramp(U, 10, 48); g.J = Math.max(Math.min(U, 15), Math.min(U * lerp(0.78, 0.95, ramp(g.ct, 0.35, 0.6)), V * 0.56));        // round side; thin place at a join
   g.Vc = V * 1.08; g.Uc = U * 1.03; g.Vd = V * 0.98;                            // capital stem; thick slanted stroke
   g.thin = lerp(V * 0.94, U * 1.04, Math.min(1, g.ct * 1.6)); g.thin = Math.max(g.thin, U * 1.0); // thin slanted stroke
-  g.sT = U * lerp(0.9, 0.46, g.old) * Math.min(1, sL / 22); g.sBy = lerp(0, 46, g.old) * Math.min(1, sL / 30); g.sBx = lerp(0.12, 0.96, g.old);
+  const cv = p.curve; // how round the serifs are
+  g.old = ramp(cv, 0.08, 0.6) * g.z;                    // 0: slab, square serifs; 1: book serif, with a curve, a slope and drops
+  g.sT = clamp(V * lerp(0.1, 1, p.thick), 10, 120) * Math.min(1, sL / 22); g.sBy = cv * Math.min(74, sL * 1.05); g.sBx = lerp(0.12, 0.97, ramp(cv, 0, 0.7));
+  g.cup = 6 * g.old * Math.min(1, sL / 45);             // feet are a little hollow
+  g.tm = Math.max(U, V * 0.46);                         // the least thickness of an end: it does not fall with the hairline
   return g;
 }
 
-type End = { o: Point; i: Point; ao: number; ai: number }; // the end of a stroke, see `open`
+type End = { o: Point; i: Point; ao: number; ai: number; mid?: Point[] }; // the end of a stroke, see `open`
 type Tip = Pick<End, 'o' | 'i'>;
 type Drop = Tip & { c: Point; r: number };
-type EndPlace = { u: number; v: number; x: number; y?: number; xc?: number; side?: number; plain?: number };
+type EndPlace = { u: number; v: number; x: number; y?: number; xc?: number; side?: number; plain?: number; lim?: number };
 type Stem = { v?: number; fl?: number; fr?: number; hl?: number; hr?: number; flag?: boolean };
 
 export function draw(ch: string, g: Shape): Letter {
-  const { V, U, wd, form, sL, xh, cap, asc, desc, os, ct, old, z, hv, th, geo, k, ki, cN, cO, Vo, J, Vc, Uc, Vd, thin, sT } = g;
+  const { V, U, wd, form, sL, xh, cap, asc, desc, os, ct, old, z, hv, th, geo, k, ki, cN, cO, Vo, J, Vc, Uc, Vd, thin, sT, ap, tm, cup } = g;
   const out: Contour[] = [], P = (x: number, y: number, a = 0, kk = k) => new Path(x, y, a, kk);
   const add = (q: Path, hole = false) => { if (Math.hypot(q.x - q.x0, q.y - q.y0) > 0.01) q.L(q.x0, q.y0); const c = { x: q.x0, y: q.y0, segs: q.segs }; out.push((area2(c) > 0) === !hole ? c : reverse(c)); };
   const poly = (...pts: Point[]) => { const q = P(...pts[0]); for (const t of pts.slice(1)) q.L(...t); add(q); };
@@ -87,6 +91,7 @@ export function draw(ch: string, g: Shape): Letter {
   const tip = (q: Path, x: number, y: number, L: number, s: number, up: number, outwards: boolean) => { // adds the points of one side, stem to tip (outwards) or tip to stem
     if (L < 0.5) return q.L(x, y); if (g.sBy < 0.5) { const X = x + s * L, t = y + sT * up; return outwards ? q.L(x, t).L(X, t).L(X, y) : q.L(X, y).L(X, t).L(x, t); } const bx = L * g.sBx, by = g.sBy, X = x + s * L, t = sT * up;
     if (outwards) { q.L(x, y + t + by * up).dir(-90 * up).C(x + s * bx, y + t, s > 0 ? 0 : 180, 0.55); return q.L(X, y + t).L(X, y); }
+    if (cup > 0.5 && q.y === y && Math.abs(X - q.x) > 2 * L) { const D = X - q.x; q.segs.push(['C', q.x + D * 0.3, y + cup * 1.3 * up, X - D * 0.3, y + cup * 1.3 * up, X, y]); q.x = X; q.y = y; } // the hollow foot
     q.L(X, y).L(X, y + t).L(x + s * bx, y + t).dir(s > 0 ? 180 : 0); return q.C(x, y + t + by * up, 90 * up, 0.55);
   };
   // a stem with its serifs: fl, fr at the foot, hl, hr at the head (parts of sL). flag: the head slopes as in a book serif
@@ -109,13 +114,13 @@ export function draw(ch: string, g: Shape): Letter {
   // where a curve goes into a stem it runs on in its own direction, a little way, so that nothing sticks out
   const into = (x: number, y: number, a: number, d: number): Point => { const k = Math.tan(rad(a)), e = Math.min(d, 26 / Math.max(0.1, Math.abs(k))); return [x - e, y - e * k]; };
   // an arch from a stem with its right edge at x, over a counter c, down to a stem of its own
-  const arch = (x: number, c: number, o: { v?: number; y0?: number; foot?: boolean; fl?: number; from?: boolean } = {}) => {
+  const arch = (x: number, c: number, o: { v?: number; y0?: number; foot?: boolean; fl?: number; fr?: number; from?: boolean } = {}) => {
     const v = o.v ?? V, h = xh, u = U * 0.98, xr = x + c + v, nt = lerp(0.125, 0.15, form) * xh + old * 14, yo = h - nt, yi = yo - Math.max(J * lerp(1.75, 1.5, form), 18, 0.8 * J / cos(tang(x + (c + v) * 0.47, h + os, x, yo) + 180)), top = h + os, y0 = o.y0 ?? 0, ys = h - lerp(0.43, 0.39, form) * Math.min(xh, c * 1.45 + 110), ysi = ys - 4 - 18 * hv;
     const xo = x + (c + v) * lerp(0.485, 0.46, form), xi = lerp(xo - u * 0.3, x + c * 0.5, th), ti = Math.min(top - u, yo + (top - yo) * Math.sqrt(1 - Math.min(0.99, (xo - xi) / (xo - x)) ** 2) - u * 0.8), ao = tang(xo, top, x, yo) + 180, ai = tang(xi, ti, x, yi, lerp(0.62, lerp(0.7, 0.78, form), th)) + 180, dv = v * 0.2, q = P(x, yo, ao).C(xo, top, 0).C(xr, ys, -90);
-    if (o.foot) { tip(q, xr, 0, sL * 1.0, 1, 1, true); tip(q, x + c, 0, sL * (o.fl ?? 1), -1, 1, false); } else q.L(xr, y0).L(x + c, y0);
+    if (o.foot) { tip(q, xr, 0, sL * (o.fr ?? 1), 1, 1, true); tip(q, x + c, 0, sL * (o.fl ?? 1), -1, 1, false); } else q.L(xr, y0).L(x + c, y0);
     q.L(x + c, ysi).dir(90).C(xi, ti, 180, ki).C(x, yi, ai + 180, ki);
     if (o.from) { // the second bow of m comes out of the first one: go back along the outer edge until it is inside the first bow
-      const a = 0.54 * (c + v), t = Math.tan(rad(ao)), over = (d: number) => yo - d * t - ys - (top - ys) * Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, d / a)) ** 2)); let d = 0; while (d < a && over(d) > -u * 0.25) d += 2; q.L(x, ys).L(x - 0.45 * v, ys).L(x - d, yo - d * t); }
+      const a = 0.54 * (c + v), t = Math.tan(rad(ao)), over = (d: number) => yo - d * t - ys - (top - ys) * Math.sqrt(Math.max(0, 1 - (1 - Math.min(1, d / a)) ** 2)); let d = 0; while (d < a && over(d) > -u * 0.25) d += 2; const yb = Math.min(ys, yi, yo - d * t) - 10; q.L(x, yb).L(x - 0.45 * v, yb).L(x - d, yo - d * t); }
     else q.L(...into(x, yi, ai, dv)).L(...into(x, yo, ao, v * 0.6)); add(q); return xr;
   };
   // a bowl that hangs on a stem with its right edge at x (mirror it for d, q, g, a)
@@ -130,26 +135,32 @@ export function draw(ch: string, g: Shape): Letter {
   // the end of an open curve. Sans: a cut that is level (square forms) or across the stroke (round forms). Serif: a wedge with an upright face
   const flat = ramp(form, 0.1, 0.5);
   // c, C, G, e: outer and inner edge with two ends. t: {x, y} of the upper end, b: of the lower end, on the outer edge
-  const open = (w: number, h: number, o: { v?: number; u?: number; tx?: number; ty?: number; bx?: number; by?: number; cap?: boolean; be?: End }) => {
+  const open = (w: number, h: number, o: { v?: number; u?: number; tx?: number; ty?: number; bx?: number; by?: number; cap?: boolean; lim?: number; be?: End }) => {
     const v = o.v ?? Vo, u = o.u ?? U, T = h + os, B = -os, m = h * 0.5, xt = w * 0.53, xb = w * 0.54;
-    const te = topEnd(w, h, { u, v, x: o.tx ?? w * 0.965, y: o.ty, side: o.cap ? 0 : 1 }), be = o.be ?? lowEnd(w, h, { u, v, x: o.bx ?? w * 0.985, y: o.by });
-    const q = P(...te.o, te.ao + 180).C(xt, T, 180).C(0, m, 270).C(xb, B, 0).C(...be.o, be.ao);
-    q.L(...be.i).dir(be.ai + 180).C(xb, B + u, 180, ki).C(v, m, 90, ki).C(xt, T - u, 0, ki).C(...te.i, te.ai, ki); add(q);
+    const te = topEnd(w, h, { u, v, x: o.tx ?? w * 0.965, y: o.ty, side: o.cap ? 0 : 1, lim: o.lim ?? h * 0.5 + 17 }), be = o.be ?? lowEnd(w, h, { u, v, x: o.bx ?? w * 0.985, y: o.by, lim: h * 0.5 - 17 });
+    const q = P(...te.o, te.ao + 180).C(xt, T, 180).C(0, m, 270).C(xb, B, 0).C(...be.o, be.ao); for (const e of be.mid ?? []) q.L(...e);
+    q.L(...be.i).dir(be.ai + 180).C(xb, B + u, 180, ki).C(v, m, 90, ki).C(xt, T - u * (o.cap ? 1 : nk), 0, ki).C(...te.i, te.ai, ki); add(q);
   };
   // ends: o = point on the outer edge, i = on the inner edge, ao and ai = direction of the stroke there, going to the end
   // book serifs with contrast end in a drop: the thin stroke runs into a round. (x0, y0): the level place before it; s: to the right or left; t: down or up
-  const drop = (x0: number, y0: number, xe: number, s: number, t: number, r: number, far = 1.3): Drop => { const yc = y0 + t * r * far, q = s < 0 && t < 0 ? 1 : s; return { o: [xe, yc], i: [xe - q * r * 1.94, yc - t * r * 0.12], c: [xe - q * r * 0.98, yc], r }; };
+  const drop = (x0: number, y0: number, xe: number, s: number, t: number, r: number, far = 1.3): Drop => { const rx = Math.abs(xe - x0), q = s < 0 && t < 0 ? 1 : s, e = Math.min(0.97, Math.max(0, (rx - r) / Math.max(rx, 1))), yc = y0 + t * r * Math.max(far, Math.min(2.1, 1.02 / Math.sqrt(1 - e * e))); return { o: [xe - q * r * 0.045, yc], i: [xe - q * r * 1.9, yc - t * r * 0.12], c: [xe - q * r, yc], r: r / 1.06 }; }; // far enough down, so that the round does not stand out above the curve
+  const rd = Math.max(V * 0.46, U * 0.6), nk = 1 - 0.24 * old * z * ramp(U / V, 0.45, 0.85); // size of the round; the neck before it gets thinner when the strokes are equal
   // the round itself: it starts in the middle of the cut end and grows to its place
   const ball = (d: Drop | 0, O: Point, I: Point, n: number, turned = false) => { if (!d || n < 0.02) return; const at = (j: 0 | 1) => (O[j] + I[j]) / 2 + (d.c[j] - (d.o[j] + d.i[j]) / 2) * n, x = at(0); dot(turned ? w - x : x, at(1), d.r * n, 1); };
-  const topEnd = (w: number, h: number, { u, v, x, y, xc = w * 0.53, side = 0, plain = 0 }: EndPlace): End => {
-    const t = lerp(u, v, 0.42), Y = h * ((y ?? lerp(0.755, 0.70, form)) + 0.03 * hv), a = tang(xc, h + os, x, Y, lerp(0.635, 0.68, flat));
-    const sans: End = { o: [x, Y], i: flat < 1 ? [x - lerp(t * sin(-a) * 1.0, t / sin(-a), flat), Y - lerp(t * cos(a), 0, flat)] : [x - t / sin(-a), Y], ao: a, ai: 0 }; sans.ai = tang(xc, h + os - u, ...sans.i, lerp(0.62, 0.64, flat));
-    if (!z || plain) return sans; const X = x - w * 0.02, f = Math.min(h * lerp(0.245, 0.21, old), U + V * lerp(0.55, 0.65, old)) * (h > 600 ? 0.95 : 1), wedge: Tip = { o: [X, h * 0.955], i: [X - lerp(1, 5, old), h * 0.955 - f] }, b = side ? old : 0, d = b ? drop(xc, h + os, x * lerp(1, 0.985, z), side, -1, Math.min(V * 0.53, h * 0.132), h * 0.21 / Math.min(V * 0.53, h * 0.132)) : 0, e: End = { ...mixEnd(sans, d ? mixEnd(wedge, d, b) : wedge, z), ao: 0, ai: 0 }; ball(d, e.o, e.i, b * z, side < 0); e.ao = tang(xc, h + os, ...e.o, lerp(0.6, lerp(0.5, 0.97, b), z)); e.ai = tang(xc, h + os - u, ...e.i, lerp(0.6, lerp(lerp(0.6, 0.8, old), 0.9, b), z)); return e;
+  // Aperture: 0.5 is the drawn place; 0 brings the end to `lim`, the nearest place that stays open; 1 opens it wide. y in units
+  const slide = (y: number, lim: number, wide: number) => ap < 0.5 ? lerp(y > lim === wide > lim ? lim : y, y, ap * 2) : lerp(y, wide, ap * 2 - 1), cl = 1 - 2 * ap;
+  const topEnd = (w: number, h: number, { u, v, x, y, xc = w * 0.53, side = 0, plain = 0, lim = h * 0.6 }: EndPlace): End => {
+    const t = Math.max(lerp(u, v, 0.42), v * 0.46), y0 = h * ((y ?? lerp(0.755, 0.70, form)) + 0.03 * hv), a0 = tang(xc, h + os, x, y0, lerp(0.635, 0.68, flat)), x0 = x, low = lerp(t * cos(a0), 0, flat), Y = slide(y0, lim + low, h * lerp(0.86, 0.84, form)), E = (q: number) => Math.sqrt(Math.max(0, 1 - ((q - h / 2) / (h / 2 + os)) ** 2)), dx = (w - xc) * (E(Y) - E(y0)), fa = (cl > 0 ? 0.24 : 0.07) * cl; x = Math.min(x + dx, Math.max(x, w * 0.99));
+    const a = tang(xc, h + os, x, Y, lerp(0.635, 0.68, flat) + fa);
+    const sans: End = { o: [x, Y], i: flat < 1 ? [x - lerp(t * sin(-a) * 1.0, t / sin(-a), flat), Y - lerp(t * cos(a), 0, flat)] : [x - t / sin(-a), Y], ao: a, ai: 0 }; sans.ai = tang(xc, h + os - u, ...sans.i, lerp(0.62, 0.64, flat) + fa);
+    if (!z || plain) return sans; const X = x0 - w * 0.02, f = Math.min(h * lerp(0.245, 0.21, old), U + V * lerp(0.55, 0.65, old)) * (h > 600 ? 0.95 : 1) * (1 - 0.14 * old), yf = h * 0.955 - f, wedge: Tip = { o: [X, h * 0.955], i: [X - lerp(1, f * 0.2, old), slide(yf, lerp(yf, Math.min(yf, lim), 0.75), yf + f * 0.3)] };
+    const r = Math.min(rd, h * 0.132), b = side ? old : 0, yb = h + os - h * 0.21, d = b ? drop(xc, h + os, (x0 + dx * 0.5) * lerp(1, 0.985, z), side, -1, r, (h + os - slide(yb, Math.min(yb, lim + r), h + os - r * 1.12)) / r) : 0, e: End = { ...mixEnd(sans, d ? mixEnd(wedge, d, b) : wedge, z), ao: 0, ai: 0 }; ball(d, e.o, e.i, b * z, side < 0); e.ao = tang(xc, h + os, ...e.o, lerp(0.6, lerp(0.5, 0.97, b), z)); e.ai = tang(xc, h + os - u, ...e.i, lerp(0.6, lerp(lerp(0.6, 0.8, old), 0.76, b), z)); return e;
   };
-  const lowEnd = (w: number, h: number, { u, v, x, y, xc = w * 0.54 }: EndPlace): End => {
-    const t = lerp(u, v, 0.42), Y = h * ((y ?? lerp(0.245, 0.30, form)) - 0.03 * hv), a = tang(xc, -os, x, Y, lerp(0.635, 0.68, flat));
-    const sans: End = { o: [x, Y], i: [x - lerp(t * sin(a), t / sin(a), flat), Y + lerp(t * cos(a), 0, flat)], ao: a, ai: 0 }; sans.ai = tang(xc, u - os, ...sans.i, lerp(0.62, 0.64, flat));
-    if (!z) return sans; const b = lerp(u * 0.8, u * 0.52, old), book: Tip = { o: [x + w * 0.01, h * 0.2], i: [x + w * 0.01 - b * 0.8, h * 0.2 + b * 0.62] }, e: End = { ...mixEnd(sans, book, z), ao: 0, ai: 0 }; e.ao = tang(xc, -os, ...e.o, lerp(0.6, 0.56, z)); e.ai = tang(xc, u - os, ...e.i, 0.6); return e;
+  const lowEnd = (w: number, h: number, { u, v, x, y, xc = w * 0.54, lim = h * 0.4 }: EndPlace): End => {
+    const t = Math.max(lerp(u, v, 0.42), v * 0.46), y0 = h * ((y ?? lerp(0.245, 0.30, form)) - 0.03 * hv), a0 = tang(xc, -os, x, y0, lerp(0.635, 0.68, flat)), up = lerp(t * cos(a0), 0, flat), Y = slide(y0, lim - up, h * lerp(0.14, 0.16, form)), E = (q: number) => Math.sqrt(Math.max(0, 1 - ((q - h / 2) / (h / 2 + os)) ** 2)), dx = (w - xc) * (E(Y) - E(y0)), fa = (cl > 0 ? 0.24 : 0.07) * cl, xs = Math.min(x + dx, Math.max(x, w * 0.99)), a = tang(xc, -os, xs, Y, lerp(0.635, 0.68, flat) + fa);
+    const sans: End = { o: [xs, Y], i: [xs - lerp(t * sin(a), t / sin(a), flat), Y + lerp(t * cos(a), 0, flat)], ao: a, ai: 0 }; sans.ai = tang(xc, u - os, ...sans.i, lerp(0.62, 0.64, flat) + fa);
+    // book serif: a pen end across the stroke. It is never thinner than a third of the stem
+    if (!z) return sans; const b = Math.max(lerp(u * 0.8, u * 0.56, old), v * lerp(0.36, 0.31, old)), yb = slide(h * 0.2, lim - b * 0.62, h * 0.12), xb = Math.min(x + w * 0.01 + (w - xc) * (E(yb) - E(h * 0.2)), Math.max(x + w * 0.01, w)), book: Tip = { o: [xb, yb], i: [xb - b * 0.8, yb + b * 0.62] }, e: End = { ...mixEnd(sans, book, z), ao: 0, ai: 0 }; e.ao = tang(xc, -os, ...e.o, lerp(0.6, 0.56, z) + fa); e.ai = tang(xc, u - os, ...e.i, 0.6 + fa); return e;
   };
   const mixEnd = (a: Tip, b: Tip, t: number): Tip => ({ o: mix(a.o, b.o, t), i: mix(a.i, b.i, t) });
 
@@ -158,7 +169,7 @@ export function draw(ch: string, g: Shape): Letter {
 
   const sShape = (w: number, h: number, v0: number, u: number) => {
     const T = h + os, B = -os, v = v0 * lerp(0.93, 0.86, ct), xl = w * 0.035, xm = w * 0.5, sp = Math.min(v0 * lerp(0.99, 1.04, ct), h * 0.27), a = -lerp(21, 24, old) - clamp((h / w - 1.28) * 14, -4, 10), c = [w * 0.507, h * 0.507], n = [-sin(a) * sp / 2, cos(a) * sp / 2];
-    const te = topEnd(w, h, { u, v, x: w * lerp(0.935, 0.965, flat), y: lerp(0.775, 0.715, form), xc: xm }), le = topEnd(w, h, { u, v, x: w * lerp(0.965, 0.98, flat), y: lerp(0.765, 0.705, form), xc: w - xm }), fl = ([x, y]: Point): Point => [w - x, h - y], kk = lerp(0.56, 0.62, form), e = -0.075 * w * ramp(v0, 14, 70), ex = cos(a) * e, ey = sin(a) * e; // the two edges turn over at different places: so the inner bows stay round
+    const lim = h * 0.507 + sp * 0.42 + 22, te = topEnd(w, h, { u, v, x: w * lerp(0.935, 0.965, flat), y: lerp(0.775, 0.715, form), xc: xm, lim }), le = topEnd(w, h, { u, v, x: w * lerp(0.965, 0.98, flat), y: lerp(0.765, 0.705, form), xc: w - xm, lim }), fl = ([x, y]: Point): Point => [w - x, h - y], kk = lerp(0.56, 0.62, form), e = -0.075 * w * ramp(v0, 14, 70), ex = cos(a) * e, ey = sin(a) * e; // the two edges turn over at different places: so the inner bows stay round
     if (z) { const s = sT * 0.25 * z; te.o[1] += s; le.o[1] += s; }
     const yl = h * 0.738, yr = h * 0.268, nx = Math.tan(rad(a)), yI = c[1] + n[1] + ey - (c[0] + n[0] + ex - xl - v) * nx, yJ = c[1] - n[1] - ey - (c[0] - n[0] - ex - w + v) * nx, tv = ramp(v0, 12, 60), yli = lerp(yl, Math.max(yl, yI + 0.44 * (T - u - yI)), tv), yri = lerp(yr, Math.min(yr, yJ - 0.44 * (yJ - B - u)), tv), k1 = lerp(0.55, 0.57, tv), k2 = lerp(0.68, 0.7, tv);
     const q = P(...te.o, te.ao + 180, kk).C(xm, T, 180).C(xl, yl, 270).C(c[0] - n[0] - ex, c[1] - n[1] - ey, a, 0.68, 0.55).C(w - v, yri, 270, k1, k2).C(xm, B + u, 180, ki).C(...fl(le.i), le.ai + 180, ki).L(...fl(le.o)).dir(le.ao)
@@ -179,12 +190,12 @@ export function draw(ch: string, g: Shape): Letter {
   switch (ch) {
     case 'n': stem(0, 0, xh, { fl: 1, fr: 1, ...FLAG }); w = arch(V, cN, { foot: true }); break;
     case 'h': stem(0, 0, asc, { fl: 1, fr: 1, ...FLAG }); w = arch(V, cN, { foot: true }); break;
-    case 'm': { const v = V * lerp(0.98, 0.93, ramp(V, 90, 170)), c = cN * lerp(0.93, 0.9, z); stem(0, 0, xh, { v, fl: 1, fr: 0.8, ...FLAG }); const a = arch(v, c, { v, foot: true, fl: 0.8 }); w = arch(a, c, { v, foot: true, fl: 0.8, from: true }); break; }
+    case 'm': { const v = V * lerp(0.98, 0.93, ramp(V, 90, 170)), c = cN * lerp(0.93, 0.9, z); stem(0, 0, xh, { v, fl: 1, fr: 0.8, ...FLAG }); const a = arch(v, c, { v, foot: true, fl: 0.8, fr: 0.8 }); w = arch(a, c, { v, foot: true, fl: 0.8, from: true }); break; }
     case 'u': { const c = cN * 0.99; w = 2 * V + c; turn(() => arch(V, c, { y0: z * (24 + old * 30) }), w, xh); stem(w - V, 0, xh, { fr: 0.9, ...FLAG }); if (sL) stem(0, xh * 0.6, xh, FLAG); break; }
     case 'r': {
       stem(0, 0, xh, { fl: 1, fr: 1.1, ...FLAG }); const c = cN * lerp(0.55, 0.74, z) + V * lerp(0.58, 0.4, z), nt = lerp(0.125, 0.16, form) * xh + old * 14, yo = xh - nt, yi = yo - Math.max(J * 1.55, 18), T = xh + os * 0.8; w = V + c;
-      const u = U * lerp(1.04, 0.95, ct), sansO: Point = [w, xh + os * 0.2], sansI: Point = [w, xh + os * 0.2 - u * 1.04], wO: Point = [w, xh * 0.965], wI: Point = [w - 3, xh * 0.965 - Math.min(xh * lerp(0.235, 0.23, old), U + V * lerp(0.5, 0.7, old))]; let O = mix(sansO, wO, z), I = mix(sansI, wI, z);
-      const xo = V + c * 0.72, xi = V + c * lerp(0.7, 0.62, th), ti = Math.min(T - u, yo + (T - yo) * Math.sqrt(1 - ((xo - xi) / (xo - V)) ** 2) - u * 0.8), b = old * z; if (b) { const e = drop(xo, T, w, 1, -1, Math.min(V * 0.5, xh * 0.13), 1.15); O = mix(O, e.o, b); I = mix(I, e.i, b); ball(e, O, I, b); } add(P(V, yo, tang(xo, T, V, yo) + 180).C(xo, T, 0).C(...O, tang(xo, T, ...O, lerp(0.5, 0.96, b))).L(...I).dir(180 + tang(xi, ti, ...I, lerp(0.6, lerp(0.42, 0.88, old), z))).C(xi, ti, 180, ki).C(V, yi, tang(xi, ti, V, yi, lerp(0.62, lerp(0.7, 0.78, form), th)), ki).L(V * 0.6, yi).L(V * 0.6, yo)); break;
+      const u = U * lerp(1.04, 0.95, ct) * nk, lv = ramp(ct, 0.42, 0.78), ly = xh + os * 0.8 - u - V * 0.36, sansO: Point = [w + V * 0.22 * lv, lerp(xh + os * 0.2, ly, lv)], sansI: Point = [lerp(w, Math.max(w - V * 0.16, Math.min(w - 4, V + 36)), lv), lerp(xh + os * 0.2 - Math.max(u * 1.04, tm), ly, lv)], wO: Point = [w, xh * 0.965], wI: Point = [w - 3, xh * 0.965 - Math.min(xh * lerp(0.235, 0.23, old), U + V * lerp(0.5, 0.7, old))]; let O = mix(sansO, wO, z), I = mix(sansI, wI, z);
+      const xo = V + c * 0.72, xi = V + c * lerp(0.7, 0.62, th), ti = Math.min(T - u, yo + (T - yo) * Math.sqrt(1 - ((xo - xi) / (xo - V)) ** 2) - u * 0.8), b = old * z; if (b) { const e = drop(xo, T, w, 1, -1, Math.min(rd, xh * 0.13), 1.15); O = mix(O, e.o, b); I = mix(I, e.i, b); ball(e, O, I, b); } add(P(V, yo, tang(xo, T, V, yo) + 180).C(xo, T, 0).C(...O, tang(xo, T, ...O, lerp(0.5 + 0.2 * lv * (1 - z), 0.96, b))).L(...I).dir(180 + tang(xi, ti, ...I, lerp(0.6, lerp(0.42, 0.76, old), z))).C(xi, ti, 180, ki).C(V, yi, tang(xi, ti, V, yi, lerp(0.62, lerp(0.7, 0.78, form), th)), ki).L(V * 0.6, yi).L(V * 0.6, yo)); break;
     }
     case 'o': w = 2 * Vo + cO; round(0, w, -os, xh + os, Vo, U); break;
     case 'b': stem(0, sL ? 0 : 0, asc, { ...FLAG }); w = bowl(V, cO * 0.96); break;
@@ -193,7 +204,7 @@ export function draw(ch: string, g: Shape): Letter {
     case 'q': w = V + cO * 0.96 + Vo; mirror(() => bowl(V, cO * 0.96), w); stem(w - V, desc, xh, { fl: 1, fr: 1, hr: z * 0.0 }); break;
     case 'c': w = (2 * Vo + cO) * lerp(0.9, 0.93, form); open(w, xh, {}); break;
     case 'e': {
-      w = 2 * Vo + cO * lerp(0.93, 0.98, form) * (1 - 0.06 * z); const ub = Math.min(U * lerp(0.96, 1.08, ramp(ct, 0.35, 0.65)) * (1 - 0.1 * hv), xh * 0.2), yb = xh * 0.455 - ub * 0.12, T = xh + os, B = -os, v = Vo * 0.99, be = lowEnd(w, xh, { u: U, v, x: w * 0.965, y: lerp(0.235, 0.27, form), xc: w * 0.535 }), my = xh * 0.52, r = lerp(v * 0.96, v * 0.92, ct);
+      w = 2 * Vo + cO * lerp(0.93, 0.98, form) * (1 - 0.06 * z); const ub = Math.min(U * lerp(0.96, 1.08, ramp(ct, 0.35, 0.65)) * (1 - 0.1 * hv), xh * 0.2), yb = xh * 0.455 - ub * 0.12, T = xh + os, B = -os, v = Vo * 0.99, be = lowEnd(w, xh, { u: U, v, x: w * 0.965, y: lerp(0.235, 0.27, form), xc: w * 0.535, lim: yb - 30 }), my = xh * 0.52, r = lerp(v * 0.96, v * 0.92, ct);
       add(P(w, yb, 90).L(w, my).C(w * 0.505, T, 180).C(0, xh / 2, 270).C(w * 0.535, B, 0).C(...be.o, be.ao).L(...be.i).dir(be.ai + 180).C(w * 0.535, B + U, 180, ki).C(v, yb, 91, ki).L(w, yb));
       add(P(v, yb + ub, 89).C(w * 0.505, T - U, 0, ki).C(w - r, yb + ub, 270, ki), true); break;
     }
@@ -201,31 +212,31 @@ export function draw(ch: string, g: Shape): Letter {
     case 'a': if (g.aForm >= 0.5) { w = V + cO * 0.96 + Vo; mirror(() => bowl(V, cO * 0.96), w); stem(w - V, 0, xh, { fr: 0.9, hr: 0 }); break; } {
       w = 2 * V + cN * lerp(0.93, 0.96, z); const r = w - V, T = xh + os, ub = U * lerp(0.94, 0.82, hv), yT = xh * (lerp(0.62, 0.605, ct) + 0.012 * hv), v = Vo * lerp(0.97, 0.9, hv), x = w * 0.075, m = xh * 0.285;
       // the roof and the stem; at the foot a small tail grows with Serifs
-      const te = topEnd(w - x, xh, { u: U, v: V, x: (w - x) * 0.985, y: lerp(0.765, 0.715, form), xc: w * 0.5, side: -1 }), M = ([a, b]: Point): Point => [w - a, b], xt = w * 0.5;
+      const te = topEnd(w - x, xh, { u: U, v: V, x: (w - x) * 0.985, y: lerp(0.765, 0.715, form), xc: w * 0.5, side: -1, lim: yT + 26 }), M = ([a, b]: Point): Point => [w - a, b], xt = w * 0.5;
       const q = P(...M(te.o), -te.ao).C(xt, T, 0).C(w, xh * 0.655, 270);
       if (z) tip(q, w, 0, sL * 0.75, 1, 1, true).L(r, 0); else q.L(w, 0).L(r, 0);
-      q.L(r, xh * 0.655).dir(90).C(xt, T - U, 180, ki).C(...M(te.i), 180 - te.ai, ki); add(q);
+      q.L(r, xh * 0.655).dir(90).C(xt, T - U * nk, 180, ki).C(...M(te.i), 180 - te.ai, ki); add(q);
       // the bowl
       const xb = w * 0.42, yo = xh * 0.14 + old * 8, yi = yo + J * 1.5, bi = -os + U;
       const d = xh * lerp(0.045, 0.03, form) * (1 - 0.6 * hv), xs = w * 0.52, xo = xs + v * 0.1, as = Math.atan2(d, r - xs) * 180 / Math.PI;
       add(P(r + V * 0.4, yT).L(r, yT).L(xs, yT - d).C(0, m, 270, 0.62, 0.6).C(xb, -os, 0).C(r, yo, tang(xb, -os, r, yo)).L(r + V * 0.4, yo).L(r + V * 0.4, yi).L(r, yi).dir(180 + tang(xb + V * 0.1, bi, r, yi, 0.68)).C(xb + V * 0.1, bi, 180, ki).C(v, m, 90, ki).C(xo, yT - ub - d * (r - xo) / (r - xs), as, 0.6, 0.62).L(r, yT - ub).L(r + V * 0.4, yT - ub)); break;
     }
     case 'g': {
-      w = V + cO * 0.95 + Vo; mirror(() => bowl(V, cO * 0.95), w); hook(w, xh, w * 0.5, desc, w * 0.07, 1); if (sL) { const L = sL * 0.68, y = xh; const q = P(w - V * 0.5, y).L(w + L, y).L(w + L, y - sT).L(w + L * (1 - 0), y - sT).dir(180).C(w, y - sT - g.sBy, 270, 0.6).L(w - V * 0.5, y - sT - g.sBy); add(q); } break;
+      w = V + cO * 0.95 + Vo; mirror(() => bowl(V, cO * 0.95), w); hook(w, xh, w * 0.5, desc, w * 0.07, 1); if (sL) { const L = sL * 0.68, y = xh; const e = old * (L + V) * 0.13, q = P(w - V, y).L(w + L, y + e).L(w + L, y + e - sT).dir(188).C(w, y - sT - g.sBy, 270, 0.6).L(w - V, y - sT - g.sBy); add(q); } break;
     }
     case 'j': case 'i': {
       const d = V * lerp(lerp(1.12, 1.05, ramp(form, 0, 0.5)), 1.14, old) * lerp(1, 0.96, hv), y = Math.min(xh + Math.max(xh * 0.17, V * 0.62), asc + 40 - d) + old * 6, cx = V / 2; w = V;
       if (z > 0.5 && old > 0) dot(cx - old * 3, y + d / 2, d / 2, Math.min(1, old * 1.0)); else { const e = d * lerp(1, 0.93, hv); rect(cx - d / 2, y, cx + d / 2, y + e); }
-      if (ch === 'i') stem(0, 0, xh, { fl: 1, fr: 1, ...FLAG }); else { hook(V, xh * 0.8, -cN * lerp(0.24, 0.14, z) + V * 0.1, desc, Math.min(-cN * lerp(0.5, 0.5, z) - V * 0.16 * hv, -old * z * (2 * Math.min(V * 0.52, 60) + 58)), 0.16); stem(0, xh * 0.55, xh, FLAG); } break;
+      if (ch === 'i') stem(0, 0, xh, { fl: 1, fr: 1, ...FLAG }); else { hook(V, xh * 0.76, -cN * lerp(0.24, 0.14, z) + V * 0.1, desc, Math.min(-cN * lerp(0.5, 0.5, z) - V * 0.16 * hv, -old * z * (2 * Math.min(V * 0.52, 60) + 58)), 0.16); stem(0, xh * 0.7, xh, FLAG); } break;
     }
     case 'l': stem(0, 0, asc, { fl: 1, fr: 1, ...FLAG }); w = V; break;
     case 'f': case 't': {
-      const l = cN * lerp(0.26, 0.24, z) + V * 0.08, ub = Math.min(U * 0.94, xh * 0.24), bt = xh; 
+      const l = cN * lerp(0.26, 0.24, z) + V * 0.08, ub = Math.min(U * 0.94, xh * 0.24) * (1 - 0.22 * old * ramp(U / V, 0.45, 0.85)), bt = xh; 
       if (ch === 'f') {
-        const T = asc + os * 0.6, x1 = l + V, R = Math.max(x1 + cN * lerp(0.5, 0.6, z) + V * 0.06, x1 + old * z * (2 * Math.min(V * 0.5, 62) + 4)), xt = x1 + cN * 0.3, u = U * 0.98, sO: Point = [R, T - 2], sI: Point = [R, T - 2 - u], wO: Point = [R + 6, T - cap * 0.03], wI: Point = [R + 2, T - cap * 0.03 - Math.min(cap * lerp(0.125, 0.12, old), U * 0.9 + V * 0.3)], b = old * z, dr = b ? drop(xt, T, R + 14, 1, -1, Math.min(V * 0.5, 62), 1.2) : 0, O = grow(sO, wO, dr && dr.o, b), I = grow(sI, wI, dr && dr.i, b), ys = asc - Math.max(150, V * 1.2); ball(dr, O, I, b);
-        const q = P(l, ys, 90).C(xt + V * 0.05, T, 0, 0.6).C(...O, tang(xt + V * 0.05, T, ...O, lerp(0.5, 0.96, b))).L(...I).dir(180 + tang(xt + V * 0.12, T - u, ...I, lerp(0.6, lerp(0.42, 0.88, old), z))).C(xt + V * 0.12, T - u, 180, ki).C(x1, ys - 6, 270, ki); tip(q, x1, 0, sL * 1.15, 1, 1, true); tip(q, l, 0, sL, -1, 1, false); add(q); w = x1 + cN * 0.36 + V * 0.08; rect(0, bt - ub, w, bt);
+        const T = asc + os * 0.6, x1 = l + V, R = Math.max(x1 + cN * lerp(0.5, 0.6, z) + V * 0.06, x1 + old * z * (2 * Math.min(V * 0.5, 62) + 4)), xt = x1 + cN * 0.3, u = U * 0.98 * nk, wO: Point = [R + 6, T - cap * 0.03], wI: Point = [R + 2, T - cap * 0.03 - Math.min(cap * lerp(0.125, 0.12, old), U * 0.9 + V * 0.3)], b = old * z, lv = ramp(ct, 0.42, 0.78), ly = T - u - V * 0.4, dr = b ? drop(xt, T, R + 14, 1, -1, Math.min(rd, 62), 1.2) : 0, O = grow([R + V * 0.42 * lv, lerp(T - 2, ly, lv)], wO, dr && dr.o, b), I = grow([lerp(R, R + V * 0.02, lv), lerp(T - 2 - Math.max(u, tm), ly, lv)], wI, dr && dr.i, b), ys = asc - Math.max(150, V * 1.2); ball(dr, O, I, b);
+        const q = P(l, ys, 90).C(xt + V * 0.05, T, 0, 0.6).C(...O, tang(xt + V * 0.05, T, ...O, lerp(0.5 + 0.2 * lv * (1 - z), 0.96, b))).L(...I).dir(180 + tang(xt + V * 0.12, T - u, ...I, lerp(0.6, lerp(0.42, 0.76, old), z))).C(xt + V * 0.12, T - u, 180, ki).C(x1, ys - 6, 270, ki); tip(q, x1, 0, sL * 1.15, 1, 1, true); tip(q, l, 0, sL, -1, 1, false); add(q); w = x1 + cN * 0.36 + V * 0.08; rect(0, bt - ub, w, bt);
       } else {
-        const x1 = l + V, R = x1 + cN * lerp(0.42, 0.5, z) + V * 0.12 * hv, Y = xh * lerp(1.24, 1.2, z), ys = xh * 0.27, u = U, bot = -os * 0.8, xb = x1 + cN * lerp(0.2, 0.12, z * old), tt = u * lerp(0.85, 0.7, old), wO: Point = [R, xh * 0.12], wI: Point = [R - tt * 0.7, xh * 0.12 + tt * 0.7], zo = z * old, O = mix([R, bot + 3], wO, zo), I = mix([R, bot + 3 + u], wI, zo), xi = Math.min(xb + V * 0.18, I[0] - 14);
+        const x1 = l + V, R = x1 + cN * lerp(0.42, 0.5, z) + V * 0.12 * hv, Y = xh * lerp(1.24, 1.2, z), ys = xh * 0.27, u = U, bot = -os * 0.8, xb = x1 + cN * lerp(0.2, 0.12, z * old), tt = Math.max(u * lerp(0.85, 0.7, old), V * 0.36), wO: Point = [R, xh * 0.12], wI: Point = [R - tt * 0.7, xh * 0.12 + tt * 0.7], zo = z * old, O = mix([R, bot + 3], wO, zo), I = mix([R, bot + 3 + Math.max(u, tm)], wI, zo), xi = Math.min(xb + V * 0.18, I[0] - 14);
         const q = P(l, xh).L(l, ys).dir(270).C(xb, bot, 0, 0.6).C(...O, tang(xb, bot, ...O, 0.55)).L(...I).dir(180 + tang(xi, bot + u, ...I, 0.55)).C(xi, bot + u, 180, ki).C(x1, ys + 4, 90, ki).L(x1, Y);
         if (old * z > 0.02) q.dir(lerp(180, 245, old * z)).C(lerp(l, l * 0.12, old * z), lerp(Y, xh - 5, old * z), 190, 0.5).L(l, xh - 5); else q.L(l, Y); add(q); w = R; rect(0, bt - ub, x1 + cN * 0.4 + V * 0.06, bt);
       } break;
@@ -263,7 +274,7 @@ export function draw(ch: string, g: Shape): Letter {
     case 'J': { w = cw(0.64); const x = w - Vc, xb = w * 0.44, sO: Point = [0, cap * 0.13], sI: Point = [Math.min(Vc * 0.9, xb - 6), cap * 0.19], r = Math.min(cap * 0.36, w * 0.75); slab(x, w, cap, -1, 1, 0.8); add(P(w, cap).L(w, r).dir(270).C(xb, -os, 180).C(...sO, tang(xb, -os, ...sO, 0.7)).L(...sI).dir(180 + tang(xb + Vc * 0.1, Uc - os, ...sI, 0.7)).C(xb + Vc * 0.1, Uc - os, 0, ki).C(x, r + 4, 90, ki).L(x, cap)); break; }
     case 'O': case 'Q': w = 2 * Vr + capO; round(0, w, -os, cap + os, Vr, Uc); if (ch === 'Q') { const a = [w * 0.55, cap * 0.2], b = [w * 0.97, -cap * 0.05], l = Math.hypot(b[0] - a[0], b[1] - a[1]), t = lerp(Vc, U, 0.35) / 2, n = [(a[1] - b[1]) / l * t, (b[0] - a[0]) / l * t]; poly([a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]); } break;
     case 'C': w = (2 * Vr + capO) * 0.93; open(w, cap, { v: Vr, u: Uc, tx: w * 0.97, ty: lerp(0.755, 0.715, form), by: lerp(0.245, 0.285, form), cap: true }); break;
-    case 'G': { w = (2 * Vr + capO) * 0.95; const y = cap * 0.47; open(w, cap, { v: Vr, u: Uc, tx: w * 0.95, ty: lerp(0.765, 0.73, form), cap: true, be: { o: [w, cap * 0.26], i: [w - Vc, cap * 0.23], ao: 82, ai: 80 } }); stem(w - Vc, cap * 0.22, y, { v: Vc, hl: 0.9, hr: 0.7 }); if (z < 1) rect(lerp(w * 0.56, w - Vc, z), y - Uc, w - Vc * 0.5, y); break; }
+    case 'G': { w = (2 * Vr + capO) * 0.95; const y = cap * 0.47; open(w, cap, { v: Vr, u: Uc, tx: w * 0.95, ty: lerp(0.765, 0.73, form), cap: true, lim: y + 34 + sT, be: { o: [w, cap * 0.262], i: [w - Vc, cap * 0.262], ao: 88, ai: 86, mid: [[w, cap * 0.34], [w - Vc, cap * 0.34]] } }); stem(w - Vc, cap * 0.3, y, { v: Vc, hl: 0.9, hr: 0.7 }); if (z < 1) rect(lerp(w * 0.56, w - Vc, z), y - Uc, w - Vc * 0.5, y); break; }
     case 'S': w = (2 * Vc + cN * 1.24) * lerp(1, 0.96, z); sShape(w, cap, Vc, Uc); break;
     case 'V': w = vee(0, cap, 0, cw(1.06), Vc * 0.98, thin * 1.04); break;
     case 'A': { w = cw(1.08); turn(() => vee(0, cap, 0, w, Vc * 0.98, thin * 1.04), w, cap); const y = cap * lerp(0.235, 0.27, z), t = y / cap, B = thin * 1.04, u = Uc * 0.96, a = Vc * 0.98, AA = across(a, w / 2 - a / 2, cap), BB = across(B, w / 2 - B / 2, cap), f = Math.min(AA, (AA + BB) / 2) * lerp(0.96, 0.78, ct), m = w / 2 - (AA - BB) * 0.28, xl = (q: number) => lerp(0, m - f / 2, q) + BB * 0.5, xr = (q: number) => lerp(w, m + f / 2, q) - AA * 0.5, t2 = (y + u) / cap; poly([xl(t), y], [xr(t), y], [xr(t2), y + u], [xl(t2), y + u]); break; }
@@ -280,7 +291,7 @@ export function draw(ch: string, g: Shape): Letter {
       for (let n = 0; n < 5; n++) { an = Math.atan2(cap * 0.57 - Uc, r - A * 0.5) * 180 / Math.PI; A = t / sin(an); } // the neck is a straight stroke to the foot; two bows join it to the head
       const l = (r - A * 0.5) * 0.36, cx = A * 0.5 + l, cy = Uc * 0.95 + l * Math.tan(rad(an)), nx = sin(an) * t / 2, ny = -cos(an) * t / 2;
       add(P(...M(te.o), -te.ao).C(xt, cap + os, 0).C(r, cap * 0.715, 270).C(cx + nx, cy + ny, 180 + an, 0.6).L(A, Uc * 0.95).L(A, Uc * 0.5).L(0, Uc * 0.5).L(0, Uc * 0.95).L(cx - nx, cy - ny).dir(an).C(r - Vf, cap * 0.71, 90, 0.6).C(xt, cap + os - Uc, 180, ki).C(...M(te.i), 180 - te.ai, ki)); rect(0, 0, w, Uc); beak(w, Uc + ab * 0.8, Uc, 1, Uc); break; }
-    case '3': { w = fw; const m = cap * 0.52, xt = w * 0.47, te = topEnd(w, cap, { u: Uc, v: Vf, x: w * 0.95, y: 0.75, xc: w - xt, plain: 1 }), be = topEnd(w, cap, { u: Uc, v: Vf, x: w * 0.99, y: 0.735, xc: w - xt, plain: 1 }), M = ([a, b]: Point): Point => [w - a, b], N = ([a, b]: Point): Point => [w - a, cap - b], r = w * 0.95, um = Uc * 0.95;
+    case '3': { w = fw; const m = cap * 0.52, xt = w * 0.47, lim = Math.max(cap * 0.6, m + Uc * 0.5 + 28), te = topEnd(w, cap, { u: Uc, v: Vf, x: w * 0.95, y: 0.75, xc: w - xt, plain: 1, lim }), be = topEnd(w, cap, { u: Uc, v: Vf, x: w * 0.99, y: 0.735, xc: w - xt, plain: 1, lim }), M = ([a, b]: Point): Point => [w - a, b], N = ([a, b]: Point): Point => [w - a, cap - b], r = w * 0.95, um = Uc * 0.95;
       add(P(...M(te.o), -te.ao).C(xt, cap + os, 0).C(r, cap * 0.755, 270).C(w * 0.66, m + um * 0.12, 200).dir(-20).C(w, cap * 0.275, 270).C(xt, -os, 180).C(...N(be.o), 180 + be.ao).L(...N(be.i)).dir(be.ai).C(xt, Uc - os, 0, ki).C(w - Vf, cap * 0.28, 90, ki).C(w * 0.46, m - um * 0.5, 180, ki).L(w * 0.3, m - um * 0.5).L(w * 0.3, m + um * 0.5).L(w * 0.46, m + um * 0.5).C(r - Vf * 0.96, cap * 0.75, 90, ki).C(xt, cap + os - Uc, 180, ki).C(...M(te.i), 180 - te.ai, ki)); break; }
     case '4': { w = fw * 1.04; const y = cap * 0.2, x = w * 0.8 - Vf, A = across(Vf * 0.92, x + Vf - Vf, cap - y); rect(0, y, w, y + Uc); stem(x, 0, cap, { v: Vf, fl: 0.8, fr: 0.8 }); poly([0, y + Uc * 0.5], [0, y + Uc * 1.02], [x + Vf * 0.98 - A, cap], [x + Vf * 0.98, cap], [x + Vf * 0.5, cap - Vf * 0.8], [A * 1.0, y + Uc * 0.98], [A, y + Uc * 0.5]); break; }
     case '5': { w = fw; const xt = w * 0.47, be = topEnd(w, cap, { u: Uc, v: Vf, x: w * 0.98, y: 0.745, xc: w - xt, plain: 1 }), N = ([a, b]: Point): Point => [w - a, cap - b], T = cap * 0.635, xl = w * 0.1; rect(xl, cap - Uc, w * 0.92, cap); poly([xl * 0.75, cap * 0.42], [xl * 0.75 + Vf * 0.82, cap * 0.42], [xl + Vf * 0.84, cap - Uc * 0.5], [xl, cap - Uc * 0.5]);
@@ -316,15 +327,15 @@ export function draw(ch: string, g: Shape): Letter {
   function lobe(x: number, xr: number, y0: number, y1: number, v: number, u: number, xs: number) { const m = (y0 + y1) / 2; xs = Math.max(xs, Vc * 1.05); const xi = Math.max(Vc * 1.03, Math.min(xs + v * 0.1, xr - v - 0.9 * (m - y0 - u))); add(P(x, y1).L(xs, y1).C(xr, m, 270).C(xs, y0, 180).L(x, y0).L(x, y0 + u).L(xi, y0 + u).C(xr - v, m, 90, ki).C(xi, y1 - u, 180, ki).L(x, y1 - u)); }
   function pt(x: number, y: number) { old * z > 0.5 ? dot(x + pd / 2, y + pd / 2, pd / 2, 1) : dot(x + pd / 2, y + pd / 2, pd / 2, old * z * 2); }
   function comma(x: number, y: number) { const d = pd; if (old * z > 0.5) { pt(x, y); add(P(x + d, y + d * 0.5, 270).C(x + d * 0.18, y - d * 1.0, 212).L(x + d * 0.1, y - d * 0.84).dir(35).C(x + d * 0.62, y + d * 0.1, 80).L(x + d * 0.5, y + d * 0.5)); } else poly([x, y + d], [x, y], [x + d * 0.42, y], [x + d * 0.08, y - d * 0.92], [x + d * 0.46, y - d * 0.92], [x + d, y + d * 0.25], [x + d, y + d]); }
-  function six() { w = fw; const xt = w * 0.54, H = cap * 0.615, te = topEnd(w, cap, { u: Uc, v: Vf, x: w * 0.95, y: 0.77, xc: xt, plain: 1 }); const top = H + os * 0.5, c = w * 0.5, m = (top - os) / 2, jx = Vf * 0.98, jy = H * 0.84, u = Uc * 0.97;
+  function six() { w = fw; const xt = w * 0.54, H = cap * 0.615, te = topEnd(w, cap, { u: Uc, v: Vf, x: w * 0.95, y: 0.77, xc: xt, plain: 1, lim: H + os + 28 }); const top = H + os * 0.5, c = w * 0.5, m = (top - os) / 2, jx = Vf * 0.98, jy = H * 0.84, u = Uc * 0.97;
     add(P(...te.o, te.ao + 180).C(xt, cap + os, 180).C(0, cap * 0.4, 270, 0.58).L(0, m).dir(270).C(c, -os, 0).C(w, m, 90).C(c * 1.06, top, 180).C(jx, jy, tang(c * 1.06, top, jx, jy)).L(jx, jy + 6).dir(86).C(xt, cap + os - Uc, 0, ki).C(...te.i, te.ai, ki));
     add(P(w - Vf, m, 90, ki).C(c, top - u, 180).C(Vf, m, 270).C(c, Uc - os, 0).C(w - Vf, m, 90), true); }
   function dot(cx: number, cy: number, r: number, rnd: number) { const kk = lerp(1, 0.5523, rnd); if (rnd < 0.02) return rect(cx - r, cy - r, cx + r, cy + r); const R = r * lerp(1, 1.06, rnd); add(P(cx + R, cy, 90, kk).C(cx, cy + R, 180).C(cx - R, cy, 270).C(cx, cy - R, 0).C(cx + R, cy, 90)); }
   // a stem that goes down and turns to the left: g, j. xr: right edge of the stem, xb: lowest place, xe: the end
   function hook(xr: number, y1: number, xb: number, d: number, xe: number, kh: number) { // kh: how far the end comes up
-    const xl = xr - V, u = U * 0.98, big = kh > 0.5, up = Math.min(u + lerp(30, 48, flat), -d - 46 - lerp(lerp(u, V, 0.3) * 0.79, 22, flat)), ys = d + Math.min(-d * 0.95, (xr - xb) * 0.85 + 20), an = lerp(38, 58, flat), te = lerp(u, V, 0.3);
-    const sO: Point = big ? [xe, d + up] : [xe, d + up * kh], sI: Point = big ? [xe + lerp(te * sin(an), te / sin(an), flat), d + up + lerp(te * cos(an), 0, flat)] : [xe + u * kh * 0.42, d + up * kh + u * 0.97], wO: Point = [xe - 2, d - d * 0.13], wI: Point = [xe + 6, d - d * 0.13 + Math.min(V * 0.85, U * 1.3)], b = old * z, dr = b ? drop(xb, d, xe, -1, 1, Math.min(V * 0.52, 60), 91 / Math.min(V * 0.52, 60) > 1.75 ? 1.75 : 91 / Math.min(V * 0.52, 60)) : 0, O = grow(sO, wO, dr && dr.o, b), I = grow(sI, wI, dr && dr.i, b); I[0] = Math.min(I[0], xb - V * (big ? 0.2 : 0.02)); ball(dr, O, I, b);
-    add(P(xr, y1).L(xr, ys).dir(270).C(xb + V * 0.12, d, 180, k).C(...O, tang(xb + V * 0.12, d, ...O, lerp(big ? lerp(0.58, 0.66, flat) : 0.55, 0.96, b))).L(...I).dir(180 + tang(xb + V * 0.05, d + u, ...I, lerp(big ? 0.62 : 0.58, 0.88, b))).C(xb + V * 0.05, d + u, 0, ki).C(xl, ys + 8, 90, ki).L(xl, y1));
+    const xl = xr - V, u = U * 0.98 * nk, big = kh > 0.5, up = Math.min(Math.max(u + lerp(30, 48, flat), V * 0.7 + 34), -d - 46 - lerp(lerp(u, V, 0.3) * 0.79, 22, flat)), ys = d + Math.min(-d * 0.95, (xr - xb) * 0.85 + 20), an = lerp(38, 58, flat), te = Math.max(lerp(u, V, 0.3), tm);
+    const sO: Point = big ? [xe, d + up] : [xe, d + up * kh], sI: Point = big ? [xe + lerp(te * sin(an), te / sin(an), flat), d + up + lerp(te * cos(an), 0, flat)] : [xe + u * kh * 0.42, d + up * kh + Math.max(u * 0.97, tm)], wO: Point = [xe - 2, d - d * 0.13], wI: Point = [xe + 6, d - d * 0.13 + Math.min(V * 0.85, Math.max(U * 1.3, V * 0.55))], b = old * z, dr = b ? drop(xb, d, xe, -1, 1, Math.min(rd, 60), Math.min(1.75, 91 / Math.min(rd, 60))) : 0, O = grow(sO, wO, dr && dr.o, b), I = grow(sI, wI, dr && dr.i, b); I[0] = Math.min(I[0], xb - V * (big ? 0.2 : 0.02)); ball(dr, O, I, b);
+    add(P(xr, y1).L(xr, ys).dir(270).C(xb + V * 0.12, d, 180, k).C(...O, tang(xb + V * 0.12, d, ...O, lerp(big ? lerp(0.58, 0.66, flat) : 0.55, 0.96, b))).L(...I).dir(180 + tang(xb + V * 0.05, d + u, ...I, lerp(big ? 0.62 : 0.58, 0.76, b))).C(xb + V * 0.05, d + u, 0, ki).C(xl, ys + 8, 90, ki).L(xl, y1));
   }
   function vee(x: number, h: number, base: number, W: number, a: number, b: number) { // v and V: thick stroke left. The strokes get a little thinner to the point, so it does not get dark
     const pt = lerp(lerp(0.96, 0.78, ct), 0.42, old * z), A = across(a, W / 2 - a / 2, h), B = across(b, W / 2 - b / 2, h), f = Math.min(A, (A + B) / 2) * pt, m = x + W / 2 + (A - B) * 0.28, t = lerp(0.97, 0.84, ramp(V, 90, 170));
@@ -335,14 +346,14 @@ export function draw(ch: string, g: Shape): Letter {
   function cross(a: Point, b: Point, c: Point, d: Point): Point { const x1 = b[0] - a[0], y1 = b[1] - a[1], x2 = d[0] - c[0], y2 = d[1] - c[1], t = ((c[0] - a[0]) * y2 - (c[1] - a[1]) * x2) / (x1 * y2 - y1 * x2); return [a[0] + x1 * t, a[1] + y1 * t]; }
   function why() {
     const W = 2 * V + cN * lerp(1.2, 1.12, z), h = xh, A = across(Vd, W / 2 - Vd / 2, h), B = across(thin, W / 2 - thin / 2, h), m = W / 2 + (A - B) * 0.28, f = Math.min(A, (A + B) / 2) * lerp(0.96, 0.86, ct), t = lerp(0.97, 0.9, ramp(V, 90, 170));
-    const xL = m - f / 2, xR = m + f / 2, s = (W - xR) / h, ry = (y: number) => xR + s * y, end = desc, bend = ramp(form, 0.05, 0.45) < 0.03 ? 0 : ramp(form, 0.05, 0.45); // ry: the right edge at height y
+    const xL = m - f / 2, xR = m + f / 2, s = (W - xR) / h, ry = (y: number) => xR + s * y, end = desc, bend = ramp(form, 0.05, 0.32) < 0.03 ? 0 : ramp(form, 0.05, 0.32); // ry: the right edge at height y
     const c = cross([A, h], [xL + A * t, 0], [W - B, h], [xR - B * t, 0]);
     const ang = Math.atan2(h, W - xR) * 180 / Math.PI, y0 = lerp(end * 0.3, h * 0.1, bend), b = old * z * ramp(bend, 0.4, 1), yj = (xL - xR + B) / (s + xL / h), xj = xR + s * yj - B; // yj: where the left stroke meets the tail
     const q = P(0, h).L(A, h).L(...c).L(W - B, h).L(W, h).L(ry(y0), y0).dir(ang + 180);
     if (bend > 0.02) { // the tail turns to the left; round forms keep it straight
-      const u = U * lerp(1, 1.05, z), xb = ry(end) - V * 0.62 - cN * 0.13 * bend, xi = xb - V * 0.16, xe = xb - cN * lerp(0.27, 0.28, z) * bend - V * 0.36, sO: Point = [xe, end + 4], sI: Point = [xe, end + 4 + u], wO: Point = [xe, end + 14], wI: Point = [xe + 5, end + 14 + Math.min(V * 0.85, U * 1.3)], dr = b ? drop(xb, end, xe - V * 0.12, -1, 1, Math.min(V * 0.5, 60), 1.35) : 0;
+      const u = U * lerp(1, 1.05, z) * nk, xb = ry(end) - V * 0.62 - cN * 0.13 * bend, xi = xb - V * 0.16, xe = xb - cN * lerp(0.27, 0.32, z) * bend - V * 0.36, lv = ramp(ct, 0.42, 0.78), ly = end + u + V * 0.42, sO: Point = [xe - V * 0.12 * lv, lerp(end + 4, ly, lv)], sI: Point = [lerp(xe, xe + V * 0.38, lv), lerp(end + 4 + Math.max(u, tm), ly, lv)], wO: Point = [xe, end + 14], wI: Point = [xe + 5, end + 14 + Math.min(V * 0.85, Math.max(U * 1.3, V * 0.55))], dr = b ? drop(xb, end, xe - V * 0.12, -1, 1, Math.min(rd, 60), 1.6) : 0;
       let O = grow(sO, wO, dr && dr.o, b), I = grow(sI, wI, dr && dr.i, b); const n = (v: number) => (v % 360 + 540) % 360 - 180, m = (p: Point, c: Point) => mix(p, c, bend), up: Point = [ry(end + u) - B, end + u];
-      const aO = tang(xb, end, ...O, lerp(0.5, 0.96, b)), aI = n(180 + tang(xi, end + u, ...I, lerp(0.58, 0.88, b))), p1 = m([ry(end), end], [xb, end]), p2 = m(up, [xi, end + u]); O = m([ry(end) - B * 0.4, end], O); I = m([ry(end) - B, end], I); ball(dr, O, I, b * bend);
+      const aO = tang(xb, end, ...O, lerp(0.5 + 0.2 * lv * (1 - z), 0.96, b)), aI = n(180 + tang(xi, end + u, ...I, lerp(0.58, 0.74, b))), p1 = m([ry(end), end], [xb, end]), p2 = m(up, [xi, end + u]); O = m([ry(end) - B * 0.4, end], O); I = m([ry(end) - B, end], I); ball(dr, O, I, b * bend);
       q.C(...p1, lerp(ang + 180, 180, bend), 0.6).C(...O, lerp(180, aO < 0 ? aO + 360 : aO, bend)).L(...I).dir(lerp(Math.atan2(p2[1] - I[1], p2[0] - I[0]) * 180 / Math.PI, aI, bend)).C(...p2, lerp(ang, 0, bend), 0.6).C(xj, yj, ang, 0.66, 0.6);
     } else q.L(ry(end), end).L(ry(end) - B, end).L(xj, yj);
     add(q);

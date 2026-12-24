@@ -30,7 +30,7 @@ type Kept = { i: number; t0: number; t1: number; a: Point; b: Point; m: Point; r
 function once(cs: Contour[], info: Info, EPS: number): Contour[] | null {
   const S: Piece[] = [], F: Float64Array[] = [], box: number[][] = [];
   for (const c of cs) { let x = c.x, y = c.y; for (const g of c.segs) { const [X, Y] = tail(g); if (Math.abs(X - x) + Math.abs(Y - y) > 0.02) S.push(g[0] === 'L' ? [x, y, X, Y] : [x, y, g[1], g[2], g[3], g[4], X, Y]); x = X; y = Y; } }
-  for (const s of S) { const n = s.length === 4 ? 1 : NP, f = new Float64Array(2 * n + 2); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i <= n; i++) { const p = i === n ? [s[s.length - 2], s[s.length - 1]] : i ? at(s, i / n) : [s[0], s[1]]; f[2 * i] = p[0]; f[2 * i + 1] = p[1]; a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } F.push(f); box.push([a, b, c, d]); }
+  for (const s of S) { const n = s.length === 4 ? 1 : NP, f = new Float64Array(2 * n + 2); let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i <= n; i++) { let X, Y; if (i === n) { X = s[s.length - 2]; Y = s[s.length - 1]; } else if (!i) { X = s[0]; Y = s[1]; } else { const t = i / n, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t; X = A * s[0] + B * s[2] + C * s[4] + D * s[6]; Y = A * s[1] + B * s[3] + C * s[5] + D * s[7]; } f[2 * i] = X; f[2 * i + 1] = Y; if (X < a) a = X; if (Y < b) b = Y; if (X > c) c = X; if (Y > d) d = Y; } F.push(f); box.push([a, b, c, d]); }
   const cuts = S.map(() => [0, 1]), T = 1e-4;
   const cut = (i: number, t: number) => { if (t > T && t < 1 - T) cuts[i].push(t); };
   for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) {

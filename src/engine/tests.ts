@@ -1,10 +1,14 @@
-// The five fixed settings of the letter test (docs/idea.md, heading 7), and the ten letters that a person judges.
+// The fixed settings of the letter test (docs/idea.md, heading 7), and the ten letters that a person judges.
+import { START } from './sliders.ts';
 import type { Setting } from './types.ts';
 
 export const TEN = [...'aefginosvR'];
-export const TESTS: Setting[] = [
-  { weight: 33, width: 50, contrast: 18, serifs: 0, shape: 60, corners: 0, print: 0, spacing: 50, a: 0 },
-  { weight: 30, width: 50, contrast: 10, serifs: 0, shape: 0, corners: 0, print: 0, spacing: 50, a: 100 },
-  { weight: 40, width: 50, contrast: 62, serifs: 50, shape: 40, corners: 0, print: 25, spacing: 50, a: 0 },
-  { weight: 45, width: 60, contrast: 38, serifs: 55, shape: 80, corners: 0, print: 0, spacing: 50, a: 0 },
-  { weight: 80, width: 20, contrast: 40, serifs: 0, shape: 80, corners: 0, print: 0, spacing: 50, a: 0 }];
+const test = (o: Partial<Setting>): Setting => ({ ...START, ...o });
+export const TESTS = [
+  test({ weight: 33, contrast: 18, shape: 60 }),
+  test({ weight: 30, contrast: 10, shape: 0, a: 100 }),
+  test({ weight: 38, contrast: 55, serifs: 50, shape: 35, corners: 12, print: 12, thick: 10, curve: 95, ap: 58 }), // old-style book serif
+  test({ weight: 45, width: 60, contrast: 38, serifs: 55, shape: 80, thick: 56, curve: 0 }),
+  test({ weight: 80, width: 20, contrast: 40, shape: 80 }),
+  test({ weight: 36, contrast: 22, serifs: 50, shape: 35, corners: 12, print: 12, thick: 15, curve: 95, ap: 58 }),
+];

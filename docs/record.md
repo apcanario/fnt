@@ -13,6 +13,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | Test page of the letters, study of the letters, study of the spacing | 14:07 | open | | | | notes |
 | 2026-12-24 | The repo is made | about 14:13 | about 14:13 | | the first commit | | notes |
 | 2026-12-24 | The repo starts from the template (FNT-0) | 14:14 | open | | the app, the first page, the idea, the board, this record | the template command waited 3 minutes for a yes, and two sessions made the same start; see "Commands" | measured |
+| 2026-12-24 | The letter test moves into the app (FNT-1, part 1) | 15:01 | 15:32 | 31 | the engine, the page and their tests in `src/`; then version 3 of the letters | see "The move" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -36,6 +37,39 @@ Red checks in this session: 0. In the leading session: the first `verify.sh` was
 | 14:16 | `06f86a8` | the idea, the board, the notes |
 | 14:20 | `f78a1de` | the template, the first page |
 | 14:21 | `612294a` | this record |
+
+## The move (FNT-1, part 1, in the container)
+**Equal before and after.** The old code and the code here got the same settings.
+
+| What | Compared | Different |
+|---|---|---|
+| Version 2 of the letters: outlines | 32,886 letters, 406 settings | 0 |
+| Version 2: whole font files, byte for byte | 495 here, 2,187 more by the reviewer | 0 |
+| Version 2: pictures of the page, five tests, at 390 and 1280 px | 10 pairs, 31.1 million pixels | 0 pixels |
+| Version 3: whole font files | 378 | 0 |
+| Version 3: pictures of the page, six tests, at 390 and 1280 px | 12 pairs, 40.8 million pixels | 0 pixels |
+
+After the pictures, two things changed on purpose: lines of text are at most 34 em long (seen on wide screens only; the rule was in both pages for the pictures of version 3), and below 360 px the six buttons stand in two rows.
+
+**The tests now, in `npm run check`.** 47 seconds in all, on four processors; before this change 12.5. The page tests run two at a time, so their seconds add up to more than the clock shows.
+
+| Test | Seconds | What it does |
+|---|---|---|
+| Letters | 14 | 7 fixed settings, 18 of the darkest letters, 24 random settings, 80 letters each |
+| Finger on the page | 20 | real touch events at 360, 390 and 430 px, keys, reload |
+| Time of one slider step | 8 | a processor four times slower: half of the steps under 57 ms, with Old print 95 ms. The test is red at 250 ms, because the time depends on the machine |
+| OpenType Sanitizer | 3 | saves each fixed test with the button of the page and checks the file; a damaged file is refused |
+| Rule pack, offline | 18 | as before |
+
+A wider run by hand, 140 random settings of version 3: no broken letter; the overlap code gave up on 5 of 11,200 letters (the ink is right then, the corners stay sharp).
+
+**Red checks: 6 causes.** One was no fault of the code: the shell of the hook did not know the browser of the container. The others: lines too long on wide screens; a time limit of 5 seconds in the unit tests; an expected number in a new test; the overlap code, when the test became stricter; buttons of 38 px at 320 px, which the old test did not see.
+
+**Review:** one fresh reviewer, 10 minutes, 9 findings, 3 of them to be repaired: a guard against an old memory of the tab was lost; two tests could not fail. Repaired: 8. Open: after a reload on a wide screen the page can stand 224 px lower than before.
+
+**Done two times:** the types of `letters.ts`, because version 3 came while version 2 was in review. The second time took about 3 minutes, with the script of the first time.
+
+**To improve:** the page test of a new product should find the browser of the container by itself (place: toolkit `verify/run.ts`, `verifyConfig`; here it is in `tests/page.spec.mjs`). `requirements.txt` is in no list of `.agent/gate.toml`.
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |

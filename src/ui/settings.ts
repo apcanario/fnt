@@ -1,5 +1,5 @@
-// The settings on the page: the five tests, and the ones that a person makes by moving a slider. Which letters are marked wrong in each.
-import { SLIDERS } from '../engine/sliders.ts';
+// The settings on the page: the fixed tests, and the ones that a person makes by moving a slider. Which letters are marked wrong in each.
+import { ALL, START } from '../engine/sliders.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 
@@ -31,15 +31,17 @@ export class Settings {
   line() {
     const shut = this.list.filter(x => x.test && !x.seen).map(x => x.name.slice(5));
     const say = this.list.filter(x => x.test ? x.seen : x.marks.size || x === this.now).map(x => {
-      const wrong = TEN.filter(c => x.marks.has(c)), values = SLIDERS.map(([k, n]) => `${n.toLowerCase()} ${x.s[k]}`).join(', ');
+      const wrong = TEN.filter(c => x.marks.has(c)), values = ALL.map(([k, n]) => `${n.toLowerCase()} ${x.s[k]}`).join(', ');
       return `${x.name}${x.test ? '' : ` (${values}, a with ${x.s.a ? 'one storey' : 'two storeys'})`}: ${wrong.length ? `wrong ${wrong.join(' ')}` : 'opened, no letter marked'}.`;
     });
     return [...say, ...(shut.length ? [`Not opened: Test ${shut.join(', ')}.`] : [])].join(' ');
   }
 
   pack(): Packed { return { mines: this.mines, at: this.list.indexOf(this.now), store: this.list.map(x => ({ ...x, marks: [...x.marks] })) }; }
+  /** Throws when it is the memory of a page with other tests. */
   unpack(p: Packed) {
-    this.list = p.store.map((x, i) => ({ ...x, s: x.test ? { ...TESTS[i] } : x.s, marks: new Set(x.marks) }));
+    if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
+    this.list = p.store.map((x, i) => ({ ...x, s: x.test ? { ...TESTS[i] } : { ...START, ...x.s }, marks: new Set(x.marks) }));
     this.now = this.list[p.at] ?? this.list[0]; this.mines = p.mines;
   }
 }

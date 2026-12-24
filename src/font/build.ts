@@ -37,11 +37,11 @@ export interface BuildOptions {
 
 export function build(s: Setting, o: BuildOptions = {}) {
   const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01, info: Info = { fast: o.fast };
-  const kept = o.kept ?? { key: '', unions: {} }, key = [v.V, v.U, v.wd, v.form, v.sL, v.aForm, !!o.fast].join(); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
+  const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0 }, !!o.fast]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const M: Record<string, Placed & { contours: Contour[] }> = {}, ABC = list.filter(isLetter), prof: Record<string, Profile> = {};
   for (const c of list) {
     const d = draw(c, g), [l, r] = isLetter(c) ? [0, 0] : sides(c, g, d.width); if (isLetter(c)) prof[c] = rows(d.contours); // the sides of a letter come below, from all letters together
-    M[c] = { contours: clean ? finish(d.contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 64 : 32) : d.contours, lsb: l, adv: l + d.width + r, e: edges(d.contours) };
+    M[c] = { contours: clean ? finish(d.contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 96 : 32) : d.contours, lsb: l, adv: l + d.width + r, e: edges(d.contours) };
   }
   const sp = ABC.length ? space(ABC, prof, { xh: g.xh, cap: g.cap, track: trackOf(g) }) : null;
   if (sp) for (const c of ABC) { M[c].lsb = sp.left[c] - prof[c].min; M[c].adv = sp.left[c] + sp.right[c] + prof[c].max - prof[c].min; }
