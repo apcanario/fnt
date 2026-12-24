@@ -4,6 +4,9 @@
 // so a curve can be thin at a join, and a counter can be squarer than the outside.
 import type { Contour, Letter, Plan, Point, Seg, Values } from './types.ts';
 
+/** Which letters these are. The page and the copied result name it, so that marks are never read against other letters. Each swap sets it. */
+export const VERSION = '4b';
+
 const rad = (d: number) => d * Math.PI / 180, lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const mix = (a: Point, b: Point, t: number): Point => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 const ramp = (v: number, a: number, b: number) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };

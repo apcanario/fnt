@@ -1,5 +1,5 @@
 // The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
-import { draw, plan } from './engine/letters.ts';
+import { draw, plan, VERSION } from './engine/letters.ts';
 import { ALL, MORE, range, values, type Stop } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
@@ -27,7 +27,7 @@ const isMore = (k: SliderKey) => MORE.some(m => m[0] === k);
 const rows = ALL.map(([k, name]) => {
   const row = slider(name, {
     value: () => all.now.s[k], to: v => set(k, v),
-    hold: on => { sliding = on; font.fast(on); if (on) return; show(); all.now.s.print || all.now.s.corners && font.paint(); }, // the last picture has all points
+    hold: on => { sliding = on; font.fast(on); if (on) return; show(); const { print, corners, trap } = all.now.s; if (print || corners || trap) font.paint(); }, // the last picture has all points
     start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s[k] = v; stop = null; show(); font.paint(); }; },
   });
   $(isMore(k) ? '#more' : '#sliders').append(row.e); return { k, row };
@@ -100,7 +100,7 @@ function recall() { // an older page may have kept it in another shape: then the
 say.addEventListener('input', font.paint);
 for (const e of $$('[data-t]')) e.addEventListener('input', () => { write(e.dataset.t!, e.textContent); font.paint(); });
 for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
-recall(); addEventListener('resize', fit); show(); font.paint();
+$('#version').textContent = `letters ${VERSION}`; recall(); addEventListener('resize', fit); show(); font.paint();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 console.log('release: page ready'); // the emulator smoke waits for this line: keep it where the first screen is drawn

@@ -2,7 +2,7 @@
 id: 25-letters-version-4-proportions
 type: code
 size: M
-state: ready
+state: done
 blocked_by: []
 touches: src/engine/letters.ts, src/engine/sliders.ts, src/engine/spacing.ts, src/font/, src/ui/, tests/
 needs_pedro:
@@ -10,6 +10,7 @@ place: C-cloud
 model:
 done_when: version 4 of the letters is in the app, the heights and the widths of the capitals have sliders, the font files are equal to those of the letters stream, and the gate is green
 claim:
+closed: 2026-12-24
 ---
 
 # Letters, version 4: proportions first

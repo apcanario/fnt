@@ -19,7 +19,7 @@ Minutes: about 10
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page is live, with version 3 of the letters. Pedro looked at it early, and that look does not count: the proportions were not right yet. The test that counts is the one with version 4.
+The page has version 4 of the letters: proportions by measure, sliders for the heights and the widths of the capitals, a second g, ink traps. Pedro looked at versions 2 and 3 early, and those looks do not count. New drawings for high contrast (Test 5) come later as one more swap.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 
@@ -35,11 +35,11 @@ Paste: the copied line, in a session on fnt
 You see: the word Copied
 Minutes: about 10
 
-### 06-slice-1-all-letters-figures-punctuation · Slice 1: the rest of the keyboard, and a g with two storeys (M · blocked by 05-slice-0-the-letter-test)
+### 06-slice-1-all-letters-figures-punctuation · Slice 1: the rest of the keyboard (M · blocked by 05-slice-0-the-letter-test)
 
-**After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today the form of a is two buttons.
+**After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today each form is two buttons.
 
-**There already:** a to z, A to Z, 0 to 9, and 18 signs. **New:** `# $ % & * + < = > @ [ \ ] ^ _ { | } ~` and the backtick, and the second form of g.
+**There already:** a to z, A to Z, 0 to 9, and 18 signs. **New:** `# $ % & * + < = > @ [ \ ] ^ _ { | } ~` and the backtick. The second form of g is there since version 4.
 
 **Repair in the same slice:** the letters that the reviews called weak: those that are left after version 4.
 
@@ -132,6 +132,8 @@ The capital is drawn again, lower, with nearly the same pen. It is not a smaller
 ### 13-slice-8-ink-traps-waves-old-print-with-twins · Slice 1c: ink traps, from none to decoration (M · blocked by 05-slice-0-the-letter-test)
 
 **After it, a person can** give the font ink traps, from none to so large that they are its decoration.
+
+**There already, from version 4:** the slider, with small cuts from 0 to 50 and open cuts from 50 to 100. **Left to do:** in about 1 of 1,000 letters a cut closes to a tiny pocket when Corners or Old print is on too (seen in 4, 5, x, G, M and N), and nobody has reviewed the large cuts as decoration.
 
 **The known risk:** in the research a rule for all joins put a flaw in 30 % of random settings, most of them in e. So each join has a place that is set by hand, letter by letter. Letters with no such place get no trap. The cut sits in the inner corner and has a depth and an opening that grow together.
 
@@ -261,22 +263,6 @@ The page loads a packer only when a person asks for its format, and it works wit
 
 **Serves:** `docs/idea.md` heading 4, the controls.
 
-### 25-letters-version-4-proportions · Letters, version 4: proportions first (M)
-
-**After it, a person can** make a compact font (large small letters, short ascenders and descenders) or a tall one, and choose between capitals of even width and capitals of old proportions.
-
-**Five sliders under "More sliders":** small letter height, capital height, ascenders, descenders, widths of the capitals. Both ends of each look meant, not squeezed.
-
-**Version 4 also brings** the second form of g and a slider for ink traps, so slices 1 and 1c get smaller. When this item is done, their files say what is left.
-
-**The letters are drawn outside of this repo,** in the letters stream, and measured against the proportions of many open families. We match proportions, never outlines. No name of another typeface is in the app.
-
-**What the app must change for it, first:** the heights are fixed numbers today in the rows of the spacing (`src/font/build.ts`, `src/engine/spacing-table.ts`: from -268 to 792 and from -220 to 760) and in the writer (`src/font/ttf.ts`). They must come from the plan of the setting. The line height of the file follows the heights.
-
-**Test:** the swap is proved as before: the same settings give equal files in the stream and here. No ink outside of the rows that the spacing sees, at both ends of each height. Random settings with the new sliders. Two lines of text do not touch at the line height of the file.
-
-**Serves:** `docs/idea.md` headings 4 and 7.
-
 ### 26-slice-1b-decorative-forms · Slice 1b: decorative controls, the boxes (M · needs Pedro · blocked by 05-slice-0-the-letter-test)
 
 **After it, a person can** tick a box and change one place of the letters, in all letters that have this place. Two or more boxes work together.
@@ -329,6 +315,22 @@ The names come from the map and the short list of slice 1b. No name is fixed bef
 **Serves:** `docs/idea.md` heading 4, the controls.
 
 ## Done
+
+### 25-letters-version-4-proportions · Letters, version 4: proportions first (M · closed 2026-12-24)
+
+**After it, a person can** make a compact font (large small letters, short ascenders and descenders) or a tall one, and choose between capitals of even width and capitals of old proportions.
+
+**Five sliders under "More sliders":** small letter height, capital height, ascenders, descenders, widths of the capitals. Both ends of each look meant, not squeezed.
+
+**Version 4 also brings** the second form of g and a slider for ink traps, so slices 1 and 1c get smaller. When this item is done, their files say what is left.
+
+**The letters are drawn outside of this repo,** in the letters stream, and measured against the proportions of many open families. We match proportions, never outlines. No name of another typeface is in the app.
+
+**What the app must change for it, first:** the heights are fixed numbers today in the rows of the spacing (`src/font/build.ts`, `src/engine/spacing-table.ts`: from -268 to 792 and from -220 to 760) and in the writer (`src/font/ttf.ts`). They must come from the plan of the setting. The line height of the file follows the heights.
+
+**Test:** the swap is proved as before: the same settings give equal files in the stream and here. No ink outside of the rows that the spacing sees, at both ends of each height. Random settings with the new sliders. Two lines of text do not touch at the line height of the file.
+
+**Serves:** `docs/idea.md` headings 4 and 7.
 
 ### 01-idea · Write the idea (S)
 

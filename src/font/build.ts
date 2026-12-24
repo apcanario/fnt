@@ -35,8 +35,9 @@ export interface BuildOptions {
   kept?: Kept;
 }
 
-export function build(s: Setting, o: BuildOptions = {}) {
-  const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01, info: Info = { fast: o.fast };
+/** The outlines of each letter with its place, and the kerning of each pair: [left, right, units]. */
+export function place(s: Setting, o: BuildOptions = {}) {
+  const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01, info: Info = { fast: o.fast };
   const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const M: Record<string, Placed & { contours: Contour[] }> = {}, ABC = list.filter(isLetter), prof: Record<string, Profile> = {}, lines = Math.ceil((Math.max(g.asc, g.cap) + 40 - Y0) / STEP);
   for (const c of list) {
@@ -48,8 +49,14 @@ export function build(s: Setting, o: BuildOptions = {}) {
   const pairs = kern(M, g);
   const gap = 14 + 26 * g.z * g.ct; // the rows can miss a thin foot: a last look at the full ink keeps two letters this far apart, thin serifs more
   if (sp) for (const a of ABC) for (const b of ABC) { const k = Math.round(Math.max(sp.kern[a + ' ' + b] ?? 0, gap - nearest(M[a], M[b]))); if (k) pairs.push([a, b, k]); }
-  const glyphs: Glyph[] = [{ adv: NONE.adv, q: points(NONE.contours), cps: (o.missing ?? []).map(c => c.codePointAt(0)!) }, { adv: sp ? sp.word : wordSpace(g), q: [], cps: [32, 160] }], id: Record<string, number> = {};
+  return { g, list, clean, M, pairs, word: sp ? sp.word : wordSpace(g), top: Math.max(g.line[0], 1.1 * g.cap) }; // top: capitals can be higher than the ascenders, and a line must have room for them
+}
+
+/** The bytes of a TTF file. */
+export function build(s: Setting, o: BuildOptions = {}) {
+  const { g, list, clean, M, pairs, word, top } = place(s, o);
+  const glyphs: Glyph[] = [{ adv: NONE.adv, q: points(NONE.contours), cps: (o.missing ?? []).map(c => c.codePointAt(0)!) }, { adv: word, q: [], cps: [32, 160] }], id: Record<string, number> = {};
   for (const c of list) { id[c] = glyphs.length; glyphs.push({ adv: M[c].adv, q: points(M[c].contours, M[c].lsb), cps: [c.charCodeAt(0)] }); }
   return writeTTF({ family: o.name ?? 'Test', glyphs: glyphs.map(q => ({ ...q, adv: q.adv * FINE })), kern: pairs.map(([a, b, k]) => [id[a], id[b], Math.round(k * FINE)]), overlap: !clean,
-    upm: Math.round(1000 * g.em * FINE), asc: Math.round(g.line[0] * FINE), desc: Math.round(g.line[1] * FINE), cap: Math.round(g.cap * FINE), xh: g.xh * FINE });
+    upm: Math.round(1000 * g.em * FINE), asc: Math.round(top * FINE), desc: Math.round(g.line[1] * FINE), cap: Math.round(g.cap * FINE), xh: g.xh * FINE });
 }

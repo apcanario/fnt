@@ -1,11 +1,20 @@
 // The settings on the page: the fixed tests, and the ones that a person makes by moving a slider. Which letters are marked wrong in each.
-import { ALL, START } from '../engine/sliders.ts';
+import { VERSION } from '../engine/letters.ts';
+import { ALL, broken, START } from '../engine/sliders.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 
+// Before version 4 of the letters, Serifs went from 0 to 110 units in equal steps, and the limits were others. The same length stands at
+// another place now. Shorter serifs, when a limit of today forbids it; null when that does not help.
+function today(s: Partial<Setting>): Setting | null {
+  const t: Setting = { ...START, ...s }; if (s.trap !== undefined) return t;
+  t.serifs = Math.round(100 * (1.1 * t.serifs / 138) ** (1 / 0.55)); while (t.serifs && broken(t).length) t.serifs--;
+  return broken(t).length ? null : t;
+}
+
 export interface Entry { name: string; s: Setting; marks: Set<string>; seen: boolean; test: boolean }
 /** The same in plain data, for the memory of the tab. */
-export interface Packed { mines: number; at: number; store: (Omit<Entry, 'marks'> & { marks: string[] })[] }
+export interface Packed { letters?: string; mines: number; at: number; store: (Omit<Entry, 'marks'> & { marks: string[] })[] }
 
 export class Settings {
   list: Entry[] = TESTS.map((s, i) => ({ name: `Test ${i + 1}`, s: { ...s }, marks: new Set(), seen: !i, test: true }));
@@ -34,14 +43,15 @@ export class Settings {
       const wrong = TEN.filter(c => x.marks.has(c)), values = ALL.map(([k, n]) => `${n.toLowerCase()} ${x.s[k]}`).join(', ');
       return `${x.name}${x.test ? '' : ` (${values}, a with ${x.s.a ? 'one storey' : 'two storeys'}, g with ${x.s.g ? 'two storeys' : 'one storey'})`}: ${wrong.length ? `wrong ${wrong.join(' ')}` : 'opened, no letter marked'}.`;
     });
-    return [...say, ...(shut.length ? [`Not opened: Test ${shut.join(', ')}.`] : [])].join(' ');
+    return [`Letters ${VERSION}.`, ...say, ...(shut.length ? [`Not opened: Test ${shut.join(', ')}.`] : [])].join(' ');
   }
 
-  pack(): Packed { return { mines: this.mines, at: this.list.indexOf(this.now), store: this.list.map(x => ({ ...x, marks: [...x.marks] })) }; }
-  /** Throws when it is the memory of a page with other tests. */
+  pack(): Packed { return { letters: VERSION, mines: this.mines, at: this.list.indexOf(this.now), store: this.list.map(x => ({ ...x, marks: [...x.marks] })) }; }
+  /** Marks for older letters say nothing about these ones, so they go; the settings stay. Throws when it is the memory of a page with other tests. */
   unpack(p: Packed) {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
-    this.list = p.store.map((x, i) => ({ ...x, s: x.test ? { ...TESTS[i] } : { ...START, ...x.s }, marks: new Set(x.marks) }));
-    this.now = this.list[p.at] ?? this.list[0]; this.mines = p.mines;
+    const same = p.letters === VERSION;
+    this.list = p.store.flatMap((x, i) => { const s = x.test ? { ...TESTS[i] } : today(x.s); return s ? [{ ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }] : []; });
+    this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }
 }

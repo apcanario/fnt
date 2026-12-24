@@ -24,6 +24,7 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 
 - `src/engine/`: from the sliders to outlines and spacing. `letters.ts` draws and can be replaced whole: it gives `plan(values)` and `draw(character, plan)`, see `types.ts`. The sliders and their limits are data in `sliders.ts`.
 - `src/font/`: from a setting to a TTF file (`build`). `src/ui/` and `src/main.ts`: the page.
+- `src/engine/traps.ts`: the ink traps. The letters come from a stream outside of this repo: take them as a swap, and prove it with equal font files (`docs/record.md`).
 - After a change of a letter or a limit: `src/engine/hold.ts` tries random settings and counts parts, holes and ink. It cannot see an ugly letter: look at the page too.
 
 ## Commands

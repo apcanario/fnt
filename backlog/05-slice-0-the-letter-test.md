@@ -16,7 +16,7 @@ claim:
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page is live, with version 3 of the letters. Pedro looked at it early, and that look does not count: the proportions were not right yet. The test that counts is the one with version 4.
+The page has version 4 of the letters: proportions by measure, sliders for the heights and the widths of the capitals, a second g, ink traps. Pedro looked at versions 2 and 3 early, and those looks do not count. New drawings for high contrast (Test 5) come later as one more swap.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 

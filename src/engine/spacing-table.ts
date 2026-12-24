@@ -22,7 +22,7 @@ export function sides(ch: string, g: Plan, w: number): [number, number] {
 export const trackOf = (g: Plan) => { const n = 2 * basic(g); return g.track < 0 ? g.track * 0.45 * n : g.track * 0.9 * n; };
 export const wordSpace = (g: Plan) => Math.max(182 + 0.22 * g.cN + trackOf(g), 90);
 
-const Y0 = -300, Y1 = 1060, ST = 28, N = Math.ceil((Y1 - Y0) / ST);
+const Y0 = -524, Y1 = 1312, ST = 28, N = Math.ceil((Y1 - Y0) / ST);
 export interface Edges { L: Float32Array; R: Float32Array }
 export interface Placed { adv: number; lsb: number; e: Edges }
 export function edges(cs: Contour[]): Edges { // left and right edge of the ink in each band of height
