@@ -21,6 +21,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The night run on GitHub (`backlog/15`) | 18:15 | 18:19 | 4 | the workflow of the template, for a person to approve | the full unit tests take 92 seconds here | measured |
 | 2026-12-24 | Letters 5 come into the app | 18:51 | 19:09 | 18 | the letters, one spacing rule for all signs, a list of what is not finished | see "Letters 5" | measured |
 | 2026-12-24 | A tap after a quick slide | 19:50 | 20:02 | 12 | a quick slide on a slider does not take the next tap away | before: 23 of 24 taps gave no click; after: 0 of 24. The first test tapped a covered button and was red for the wrong reason. The review found three more cases, all repaired | measured |
+| 2026-12-24 | Letters 6 come into the app | 20:47 | 21:06 | 19 | 150 characters, smoother tops, the slider Sharp points; marks for older letters stay in the copied line | see "Letters 6" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -153,6 +154,25 @@ The pictures were compared without the note and the words "letters 5", which the
 
 **Open, for the letters stream:** in a wide font with low contrast and long serifs, the inner serifs of M touch its middle strokes (weight 54, width 81, contrast 13, serifs 82, capital height 2, capital widths 16). With Spacing near 0 and strong Old print, a few capitals come to 0 to 2 units (V T, H V). The full random run: 4 of 16,080 letters do not hold together, two of them in the thinnest letters (weight 2).
 
+## Letters 6
+| | Compared with the source | Different |
+|---|---|---|
+| Letters, 411 settings, with ı and one that is missing | 62,472 | 0 |
+| Font files | 264 | 0 |
+| Pictures of the page, 6 tests at 390 and 1280 px | 12 | 0 |
+
+The pictures were compared without the note and the words "letters 6". After the comparison the line about the font file got its own words, because the source said more than the font holds.
+
+**What this repo adds:** the marks for older letters stay in the copied line; a letter and its accent that were copied as two characters are found; a list of what is not finished.
+
+**The full random run:** 9 of 30,150 letters do not hold together, 5 of them the @ in very narrow, dark letters. The limit is 60.
+
+**Faster tests:** the count of parts and holes goes by runs of a line and not by cells, 5 times faster and equal in 12,600 letters. So the check stays under 60 seconds with almost two times as many characters.
+
+**A limit is wider:** in letters with strokes under 30 units, the union may change the ink by 2 % and not by 1 %. It moves an edge by a part of a unit, and a hairline feels that. The parts and holes after the union are counted in each letter now.
+
+**Review:** one fresh reviewer, 8 findings, all repaired. The one that counts: marks for the oldest letters stood in the line under the new version.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -179,6 +199,8 @@ The pictures were compared without the note and the words "letters 5", which the
 | `f9ba0e5` | gate, whole run | 19:08:48 | | 19:10:51 | | 123 | green; merged 19:11:02 |
 | | guard, whole run | 19:08:48 | | 19:08:59 | | 11 | green |
 | `60bf6f5` | night run, by hand | 19:34:14 | | 19:34:15 | | 1 | did not start: the Actions policy of the repo must allow it (`backlog/15`) |
+| `34fb246` | gate, whole run | 20:01:15 | | 20:03:14 | | 119 | green; merged 20:03:41 |
+| | guard, whole run | 20:01:15 | | 20:01:29 | | 14 | green |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -190,6 +212,7 @@ The pictures were compared without the note and the words "letters 5", which the
 | `d9d9061` | 18:14:41 | 18:16:01 | 80 |
 | `ea84ab0` | 18:41:18 | 18:42:10 | 52 |
 | `60bf6f5` | 19:11:05 | 19:12:08 | 63 |
+| `afb34f7` | 20:03:44 | 20:04:48 | 64 |
 
 The times are those of the whole run, waiting included.
 

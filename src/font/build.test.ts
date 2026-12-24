@@ -13,7 +13,7 @@ test('each slider and each form changes the letters on the live page', () => {
 });
 
 // an accent on a tall capital, a cedilla and the two turned signs may reach into the next line
-const inLine = (c: string) => c.normalize('NFD').length === 1 && !'¿¡'.includes(c);
+const inLine = (c: string) => c.normalize('NFD').length === 1 && !'¿¡'.includes(c), underTop = (c: string) => c.normalize('NFD')[0] >= 'a' || inLine(c);
 
 // the edges of the ink every 5 units of height, counted here and not with the code of the spacing
 function edges(cs: Contour[]) {
@@ -35,11 +35,12 @@ test('at the ends of the heights no two letters come too near, and no ink leaves
   for (const t of [START, TESTS[2], TESTS[4]]) for (const xh of [0, 100]) for (const long of [0, 100]) for (const cap of [0, 100]) {
     const s = { ...t, xh, asc: long, desc: long, cap }, { M, pairs, g, low } = place(s, { chars }), kern = new Map(pairs.map(([a, b, k]) => [a + b, k])), E = Object.fromEntries([...chars].map(c => [c, edges(M[c].contours)]));
     for (const a of chars) {
-      const A = E[a]; if (inLine(a)) { expect(A.head, a).toBeLessThan(g.line[0]); expect(A.foot, a).toBeGreaterThanOrEqual(low); }
+      const A = E[a]; if (underTop(a)) expect(A.head, a).toBeLessThan(g.line[0]); if (inLine(a)) expect(A.foot, a).toBeGreaterThanOrEqual(low);
       for (const b of chars) { const B = E[b]; let gap = 1e9; for (let i = Math.max(A.lo, B.lo); i <= Math.min(A.hi, B.hi); i++) if (B.L[i] - A.R[i] < gap) gap = B.L[i] - A.R[i]; gap += M[a].adv - M[a].lsb + M[b].lsb + (kern.get(a + b) ?? 0); if (gap < (a === 'f' && 'bhkl'.includes(b) ? -0.7 * g.V : 8)) near.push(`${a}${b} ${Math.round(gap)} (x-height ${xh}, ends ${long}, capitals ${cap})`); }
     }
   }
   expect(near).toEqual([]);
+  for (const t of [START, ...TESTS]) { const { M, g, low } = place(t); for (const c of chars) { const { head, foot } = edges(M[c].contours); expect(head, `${c}, natural heights`).toBeLessThan(g.line[0]); expect(foot, `${c}, natural heights`).toBeGreaterThanOrEqual(low); } }
   const black = { ...START, weight: 100, contrast: 60, xh: 100, desc: 0 }, { M, g, low } = place(black), foot = Math.min(...Object.keys(M).filter(inLine).map(c => edges(M[c].contours).foot));
   expect(broken(black)).toEqual([]); expect(foot, 'ink below the line of the plan').toBeLessThan(g.line[1]); expect(foot).toBeGreaterThanOrEqual(low);
 }, 60_000);

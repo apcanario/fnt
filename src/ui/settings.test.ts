@@ -38,6 +38,8 @@ test('marks for older letters go from the buttons and stay in the line under the
   expect(again.list.flatMap(x => [...x.marks])).toEqual([]); expect(again.list[0].seen).toBe(false); expect([again.now.name, again.now.s.width, again.now.s.serifs, again.now.s.point]).toEqual(['Mine 1', 70, 30, 0]);
   expect(again.line()).toMatch(/^Letters 6\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
   const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.line()).toBe(again.line());
+  const oldest = structuredClone(old); delete (oldest as { letters?: string }).letters; for (const x of oldest.store) for (const k of ['trap', 'xh', 'asc', 'desc', 'cap', 'capw', 'g'] as const) delete (x.s as Partial<Setting>)[k];
+  const fourth = new Settings(); fourth.unpack(oldest); expect(fourth.line()).toMatch(/^Letters 6\. .*g with one storey.* Letters 3\. Test 1: wrong s\..*g with one storey\): wrong g\./); expect(fourth.line()).not.toContain('g with two');
   const none = new Settings(); none.unpack({ ...structuredClone(new Settings().pack()), letters: '5' }); expect(none.line()).toBe(new Settings().line());
 });
 

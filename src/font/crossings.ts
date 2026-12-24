@@ -15,11 +15,12 @@ function steps(q: Outline): Step[] { // the curves as short straight steps
 const side = (x0: number, y0: number, x1: number, y1: number, x: number, y: number) => (x1 - x0) * (y - y0) - (y1 - y0) * (x - x0);
 /** Each place where two edges cross. Edges that only touch, or lie on each other, do not count. */
 export function crossings(outlines: Outline[]): [number, number][] {
-  const S = outlines.flatMap(steps).sort((a, b) => Math.min(a[0], a[2]) - Math.min(b[0], b[2])), found: [number, number][] = [];
-  for (let i = 0; i < S.length; i++) {
-    const [a, b, c, d] = S[i], right = Math.max(a, c), low = Math.min(b, d), high = Math.max(b, d);
-    for (let j = i + 1; j < S.length; j++) {
-      const [e, f, g, h] = S[j]; if (Math.min(e, g) > right) break; if (Math.max(f, h) < low || Math.min(f, h) > high) continue;
+  const S = outlines.flatMap(steps).sort((a, b) => Math.min(a[0], a[2]) - Math.min(b[0], b[2])), n = S.length, found: [number, number][] = [];
+  const left = Float64Array.from(S, s => Math.min(s[0], s[2])), low = Float64Array.from(S, s => Math.min(s[1], s[3])), high = Float64Array.from(S, s => Math.max(s[1], s[3]));
+  for (let i = 0; i < n; i++) {
+    const [a, b, c, d] = S[i], right = Math.max(a, c), lo = low[i], hi = high[i];
+    for (let j = i + 1; j < n && left[j] <= right; j++) {
+      if (high[j] < lo || low[j] > hi) continue; const [e, f, g, h] = S[j];
       const p = side(a, b, c, d, e, f), q = side(a, b, c, d, g, h), r = side(e, f, g, h, a, b), s = side(e, f, g, h, c, d);
       if (p * q < -1e-6 && r * s < -1e-6) { const t = r / (r - s); found.push([a + (c - a) * t, b + (d - b) * t]); }
     }

@@ -5,7 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- 70 more characters: letters with accents for western Europe, æ œ ß ø, and & % @ € ¿ ¡ « » ‹ ›. The font has 152.
+- 70 more characters: letters with accents for western Europe, æ œ ß ø, and & % @ € ¿ ¡ « » ‹ ›. The font has 150.
 - The slider Sharp points, for A V W M v w.
 - A list on the page of what is known and not finished in the letters, so that nobody marks it.
 - The full run of the random tests: 201 settings when `GATE_TIER` is `full`.

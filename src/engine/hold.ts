@@ -69,7 +69,8 @@ function faults(s: Setting) {
     else {
       let off = offBy(d.contours, u, 1.5); if (off > most) off = offBy(d.contours, u, 0.1); // level strokes need finer lines
       if (off > most) why.push(`union: ${(100 * off).toFixed(1)} % of the ink`);
-      if (g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01) { const cs = finish(d.contours, g, c.charCodeAt(0)), wrong = (f: typeof A) => f.parts !== A.parts || f.holes !== A.holes; let f = count(cs, g.trapT > 0.01 ? 2 : step); if (wrong(f)) f = count(cs, 0.5); // the tip of a trap is thinner than a coarse grid
+      const wrong = (f: typeof A) => f.parts !== A.parts || f.holes !== A.holes; let B = count(u, step); if (wrong(B)) B = count(u, 0.5); if (wrong(B)) why.push(`union: ${B.parts} parts, ${B.holes} holes`); // a lost dot is a small part of the ink
+      if (g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01) { const cs = finish(d.contours, g, c.charCodeAt(0)); let f = count(cs, g.trapT > 0.01 ? 2 : step); if (wrong(f)) f = count(cs, 0.5); // the tip of a trap is thinner than a coarse grid
       if (wrong(f)) why.push(`corners, wear and traps: ${f.parts} parts, ${f.holes} holes`); }
     }
     if (why.length) bad.push(`${c}: ${why.join(', ')} at ${JSON.stringify(s)}`);

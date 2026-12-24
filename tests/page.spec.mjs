@@ -86,7 +86,7 @@ for (const width of [360, 390, 430]) {
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '51'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '41');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
     await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 6. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
-    await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
+    await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Ola\u0301 c\u0327a\u0303o'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
 
@@ -170,6 +170,6 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
       const [a, b] = [getComputedStyle(document.documentElement).getPropertyValue('--made'), 'saved'].map(f => { const c = new OffscreenCanvas(1400, 220).getContext('2d'); c.font = `120px ${f}`; c.fillText(text, 10, 150); return c.getImageData(0, 0, 1400, 220).data; });
       let ink = 0, other = 0; for (let i = 3; i < a.length; i += 4) { if (a[i] > 127) ink++; if (a[i] > 127 !== b[i] > 127) other++; } return [ink, other];
     }, [...readFileSync(await file.path())]);
-    expect(ink).toBeGreaterThan(10_000); expect(other / ink, 'the part of the ink that is different').toBeLessThan(0.01);
+    expect(ink).toBeGreaterThan(10_000); expect(other / ink, 'the part of the ink that is different: one accent is 0.8 %').toBeLessThan(0.002);
   }
 }));
