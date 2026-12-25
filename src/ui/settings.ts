@@ -1,17 +1,17 @@
 // The settings on the page: the fixed tests, and the ones that a person makes by moving a slider. Which letters are marked wrong in each.
 import { VERSION } from '../engine/letters.ts';
 import { sayDeco } from '../engine/deco.ts';
-import { ALL, aOf, broken, gOf, START, values } from '../engine/sliders.ts';
+import { ALL, aOf, gOf, START, values } from '../engine/sliders.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 
 // A setting for letters 3 or 4, where Serifs and Serif thickness meant other units: the values of today that draw the same serif, as near as
-// they go. Letters 3 had no ink traps, and Serifs went from 0 to 110 units in equal steps. null when a limit of today forbids it. g stays as it was drawn: one storey, when nobody chose.
-function today(s: Partial<Setting>): Setting | null {
+// they go. Letters 3 had no ink traps, and Serifs went from 0 to 110 units in equal steps. g stays as it was drawn: one storey, when nobody chose.
+function today(s: Partial<Setting>): Setting {
   const t: Setting = { ...START, ...s, g: s.g ?? 0 }, long = s.trap === undefined ? 1.1 * t.serifs : 138 * (t.serifs / 100) ** 0.55, { V, U } = values(t);
   t.serifs = Math.round(100 * Math.min(1, long / 152) ** 2);
   t.thick = t.serifs && s.thick !== undefined ? Math.round(100 * Math.max(0, Math.min(1, (V * (0.1 + 0.9 * s.thick / 100) / U - 0.45) / 0.8))) : START.thick; // it was a part of the stem, and it is a part of the thin stroke
-  return broken(t).length ? null : t;
+  return t;
 }
 
 export interface Entry { name: string; s: Setting; marks: Set<string>; seen: boolean; test: boolean }
@@ -55,7 +55,7 @@ export class Settings {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
     const same = p.letters === VERSION, units = !!p.letters && !p.letters.startsWith('4'); this.earlier = p.earlier ?? '';
     if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, s: { ...x.s, g: units ? x.s.g : x.s.g ?? 0 }, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
-    this.list = p.store.flatMap((x, i) => { const s = x.test ? { ...TESTS[i] } : units ? { ...START, ...x.s } : today(x.s); return s ? [{ ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }] : []; });
+    this.list = p.store.map((x, i) => { const s = x.test ? { ...TESTS[i] } : units ? { ...START, ...x.s } : today(x.s); return { ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }; });
     this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }
 }

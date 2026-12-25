@@ -1,7 +1,7 @@
 // The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
 import { letter } from './engine/bends.ts';
 import { plan, VERSION } from './engine/letters.ts';
-import { ALL, aOf, gOf, inside, MORE, NAMES, range, shown as seen, STOPS, values, type Stop } from './engine/sliders.ts';
+import { ALL, aOf, ends, gOf, inside, MORE, NAMES, shown as seen, STOPS, values } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
@@ -12,7 +12,7 @@ import { slider } from './ui/slider.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
 const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
-let all = new Settings(), stop: (Stop & { on: SliderKey; at: number }) | null = null, sliding = false, group: ReturnType<typeof decoGroup> | null = null; // group: the decorative forms, only at the address ?try=decorative. stop: the slider that is at its limit, and what to move
+let all = new Settings(), sliding = false, group: ReturnType<typeof decoGroup> | null = null; // group: the decorative forms, only at the address ?try=decorative.
 
 // ---- the font ----
 const font = liveFont(() => ({ s: all.now.s, text: say.value + shown() + TEN.join('') + 'a' }), () => {
@@ -31,14 +31,13 @@ const rows = ALL.map(([k, name]) => {
   const row = slider(name, {
     step: seen(k, gap(k)) - seen(k, 0), value: () => seen(k, all.now.s[k]), to: v => set(k, inside(k, v)),
     hold: on => { sliding = on; font.fast(on); if (on) return; show(); const { print, corners, trap } = all.now.s; if (print || corners || trap) font.paint(); }, // the last picture has all points
-    start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s[k] = v; stop = null; show(); font.paint(); }; },
+    start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s[k] = v; show(); font.paint(); }; },
   });
   $(isMore(k) ? '#more' : '#sliders').append(row.e); return { k, row };
 });
 function set(k: SliderKey, to: number) {
-  const s = all.now.s, want = Math.round(Math.max(inside(k, 0), Math.min(inside(k, 100), to)) / gap(k)) * gap(k), { lo, hi, byLo, byHi } = range(s, k), v = Math.max(lo, Math.min(hi, want)), by = want > hi ? byHi : want < lo ? byLo : null;
-  stop = by && { ...by, on: k, at: v };
-  if (v !== s[k]) { all.own(); all.now.s[k] = v; font.paint(); } show();
+  const [lo, hi] = ends(k), v = Math.round(Math.max(lo, Math.min(hi, to)) / gap(k)) * gap(k);
+  if (v !== all.now.s[k]) { all.own(); all.now.s[k] = v; font.paint(); } show();
 }
 
 // ---- what the page shows ----
@@ -52,7 +51,7 @@ function picture(which: 'a' | 'g', s: Setting) { // each button shows its own fo
 let listed = 0; // how many settings the lists show
 function show() {
   const { s, marks, name, test } = all.now;
-  for (const { k, row } of rows) { const { lo, hi } = range(s, k), rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, lo: seen(k, lo), hi: seen(k, hi), note: rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '', stop: stop?.on === k ? `Stops at ${Math.round(seen(k, stop.at))}: ${stop.up ? 'raise' : 'lower'} ${label[stop.k]}` : '', blocks: stop?.k === k }); }
+  for (const { k, row } of rows) { const rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, note: rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
   for (const k of FORMS) for (const b of $$(`[data-${k}]`)) { b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`); (b as HTMLButtonElement).disabled = form(k, { ...s, [k]: Number(b.dataset[k]) }) !== Number(b.dataset[k]) || !!s.deco?.two; }
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.innerHTML = picture(k, { ...s, [k]: Number(b.dataset[k]) });
@@ -68,11 +67,11 @@ function chips(box: HTMLElement, list: Entry[]) {
   list.forEach((x, i) => box.children[i].setAttribute('aria-pressed', `${x === all.now}`));
 }
 function button(text: string, tap: () => void) { const b = document.createElement('button'); b.textContent = text; b.onclick = tap; return b; }
-function go(x: Entry) { all.open(x); stop = null; show(); font.paint(); }
+function go(x: Entry) { all.open(x); show(); font.paint(); }
 function tell(q: string, text: string) { $(q).textContent = text; setTimeout(() => { if ($(q).textContent === text) $(q).textContent = ''; }, 5000); }
 
 $('#drop').onclick = () => { all.drop(); go(all.now); };
-for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.onclick = () => { const v = Number(b.dataset[k]); if (v === (all.now.test ? form(k, all.now.s) : all.now.s[k])) return; /* in an own setting, a tap on the form that follows the serifs keeps it from now on */ all.own(); all.now.s[k] = v; stop = null; show(); font.paint(); };
+for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.onclick = () => { const v = Number(b.dataset[k]); if (v === (all.now.test ? form(k, all.now.s) : all.now.s[k])) return; /* in an own setting, a tap on the form that follows the serifs keeps it from now on */ all.own(); all.now.s[k] = v; show(); font.paint(); };
 for (const c of TEN) $('#ten').append(button(c, () => { all.mark(c); show(); }));
 
 // ---- take it along ----
@@ -113,7 +112,7 @@ for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
 $('#version').textContent = `letters ${VERSION}`; 
 if (new URLSearchParams(location.search).get('try') === 'decorative') { // for a look before the words are approved: without this address nothing of it is on the page
   const { decoGroup } = await import('./ui/deco-group.ts'); say.value = 'VIVA QUARTO 10 JAZZ PIXEL Harmony';
-  group = decoGroup({ setting: () => all.now.s, text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; stop = null; show(); font.paint(); } }); $('#sliders').closest('section')!.after(group.e);
+  group = decoGroup({ setting: () => all.now.s, text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; show(); font.paint(); } }); $('#sliders').closest('section')!.after(group.e);
 }
 recall(); addEventListener('resize', fit); show(); font.paint();
 

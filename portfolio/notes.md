@@ -20,3 +20,5 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-25: Letters 9 got a new J, which Pedro had marked, and repaired faults: on 320 random settings with straight pieces, 7 wrong letters against 30 before (`docs/record.md`, "Letters 9").
 - 2026-12-25: The full random run was red on the new letters, and right: a spike of one unit in one light a kept its parts from going together. The repair is in the step that joins them, so it holds for every letter (`src/engine/union.ts`).
 - 2026-12-25: Pedro saw in the app that a dot made the O thinner. Measured, it was up to 31 %. The forms are drawn from the plain letter now, and a blind reviewer chose the new drawing in 34 of 48 rows, the old one in 8 (`docs/pictures/decorative-old-new.png`).
+- 2026-12-25: Letters 10: twelve sliders go farther and no slider stops another one. Inside the old limits 21 of 30,000 letters changed, 20 of them brackets that had a corner (`docs/record.md`, "Letters 10").
+- 2026-12-25: Two extremes that were fine alone broke letters together: round corners and ink traps. Counting parts did not see a V without an arm; counting ink did (`src/engine/hold.ts`).

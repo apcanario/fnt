@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { GLYPHS } from '../engine/glyphs.ts';
-import { ALL, broken, inside, START } from '../engine/sliders.ts';
+import { ALL, inside, START } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Contour, Setting } from '../engine/types.ts';
 import { build, place } from './build.ts';
@@ -42,7 +42,7 @@ test('at the ends of the heights no two letters come too near, and no ink leaves
   expect(near).toEqual([]);
   for (const t of [START, ...TESTS]) { const { M, g, low } = place(t); for (const c of chars) { const { head, foot } = edges(M[c].contours); expect(head, `${c}, natural heights`).toBeLessThan(g.line[0]); expect(foot, `${c}, natural heights`).toBeGreaterThanOrEqual(low); } }
   const black = { ...START, weight: 100, contrast: 60, xh: inside('xh', 100), desc: inside('desc', 0) }, { M, g, low } = place(black), foot = Math.min(...Object.keys(M).filter(inLine).map(c => edges(M[c].contours).foot));
-  expect(broken(black)).toEqual([]); expect(foot, 'ink below the line of the plan').toBeLessThan(g.line[1]); expect(foot).toBeGreaterThanOrEqual(low);
+  expect(foot, 'ink below the line of the plan').toBeLessThan(g.line[1]); expect(foot).toBeGreaterThanOrEqual(low);
 }, 60_000);
 
 test('the pairs of a text alone get the same kerning as all pairs together', () => {

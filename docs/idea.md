@@ -16,7 +16,7 @@ Pedro wants a typeface of his own for text and titles, and wants to make it on t
 - **The controls:** each one is a slider from 0 to 100. Where a form jumps, the slider has steps (an a with one or two storeys). There are 34 from the research, and more since: the widths of the capitals, and the decorative ones.
 - **Decorative controls:** a short list, each one named by the place of the letter that it changes. The list comes from a map of the places that decorative typefaces change (`backlog/26`). A degree is a slider. Yes or no is a box to tick: the one exception to "each one is a slider".
 - **Simple mode, 8 sliders:** Weight, Width, Contrast, Serifs, Shape, Corners, Old print, Spacing. The others are in an advanced mode.
-- **At a limit:** the letters adapt, so that a slider goes to its end. Where they cannot, it stops, shows its free range and names the slider that blocks it (today only Corners in light letters).
+- **At a limit:** the letters adapt, so that each slider goes to its end. None stops another one.
 - **Calculated:** spacing and kerning.
 - **Proportions first:** the heights and the widths each have a slider, from compact to tall.
 - **In the first version:** ligatures, ink traps (from none to so large that they are decoration), decorative controls, waves, small caps, slanted italics.

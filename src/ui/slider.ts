@@ -8,13 +8,13 @@ export interface SliderActions {
   hold(on: boolean): void;   // a finger starts or ends to slide
   start(): () => void;       // called when the finger comes down; gives the way back, for a slide that was a scroll
 }
-export interface SliderView { value: number; say: string; lo: number; hi: number; stop: string; note: string; blocks: boolean } // say: the value in words; stop: why it goes no further; note: why it does nothing now; blocks: another slider stops because of this one
+export interface SliderView { value: number; say: string; note: string } // say: the value in words; note: why it does nothing now
 
 export function slider(name: string, on: SliderActions) {
   const e = document.createElement('div'); e.className = 's'; e.tabIndex = 0;
   for (const [k, v] of [['role', 'slider'], ['aria-label', name], ['aria-valuemin', '0'], ['aria-valuemax', '100']]) e.setAttribute(k, v);
-  e.innerHTML = '<div class="t"><span class="n"></span><span class="w"></span><span class="v"></span></div><div class="bar"><div class="free"></div><div class="fill"></div><div class="k"></div></div>';
-  const [n, w, v, free, fill, knob] = ['.n', '.w', '.v', '.free', '.fill', '.k'].map(q => e.querySelector<HTMLElement>(q)!); n.textContent = name;
+  e.innerHTML = '<div class="t"><span class="n"></span><span class="w"></span><span class="v"></span></div><div class="bar"><div class="fill"></div><div class="k"></div></div>';
+  const [n, w, v, fill, knob] = ['.n', '.w', '.v', '.fill', '.k'].map(q => e.querySelector<HTMLElement>(q)!); n.textContent = name;
 
   let x0 = 0, sx = 0, sy = 0, v0 = 0, pid: number | null = null, moved = false, across = false, undo = () => {};
   const width = () => e.clientWidth - 22; // the bar has 11 px on each side, for half a knob
@@ -36,9 +36,8 @@ export function slider(name: string, on: SliderActions) {
   e.addEventListener('keydown', ev => { const d = { ArrowRight: on.step, ArrowUp: on.step, ArrowLeft: -on.step, ArrowDown: -on.step, PageUp: 10, PageDown: -10, Home: -100, End: 100 }[ev.key]; if (d) { ev.preventDefault(); on.to(on.value() + Math.sign(d) * Math.max(on.step, Math.abs(d))); } });
 
   const show = (x: SliderView) => {
-    const why = x.note || x.stop; v.textContent = x.say; w.textContent = why; knob.style.left = fill.style.width = `${x.value}%`; free.style.left = `${x.lo}%`; free.style.width = `${x.hi - x.lo}%`;
-    e.classList.toggle('stop', !!x.stop); e.classList.toggle('block', x.blocks);
-    e.setAttribute('aria-valuenow', `${Math.round(x.value)}`); e.setAttribute('aria-valuetext', why ? `${x.say}. ${why}. Free: ${Math.round(x.lo)} to ${Math.round(x.hi)}` : x.say);
+    v.textContent = x.say; w.textContent = x.note; knob.style.left = fill.style.width = `${x.value}%`;
+    e.setAttribute('aria-valuenow', `${Math.round(x.value)}`); e.setAttribute('aria-valuetext', x.note ? `${x.say}. ${x.note}` : x.say);
   };
   return { e, show };
 }

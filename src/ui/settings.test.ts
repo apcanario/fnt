@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { broken, START, values } from '../engine/sliders.ts';
+import { START, values } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 import { Settings } from './settings.ts';
@@ -58,10 +58,8 @@ test('a setting for older letters keeps its serifs, and a slider that is new get
   }
 });
 
-test('a setting that is not allowed today gets shorter or thinner serifs, or it goes; other tests are refused', () => {
-  const all = new Settings(); all.own(); const old = structuredClone(all.pack()), s = old.store[6].s as Partial<Setting>; delete s.trap; delete old.letters; const again = new Settings();
-  Object.assign(s, { weight: 53, width: 58, contrast: 17, shape: 16, serifs: 89 }); again.unpack(old); expect(again.now.name).toBe('Mine 1'); expect(again.now.s.serifs).toBeGreaterThan(0); expect(broken(again.now.s)).toEqual([]);
-  old.store.splice(5, 1); expect(() => again.unpack(old)).toThrow('other tests');
+test('a memory with other tests is refused', () => {
+  const all = new Settings(); all.own(); const old = structuredClone(all.pack()), again = new Settings(); old.store.splice(5, 1); expect(() => again.unpack(old)).toThrow('other tests');
 });
 
 test('without a choice by hand g follows the serifs; a choice stays, and the line says what the page shows', () => {

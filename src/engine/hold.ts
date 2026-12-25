@@ -5,9 +5,9 @@ import { finish } from './finish.ts';
 import { GLYPHS } from './glyphs.ts';
 import { letter } from './bends.ts';
 import { plan, type Shape } from './letters.ts';
-import { ALL, broken, range, START, values } from './sliders.ts';
+import { ALL, ends, START, values } from './sliders.ts';
 import type { Contour, Letter, Point, Setting } from './types.ts';
-import { union, type Info } from './union.ts';
+import { area as signed, union, type Info } from './union.ts';
 
 const PARTS: Record<string, number> = { i: 2, j: 2, ':': 2, ';': 2, '!': 2, '?': 2, '"': 2, '\u201C': 2, '\u201D': 2, '%': 3, '¿': 2, '¡': 2, '«': 2, '»': 2 };
 const HOLES: Record<string, number> = { a: 1, b: 1, d: 1, e: 1, g: 1, o: 1, p: 1, q: 1, A: 1, B: 2, D: 1, O: 1, P: 1, Q: 1, R: 1, 4: 1, 6: 1, 8: 2, 9: 1, 0: 1, æ: 2, œ: 2, ø: 2, Æ: 1, Œ: 1, Ø: 2, '&': 2, '%': 2, '@': 1 };
@@ -51,6 +51,8 @@ function count(cs: Contour[], step: number) {
   return { parts, holes };
 }
 
+const ink = (cs: Contour[]) => cs.reduce((t, c) => t + signed(c), 0); // when no outline lies over another one
+
 /** What is wrong with the letters at these settings, one line for each. sharp: the part of the letters where `union` gave up. */
 export function look(settings: Iterable<Setting>, chars = GLYPHS) {
   const bad: string[] = []; let letters = 0, gaveUp = 0;
@@ -59,7 +61,6 @@ export function look(settings: Iterable<Setting>, chars = GLYPHS) {
 }
 function faults(s: Setting, chars: string) {
   const g = plan(values(s)), bad: string[] = []; let gaveUp = 0;
-  if (broken(s).length) throw Error(`outside the limits: ${JSON.stringify(s)}`);
   for (const c of chars) {
     const [base, mark] = c.normalize('NFD'), parts = mark ? 1 + (mark === '\u0308' ? 2 : mark === '\u0327' ? 0 : 1) : PARTS[c] ?? 1, holes = (base === 'g' && g.gForm ? 2 : HOLES[base] ?? 0) + (mark === '\u030A' ? 1 : 0); // a letter with a mark: the parts and holes of both
     const { why, u } = holds(c, letter(c, g), g, parts, holes); if (!u) gaveUp++;
@@ -70,7 +71,8 @@ function faults(s: Setting, chars: string) {
 /** Has this drawing the parts and the holes that it should have, before and after `finish`, and does `union` keep its ink? */
 export function holds(c: string, d: Letter, g: Shape, parts: number, holes: number) {
   const step = Math.max(2.5, Math.min(7, Math.min(g.U, g.V) * 0.3)), most = Math.min(g.U, g.V) < 30 ? 0.02 : 0.01; // most: the union moves an edge by a part of a unit, and a hairline feels it more
-    const A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
+    let A = count(d.contours, step); if (A.parts !== parts || A.holes !== holes) A = count(d.contours, 0.5); // a neck or a white that is narrower than the grid
+    const info: Info = {}, u = union(d.contours, info), why: string[] = [];
     if (!d.contours.every(c => [c.x, c.y, ...c.segs.flatMap(([, ...n]) => n)].every(Number.isFinite))) why.push('a place that is no number');
     if (A.parts !== parts) why.push(`${A.parts} parts`);
     if (A.holes !== holes) why.push(`${A.holes} holes`);
@@ -80,7 +82,8 @@ export function holds(c: string, d: Letter, g: Shape, parts: number, holes: numb
       if (off > most) why.push(`union: ${(100 * off).toFixed(1)} % of the ink`);
       const wrong = (f: typeof A) => f.parts !== A.parts || f.holes !== A.holes; let B = count(u, step); if (wrong(B)) B = count(u, 0.5); if (wrong(B)) why.push(`union: ${B.parts} parts, ${B.holes} holes`); // a lost dot is a small part of the ink
       if (g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01) { const cs = finish(d.contours, g, c.charCodeAt(0)); let f = count(cs, g.trapT > 0.01 ? 2 : step); if (wrong(f)) f = count(cs, 0.5); // the tip of a trap is thinner than a coarse grid
-      if (wrong(f)) why.push(`corners, wear and traps: ${f.parts} parts, ${f.holes} holes`); }
+      if (wrong(f)) why.push(`corners, wear and traps: ${f.parts} parts, ${f.holes} holes`);
+      if (g.trapT > 0.01) { const now = ink(cs) / ink(finish(d.contours, { ...g, trapT: 0 }, c.charCodeAt(0))); if (now < 0.85 || now > 1.1) why.push(`traps: ${now.toFixed(2)} times the ink`); } } // a lost arm of V leaves one part
     }
   return { why, u };
 }
@@ -90,12 +93,12 @@ export const FULL = import.meta.env?.GATE_TIER === 'full';
 /** The quick run takes each letter with an accent in one of three parts, and all other letters in each part. */
 export const part = (k: number) => FULL ? GLYPHS : [...GLYPHS].filter((c, i) => c.normalize('NFD').length === 1 || i % 3 === k % 3).join('');
 
-/** Settings that a person can reach: each slider goes two times to a random place in its free part. Smooth to square stays at Smooth, it has a test of its own: bends.test.ts. */
+/** Settings that a person can reach: each slider at a random place. Smooth to square stays at Smooth, it has a test of its own: bends.test.ts. */
 export function* anywhere(seed: number, runs: number): Generator<Setting> {
   const random = rng(seed).next;
   for (let i = 0; i < runs; i++) {
-    const s = { ...START, a: random() < 0.5 ? 0 : 100, g: random() < 0.5 ? 0 : 100 }, keys = ALL.filter(([k]) => k !== 'bends').map(([k]) => ({ k, at: random() })).sort((a, b) => a.at - b.at);
-    for (const { k } of [...keys, ...keys]) { const { lo, hi } = range(s, k); s[k] = Math.round(lo + random() * (hi - lo)); }
+    const s = { ...START, a: random() < 0.5 ? 0 : 100, g: random() < 0.5 ? 0 : 100 };
+    for (const [k] of ALL) if (k !== 'bends') { const [lo, hi] = ends(k); s[k] = Math.round(lo + random() * (hi - lo)); }
     yield s;
   }
 }
@@ -103,7 +106,7 @@ export function* anywhere(seed: number, runs: number): Generator<Setting> {
 /** The darkest letters, with the ends as near as they go: an opening that closes counts as a hole. */
 export function* darkest(): Generator<Setting> {
   for (const contrast of [40, 65, 95]) for (const [serifs, thick, curve] of [[0, START.thick, START.curve], [40, 8, 95], [40, 55, 0]]) for (const shape of [0, 100]) {
-    const s = { ...START, contrast, shape, ap: 0 }; s.weight = range(s, 'weight').hi; s.serifs = Math.min(serifs, range(s, 'serifs').hi); s.curve = curve; s.thick = Math.min(thick, range(s, 'thick').hi); yield s;
+    yield { ...START, contrast, shape, ap: 0, weight: ends('weight')[1], serifs, curve, thick };
   }
-  for (const shape of [0, 100]) for (const ap of [0, 15]) { const s = { ...START, weight: 100, contrast: 95, shape, thick: 52, curve: 0, ap }; s.serifs = range(s, 'serifs').hi; yield s; } // the post at the end of s may not touch the spine
+  for (const shape of [0, 100]) for (const ap of [0, 15]) yield { ...START, weight: 100, contrast: 95, shape, thick: 52, curve: 0, ap, serifs: ends('serifs')[1] }; // the post at the end of s may not touch the spine
 }
