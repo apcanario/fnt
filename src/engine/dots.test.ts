@@ -6,7 +6,7 @@ import { plan } from './letters.ts';
 import { ends, inside, START, values } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
 
-// A dot stands for a stem: a square one is as wide as the stem of i, a round one a little wider. Measured on the outlines, not read from the rule.
+// A dot stands for a stem: a square one is as wide as the stem of i, a round one a little wider. In the lightest letters, with a stem under 60 units, it is larger, or a full stop nearly disappears. Measured on the outlines, not read from the rule.
 const line = (c: Contour) => { const P: Point[] = []; let { x, y } = c; for (const s of c.segs) { if (s[0] === 'L') { [, x, y] = s; P.push([x, y]); continue; } for (let i = 1; i <= 16; i++) { const t = i / 16, u = 1 - t, at = (a: number, b: number, d: number, e: number) => u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * d + t ** 3 * e; P.push([at(x, s[1], s[3], s[5]), at(y, s[2], s[4], s[6])]); } x = s[5]; y = s[6]; } return P; };
 const box = (...cs: Contour[]) => { const P = cs.flatMap(line), X = P.map(p => p[0]), Y = P.map(p => p[1]); return { x0: Math.min(...X), x1: Math.max(...X), y0: Math.min(...Y), y1: Math.max(...Y) }; };
 type Box = ReturnType<typeof box>;
@@ -28,7 +28,8 @@ function look(s: Setting) {
     const { dots, rest } = dotsOf(c, s);
     for (const d of dots) {
       const k = wide(d) / V, h = high(d) / wide(d), square = dots.length && letter('.', g).contours[0].segs.every(q => q[0] === 'L') && letter('.', g).contours[0].segs.length <= 5;
-      if (square ? Math.abs(k - 1) > 0.005 : k < 0.995 || k > 1.345) say(c, `a ${square ? 'square' : 'round'} dot is ${k.toFixed(3)} stems wide`);
+      if (V < 60) { if (wide(d) < Math.max(V, 33) || wide(d) > 1.13 * V + 24) say(c, `in light letters a dot is ${wide(d).toFixed(0)} wide, the stem ${V.toFixed(0)}`); }
+      else if (square ? Math.abs(k - 1) > 0.005 : k < 0.995 || k > 1.345) say(c, `a ${square ? 'square' : 'round'} dot is ${k.toFixed(3)} stems wide`);
       if (h < 0.59 || h > 1.6) say(c, `a dot is ${h.toFixed(2)} times as high as it is wide`);
       if ('.:;üïÖ'.includes(c) && Math.abs(high(d) - high(point)) > 0.5) say(c, `a dot is ${high(d).toFixed(0)} high, the full stop ${high(point).toFixed(0)}`); // i, j and ? give way where they have no room
       if (c === '!' && rest && (rest.y0 - d.y1 > 0.8 * high(rest) || Math.abs(d.x0 + d.x1 - rest.x0 - rest.x1) > 1)) say(c, 'the dot does not belong to its bar');
@@ -46,7 +47,7 @@ const way = (n: number) => [...Array(n + 1)].map((_, i) => 100 * i / n);
 test('from end to end of Weight and Width a square dot is as wide as the stem, and a round one a little wider', () => {
   const n = FULL ? 10 : 5, bad: string[] = [], round: number[] = [];
   for (const w of way(n)) for (const d of way(n)) for (const shape of [58, 0]) for (const contrast of [18, 107]) {
-    const s = { ...START, weight: inside('weight', w), width: inside('width', d), shape, contrast }; bad.push(...look(s)); const k = wide(dotsOf('i', s).dots[0]) / stem(s);
+    const s = { ...START, weight: inside('weight', w), width: inside('width', d), shape, contrast }; bad.push(...look(s)); const k = wide(dotsOf('i', s).dots[0]) / stem(s); if (stem(s) < 60) continue; // look() asks the light ones
     if (shape) { if (Math.abs(k - 1) > 0.005) bad.push(`not as wide as the stem: ${k}`); } else { round.push(k); if (k < 1.1) bad.push(`a round dot does not look as wide as the stem: ${k.toFixed(3)} at ${w}, ${d}`); }
   }
   expect(bad).toEqual([]); expect(Math.min(...round)).toBeCloseTo(1.11, 2); expect(Math.max(...round)).toBeCloseTo(1.34, 2);

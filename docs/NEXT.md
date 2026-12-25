@@ -1,6 +1,6 @@
 # Next
 
-Letters 10c, the dots: DONE. A dot is as wide as the stem at each weight and width, and a round one a little wider, in i j . , : ; ! ? the curly quotes and the two dots of a mark. All other characters are equal to the ones before. Numbers: `docs/record.md`, "Letters 10c"; pictures: `docs/pictures/dots-old-new.jpg`.
+Letters 10c, the dots: DONE. A dot is as wide as the stem, and a round one a little wider; only the lightest letters keep larger dots, as Pedro decided. It holds in i j . , : ; ! ? the curly quotes and the two dots of a mark. All other characters are equal to the ones before. Numbers: `docs/record.md`, "Letters 10c"; pictures: `docs/pictures/dots-old-new.jpg`.
 Seen, not repaired: other parts stop growing too, first the balls of a c f r y j g with serifs (`backlog/31`, with a picture).
 Letters 10b are in the app: DONE. Twelve sliders go much farther, each still shows 0 to 100, and none stops another one. The ink traps are larger. Old settings keep their letters, but for ink traps over 50. Numbers: `docs/record.md`, "Letters 10".
 The decorative letters are on the page for all: DONE
