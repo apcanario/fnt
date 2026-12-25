@@ -19,3 +19,4 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-25: With all boxes off, 480 font files and 12 pictures of the page were equal to the ones before (`docs/record.md`, "The decorative letters").
 - 2026-12-25: Letters 9 got a new J, which Pedro had marked, and repaired faults: on 320 random settings with straight pieces, 7 wrong letters against 30 before (`docs/record.md`, "Letters 9").
 - 2026-12-25: The full random run was red on the new letters, and right: a spike of one unit in one light a kept its parts from going together. The repair is in the step that joins them, so it holds for every letter (`src/engine/union.ts`).
+- 2026-12-25: Pedro saw in the app that a dot made the O thinner. Measured, it was up to 31 %. The forms are drawn from the plain letter now, and a blind reviewer chose the new drawing in 34 of 48 rows, the old one in 8 (`docs/pictures/decorative-old-new.png`).

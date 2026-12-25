@@ -19,7 +19,7 @@ Minutes: about 10
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page has letters 9: a new J after Pedro's mark, and repaired faults, most of them with Smooth to square. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it. What is known and not finished stands in a list on the page.
+The page has letters 9: a new J after Pedro's mark, and repaired faults, most of them with Smooth to square. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 
@@ -285,6 +285,8 @@ The page loads a packer only when a person asks for its format, and it works wit
 - One more box: a small letter gives the plain capital, a capital the changed one.
 - Letter by letter: each form of a letter, also the forms of A without a box and those of small letters.
 - The forms need Serifs at 0. The group says so, and one button does it. A form that would fill up in a black letter is not used, and the box names the letter.
+
+**Drawn again after his first look:** the forms keep the thickness and the width of the letter, and the cuts have the largest of three sizes, his choice (`docs/record.md`, "The decorative letters, drawn again").
 
 **Left to do:** Pedro's look, the approval of the words, the test with ten read words, and the note for a letter that is weak at 17 px.
 

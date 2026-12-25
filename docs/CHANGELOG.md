@@ -10,7 +10,6 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The slider End cut: how the open ends of letters are cut, from level to upright.
 - 70 more characters: letters with accents for western Europe, æ œ ß ø, and & % @ € ¿ ¡ « » ‹ ›. The font has 150.
 - The slider Sharp points, for A V W M v w.
-- A list on the page of what is known and not finished in the letters, so that nobody marks it.
 - The full run of the random tests: 201 settings when `GATE_TIER` is `full`.
 - The full run starts each night at 03:30 UTC on GitHub (`.github/workflows/full-nightly.yml`).
 - The letter test: a text in the made font, six fixed settings, eight sliders and nine more under a fold (serif thickness, serif curve, aperture, x-height, ascenders, descenders, capital height, capital widths, ink traps), two forms of a and of g, the version of the letters, limits that say why, ten letters to mark, one line with the result, and one TTF file to save.
@@ -22,7 +21,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- The list of what is known and not finished is gone: its last line was no fault. The waist of 8 is as in 29 open fonts.
 - Letters 9: a wider J with a round hook. With Smooth to square, no gaps and wedges in very light letters, open whites in dark ones, a cedilla of its own, and ends of a c e s that go together at Cut corners and Square. The @ stays open in dark letters.
+- The decorative forms keep the strokes and the width of their letter. What is added is as thick as the level strokes, a line is as wide as its letter, and the cuts are much larger, at each weight.
 - Old print goes to its end with each weight. A thin stroke wears less.
 - Letters 8: the leg of R stands under the side of its bowl and leans outwards, 6 and 9 end in balls like the other figures, and the square forms have cleaner joins and more open whites.
 - Letters 7: a longer arm of a, open ends cut square to the curve, larger whites in black letters, shorter outer serifs on v w x y, more room beside í î ï, and Å and ¿ stay in the line.

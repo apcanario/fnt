@@ -68,9 +68,7 @@ button:focus-visible,.s:focus-visible,[contenteditable]:focus-visible { outline:
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .row span { color: var(--soft); font-size: 15px; }
 .main { background: var(--acc); border-color: var(--acc); color: #0a0a0c; }
-.known { margin: 0; padding: 8px 0 4px 18px; color: var(--soft); font-size: 15px; }
-.known li { margin: 0 0 8px; }
-p.note,.show p,.known { max-width: 34em; }
+p.note,.show p { max-width: 34em; }
 @media (min-width: 760px) {
   #say { height: min(132px,34vh); }
   #sliders:empty { height: 280px; }

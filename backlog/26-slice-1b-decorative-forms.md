@@ -29,6 +29,8 @@ claim:
 - Letter by letter: each form of a letter, also the forms of A without a box and those of small letters.
 - The forms need Serifs at 0. The group says so, and one button does it. A form that would fill up in a black letter is not used, and the box names the letter.
 
+**Drawn again after his first look:** the forms keep the thickness and the width of the letter, and the cuts have the largest of three sizes, his choice (`docs/record.md`, "The decorative letters, drawn again").
+
 **Left to do:** Pedro's look, the approval of the words, the test with ten read words, and the note for a letter that is weak at 17 px.
 
 **The known risk:** a letter that cannot be read, or that looks like another one (E and three lines, O with something in it and a zero). The page says it when a letter is weak at 17 px.

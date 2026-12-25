@@ -2,6 +2,7 @@
 
 Letters 9 are in the app: DONE. A new J after Pedro's mark, and repaired faults, most with Smooth to square. Six lines left the list on the page. Numbers: `docs/record.md`, "Letters 9".
 The decorative letters are in the app, for a look: DONE
+Drawn again after Pedro's first look: the forms keep the thickness and the width of the letter, and the cuts have the largest of three sizes, his choice (`docs/pictures/decorative-old-new.png`).
 Did: 69 forms on the letters of the app, ten boxes, the forms letter by letter, small letters as plain capitals. All off at the start, and only at the address `?try=decorative`. Without it the page is as before.
 Evidence: with all boxes off, 480 font files and 12 pictures are equal to the ones before; `npm run check` -> green. The numbers are in `docs/record.md`.
 Not verified: a real phone, Safari and Firefox (`backlog/29`), the installed font on a computer. The night run does not start: only Pedro can change the Actions policy of the repo (`backlog/15`).
