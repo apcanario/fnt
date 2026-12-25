@@ -6,17 +6,18 @@ import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
 import { liveFont, missing } from './ui/live-font.ts';
+import type { decoGroup } from './ui/deco-group.ts';
 import { Settings, type Entry, type Packed } from './ui/settings.ts';
 import { slider } from './ui/slider.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
 const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
-let all = new Settings(), stop: (Stop & { on: SliderKey; at: number }) | null = null, sliding = false; // stop: the slider that is at its limit, and what to move
+let all = new Settings(), stop: (Stop & { on: SliderKey; at: number }) | null = null, sliding = false, group: ReturnType<typeof decoGroup> | null = null; // group: the decorative forms, only at the address ?try=decorative. stop: the slider that is at its limit, and what to move
 
 // ---- the font ----
 const font = liveFont(() => ({ s: all.now.s, text: say.value + shown() + TEN.join('') + 'a' }), () => {
   fit(); const top = missing(say.value), page = missing(shown());
-  $('#lack').textContent = top.length ? 'Not drawn yet: ' + top.join(' ') : 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length);
+  $('#lack').textContent = top.length ? 'Not drawn yet: ' + top.join(' ') : group?.hint() || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!group?.hint());
   $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; remember();
 });
 function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
@@ -52,10 +53,11 @@ let listed = 0; // how many settings the lists show
 function show() {
   if (stop && isMore(stop.k)) $<HTMLDetailsElement>('#fold').open = true; // the slider that blocks must be in view
   const { s, marks, name, test } = all.now;
-  for (const { k, row } of rows) { const { lo, hi } = range(s, k), rests = k === 'cut' && s.bends > 0; row.show({ value: s[k], say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${s[k]}`, lo, hi, note: rests ? `rests with ${label.bends}` : '', stop: stop?.on === k ? `Stops at ${stop.at}: ${stop.up ? 'raise' : 'lower'} ${label[stop.k]}` : '', blocks: stop?.k === k }); }
-  for (const k of FORMS) for (const b of $$(`[data-${k}]`)) { b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`); (b as HTMLButtonElement).disabled = form(k, { ...s, [k]: Number(b.dataset[k]) }) !== Number(b.dataset[k]); }
+  for (const { k, row } of rows) { const { lo, hi } = range(s, k), rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: s[k], say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${s[k]}`, lo, hi, note: rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '', stop: stop?.on === k ? `Stops at ${stop.at}: ${stop.up ? 'raise' : 'lower'} ${label[stop.k]}` : '', blocks: stop?.k === k }); }
+  for (const k of FORMS) for (const b of $$(`[data-${k}]`)) { b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`); (b as HTMLButtonElement).disabled = form(k, { ...s, [k]: Number(b.dataset[k]) }) !== Number(b.dataset[k]) || !!s.deco?.two; }
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.innerHTML = picture(k, { ...s, [k]: Number(b.dataset[k]) });
+  if (!sliding) group?.show();
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
   $('#nomine').hidden = mine.length > 0; $('#mine').hidden = !mine.length; $('#drop').hidden = test; if (all.now === mine.at(-1)) $('#mine').scrollLeft = 1e5;
   $('#which').textContent = `Tap each letter that is wrong in ${name}. Tap again to undo.`;
@@ -85,10 +87,10 @@ $('#copy').onclick = async () => {
 let saving = false;
 $('#save').onclick = async () => {
   if (saving) return; saving = true; // a second tap makes no second file
-  const { s, name } = all.now, code = (Object.values({ ...s, g: gOf(s) }).reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
+  const { s: { deco, ...s }, name } = all.now, code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
   tell('#saved', 'Making the file.');
   try {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fontFile(s, family)], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fontFile({ ...s, deco }, family)], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', `${a.download} is in your downloads.`);
   } catch (e) { console.error(e); $('#saved').textContent = 'The file was not made. Tap Save TTF again.'; }
   saving = false;
@@ -109,7 +111,12 @@ function recall() { // an older page may have kept it in another shape: then the
 say.addEventListener('input', font.paint);
 for (const e of $$('[data-t]')) e.addEventListener('input', () => { write(e.dataset.t!, e.textContent); font.paint(); });
 for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
-$('#version').textContent = `letters ${VERSION}`; recall(); addEventListener('resize', fit); show(); font.paint();
+$('#version').textContent = `letters ${VERSION}`; 
+if (new URLSearchParams(location.search).get('try') === 'decorative') { // for a look before the words are approved: without this address nothing of it is on the page
+  const { decoGroup } = await import('./ui/deco-group.ts'); say.value = 'VIVA QUARTO 10 JAZZ PIXEL Harmony';
+  group = decoGroup({ setting: () => all.now.s, text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; stop = null; show(); font.paint(); } }); $('#sliders').closest('section')!.after(group.e);
+}
+recall(); addEventListener('resize', fit); show(); font.paint();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
 console.log('release: page ready'); // the emulator smoke waits for this line: keep it where the first screen is drawn

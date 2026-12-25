@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- For a look, only at the address `?try=decorative`: a group of decorative forms. Ten boxes, each for one idea in some capitals; the forms of one letter one step deeper; and small letters as plain capitals. All off at the start. The saved font holds them.
 - The slider Smooth to square, with five places: Smooth, Eight sides, Six sides, Cut corners, Square.
 - The slider End cut: how the open ends of letters are cut, from level to upright.
 - 70 more characters: letters with accents for western Europe, æ œ ß ø, and & % @ € ¿ ¡ « » ‹ ›. The font has 150.

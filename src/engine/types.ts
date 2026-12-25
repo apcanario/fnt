@@ -1,4 +1,5 @@
 // The shapes of the data that the engine hands on. No letter is drawn here.
+import type { Deco } from './deco.ts';
 
 /** One piece of an outline: a line to (x, y), or a curve with two handles to (x, y). */
 export type Line = ['L', number, number];
@@ -11,7 +12,7 @@ export type Point = [number, number];
 
 export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap' | 'point' | 'bends' | 'cut';
 /** What a person has set: each slider from 0 to 100, and two forms: a (0: two storeys, 100: one) and g (0: one storey, 100: two; null: nobody chose, so it follows the serifs). */
-export type Setting = Record<SliderKey | 'a', number> & { g: number | null };
+export type Setting = Record<SliderKey | 'a', number> & { g: number | null; deco?: Deco }; // deco: the decorative forms; none when it is not there
 
 /** The sliders in units: what a letter is drawn from. */
 export interface Values {

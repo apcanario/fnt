@@ -48,11 +48,11 @@ for (const [width, height] of [[1000, 700], [390, 760]]) test(`${width} px: a re
 
 // ---- a person with a phone: real touch events, three widths ----
 const made = page => page.evaluate(() => document.documentElement.style.getPropertyValue('--made')); // a new name for each new font on the page
-async function phone(browser, width, run) {
+async function phone(browser, width, run, at = '') {
   const site = await serve('dist'), context = await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await context.newPage(), bad = [];
   page.on('pageerror', e => bad.push(String(e))); page.on('console', m => m.type() === 'error' && bad.push(m.text()));
   page.on('request', r => { if (!r.url().startsWith(site.origin) && !/^(data|blob):/.test(r.url())) bad.push(`a request to ${r.url()}`); });
-  await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/);
+  await page.goto(site.origin + at); await expect.poll(() => made(page)).toMatch(/^made/);
   const cdp = await context.newCDPSession(page), row = i => page.getByRole('slider').nth(i), chip = i => page.locator('#tests button').nth(i);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const idle = async () => { let n; do { n = await made(page); await page.waitForTimeout(120); } while (n !== await made(page)); };
@@ -92,6 +92,7 @@ for (const width of [360, 390, 430]) {
 }
 
 test('g follows the serifs until a person chooses its form', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
+  await expect(page.locator('#deco')).toHaveCount(0); expect(await page.locator('body').innerText()).not.toMatch(/Closed tops|decorative/i); // the group of the decorative forms has its own address
   const one = page.getByLabel('g with one storey'), two = page.getByLabel('g with two storeys'), serifs = page.getByRole('slider', { name: 'Serifs' }), pressed = async (b, on) => expect(b).toHaveAttribute('aria-pressed', `${on}`);
   await pressed(one, true); await one.tap(); await expect(page.locator('#line')).not.toHaveText(/Mine 1/); await serifs.press('PageUp'); await pressed(two, true); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('Home'); await pressed(one, true);
   await one.tap(); await serifs.press('PageUp'); await idle(); await pressed(one, true); await page.reload(); await pressed(one, true); await pressed(two, false);
@@ -168,6 +169,16 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
     expect(half, 'a wide limit: the time depends on the machine').toBeLessThan(250);
   }
 }));
+
+test('the decorative boxes: only at their own address; tick, combine, undo, and what they need', ({ browser }) => phone(browser, 390, async ({ page, row, chip, idle }) => {
+  const box = name => page.getByRole('checkbox', { name: new RegExp(`^${name}`) }), line = page.locator('#line'), on = (name, state) => expect(box(name)).toHaveAttribute('aria-checked', state);
+  for (const b of await page.locator('#deco button:visible').all()) { const { width, height } = await b.boundingBox(); expect(Math.min(width, height), await b.innerText()).toBeGreaterThanOrEqual(44); }
+  const was = await made(page); await box('A slash').tap(); await expect.poll(() => made(page)).not.toBe(was); await on('A slash', 'true'); await expect(line).toContainText('slash 0 O Q');
+  await box('Dot inside').tap(); await on('A slash', 'mixed'); await expect(box('A slash')).toContainText('O 0: Dot inside'); await on('Dot inside', 'true'); await expect(line).toContainText('slash Q'); await box('Dot inside').tap(); await on('A slash', 'true'); // the letter gets the form back that it had
+  await page.getByLabel('Your text').fill('only small letters'); await idle(); await box('Closed tops').tap(); await expect(page.locator('#lack')).toContainText('write a capital U V W Y');
+  await chip(4).tap(); await idle(); await expect(box('Closed tops')).toBeDisabled(); await page.getByRole('button', { name: 'Set Serifs to 0' }).tap(); await expect(box('Closed tops')).toBeEnabled(); expect(await row(3).getAttribute('aria-valuenow')).toBe('0');
+  await page.locator('#deco summary').tap(); await page.getByRole('button', { name: 'A', exact: true }).tap(); await page.getByRole('button', { name: 'Bent bar' }).tap(); await expect(line).toContainText('bent bar A'); await page.getByRole('button', { name: 'All plain' }).tap(); await expect(line).not.toContainText('bent bar A'); await page.getByRole('button', { name: 'Undo All plain' }).tap(); await expect(line).toContainText('bent bar A');
+}, '/?try=decorative'));
 
 test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test, and with no network; its letters look as on the page', async () => {
   // A browser can move the edge of a letter to the next pixel, and not in the same way in two fonts: up to 4.5 % of ý. This one does not.

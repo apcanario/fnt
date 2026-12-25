@@ -280,6 +280,14 @@ The page loads a packer only when a person asks for its format, and it works wit
 2. From the map, a short list of controls. Each one is named by its place, not by a style. What has a degree is a slider (slice 1d). What is yes or no is a box, for example the upright stroke of E there or not, the middle of the O empty or not.
 3. Pedro agrees the list, with drawings in our own letters. This item then gets the names of the boxes.
 
+**Built before its turn, because Pedro wants to see it in the real app (25 December):** steps 1 and 2, and a first version behind the address `?try=decorative`. Without that address the page is as before. `src/engine/deco.ts` draws the forms, `src/ui/deco-group.ts` is the group.
+- Ten boxes: closed tops, a slash through, raised on a line, notched stem, feet, bars with no stem, dot inside, arches, one cut, filled. Each changes capitals (two of them the 0 too). A letter has one form at a time: the last box wins, and the other box shows half a tick.
+- One more box: a small letter gives the plain capital, a capital the changed one.
+- Letter by letter: each form of a letter, also the forms of A without a box and those of small letters.
+- The forms need Serifs at 0. The group says so, and one button does it. A form that would fill up in a black letter is not used, and the box names the letter.
+
+**Left to do:** Pedro's look, the approval of the words, the test with ten read words, and the note for a letter that is weak at 17 px.
+
 **The known risk:** a letter that cannot be read, or that looks like another one (E and three lines, O with something in it and a zero). The page says it when a letter is weak at 17 px.
 
 **Test:** each box alone, each pair of boxes, and all boxes together, in random settings: the parts and the holes are the ones that belong to the boxes. With all boxes off, each font file is equal to the one before this slice. Pairs that can be mixed up (O and 0, E and the sign of three lines, I and l) differ in their ink. A box can be ticked with a thumb and with the keyboard. A fresh reviewer reads ten words.

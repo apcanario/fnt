@@ -101,7 +101,7 @@ function prepare(contours: Contour[], g: Plan, ch: string, stop: number): Contou
 }
 // at the last two stops a one-storey a would be an o: there the plan always takes the a with two storeys
 const planFor = (g: Shape, level: number): Shape => level > 3 ? { ...g, aForm: 0 } : g;
-const bends = (contours: Contour[], g: Plan, ch: string, stop: number) => bent(contours, g, ch, LEVEL[stop] ?? 0);
+export const bends = (contours: Contour[], g: Plan, ch: string, stop: number) => bent(contours, g, ch, LEVEL[stop] ?? 0);
 // one piece of an outline inside bent(). da, db: its directions at a and at b (a line has none)
 interface Piece { line?: boolean; a: Point; b: Point; P: Bend; da: Point; db: Point; inner: boolean; fa?: boolean; fb?: boolean; straight?: boolean; want?: number } // fa, fb: a free end, neither level nor upright; want: the angle that the stop asks for at an end
 const lineOf = (a: Point, b: Point): Piece => ({ line: true, a, b, P: [a, a, b, b], da: [0, 0], db: [0, 0], inner: false });

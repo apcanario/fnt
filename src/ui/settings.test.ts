@@ -72,3 +72,8 @@ test('without a choice by hand g follows the serifs; a choice stays, and the lin
 test('at Cut corners and Square a has two storeys, also when one was chosen, and the line says it', () => {
   const all = new Settings(); all.own(); all.now.s.a = 100; expect(all.line()).toContain('a with one storey'); all.now.s.bends = 50; expect(all.line()).toContain('a with one storey'); all.now.s.bends = 75; expect(all.line()).toContain('a with two storeys');
 });
+
+test('the decorative forms go in the line of an own setting, and come back after a reload', () => {
+  const all = new Settings(); expect(all.line()).not.toContain('closed'); all.own(); all.now.s.deco = { forms: { V: 'closed', U: 'closed', O: 'slash' }, two: true };
+  expect(all.line()).toContain('slash O, closed U V, plain and changed in one word)'); const back = new Settings(); back.unpack(structuredClone(all.pack())); expect(back.now.s.deco).toEqual(all.now.s.deco); expect(back.list[0].s.deco).toBeUndefined();
+});
