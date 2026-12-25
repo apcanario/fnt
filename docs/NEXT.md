@@ -1,6 +1,6 @@
 # Next
 
-Letters 10 are in the app: DONE. Twelve sliders go much farther, each still shows 0 to 100, and none stops another one. The ink traps are larger. Old settings keep their letters. Numbers: `docs/record.md`, "Letters 10".
+Letters 10 are in the app: DONE. Twelve sliders go much farther, each still shows 0 to 100, and none stops another one. The ink traps are larger. Old settings keep their letters, but for ink traps over 50. Numbers: `docs/record.md`, "Letters 10".
 The decorative letters are in the app, for a look: DONE
 Drawn again after Pedro's first look: the forms keep the thickness and the width of the letter, and the cuts have the largest of three sizes, his choice (`docs/pictures/decorative-old-new.png`).
 Did: 69 forms on the letters of the app, ten boxes, the forms letter by letter, small letters as plain capitals. All off at the start, and only at the address `?try=decorative`. Without it the page is as before.

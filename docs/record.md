@@ -27,7 +27,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The decorative letters, for a look | 23:47 | 00:16 | 30 | ten boxes, the forms letter by letter, small letters as plain capitals; only at `?try=decorative` | see "The decorative letters" | measured |
 | 2026-12-25 | Letters 9 come into the app | 00:19 | 01:12 | 53, a part of it waiting for the J | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
 | 2026-12-25 | The decorative letters, drawn again | 00:42 | 01:30 | 48 | strokes and width of the letter stay, larger cuts; the last line of the list on the page is out | see "The decorative letters, drawn again" | measured |
-| 2026-12-25 | Letters 10: the sliders go farther | 02:00 | 02:58 | 58, a part of it waiting for repaired letters | twelve sliders have farther ends, a person sees 0 to 100 on each, no slider stops; larger ink traps | see "Letters 10" | measured |
+| 2026-12-25 | Letters 10: the sliders go farther | 02:00 | 03:35 | 95, a part of it waiting for repaired letters | twelve sliders have farther ends, a person sees 0 to 100 on each, no slider stops; larger ink traps | see "Letters 10" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -331,15 +331,18 @@ The letters came in five versions in 45 minutes, from two sessions side by side.
 
 **The decorative forms at the new ends:** all 69 are there at Width 0, Width 100 and Contrast 100. In the blackest letters 8 to 14 stay plain, most of them dots, because no white is left for them. A cut M gets wider, by 36 % at Weight 100.
 
-**The full random run,** each slider over its whole way at once: 27 of 30,150 letters are wrong (limit 60), 35 of 7,760 at the square stops (limit 46), 6 of 4,140 decorative forms. Most of them are black letters with thick slabs, or hairlines at the ends of Weight and Width.
-
-**What changed in the tests, and why:**
-- The quick run on a pull request allowed no wrong letter. It allows 2 in each part now, because about 1 letter of 1,000 is known to be wrong at the ends.
-- Letters that are counted wrong on a coarse grid are counted again on a fine one: 81 alarms became 31.
-- At the square stops: full Corners take the curves of serifs and the tips of the smooth A V W, so there the ink may be 0.6 times and the height 90 units off. The limit went from 1 to 6 in 1,000: letters with a mark do not count again now, and the known faults do.
+**The tests have two halves now.** A first version allowed a few wrong letters in each run, because about 1 letter of 1,000 is wrong at the new ends. That allowance could hide a new fault in the old range, so it was not taken.
+- **Inside the old limits** (`src/engine/old-range.ts`, for the tests only) the settings are the same 341 as before, and so are the bounds: no wrong letter in the quick run. In the full run 4 of 30,150 letters and 7 of 12,000 at the square stops: letters 9 had 4 and 7.
+- **Beyond them** `src/engine/known.json` names each letter that the tests find wrong, with its setting and its fault, from fixed seeds: 33 of 30,150 letters, 133 of 12,000 at the square stops, 6 of 4,140 decorative forms. Any other wrong letter makes the test red, and so does a listed one with another fault. A repaired one does too, until it leaves the list. Most are black letters with thick slabs, or hairlines at the ends of Weight and Width. At the square stops about half look right: full Corners take the curves of serifs, and that is a lot of the ink of a hairline letter. They stand in the list, because the bounds are the old ones.
+- **Planted faults,** an o drawn as a c: in the old range and in the new one, in the smooth letters and at the square stops. The quick run finds all four, each in its own half. The fourth needed 8 settings, not 4. A fifth, a listed & with another fault, is found too.
+- In the new half only: a letter that looks wrong on the coarse grid is counted again on a fine one (81 alarms became 31), and a letter whose outlines do not go together is a fault.
+- The darkest letters and the crossing test of the saved file have settings of both halves.
 - The page test: a finger drags at 360 and 430 px, not at 390 too, and each of the 20 sliders goes to both ends with the keys.
+- The quick gate takes 54 seconds. The full random run takes 170, before 90.
 
-**Review:** one fresh reviewer, each slider at both ends and 28 random settings, on the second version. Five kinds of faults: the euro sign and S in black letters, the tilde in narrow ones, brackets with a corner, and one very tight setting. The first four are repaired in the last version; only the session looked at that one. Left: & is lighter than its neighbours in black letters, and the quotes are darker in the lightest ones.
+**Review of the last version, two fresh readers.** The letters: nothing broken; two doubts, r in very narrow square letters with serifs reads as I, and the leg of & in black square ones is a long needle. The code: no fault in the app, and five ways in which the tests could stay green with a broken letter. All five are closed: the list held no fault but only the letter, six letters whose outlines do not go together were skipped, two checks had lost their old settings, and looser bounds at the square stops hid letters.
+
+**Review before that:** one fresh reviewer, each slider at both ends and 28 random settings, on the second version. Five kinds of faults: the euro sign and S in black letters, the tilde in narrow ones, brackets with a corner, and one very tight setting. The first four are repaired. Left: & is lighter than its neighbours in black letters, and the quotes are darker in the lightest ones.
 
 **The time of a slider step,** a processor four times slower: Test 1 49 to 55 ms, Test 3 with Old print and ink traps 107 to 123 ms, as before.
 

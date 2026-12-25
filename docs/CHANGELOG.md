@@ -22,7 +22,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - The list of what is known and not finished is gone: its last line was no fault. The waist of 8 is as in 29 open fonts.
-- Letters 10: Weight, Width, Contrast, Serifs, Corners, Spacing, Serif thickness, X-height, Ascenders, Descenders, Capital height and Capital widths go much farther. Each slider still shows 0 to 100, and none stops another one. Ink traps get wide mouths in their second half. Old settings keep their letters.
+- Letters 10: Weight, Width, Contrast, Serifs, Corners, Spacing, Serif thickness, X-height, Ascenders, Descenders, Capital height and Capital widths go much farther. Each slider still shows 0 to 100, and none stops another one. Ink traps get wide mouths in their second half. Old settings keep their letters, but for ink traps over 50.
 - Letters 9: a wider J with a round hook. With Smooth to square, no gaps and wedges in very light letters, open whites in dark ones, a cedilla of its own, and ends of a c e s that go together at Cut corners and Square. The @ stays open in dark letters.
 - The decorative forms keep the strokes and the width of their letter. What is added is as thick as the level strokes, a line is as wide as its letter, and the cuts are much larger, at each weight.
 - Old print goes to its end with each weight. A thin stroke wears less.

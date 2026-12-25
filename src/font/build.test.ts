@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { GLYPHS } from '../engine/glyphs.ts';
 import { ALL, inside, START } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
-import type { Contour, Setting } from '../engine/types.ts';
+import type { Contour, Setting, SliderKey } from '../engine/types.ts';
 import { build, place } from './build.ts';
 
 const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -32,8 +32,8 @@ function edges(cs: Contour[]) {
 // thin serifs may come as near as 13 units, on the lines that the spacing reads; the hook of f may run into the stem of b h k l, and never through it
 test('at the ends of the heights no two letters come too near, and no ink leaves the line', () => {
   const chars = GLYPHS, near: string[] = [];
-  for (const t of [START, TESTS[2], TESTS[4]]) for (const x of [0, 100]) for (const long of [0, 100]) for (const c of [0, 100]) {
-    const xh = inside('xh', x), cap = inside('cap', c), s = { ...t, xh, asc: inside('asc', long), desc: inside('desc', long), cap }, { M, pairs, g, low } = place(s, { chars }), kern = new Map(pairs.map(([a, b, k]) => [a + b, k])), E = Object.fromEntries([...chars].map(c => [c, edges(M[c].contours)]));
+  for (const t of [START, TESTS[2], TESTS[4]]) for (const old of t === START ? [true, false] : [false]) for (const x of [0, 100]) for (const long of [0, 100]) for (const c of [0, 100]) { // old: the ends up to letters 9
+    const at = (k: SliderKey, v: number) => old ? v : inside(k, v), xh = at('xh', x), cap = at('cap', c), s = { ...t, xh, asc: at('asc', long), desc: at('desc', long), cap }, { M, pairs, g, low } = place(s, { chars }), kern = new Map(pairs.map(([a, b, k]) => [a + b, k])), E = Object.fromEntries([...chars].map(c => [c, edges(M[c].contours)]));
     for (const a of chars) {
       const A = E[a]; if (underTop(a)) expect(A.head, a).toBeLessThan(g.line[0]); if (inLine(a)) expect(A.foot, a).toBeGreaterThanOrEqual(low);
       for (const b of chars) { const B = E[b]; let gap = 1e9; for (let i = Math.max(A.lo, B.lo); i <= Math.min(A.hi, B.hi); i++) if (B.L[i] - A.R[i] < gap) gap = B.L[i] - A.R[i]; gap += M[a].adv - M[a].lsb + M[b].lsb + (kern.get(a + b) ?? 0); if (gap < (a === 'f' && 'bhkl'.includes(b) ? -0.7 * g.V : 8)) near.push(`${a}${b} ${Math.round(gap)} (x-height ${xh}, ends ${long}, capitals ${cap})`); }

@@ -6,7 +6,7 @@ import { TEN, TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 
 // A setting for letters 3 or 4, where Serifs and Serif thickness meant other units: the values of today that draw the same serif, as near as
-// they go. Letters 3 had no ink traps, and Serifs went from 0 to 110 units in equal steps. g stays as it was drawn: one storey, when nobody chose.
+// 0 to 100 goes. Letters 3 had no ink traps, and Serifs went from 0 to 110 units in equal steps. g stays as it was drawn: one storey, when nobody chose.
 function today(s: Partial<Setting>): Setting {
   const t: Setting = { ...START, ...s, g: s.g ?? 0 }, long = s.trap === undefined ? 1.1 * t.serifs : 138 * (t.serifs / 100) ** 0.55, { V, U } = values(t);
   t.serifs = Math.round(100 * Math.min(1, long / 152) ** 2);

@@ -29,7 +29,7 @@ const isMore = (k: SliderKey) => MORE.some(m => m[0] === k);
 const gap = (k: SliderKey) => STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; // from one place of a slider to the next, in the numbers inside. seen(): the same place on the page, where each slider goes from 0 to 100
 const rows = ALL.map(([k, name]) => {
   const row = slider(name, {
-    step: seen(k, gap(k)) - seen(k, 0), value: () => seen(k, all.now.s[k]), to: v => set(k, inside(k, v)),
+    step: seen(k, gap(k)) - seen(k, 0), page: seen(k, Math.round((ends(k)[1] - ends(k)[0]) / 10)) - seen(k, 0), value: () => seen(k, all.now.s[k]), to: v => set(k, inside(k, v)),
     hold: on => { sliding = on; font.fast(on); if (on) return; show(); const { print, corners, trap } = all.now.s; if (print || corners || trap) font.paint(); }, // the last picture has all points
     start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s[k] = v; show(); font.paint(); }; },
   });
