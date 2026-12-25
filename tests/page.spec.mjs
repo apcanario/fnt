@@ -5,6 +5,8 @@ import { promisify } from 'node:util';
 import { chromium, expect, test } from '@playwright/test';
 import { serve, verifySite } from 'toolkit/verify';
 import { GLYPHS } from '../src/engine/glyphs.ts';
+import { VERSION } from '../src/engine/letters.ts';
+import { MINE_1, MINE_1_LINE } from '../src/engine/mine.ts';
 
 // A cloud container has a browser of its own, and not the build that this Playwright asks for. scripts/release/pwa.mjs does the same.
 const BROWSER = '/opt/pw-browsers/chromium';
@@ -233,5 +235,23 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
       console.log(`the saved file against the page: ${worst.slice(0, 3).map(x => say(x, x.same)).join(', ')} is different; a lost accent is at least ${say(least, least.lost)}; the line is ${widths.map(w => w.toFixed(1)).join(' and ')} wide`);
       expect(most.same, `${most.letter} in the saved file`).toBeLessThan(0.01); expect(least.lost, `the test sees that ${least.letter} lost its accent`).toBeGreaterThan(0.05); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
     }
+  }).finally(() => exact.close());
+});
+
+test('the setting of Pedro: it comes back after a reload, Save TTF gives a file that the sanitizer takes, and each letter in it looks as on the page at three sizes', async () => {
+  const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] }); // see the test before
+  await phone(exact, 390, async ({ page, idle }) => {
+    // the page keeps its settings in the memory of the tab: put his there, as the page itself writes it
+    await page.evaluate(([s, say]) => { const m = history.state; m.store.push({ name: 'Mine 1', s, marks: [], seen: true, test: false }); history.replaceState({ ...m, mines: 1, at: m.store.length - 1, say }, ''); }, [MINE_1, GLYPHS]);
+    await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); await idle(); await expect(page.locator('#line')).toHaveText(MINE_1_LINE.replace(/^Letters \S+ /, `Letters ${VERSION}. `));
+    const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
+    const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused the file, or it is not there (pip install -r requirements.txt): ${e.stderr}`); }); expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
+    const seen = await page.evaluate(async ([bytes, glyphs]) => {
+      const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const live = getComputedStyle(document.documentElement).getPropertyValue('--made'), c = new OffscreenCanvas(130, 130).getContext('2d', { willReadFrequently: true });
+      const draw = (font, size, letter) => { c.clearRect(0, 0, 130, 130); c.font = `${size}px ${font}`; c.fillText(letter, 20, 90); return c.getImageData(0, 0, 130, 130).data.filter((_, i) => i % 4 === 3); }, sum = a => a.reduce((t, v) => t + v, 0);
+      return [17, 36, 60].flatMap(size => { const none = draw('saved', size, '\u4E00').join(); return [...glyphs].map(letter => { const a = draw(live, size, letter), b = draw('saved', size, letter); return { size, letter, ink: sum(b) / 255, box: b.join() === none, off: sum(a.map((v, i) => Math.abs(v - b[i]))) / sum(a) }; }); });
+    }, [[...readFileSync(await file.path())], GLYPHS]);
+    expect(seen.length).toBe(3 * [...GLYPHS].length); console.log(`the most different, by size: ${[17, 36, 60].map(size => { const w = seen.filter(x => x.size === size).toSorted((a, b) => b.off - a.off)[0]; return `${size} px ${w.letter} ${(100 * w.off).toFixed(1)} %`; }).join(', ')}`);
+    expect(seen.filter(x => x.ink < 1 || x.box), 'no ink, or the box of a letter that is not there').toEqual([]); expect(seen.filter(x => !(x.off < 0.03)), 'another letter than on the page').toEqual([]);
   }).finally(() => exact.close());
 });

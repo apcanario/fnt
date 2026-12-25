@@ -3,6 +3,7 @@ import { place } from '../font/build.ts';
 import { GLYPHS } from './glyphs.ts';
 import { anywhere, FULL } from './hold.ts';
 import { against, KNOWN, listOf, type Found } from './known.ts';
+import { MINE_1 } from './mine.ts';
 import { START, STOPS } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
 import { area } from './union.ts';
@@ -39,6 +40,10 @@ test('at each stop of Smooth to square no letter is wrong but the known ones, ov
   if (off.length) console.log(`"square": ${JSON.stringify(listOf(found))}`);
   expect(off).toEqual([]);
 }, FULL ? 600_000 : 60_000);
+
+test('the setting of Pedro, at Eight sides: no letter changes too much from the smooth one', () => {
+  const [{ s, bad }] = compare([MINE_1]); expect(s.bends).toBe(MINE_1.bends); expect(bad).toEqual([]);
+});
 
 // a letter in a grid of 48 by 48, stretched to fill it
 const SIZE = 48;

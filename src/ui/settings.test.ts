@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { MINE_1, MINE_1_LINE } from '../engine/mine.ts';
 import { START, values } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
@@ -14,6 +15,11 @@ test('a change never touches a test: it goes in a setting of the person, with it
 test('the line names the marks, the sliders of an own setting, and the tests that nobody opened', () => {
   const all = new Settings(); all.mark('s'); all.mark('a'); all.mark('v'); all.mark('v'); all.open(all.list[1]); all.own();
   expect(all.line()).toBe('Letters 10c. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 0, smooth to square 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, end cut 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
+});
+
+test('the setting of Pedro: the page still says the line that he pasted, but for the version, and gives it back after a reload', () => {
+  const all = new Settings(); all.own(); all.now.s = { ...MINE_1 }; expect(all.line('10c')).toBe(MINE_1_LINE);
+  const again = new Settings(); again.unpack(structuredClone(all.pack())); expect(again.now.s).toEqual(MINE_1);
 });
 
 test('delete opens the neighbour, and a test cannot go', () => {
