@@ -25,6 +25,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | Letters 7 come into the app | 22:05 | 22:24 | 19 | the sliders Smooth to square and End cut, a longer arm of a, larger whites in black letters | see "Letters 7" | measured |
 | 2026-12-24 | Letters 8 come into the app | 22:55 | 23:15 | 20 | a new leg of R, joins and openings repaired, and the quick pictures while a finger moves | see "Letters 8" | measured |
 | 2026-12-24 | The decorative letters, for a look | 23:47 | 00:16 | 30 | ten boxes, the forms letter by letter, small letters as plain capitals; only at `?try=decorative` | see "The decorative letters" | measured |
+| 2026-12-25 | Letters 9 come into the app | 00:19 | 01:12 | 53, a part of it waiting for the J | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -254,6 +255,31 @@ One more line came after the first look: the leg of R stands a little more to th
 
 What this person found in the rest of the app is in `docs/plans/ux-look/README.md`.
 
+## Letters 9
+| | Compared with the source | Different |
+|---|---|---|
+| Letters, 274 settings, a part of them at each stop of Smooth to square | 41,648 | 0 |
+| Font files, a third of them as they are while a finger moves | 120 | 0 |
+| Pictures of the page, 6 tests at 390 and 1280 px | 12 | 0 |
+
+The source had four freezes in an hour. The numbers are those of the last one.
+
+**A new J:** Pedro marked it in letters 8, its hook was pointed and its width uneven. It is wider now, with a round hook. C and G without serifs are a little flatter at the top and the foot.
+
+**The list on the page:** each line was looked at with letters 8 and letters 9 one above the other. Six lines are out: the cedilla, the @, Old print, the dark a c & 5, the tick of f and r, and the ends of c a e. a c e s turn in together now where they have room, as Pedro chose, and end flat together in dark letters. One stays: 8 is the same drawing. The letters stream measured 29 open fonts and says that its waist is no fault.
+
+**The full random run was red two times, for two reasons:**
+- One light a at Cut corners did not go together: a spike of one unit at its tail broke the ring, and its six forms with a mark counted too. `union` now tries a last time without edges under 3 units. In 182 settings near it: 14 failed before, 0 now. The 120 files stay equal.
+- Old print has no limit any more, so the random settings are other ones, and they meet ( ) with hairline ends more often: at a stop a straight middle has up to 1.5 times the ink of the bow. It looks right and is the same in letters 8. ( ) have a bound of their own now (1.55, not 1.42), and the limit for all letters is half of what it was.
+
+After it: 7 of 12,000 square letters change too much (limit 12), and 4 of 30,150 smooth letters do not hold together (limit 60), 13 with letters 8. On the same 320 settings with Smooth to square, 66 characters each: 7 wrong letters, 30 with letters 8.
+
+**The decorative forms on letters 9:** 2 of 4,140 do not hold together. The raised O takes the ring of the letter itself at the square stops: with hairlines its own ring had no white.
+
+**Review:** one fresh pair of eyes, on the third freeze, letters 8 above letters 9, light to black, five stops, the six tests: nothing broken. Three points went back to the letters stream. Two are repaired in the last freeze: the ends of a c e s did not go together, and the new hook of a left only a slit in black letters. One stays: Old print at 100 leaves nearly no wear on letters with thin strokes. The last freeze was looked at without a second reader: J, the ends, f and r.
+
+**Time:** with Old print at 60, one quick font takes 9.3 ms against 8.6 (Test 1) and 13.8 against 13.0 (Test 3), in Node, in turns.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -289,6 +315,7 @@ What this person found in the rest of the app is in `docs/plans/ux-look/README.m
 | `8df12ed` | gate, whole run | 22:23:25 | | 22:25:04 | | 99 | green |
 | `f54c9f4` | gate, whole run | 22:25:56 | | 22:27:43 | | 107 | green; merged 22:36:55 |
 | `6c64032` | gate, whole run | 23:15:06 | | 23:17:10 | | 124 | green; merged 23:17:41 |
+| `333eb6a` | gate, whole run | 00:16:56 | | 00:18:59 | | 123 | green; merged 00:19:31 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -304,6 +331,7 @@ What this person found in the rest of the app is in `docs/plans/ux-look/README.m
 | `c6885c5` | 21:22:10 | 21:22:58 | 48 |
 | `3bade14` | 22:36:57 | 22:37:56 | 59 |
 | `446c4e3` | 23:17:43 | 23:18:57 | 74 |
+| `e98f407` | 00:19:33 | 00:20:40 | 67 |
 
 The times are those of the whole run, waiting included.
 

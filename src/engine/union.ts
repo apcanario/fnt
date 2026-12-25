@@ -24,8 +24,11 @@ export function union(cs: Contour[], info: Info = {}): Contour[] | null {
     let acc: Contour[] | null = []; for (const [i, c] of cs.entries()) { const m = jit ? shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5)) : c, two: Contour[] = [...acc, m]; acc = acc.length ? once(two, info, 0.3) ?? once(two, info, 0.1) ?? once([...acc, shift(m, 0.6, -0.5)], info, 0.2) : two; if (!acc) break; }
     if (acc && Math.abs(ink(acc) - want) / (want || 1) < 0.004) { best = acc; break; }
   }
+  if (!best) { const less = cs.map(smooth); if (less.some((c, i) => c.segs.length < cs[i].segs.length)) return union(less, info); } // a tiny edge or spike can break the ring: without it the rest goes together
   info.bad = best ? 0 : 1; return best && best.map(c => level(c, cs));
 }
+// an outline without its shortest straight edges: the thinnest stroke has 10 units
+const smooth = (c: Contour): Contour => { let q: Point = [c.x, c.y]; const segs = c.segs.filter((s, i) => { const e = tail(s), keep = s[0] === 'C' || i === c.segs.length - 1 || hyp(e[0] - q[0], e[1] - q[1]) >= 3; if (keep) q = e; return keep; }); return segs.length > 2 ? { ...c, segs } : c; };
 // after a move by a hair: level and upright edges go back to the place where they were drawn, and points on one straight line go
 function level(c: Contour, cs: Contour[]): Contour {
   const Y = new Set<number>(), X = new Set<number>(); for (const q of cs) { let x = q.x, y = q.y; for (const s of q.segs) { const e = tail(s); if (s[0] === 'L') { if (Math.abs(e[1] - y) < 0.01 && Math.abs(e[0] - x) > 3) Y.add(y); if (Math.abs(e[0] - x) < 0.01 && Math.abs(e[1] - y) > 3) X.add(x); } [x, y] = e; } }

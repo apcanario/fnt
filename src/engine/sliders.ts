@@ -13,12 +13,14 @@ export const STOPS: Partial<Record<SliderKey, string[]>> = { bends: ['Smooth', '
 export const aOf = (s: Setting) => s.bends > 62 ? 0 : s.a;
 /** The form of g: a choice made by hand always counts; without one a letter with serifs gets two storeys, a letter without serifs one. */
 export const gOf = (s: Setting) => s.g ?? (s.serifs > 0 ? 100 : 0);
+// how much a thin stroke can wear: a quarter of its thickness. From two thirds of that on the slider goes slower, so that it still does something at its end
+const wearOf = (w: number, thin: number) => { const most = Math.min(1, thin / 48), k = most * 0.66; return w <= k ? w : k + (w - k) * (most - k) / (1 - k); };
 /** Places of a slider that have a name; between them it shows its number. */
 export const NAMES: Partial<Record<SliderKey, Record<number, string>>> = { cut: { 0: 'Level', 50: 'Square to the curve', 100: 'Upright' } };
 export function values(s: Setting): Values {
   const side = (k: SliderKey) => (s[k] - 50) / 50, hx = side('xh'), em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx; // a small x-height gets a larger em, so its strokes are a little thicker against it
   const wd = s.width < 50 ? 0.55 + 0.45 * s.width / 50 : 1 + 0.8 * (s.width - 50) / 50, pen = mix(16, 210, s.weight) * (1 + (wd < 1 ? 0.45 : 0.25) * Math.min(0.3, wd - 1)) * em ** 0.75, V = pen, U = pen * (1 - 0.88 * s.contrast / 100);
-  return { h: { x: hx, a: side('asc'), d: side('desc'), c: side('cap'), w: side('capw') }, V, U, wd, form: s.shape / 100, sL: 152 * (s.serifs / 100) ** 0.5, bends: Math.round(s.bends / 25), cutQ: (s.cut - 50) / 50, round: mix(0, 45, s.corners), wear: s.print / 100, track: (s.spacing - 50) / 50, aForm: s.a >= 50 ? 1 : 0, gForm: gOf(s) >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100, point: s.point / 100, trapT: s.trap / 100 };
+  return { h: { x: hx, a: side('asc'), d: side('desc'), c: side('cap'), w: side('capw') }, V, U, wd, form: s.shape / 100, sL: 152 * (s.serifs / 100) ** 0.5, bends: Math.round(s.bends / 25), cutQ: (s.cut - 50) / 50, round: mix(0, 45, s.corners), wear: wearOf(s.print / 100, Math.min(U, V)), track: (s.spacing - 50) / 50, aForm: s.a >= 50 ? 1 : 0, gForm: gOf(s) >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100, point: s.point / 100, trapT: s.trap / 100 };
 }
 
 // ---- limits ----
@@ -32,7 +34,7 @@ const RULES: Rule[] = [
   { by: ['serifs', 'width', 'weight', 'shape', 'xh'], room: v => 0.42 * plan(v).cN - v.sL },     // serifs inside n may not touch
   { by: ['thick', 'weight', 'contrast', 'width', 'xh'], room: v => 120 - v.U * (0.45 + 0.8 * v.thick) }, // a slab thicker than this fills the counters
   { by: ['corners', 'weight', 'contrast', 'width', 'xh'], room: v => 0.48 * thinner(v) - v.round },
-  { by: ['print', 'weight', 'contrast', 'width', 'xh'], room: v => 0.25 * thinner(v) - 12 * v.wear },
+
   { by: ['spacing', 'serifs', 'width', 'weight', 'shape', 'xh'], room: v => { const g = plan(v), n = (0.545 - 0.045 * g.geo) * g.cN + 0.1 * g.V; return n + (g.track < 0 ? 0.45 : 0.9) * n * g.track - 0.9 * g.sL - 8; } },
 ];
 const ok = (r: Rule, s: Setting) => r.room(values(s)) >= -1e-6;
