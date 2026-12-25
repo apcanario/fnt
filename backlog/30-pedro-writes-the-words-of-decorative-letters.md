@@ -2,7 +2,7 @@
 id: 30-pedro-writes-the-words-of-decorative-letters
 type: text
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: src/ui/deco-group.ts, tests/
 needs_pedro: Which words do you want in the group Decorative letters?
@@ -10,11 +10,14 @@ place: C-cloud
 model:
 done_when: each of the six texts below has a yes or another text from Pedro, the page shows it, and no word is cut at 360 and 390 px
 claim:
+closed: 2026-12-25
 ---
 
 # Pedro writes the words of Decorative letters
 
-Six texts on the page are placeholders. They are a proposal, and Pedro did not approve them. The other words of the group did not change: the names of the boxes, "The boxes change capitals only.", "Set Serifs to 0", "Letter by letter", "All plain". He can change them at the same time.
+**Closed for now, 25 December 2026.** Asked if the draft words stay for now, Pedro said: "Keep them for now". So they stay on the page as they are, still as a draft. When he wants other words, open a new item with the list below.
+
+Six texts on the page are placeholders. They are a proposal. The other words of the group did not change: the names of the boxes, "The boxes change capitals only.", "Set Serifs to 0", "Letter by letter", "All plain". He can change them at the same time.
 
 1. The title: "Decorative letters"
 2. The box for one word: "Mix plain and changed letters in one word"

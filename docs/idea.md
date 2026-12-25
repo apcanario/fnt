@@ -67,7 +67,7 @@ Go for slice 0. The page has letters 10c. A look at them is not the final test (
 
 Results of the letter test, so far:
 - Part 1, at most one wrong letter in each fixed setting: passed on 25 December 2026. Pedro opened Test 1 to 6 with letters 10b and marked no letter. Letters 10c came after that look: they change only the dots, and in Tests 1 and 4 the square dots are narrower.
-- Part 2, one setting of his own that he would use: open.
-- Part 3, it still looks right the next day: open.
+- Part 2, one setting of his own that he would use: passed on 25 December 2026, with letters 10c. The setting is in `backlog/05`, and in `src/engine/mine.ts` for the tests.
+- Part 3, it still looks right the next day, 26 December: open. Only Pedro can say it.
 
-So the test is not passed yet. Fails: 0 of 2. Slice 1 started before parts 2 and 3, on Pedro's yes of 25 December. That is for slice 1 only: the rule stays, and slice 2 waits for the pass.
+So the test is not passed yet. Fails: 0 of 2. Slice 1 started before part 2 was passed, on Pedro's yes of 25 December. That is for slice 1 only: the rule stays, and slice 2 waits for the pass.

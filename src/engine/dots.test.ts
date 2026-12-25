@@ -3,6 +3,7 @@ import { place } from '../font/build.ts';
 import { letter } from './bends.ts';
 import { anywhere, FULL } from './hold.ts';
 import { plan } from './letters.ts';
+import { MINE_1 } from './mine.ts';
 import { ends, inside, START, values } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
 
@@ -58,6 +59,8 @@ test('the setting of the first report: the dot of i is as wide as its stem', () 
   expect(wide(dotsOf('i', { ...s, serifs: 60 }).dots[0]) / wide(dots[0]), 'with serifs it follows the stem, not the serifs').toBeCloseTo(1.11, 2);
   expect(wide(dotsOf('i', { ...s, shape: 0, bends: 100 }).dots[0]), 'a round dot at Square').toBeCloseTo(wide(rest!), 3);
 });
+
+test('the setting of Pedro: each dot keeps its width, its height and its distance', () => { expect(look(MINE_1)).toEqual([]); });
 
 test('random settings over the whole way, and inside the old limits: each dot keeps its width, its height and its distance', () => {
   const bad: string[] = []; let i = 0; for (const old of [false, true]) for (const s of anywhere(41, FULL ? 300 : 40, old)) bad.push(...look({ ...s, bends: i++ % 5 * 25 }));

@@ -25,17 +25,24 @@ The page has letters 10c: most sliders go much farther, each still shows 0 to 10
 
 **Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
 
-**State, 25 December 2026:** part 1 passed (Test 1 to 6 opened with letters 10b, no letter marked). Parts 2 and 3 are open, so the test is not passed. Slice 1 started before them on Pedro's yes; slice 2 waits.
+**State, 25 December 2026:** parts 1 and 2 passed, part 3 open. So the test is not passed, and slice 2 waits.
+- Part 1: Pedro opened Test 1 to 6 with letters 10b and marked no letter.
+- Part 2: he found one setting that he would really use, with letters 10c. It is Mine 1 below.
+- Part 3: does it still look right to him the next day, 26 December? Only he can say it.
+
+**His setting, Mine 1:** weight 33, width 50, contrast 0, serifs 0, shape 24, smooth to square 25, corners 76, old print 0, spacing 36, serif thickness 50, serif curve 80, aperture 89, end cut 50, x-height 50, ascenders 45, descenders 38, capital height 29, capital widths 50, ink traps 100, sharp points 0, a with one storey, g with one storey. The numbers are the ones of the copied line. It is a fixed case of the tests (`src/engine/mine.ts`), and a picture shows it: `docs/plans/fnt-night/mine-1.png`.
+
+Slice 1 started before part 2 on Pedro's yes.
 
 **Serves:** `docs/idea.md` headings 7 and 8.
 
 #### For Pedro
 Device: phone
-App: the browser, https://apcanario.github.io/fnt/
-Button: each test, then each letter that is wrong; then the sliders, until one setting is good; then Copy
-Paste: the copied line, in a session on fnt
-You see: the word Copied
-Minutes: about 10
+App: the browser, https://github.com/apcanario/fnt/blob/main/docs/plans/fnt-night/mine-1.png
+Button: none. Look at the picture on 26 December
+Paste: "still right", or the letters that are wrong, in a session on fnt
+You see: your setting: the alphabet, the figures and three lines of text
+Minutes: about 2
 
 ### 06-slice-1-all-letters-figures-punctuation · Slice 1: the rest of the keyboard (M · blocked by 05-slice-0-the-letter-test)
 
@@ -165,16 +172,23 @@ No account. The link holds all slider values, one bit for each box, a version an
 
 **The night run:** `.github/workflows/full-nightly.yml`, written by the template. It starts at 03:30 UTC each day, and by hand. When it fails, or takes more than 10 minutes, it opens or updates one issue, "Full run failed".
 
-**Left to do:** the label and the merge, then one run by hand.
+**What GitHub did, 25 December 2026:**
+- By the clock it works. The run of 10:58 UTC was green in 8 minutes: 42 tests, the page and the release part. It tested `84d7c26`, so without letters 10c and the rest of the keyboard.
+- By hand it does not. On 24 December at 19:34 and on 25 December at 21:52 UTC, `workflow_dispatch` on main was taken by GitHub (HTTP 204), and the run ended after 1 and 2 seconds with "startup_failure" and no job. The second one came after Pedro said that he had allowed the event. The API gives no reason; the page of the run can show one. So the cause is not known.
+- The run of 26 December, about 11:00 UTC, takes the main of today by itself.
+
+**In its place:** the full set ran in a cloud container on that main, `006a59f`: the numbers are in `docs/record.md`, "His setting, and the full set".
+
+**Left to do:** the reason why a start by hand fails, then one run by hand.
 
 **Test:** one run started by hand is green, and its log names the number of settings.
 
 #### For Pedro
-Device: phone
-App: GitHub
-Button: the pull request of this item, Labels, guard-change
-Paste: nothing
-You see: the label on the pull request
+Device: phone or computer
+App: the browser, https://github.com/apcanario/fnt/actions/runs/51853376902
+Button: none. Read the message on the page
+Paste: the message, in a session on fnt
+You see: the run "Full nightly gate", with "Startup failure"
 Minutes: about 1
 
 ### 16-slice-4b-the-fine-sliders · Slice 4b: the fine sliders (M · blocked by 09-slice-4-the-advanced-mode-and-the-messages-at-a)
@@ -326,9 +340,26 @@ The names come from the map and the short list of slice 1b. No name is fixed bef
 
 **Test:** the touch test of `tests/page.spec.mjs` in WebKit and Firefox, or by hand on an iPhone.
 
-### 30-pedro-writes-the-words-of-decorative-letters · Pedro writes the words of Decorative letters (S · needs Pedro)
+### 31-other-parts-that-lag-behind-the-stem · Other parts that lag behind the stem (S)
 
-Six texts on the page are placeholders. They are a proposal, and Pedro did not approve them. The other words of the group did not change: the names of the boxes, "The boxes change capitals only.", "Set Serifs to 0", "Letter by letter", "All plain". He can change them at the same time.
+Found with the dots of letters 10c: a part that keeps its old size while the stem goes on. Picture: `docs/pictures/parts-that-lag.jpg`. Only the dots were repaired.
+
+| Part, as a part of the stem | Text weight | Boldest, widest | Lightest, narrowest | Cause in `letters.ts` |
+|---|---|---|---|---|
+| The ball at the end of a c f r y j, with serifs | 1.10 | 0.41 | 1.10 | its radius stops at 60 to 62 units |
+| The ear of g with two storeys, its ball | 0.76 | 0.41 | 1.94 | its radius stays between 14 and 62 units |
+| The rings of % | 0.82 | 0.50 to 0.53 | 0.86 | thinner on purpose, or the white closes; it goes too far in the widest |
+| The ring of @ | 0.73 | 0.56 to 0.60 | 0.97 to 1.27 | the same at the bold end; at least 14 units at the light end |
+
+The two balls are the same fault as the dots. The rings are a choice between white and stroke: look first.
+
+## Done
+
+### 30-pedro-writes-the-words-of-decorative-letters · Pedro writes the words of Decorative letters (S · closed 2026-12-25)
+
+**Closed for now, 25 December 2026.** Asked if the draft words stay for now, Pedro said: "Keep them for now". So they stay on the page as they are, still as a draft. When he wants other words, open a new item with the list below.
+
+Six texts on the page are placeholders. They are a proposal. The other words of the group did not change: the names of the boxes, "The boxes change capitals only.", "Set Serifs to 0", "Letter by letter", "All plain". He can change them at the same time.
 
 1. The title: "Decorative letters"
 2. The box for one word: "Mix plain and changed letters in one word"
@@ -346,21 +377,6 @@ Button: scroll to Decorative letters, and tick boxes
 Paste: the numbers from this item and your words, in a session on fnt
 You see: your words on the page after the next deploy
 Minutes: about 5
-
-### 31-other-parts-that-lag-behind-the-stem · Other parts that lag behind the stem (S)
-
-Found with the dots of letters 10c: a part that keeps its old size while the stem goes on. Picture: `docs/pictures/parts-that-lag.jpg`. Only the dots were repaired.
-
-| Part, as a part of the stem | Text weight | Boldest, widest | Lightest, narrowest | Cause in `letters.ts` |
-|---|---|---|---|---|
-| The ball at the end of a c f r y j, with serifs | 1.10 | 0.41 | 1.10 | its radius stops at 60 to 62 units |
-| The ear of g with two storeys, its ball | 0.76 | 0.41 | 1.94 | its radius stays between 14 and 62 units |
-| The rings of % | 0.82 | 0.50 to 0.53 | 0.86 | thinner on purpose, or the white closes; it goes too far in the widest |
-| The ring of @ | 0.73 | 0.56 to 0.60 | 0.97 to 1.27 | the same at the bold end; at least 14 units at the light end |
-
-The two balls are the same fault as the dots. The rings are a choice between white and stroke: look first.
-
-## Done
 
 ### 27-no-crossings-in-the-saved-file · No crossings in the saved file (M · blocked by 25-letters-version-4-proportions · closed 2026-12-24)
 

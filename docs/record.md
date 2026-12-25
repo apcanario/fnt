@@ -32,6 +32,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-25 | The decorative letters, on the page for all | 09:25 | 09:34 | 9 | the group stands after the sliders, all boxes off, with placeholder words; no text of it is cut | three red runs: one of the page (a gap of 4 px), two of the new tests; see "The decorative letters, on the page for all" | measured |
 | 2026-12-25 | Letters 10c: the dots | 10:37 | 11:01 | 24 | one rule for all dots: as wide as the stem, a round one a little wider | red on the way: the old test of the square stops two times, for lost ink; the new test for an older fault and for Ö above the line; one time limit. See "Letters 10c" | measured |
 | 2026-12-25 | Letters 10c, larger dots in the light, and slice 1 | 12:01 | 12:28 | 27 | the lightest letters keep larger dots; 17 characters; the two forms are sliders | red on the way: ink traps took too much out of six signs; the parts of $ did not join at some settings. See "Letters 10c" and "Slice 1" | measured |
+| 2026-12-25 | Pedro's setting as a fixed case, and the full set | 21:51 | 22:05 | 14 | parts 1 and 2 of the letter test are passed, part 3 is open; seven tests of his setting; a picture; `backlog/30` closed for now | the night run does not start by hand; see "His setting, and the full set" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -454,6 +455,33 @@ With the group in the layout, 36 of the 70 pictures are different. All 36 show p
 **The new test** opens the page at both addresses, at 360 and 390 px: all eleven boxes off, the new words, each box ticked one after the other, each letter under Letter by letter, and no text cut.
 
 **The start text** at `?try=decorative` was one with many capitals. Both addresses have the usual text now.
+
+## His setting, and the full set
+**Pedro's setting**, Mine 1 with letters 10c, is in `src/engine/mine.ts` with the line that he pasted. No letter and no limit changed. What the tests ask of it, all green at the first run:
+
+| What | Result |
+|---|---|
+| The page says his line again, and a reload keeps the setting | equal |
+| Parts, holes and ink of 167 characters, on the coarse and the fine grid | 0 wrong |
+| Eight sides against the smooth letters: ink, whites, size (this test turns Ink traps off and takes the a with two storeys) | 0 wrong |
+| Dots: width, height, distance | 0 wrong |
+| All 27,889 pairs: distance, and ink outside of the line | 0 wrong |
+| Crossings in the saved file, and its ink | 0 crossings |
+| Save TTF: the sanitizer, then each character against the page at 17, 36 and 60 px | taken; no pixel is different |
+
+Seen red on purpose: the test in the browser with another font in the place of the page's own, and the test of the line with Aperture 88 in the place of 89. The size changes nothing in the outlines: the three sizes are asked in the browser only.
+
+**Not possible yet:** OTF, WOFF and WOFF2. The app writes only TTF (`backlog/22`).
+
+**The night run by hand does not start:** `backlog/15`. **In its place** the full set ran in the container on main, `006a59f`, with `GATE_TIER=full`, part by part. The types, the locks, and the two parts "page" and "release" were green too.
+
+| | Result |
+|---|---|
+| Unit tests | 46 of 46, 178 seconds |
+| Page tests | 27 of 27, 51 seconds |
+| Random settings inside the old limits | 201, 4 letters of 33,567 do not hold together: œ, Ç, 5 and & (the limit is 1 of 1,000) |
+| Square stops, inside the old limits | 7 of 13,360 letters change too much, as before |
+| Random settings over the whole way | only the known letters |
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |

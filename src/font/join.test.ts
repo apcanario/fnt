@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { MINE_1 } from '../engine/mine.ts';
 import { TESTS } from '../engine/tests.ts';
 import { crossings } from './crossings.ts';
 import { joined } from './joined.ts';
@@ -13,3 +14,5 @@ test('the search finds a crossing, and none in two shapes that only touch', () =
 test('no outline in a saved file crosses another one or itself, and the ink stays: the fixed tests, with Corners and Old print', () => {
   expect(joined(TESTS.map(t => ({ ...t, corners: 20, print: 40 }))), 'the last step has work to do').toBeGreaterThan(5);
 }, 60_000);
+
+test('the same in the setting of Pedro, for each character', () => { joined([MINE_1, MINE_1, MINE_1]); }, 60_000); // three times: the quick run takes a third of the accents each time

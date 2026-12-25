@@ -5,7 +5,7 @@ size: M
 state: ready
 blocked_by: [25-letters-version-4-proportions]
 touches: docs/idea.md
-needs_pedro: Which letters are wrong in each test, and is there one setting that you would use for your own page?
+needs_pedro: Does your setting still look right to you today, 26 December?
 place: C-cloud
 model:
 done_when: Pedro has judged the letters on his phone, and the answer, pass or fail, is written in docs/idea.md heading 12
@@ -22,14 +22,21 @@ The page has letters 10c: most sliders go much farther, each still shows 0 to 10
 
 **Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
 
-**State, 25 December 2026:** part 1 passed (Test 1 to 6 opened with letters 10b, no letter marked). Parts 2 and 3 are open, so the test is not passed. Slice 1 started before them on Pedro's yes; slice 2 waits.
+**State, 25 December 2026:** parts 1 and 2 passed, part 3 open. So the test is not passed, and slice 2 waits.
+- Part 1: Pedro opened Test 1 to 6 with letters 10b and marked no letter.
+- Part 2: he found one setting that he would really use, with letters 10c. It is Mine 1 below.
+- Part 3: does it still look right to him the next day, 26 December? Only he can say it.
+
+**His setting, Mine 1:** weight 33, width 50, contrast 0, serifs 0, shape 24, smooth to square 25, corners 76, old print 0, spacing 36, serif thickness 50, serif curve 80, aperture 89, end cut 50, x-height 50, ascenders 45, descenders 38, capital height 29, capital widths 50, ink traps 100, sharp points 0, a with one storey, g with one storey. The numbers are the ones of the copied line. It is a fixed case of the tests (`src/engine/mine.ts`), and a picture shows it: `docs/plans/fnt-night/mine-1.png`.
+
+Slice 1 started before part 2 on Pedro's yes.
 
 **Serves:** `docs/idea.md` headings 7 and 8.
 
 ## For Pedro
 Device: phone
-App: the browser, https://apcanario.github.io/fnt/
-Button: each test, then each letter that is wrong; then the sliders, until one setting is good; then Copy
-Paste: the copied line, in a session on fnt
-You see: the word Copied
-Minutes: about 10
+App: the browser, https://github.com/apcanario/fnt/blob/main/docs/plans/fnt-night/mine-1.png
+Button: none. Look at the picture on 26 December
+Paste: "still right", or the letters that are wrong, in a session on fnt
+You see: your setting: the alphabet, the figures and three lines of text
+Minutes: about 2
