@@ -21,6 +21,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- Letters 10c: a dot is as wide as the stem it stands for, at each weight and width. This holds for i, j, the full stop, comma, colon, semicolon, ! ?, the curly quotes and the two dots of ä ë ï ö ü ÿ. A round dot is a little wider, so that it looks the same. Before, a dot stopped at 200 units, while the stem goes to 303, and it was more than two stems wide in the lightest letters.
 - The words of the group Decorative letters are new. They are placeholders until Pedro writes them (`backlog/30`). The hint under the text and the small line of a box wrap now, so no word is cut on a phone.
 - The list of what is known and not finished is gone: its last line was no fault. The waist of 8 is as in 29 open fonts.
 - Letters 10: Weight, Width, Contrast, Serifs, Corners, Spacing, Serif thickness, X-height, Ascenders, Descenders, Capital height and Capital widths go much farther. Each slider still shows 0 to 100, and none stops another one. Ink traps get wide mouths in their second half. Old settings keep their letters, but for ink traps over 50.
@@ -38,6 +39,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- The line of the font makes room for the two dots of Ä and Ö in black letters, as it did for the ring of Å.
+- With Smooth to square, the foot of a round dot over i, j or a letter with two dots no longer drops 9 to 15 units when it stands near the height of the ascenders or the capitals.
 - Decorative letters: the keyboard stays on All plain and on a form after Enter, and the hint under the text goes away when another setting is opened.
 - Letters 10b, at the square stops: r with an arm in very narrow letters, & without a needle, whole 6 and 9 in narrow black, p q b d and g that hold together in hairlines.
 - Parts of a letter that did not go together because of a tiny edge do now, so Corners and Old print work on them too.

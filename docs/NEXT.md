@@ -1,5 +1,7 @@
 # Next
 
+Letters 10c, the dots: DONE. A dot is as wide as the stem at each weight and width, and a round one a little wider, in i j . , : ; ! ? the curly quotes and the two dots of a mark. All other characters are equal to the ones before. Numbers: `docs/record.md`, "Letters 10c"; pictures: `docs/pictures/dots-old-new.jpg`.
+Seen, not repaired: other parts stop growing too, first the balls of a c f r y j g with serifs (`backlog/31`, with a picture).
 Letters 10b are in the app: DONE. Twelve sliders go much farther, each still shows 0 to 100, and none stops another one. The ink traps are larger. Old settings keep their letters, but for ink traps over 50. Numbers: `docs/record.md`, "Letters 10".
 The decorative letters are on the page for all: DONE
 Did: Pedro approved the drawing of the forms, so the group stands after the sliders for each person, with all boxes off. The old address `?try=decorative` still opens the page. The words of the group are placeholders: he did not approve them, and he writes his own later (`backlog/30`).
@@ -12,5 +14,5 @@ Where: phone, browser: https://apcanario.github.io/fnt/, about 10 minutes.
 Do: open each test, tap each letter that is wrong, then move the sliders until one setting is good, and tap Copy.
 Pass: `backlog/05`, "Pass, all three".
 You are done when the copied line is in a session on fnt.
-Beside it, still open: the words of Decorative letters (30-pedro-writes-the-words-of-decorative-letters), about 5 minutes. And in a cloud session on fnt, any model: a finger on the sliders in Safari and Firefox (`backlog/29`); take the newest letters when the letters stream names a head, and prove the swap equal.
+Beside it, still open: the words of Decorative letters (30-pedro-writes-the-words-of-decorative-letters), about 5 minutes. And in a cloud session on fnt, any model: a finger on the sliders in Safari and Firefox (`backlog/29`); the parts that lag behind the stem (`backlog/31`); take the newest letters when the letters stream names a head, and prove the swap equal: the stream must take over letters 10c first (`letters.ts`, `bends.ts`), or a swap brings the old dots back.
 Notes:

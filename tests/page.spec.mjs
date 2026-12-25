@@ -78,13 +78,13 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
     for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 9)).toEqual([36, 44, 82, 14, 42, 0, 0, 0, 51]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
-    await expect(line).toHaveText(/^Letters 10b\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 10b'); await expect(line).not.toHaveText(/Not opened/);
+    await expect(line).toHaveText(/^Letters 10c\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 10c'); await expect(line).not.toHaveText(/Not opened/);
     const place = () => page.locator('#sliders').evaluate(e => e.offsetTop), before = await place(); await drag(1, 300);
     expect(await place(), 'nothing jumps when the text gets longer').toBe(before); expect(await say.evaluate(e => e.scrollHeight <= e.clientHeight + 2)).toBe(true);
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '46'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '36');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 10b. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 10c. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
     await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Ola\u0301 c\u0327a\u0303o'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
@@ -172,7 +172,7 @@ for (const width of [360, 390]) for (const at of ['', '/?try=decorative']) test(
   const group = page.locator('#deco'), boxes = group.locator('.box'), lack = page.locator('#lack'), top = () => group.evaluate(e => e.offsetTop);
   const cut = () => page.locator('#lack, #deco h2, #deco p, #deco button, #deco span, #deco small, #deco summary').evaluateAll(l => l.filter(e => e.clientWidth && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1)).map(e => e.textContent));
   await expect(group.getByRole('heading', { name: 'Decorative letters' })).toBeVisible(); await expect(group.getByRole('group', { name: 'Decorative letters' })).toBeVisible();
-  await expect(group.getByRole('checkbox', { checked: false })).toHaveCount(11); await expect(page.locator('#line')).toHaveText(/^Letters 10b\. Test 1: opened, no letter marked\./); expect(await cut()).toEqual([]);
+  await expect(group.getByRole('checkbox', { checked: false })).toHaveCount(11); await expect(page.locator('#line')).toHaveText(/^Letters 10c\. Test 1: opened, no letter marked\./); expect(await cut()).toEqual([]);
   await page.getByLabel('Your text').fill('only small'); await idle(); const place = await top();
   for (let i = 0; i < 10; i++) { await boxes.nth(i).tap(); await expect(lack).toContainText('None of these are in your text yet, so type a capital'); expect(await cut()).toEqual([]); expect(await top(), 'nothing jumps when the hint has two lines').toBe(place); }
   await page.getByRole('button', { name: 'All plain' }).tap(); const mix = group.getByRole('checkbox', { name: 'Mix plain and changed letters in one word' }); await expect(mix).toContainText('Type small letters for the plain ones and capitals for the changed ones');
