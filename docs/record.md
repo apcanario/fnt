@@ -30,6 +30,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-25 | Letters 10: the sliders go farther | 02:00 | 03:35 | 95, a part of it waiting for repaired letters | twelve sliders have farther ends, a person sees 0 to 100 on each, no slider stops; larger ink traps | see "Letters 10" | measured |
 | 2026-12-25 | Letters 10b: repaired letters | 04:01 | 04:20 | 19 | r, &, 6 9, p q b d and g at the square stops | see "Letters 10b" | measured |
 | 2026-12-25 | The decorative letters, on the page for all | 09:25 | 09:34 | 9 | the group stands after the sliders, all boxes off, with placeholder words; no text of it is cut | three red runs: one of the page (a gap of 4 px), two of the new tests; see "The decorative letters, on the page for all" | measured |
+| 2026-12-25 | Letters 10c: the dots | 10:37 | 11:01 | 24 | one rule for all dots: as wide as the stem, a round one a little wider | red on the way: the old test of the square stops two times, for lost ink; the new test for an older fault and for Ö above the line; one time limit. See "Letters 10c" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -360,6 +361,49 @@ The two doubts of the last reader, and four letters from the list of known fault
 **The list of known faults worked as meant:** it was red, with no new fault, five repaired letters (g 6 9 p q) and six & that are nearer to their right ink. 167 letters stay in it, 172 before. Inside the old limits the numbers are the same: 4 of 30,150 and 7 of 12,000.
 
 **Left:** a loose piece at the ear of g and a small white in k, in the lightest and widest letters at Cut corners.
+
+## Letters 10c
+Pedro saw it on the live page: at the boldest and widest end the dot of i was clearly narrower than its stem. His rule: at both ends a dot is as wide as the letter, and a round one a little wider, so that it looks the same.
+
+**The cause:** the dot had a size of its own, 1.06 times the stem and 22 units, and stopped at 200 units. The stem goes to 303.
+
+**Dot against stem, before and after.** V is the stem in units. Contrast 18, no serifs. Before, the sizes were near each other: i and j, then the signs, then the two dots of ü.
+
+| Weight, width (inside) | V | Square, before: i · signs · ü | after | Round, before: i · signs · ü | after |
+|---|---|---|---|---|---|
+| 0, -40 | 11 | 2.97 · 3.06 · 1.52 | 3.06 | 3.15 · 3.25 · 1.61 | 3.24 |
+| 0, 50 | 16 | 2.36 · 2.44 · 1.52 | 2.44 | 2.50 · 2.58 · 1.61 | 2.58 |
+| 0, 160 | 17 | 2.27 · 2.34 · 1.52 | 2.34 | 2.41 · 2.48 · 1.61 | 2.48 |
+| 34, 50 | 82 | 1.29 · 1.33 · 1.38 | 1.00 | 1.37 · 1.41 · 1.46 | 1.34 |
+| 68, 50 | 148 | 1.15 · 1.21 · 0.98 | 1.00 | 1.22 · 1.28 · 1.03 | 1.15 |
+| 100, 50 | 210 | 0.90 · 0.95 · 0.93 | 1.00 | 0.96 · 1.01 · 0.99 | 1.11 |
+| 137, -40 | 179 | 1.06 · 1.12 · 0.93 | 1.00 | 1.12 · 1.18 · 0.99 | 1.11 |
+| 137, 50 | 282 | 0.67 · 0.71 · 0.93 | 1.00 | 0.71 · 0.75 · 0.99 | 1.11 |
+| 137, 160, the setting of the report | 303 | 0.63 · 0.66 · 0.93 | 1.00 | 0.66 · 0.70 · 0.99 | 1.11 |
+
+**The rule, one for all dots** (`src/engine/letters.ts`, "dots"): a square dot is one stem wide. A round one is 1.34 stems wide at text weight, 1.16 at a bold one and 1.11 at a black one. In the lightest letters each dot is larger.
+
+**The source of the numbers:** 25 December 2026, open families without serifs, at five weights. The repo keeps no list of the fonts that its older measures came from, so this is a new sample.
+- 9 families with square dots, 35 fonts: the dot of i is 1.00 stem wide at each weight (medians), and 1.25 to 0.85 times as high as it is wide, from light to black.
+- 32 families with round dots, 147 fonts: 2.06 stems at weight 100, 1.45 at 300, 1.34 at 400, 1.16 at 700, 1.11 at 900.
+
+**Three choices of our own:**
+- In the lightest letters a dot keeps the size that a full stop had in letters 10b, 1.06 stems and 22 units: in full up to a stem of 30 units, less and less up to 60, and from there on the rule alone. A first version had no such part, and the full stop nearly disappeared. Pedro decided it on 25 December. With one size for all dots, the two of ü are larger there than before.
+- A dot is at most 220 units high, or the two dots of a colon meet. So the widest one is 0.73 times as high as it is wide, a round one 0.65.
+- In those fonts a square full stop is a little wider than the stem (1.33 at weight 100, 1.04 at 900). Here it follows the one rule.
+
+**What changed:** 24 characters in 87 settings, all with a dot or a comma. The other 126 are equal, with their widths and 519,539 kerning pairs. In the middle, Test 1: the square dot of i from 106 to 82 units, the full stop from 109 to 82; the round ones in Tests 2, 3, 5 and 6 lose 2 to 4 units on i. The bar of ! is one stem wide at its top, and was 1.2. A line of text gets 0.04 to 0.5 % shorter.
+
+**The tests** (`src/engine/dots.test.ts`) measure the outlines, not the rule: both ends and the places between, random settings at all five stops of Smooth to square (600 in the full run, 80 in the quick one), the distance to the letter and to each neighbour, and the line. With letters 10b three of the four are red.
+- They found an older fault: at the square stops the foot of a round dot dropped 9 to 15 units when it stood near the height of the ascenders or the capitals. Repaired.
+- A first version lost ink at the square stops, and the old test found it: a round dot got narrower and lower. It keeps its height now.
+- The list of known faults: no new one, two repaired (? and its turned form), one more (ï), and four with another number, because the dot has another part of the ink. 164 letters stay in it, 167 before. Inside the old limits: 7 of 12,000 at the square stops, as before.
+
+**Review, one fresh reader,** the pictures and the code. Repaired: the white in ! was larger than its bar in low black capitals; the test did not look at Ö, at the opening quotes and at a dot of ? beside its hook. With that the test found Ö above the line of the font at the bold end, as in letters 10b: the line grows for Ä and Ö now, as it did for Å. So the line of text is 0.9 % higher in the setting of the report, the same in the start and the six tests, and in 200 random settings 23 changed, by -1.2 to 4.1 %. Left: between Shape 21 and 22 a dot at Eight and Six sides goes from many sides to a square in one step, and its width with it.
+
+**Seen, not repaired:** the balls of a c f r y j and of the ear of g stop at 62 units too, and the rings of % and @ stay thin (`backlog/31`, `docs/pictures/parts-that-lag.jpg`).
+
+Picture, with the old dots, the first new ones and the ones with larger dots in the light: `docs/pictures/dots-old-new.jpg`.
 
 ## The decorative letters, on the page for all
 Pedro approved the drawing of the forms. The group is on the page without an address of its own, and `?try=decorative` still opens the page. The words are placeholders (`backlog/30`).

@@ -46,8 +46,8 @@ export function place(s: Setting, o: BuildOptions = {}) {
   const word = Math.max(space, v.tight ? 90 + 40 * v.tight : 0) + 0.4 * Math.max(0, g.so - 1) * g.sL; // long outer serifs reach into the white between two words
   for (const c of list) M[c] = { ...beside(raw[c].as, raw[c], glyphs[name[c]]), contours: clean ? finish(raw[c].contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32) : raw[c].contours };
   if (v.tight) for (const c of list) M[c].adv = Math.max(M[c].adv, 14);
-  // the line: a black comma, g or turned question mark goes lower than short descenders, and the ring of a capital goes higher than short ascenders
-  let [high, low] = g.line; for (const c of 'g,¿Å') for (const y of (raw[c]?.own ? plain(c) : raw[c] ?? plain(c)).contours.flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6]))) { low = Math.min(low, y - (c === '¿' ? 4 : 24)); high = Math.max(high, y + 4); }
+  // the line: a black comma, g or turned question mark goes lower than short descenders, and the ring or the two dots of a capital go higher than short ascenders
+  let [high, low] = g.line; for (const c of 'g,¿ÅÄÖ') for (const y of (raw[c]?.own ? plain(c) : raw[c] ?? plain(c)).contours.flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6]))) { low = Math.min(low, y - (c === '¿' ? 4 : 24)); high = Math.max(high, y + 4); }
   return { g, list, clean, M, pairs: pairs.flatMap(([a, b, k]): [string, string, number][] => slot[a] && slot[b] ? [[slot[a], slot[b], k]] : []), word, high, low };
 }
 
