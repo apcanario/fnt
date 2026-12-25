@@ -90,7 +90,6 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
 }
 
 test('g follows the serifs until a person chooses its form', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
-  await expect(page.locator('#deco')).toHaveCount(0); expect(await page.locator('body').innerText()).not.toMatch(/Closed tops|decorative/i); // the group of the decorative forms has its own address
   const one = page.getByLabel('g with one storey'), two = page.getByLabel('g with two storeys'), serifs = page.getByRole('slider', { name: 'Serifs' }), pressed = async (b, on) => expect(b).toHaveAttribute('aria-pressed', `${on}`);
   await pressed(one, true); await one.tap(); await expect(page.locator('#line')).not.toHaveText(/Mine 1/); await serifs.press('PageUp'); await pressed(two, true); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('Home'); await pressed(one, true);
   await one.tap(); await serifs.press('PageUp'); await idle(); await pressed(one, true); await page.reload(); await pressed(one, true); await pressed(two, false);
@@ -169,15 +168,31 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
   }
 }));
 
-test('the decorative boxes: only at their own address; tick, combine, undo, and what they need', ({ browser }) => phone(browser, 390, async ({ page, row, chip, idle }) => {
+for (const width of [360, 390]) for (const at of ['', '/?try=decorative']) test(`${width} px, address "${at}": the decorative letters are on the page, all off, and no word is cut`, ({ browser }) => phone(browser, width, async ({ page, idle }) => { // the second address is the old one, from the time of a first look
+  const group = page.locator('#deco'), boxes = group.locator('.box'), lack = page.locator('#lack'), top = () => group.evaluate(e => e.offsetTop);
+  const cut = () => page.locator('#lack, #deco h2, #deco p, #deco button, #deco span, #deco small, #deco summary').evaluateAll(l => l.filter(e => e.clientWidth && (e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1)).map(e => e.textContent));
+  await expect(group.getByRole('heading', { name: 'Decorative letters' })).toBeVisible(); await expect(group.getByRole('group', { name: 'Decorative letters' })).toBeVisible();
+  await expect(group.getByRole('checkbox', { checked: false })).toHaveCount(11); await expect(page.locator('#line')).toHaveText(/^Letters 10b\. Test 1: opened, no letter marked\./); expect(await cut()).toEqual([]);
+  await page.getByLabel('Your text').fill('only small'); await idle(); const place = await top();
+  for (let i = 0; i < 10; i++) { await boxes.nth(i).tap(); await expect(lack).toContainText('None of these are in your text yet, so type a capital'); expect(await cut()).toEqual([]); expect(await top(), 'nothing jumps when the hint has two lines').toBe(place); }
+  await page.getByRole('button', { name: 'All plain' }).tap(); const mix = group.getByRole('checkbox', { name: 'Mix plain and changed letters in one word' }); await expect(mix).toContainText('Type small letters for the plain ones and capitals for the changed ones');
+  await mix.tap(); await expect(mix).toContainText('Now tick a box as well, or every letter just stays plain'); expect(await cut()).toEqual([]);
+  await mix.tap(); await group.locator('summary').tap(); await expect(group.locator('.strip button:visible')).toHaveCount(35); for (const b of await group.locator('.strip button').all()) { await b.tap(); expect(await cut(), await b.innerText()).toEqual([]); }
+  await page.locator('#tests button').nth(4).tap(); await expect(group).toContainText('These only work without serifs.'); expect(await cut()).toEqual([]);
+}, at));
+
+test('the decorative boxes: tick, combine, undo, and what they need', ({ browser }) => phone(browser, 390, async ({ page, row, chip, idle }) => {
   const box = name => page.getByRole('checkbox', { name: new RegExp(`^${name}`) }), line = page.locator('#line'), on = (name, state) => expect(box(name)).toHaveAttribute('aria-checked', state);
   for (const b of await page.locator('#deco button:visible').all()) { const { width, height } = await b.boundingBox(); expect(Math.min(width, height), await b.innerText()).toBeGreaterThanOrEqual(44); }
   const was = await made(page); await box('A slash').tap(); await expect.poll(() => made(page)).not.toBe(was); await on('A slash', 'true'); await expect(line).toContainText('slash 0 O Q');
   await box('Dot inside').tap(); await on('A slash', 'mixed'); await expect(box('A slash')).toContainText('O 0: Dot inside'); await on('Dot inside', 'true'); await expect(line).toContainText('slash Q'); await box('Dot inside').tap(); await on('A slash', 'true'); // the letter gets the form back that it had
-  await page.getByLabel('Your text').fill('only small letters'); await idle(); await box('Closed tops').tap(); await expect(page.locator('#lack')).toContainText('write a capital U V W Y');
+  await page.getByLabel('Your text').fill('only small letters'); await idle(); await box('Closed tops').tap(); await expect(page.locator('#lack')).toContainText('type a capital U V W Y'); await chip(1).tap(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); // no box is ticked in this setting
+ 
   await chip(4).tap(); await idle(); await expect(box('Closed tops')).toBeDisabled(); await page.getByRole('button', { name: 'Set Serifs to 0' }).tap(); await expect(box('Closed tops')).toBeEnabled(); expect(await row(3).getAttribute('aria-valuenow')).toBe('0');
   await page.locator('#deco summary').tap(); await page.getByRole('button', { name: 'A', exact: true }).tap(); await page.getByRole('button', { name: 'Bent bar' }).tap(); await expect(line).toContainText('bent bar A'); await page.getByRole('button', { name: 'All plain' }).tap(); await expect(line).not.toContainText('bent bar A'); await page.getByRole('button', { name: 'Undo All plain' }).tap(); await expect(line).toContainText('bent bar A');
-}, '/?try=decorative'));
+  await page.locator('#deco .forms button', { hasText: 'Low bar' }).press('Enter'); await expect(line).toContainText('low bar A'); await expect(page.locator('#deco .forms button', { hasText: 'Low bar' })).toBeFocused(); // the keyboard stays where it was
+  await page.getByRole('button', { name: 'All plain' }).press('Enter'); await expect(page.getByRole('button', { name: 'Undo All plain' })).toBeFocused(); await page.keyboard.press('Enter'); await expect(line).toContainText('low bar A');
+}));
 
 test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test, and with no network; its letters look as on the page', async () => {
   // A browser can move the edge of a letter to the next pixel, and not in the same way in two fonts: up to 4.5 % of ý. This one does not.

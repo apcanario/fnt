@@ -5,7 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- For a look, only at the address `?try=decorative`: a group of decorative forms. Ten boxes, each for one idea in some capitals; the forms of one letter one step deeper; and small letters as plain capitals. All off at the start. The saved font holds them.
+- Decorative letters, a group on the page for all, after the sliders. Ten boxes, each for one idea in some capitals; the forms of one letter one step deeper; and small letters as plain capitals. All off at the start. The saved font holds them.
 - The slider Smooth to square, with five places: Smooth, Eight sides, Six sides, Cut corners, Square.
 - The slider End cut: how the open ends of letters are cut, from level to upright.
 - 70 more characters: letters with accents for western Europe, æ œ ß ø, and & % @ € ¿ ¡ « » ‹ ›. The font has 150.
@@ -21,6 +21,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- The words of the group Decorative letters are new. They are placeholders until Pedro writes them (`backlog/30`). The hint under the text and the small line of a box wrap now, so no word is cut on a phone.
 - The list of what is known and not finished is gone: its last line was no fault. The waist of 8 is as in 29 open fonts.
 - Letters 10: Weight, Width, Contrast, Serifs, Corners, Spacing, Serif thickness, X-height, Ascenders, Descenders, Capital height and Capital widths go much farther. Each slider still shows 0 to 100, and none stops another one. Ink traps get wide mouths in their second half. Old settings keep their letters, but for ink traps over 50.
 - Letters 9: a wider J with a round hook. With Smooth to square, no gaps and wedges in very light letters, open whites in dark ones, a cedilla of its own, and ends of a c e s that go together at Cut corners and Square. The @ stays open in dark letters.
@@ -37,6 +38,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- Decorative letters: the keyboard stays on All plain and on a form after Enter, and the hint under the text goes away when another setting is opened.
 - Letters 10b, at the square stops: r with an arm in very narrow letters, & without a needle, whole 6 and 9 in narrow black, p q b d and g that hold together in hairlines.
 - Parts of a letter that did not go together because of a tiny edge do now, so Corners and Old print work on them too.
 - While a finger moves a slider, no letter loses its round corners for a step. A mouse that lets go in the middle of a slide leaves the page ready.

@@ -24,3 +24,4 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-25: Two extremes that were fine alone broke letters together: round corners and ink traps. Counting parts did not see a V without an arm; counting ink did (`src/engine/hold.ts`).
 - 2026-12-25: A test that allowed two wrong letters of 1,800 was turned into a list of 172 known faults with no free place. A fresh reader then found five ways past that list, and all are closed (`src/engine/known.ts`).
 - 2026-12-25: The list of known faults did its first work: with letters 10b it named five repaired letters and no new fault, and went from 172 to 167 (`docs/record.md`, "Letters 10b").
+- 2026-12-25: The decorative letters went from an address of their own to the page for all. The drawing was approved, the words were not: a proposal went in as placeholders, with an open item for his own words, so sentences did not hold the forms back (`backlog/30`).

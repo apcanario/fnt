@@ -269,7 +269,7 @@ The page loads a packer only when a person asks for its format, and it works wit
 
 **Serves:** `docs/idea.md` heading 4, the controls.
 
-### 26-slice-1b-decorative-forms · Slice 1b: decorative controls, the boxes (M · needs Pedro · blocked by 05-slice-0-the-letter-test)
+### 26-slice-1b-decorative-forms · Slice 1b: decorative controls, the boxes (M · blocked by 05-slice-0-the-letter-test)
 
 **After it, a person can** tick a box and change one place of the letters, in all letters that have this place. Two or more boxes work together.
 
@@ -280,7 +280,7 @@ The page loads a packer only when a person asks for its format, and it works wit
 2. From the map, a short list of controls. Each one is named by its place, not by a style. What has a degree is a slider (slice 1d). What is yes or no is a box, for example the upright stroke of E there or not, the middle of the O empty or not.
 3. Pedro agrees the list, with drawings in our own letters. This item then gets the names of the boxes.
 
-**Built before its turn, because Pedro wants to see it in the real app (25 December):** steps 1 and 2, and a first version behind the address `?try=decorative`. Without that address the page is as before. `src/engine/deco.ts` draws the forms, `src/ui/deco-group.ts` is the group.
+**Built before its turn, because Pedro wants to see it in the real app (25 December):** steps 1 and 2, and a first version at first behind an address of its own. `src/engine/deco.ts` draws the forms, `src/ui/deco-group.ts` is the group.
 - Ten boxes: closed tops, a slash through, raised on a line, notched stem, feet, bars with no stem, dot inside, arches, one cut, filled. Each changes capitals (two of them the 0 too). A letter has one form at a time: the last box wins, and the other box shows half a tick.
 - One more box: a small letter gives the plain capital, a capital the changed one.
 - Letter by letter: each form of a letter, also the forms of A without a box and those of small letters.
@@ -288,21 +288,17 @@ The page loads a packer only when a person asks for its format, and it works wit
 
 **Drawn again after his first look:** the forms keep the thickness and the width of the letter, and the cuts have the largest of three sizes, his choice (`docs/record.md`, "The decorative letters, drawn again").
 
-**Left to do:** Pedro's look, the approval of the words, the test with ten read words, and the note for a letter that is weak at 17 px.
+**On the page for all (25 December):** Pedro approved the drawing of the forms, and the group stands on the page after the sliders, with all boxes off. The old address `?try=decorative` still opens the page. The words of the group are a proposal that went in for now. Pedro did not approve them; he changes them later (`backlog/30`).
+
+No record says that he agreed the list of the boxes one by one (step 3): he saw all ten in the app and approved their drawing.
+
+**Left to do:** the test with ten read words, and the note for a letter that is weak at 17 px.
 
 **The known risk:** a letter that cannot be read, or that looks like another one (E and three lines, O with something in it and a zero). The page says it when a letter is weak at 17 px.
 
 **Test:** each box alone, each pair of boxes, and all boxes together, in random settings: the parts and the holes are the ones that belong to the boxes. With all boxes off, each font file is equal to the one before this slice. Pairs that can be mixed up (O and 0, E and the sign of three lines, I and l) differ in their ink. A box can be ticked with a thumb and with the keyboard. A fresh reviewer reads ten words.
 
 **Serves:** `docs/idea.md` headings 4 and 9.
-
-#### For Pedro
-Device: phone
-App: Claude
-Button: open the page with the map and the drawings
-Paste: the numbers of the controls that you want
-You see: the short list of boxes and sliders that will be built
-Minutes: about 5
 
 ### 28-slice-1d-decorative-sliders · Slice 1d: decorative controls, the sliders (M · blocked by 26-slice-1b-decorative-forms)
 
@@ -325,6 +321,27 @@ The names come from the map and the short list of slice 1b. No name is fixed bef
 **From the library:** `noThrow` is made for parts that never scroll. The slider scrolls up and down, so it sets the attribute `data-slides` by itself. When the library has a form for one side, take it with `ui/take.py` and remove the attribute.
 
 **Test:** the touch test of `tests/page.spec.mjs` in WebKit and Firefox, or by hand on an iPhone.
+
+### 30-pedro-writes-the-words-of-decorative-letters · Pedro writes the words of Decorative letters (S · needs Pedro)
+
+Six texts on the page are placeholders. They are a proposal, and Pedro did not approve them. The other words of the group did not change: the names of the boxes, "The boxes change capitals only.", "Set Serifs to 0", "Letter by letter", "All plain". He can change them at the same time.
+
+1. The title: "Decorative letters"
+2. The box for one word: "Mix plain and changed letters in one word"
+3. Its small line: "Type small letters for the plain ones and capitals for the changed ones"
+4. The small line while no other box is ticked: "Now tick a box as well, or every letter just stays plain"
+5. With serifs: "These only work without serifs."
+6. Under the text, when no letter of a box is in it: "None of these are in your text yet, so type a capital U V W Y."
+
+The copied line under "Your result" says "plain and changed in one word" for number 2. It is not in the group and did not change. When number 2 gets its words, choose if this one follows (`src/engine/deco.ts`, `sayDeco`).
+
+#### For Pedro
+Device: phone
+App: the browser, https://apcanario.github.io/fnt/
+Button: scroll to Decorative letters, and tick boxes
+Paste: the numbers from this item and your words, in a session on fnt
+You see: your words on the page after the next deploy
+Minutes: about 5
 
 ## Done
 

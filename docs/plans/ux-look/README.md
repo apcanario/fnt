@@ -19,6 +19,6 @@ A fresh person used the page on 25 December 2026, in a browser as large as a pho
 
 **Good, keep:** the word is always in view; "Stops at 71: raise Contrast" with a line under the other slider; "Not drawn yet"; a finger that scrolls over the sliders moves none; the work is there after a reload.
 
-**The decorative group** (`?try=decorative`): it stands about 940 px down, after all sliders, and its title "One change for one letter" does not say what it is.
+**The decorative group** (then only at `?try=decorative`): it stands about 940 px down, after all sliders, and its title "One change for one letter" does not say what it is. Since then the group is on the page for all, with the title "Decorative letters" as a placeholder. Its place is the same.
 
 **Not tried:** a real phone and its keyboard, Safari, the light theme, a phone on its side, larger system text, a screen reader, the font on a device, the sliders with keys.

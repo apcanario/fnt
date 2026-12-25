@@ -29,6 +29,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-25 | The decorative letters, drawn again | 00:42 | 01:30 | 48 | strokes and width of the letter stay, larger cuts; the last line of the list on the page is out | see "The decorative letters, drawn again" | measured |
 | 2026-12-25 | Letters 10: the sliders go farther | 02:00 | 03:35 | 95, a part of it waiting for repaired letters | twelve sliders have farther ends, a person sees 0 to 100 on each, no slider stops; larger ink traps | see "Letters 10" | measured |
 | 2026-12-25 | Letters 10b: repaired letters | 04:01 | 04:20 | 19 | r, &, 6 9, p q b d and g at the square stops | see "Letters 10b" | measured |
+| 2026-12-25 | The decorative letters, on the page for all | 09:25 | 09:34 | 9 | the group stands after the sliders, all boxes off, with placeholder words; no text of it is cut | three red runs: one of the page (a gap of 4 px), two of the new tests; see "The decorative letters, on the page for all" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -359,6 +360,28 @@ The two doubts of the last reader, and four letters from the list of known fault
 **The list of known faults worked as meant:** it was red, with no new fault, five repaired letters (g 6 9 p q) and six & that are nearer to their right ink. 167 letters stay in it, 172 before. Inside the old limits the numbers are the same: 4 of 30,150 and 7 of 12,000.
 
 **Left:** a loose piece at the ear of g and a small white in k, in the lightest and widest letters at Cut corners.
+
+## The decorative letters, on the page for all
+Pedro approved the drawing of the forms. The group is on the page without an address of its own, and `?try=decorative` still opens the page. The words are placeholders (`backlog/30`).
+
+**With all boxes off nothing changes:** `src/engine/` and `src/font/` are the same as in `main`. In the built page:
+| | Compared with `main` | Different |
+|---|---|---|
+| Saved font files: the 6 tests, and 20 settings with two sliders moved, at 390 and 1280 px | 52 (26 settings) | 0 |
+| Pictures of the text, the ten letters, the page, the line and the sliders, with the group taken out of the layout | 70 | 0 |
+
+With the group in the layout, 36 of the 70 pictures are different. All 36 show parts that stand below the group and move down with it.
+
+**Repaired, because each person sees the group now:**
+- The new hint is longer than the line under the text: 351 to 413 px, and a phone of 360 px has 328. It takes two lines now. The second one lies over the page, so nothing below jumps.
+- The small line of a box was cut at 360 px, "A B D H K M N P R S X" among others. It wraps, and each box has room for two lines.
+- The rule pack looked at the group for the first time and was red: the name of a box stood 4 px over its small line, and the rule asks for 6.
+
+**Review,** a fresh reader with the built page: no blocker. Two faults that were there before are repaired: Enter on All plain or on a form lost the keyboard, and the hint stayed when another setting was opened. The tests have both cases.
+
+**The new test** opens the page at both addresses, at 360 and 390 px: all eleven boxes off, the new words, each box ticked one after the other, each letter under Letter by letter, and no text cut.
+
+**The start text** at `?try=decorative` was one with many capitals. Both addresses have the usual text now.
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
