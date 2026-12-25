@@ -3,7 +3,7 @@
 import type { Contour, Point } from './types.ts';
 
 /** What the size of a trap depends on, in units; trapT and wear from 0 to 1. lines: where serifs sit. */
-export interface TrapPlan { V: number; U: number; trapT: number; sL: number; sT: number; sBy: number; lines: number[]; wear: number }
+export interface TrapPlan { V: number; U: number; trapT: number; sL: number; sT: number; sBy: number; lines: number[]; wear: number; round: number } // round: the radius of the corners
 type Piece = Point[]; // a line has 2 points, a curve 4
 interface Steps { X: number[]; Y: number[]; I: number[]; T: number[]; S: number[]; n: number; len: number }
 interface Corner { x: number; y: number; ka: number; kb: number; sa: number; sb: number; dIn: Point; dOut: Point; turn: number; turn2: number; spread: number }
@@ -96,11 +96,11 @@ const crosses = (a: Point, b: Point, c: Point, d: Point) => { // do the straight
 // jump in. The corner moves by the depth of trapSize, never more than a part of the ink behind it. When a side is short, the mouth is
 // at least 0.6 * `mouth` times the depth, else the notch is less deep. Two notches keep `between` times their depth of ink between
 // them, and a tip keeps `beside` times its depth from every other edge. `least`: the smallest notch, in units.
-const TRAP = { look: 2.5, look2: 8, white: 110, whiteEnd: 125, between: 1.25, beside: 0.8, mouth: 0.5, fan: [0, 13, -13, 27, -27, 41, -41].map(a => a * RAD), least: 1.5 };
+const TRAP = { look: 2.5, look2: 8, white: 110, whiteEnd: 125, between: 1.25, beside: 0.8, mouth: 0.5, wide: 4.2, sqWide: 3.2, bulge: 0.35, run: 0.25, fan: [0, 13, -13, 27, -27, 41, -41].map(a => a * RAD), least: 1.5 };
 // The two sizes of a trap. t: the slider from 0 to 1; thin, V: the thinner stroke and the stem. In the first half the depth grows to
 // 0.42 of the thin stroke, with a narrow mouth: the cut that helps small print. In the second half it grows on, from the stem, and
 // the mouth opens: the cut becomes a decoration.
-const trapSize = (t: number, thin: number, V: number) => { t = clamp(t, 0, 1); const a = Math.min(70, 0.42 * thin), b = Math.max(a, Math.min(120, 0.62 * V) * fade((thin / V - 0.2) / 0.4)), k = fade((t - 0.45) / 0.55); return { deep: t < 0.5 ? a * t * 2 : a + (b - a) * (t - 0.5) * 2, open: 0.72 + 0.38 * k, part: 0.45 + 0.13 * k }; };
+const trapSize = (t: number, thin: number, V: number) => { t = clamp(t, 0, 1); const a = Math.min(70, 0.42 * thin), b = Math.max(a, Math.min(120, 0.62 * V) * fade((thin / V - 0.2) / 0.4)), k = fade((t - 0.45) / 0.55); return { deep: t < 0.5 ? a * t * 2 : a + (b - a) * (t - 0.5) * 2, open: 0.72 + 0.38 * k + TRAP.wide * fade((t - 0.5) / 0.5), part: 0.45 + 0.13 * k, wide: fade((t - 0.5) / 0.5) }; };
 export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   const thin = Math.min(p.V, p.U), size = trapSize(p.trapT, thin, p.V), deep = size.deep, least = TRAP.least + 34 * p.wear; size.open = Math.max(size.open, 0.5 + 0.9 * p.wear); // Old print: no notch so small that the uneven edge closes it
   if (!(deep > 0) || !contours.length) return contours;
@@ -121,8 +121,8 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
     c.sq = fade((c.white - 52) / 30); c.deep = Math.min(deep * c.gain * (1 - 0.1 * c.sq), size.part * thick * (1 - 0.12 * c.sq)); // sq: a square corner, as in E t x 4: there the cut is a narrow wedge, or the stroke gets a waist
   }
   // a crossing (t, x, 4): three or more notches round one place. They stay small, so that the strokes keep their weight in the middle
-  for (const c of todo) { let near = 0; for (const q of todo) if (q !== c && q.white > 46) near += fade((2 * p.V - hyp(q.x - c.x, q.y - c.y)) / (0.5 * p.V)); c.cross = clamp(near - 1, 0, 1) * fade((c.white - 40) / 12); }
-  for (const c of todo) { c.deep *= 1 - 0.42 * c.cross; let d = 1e9; for (const q of todo) if (q !== c) d = Math.min(d, hyp(q.x - c.x, q.y - c.y)); if (d < 0.7 * thin) c.deep = Math.min(c.deep, 0.25 * d); } // two corners of a short bar, as in the k of slabs: the bar stays whole
+  const bow = p.round > 0.3 && (size.wide > 0 || p.round > 0.48 * thin) ? clamp(1.1 * p.round, 0.6 * p.V, 1.3 * p.V) : 0; for (const c of todo) { let near = 0; for (const q of todo) if (q !== c && q.white > 46) near += fade((2 * p.V - hyp(q.x - c.x, q.y - c.y)) / (0.5 * p.V)); c.cross = clamp(near - 1, 0, 1) * fade((c.white - 40) / 12); }
+  for (const c of todo) { c.deep *= 1 - (0.42 + 0.16 * size.wide) * c.cross; let d = 1e9; for (const q of todo) if (q !== c) d = Math.min(d, hyp(q.x - c.x, q.y - c.y)); if (d < 0.7 * thin) c.deep = Math.min(c.deep, 0.25 * d); } // two corners of a short bar, as in the k of slabs: the bar stays whole
   const tipOf = (c: Trap): Point => [c.x + c.b[0] * c.deep, c.y + c.b[1] * c.deep];
   for (let again = true, it = 0; again && it < 16; it++) { again = false;
     for (let i = 0; i < todo.length; i++) for (let j = i + 1; j < todo.length; j++) {
@@ -133,18 +133,23 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   // 4. cut the notches, one after the other, each into the outline as it is by then
   for (const c of todo) {
     const now = corners(Fs[c.ci], T.look).reduce((m, q) => (hyp(q.x - c.x, q.y - c.y) < hyp(m.x - c.x, m.y - c.y) ? q : m));
-    const made = c.deep >= least && hyp(now.x - c.x, now.y - c.y) < 0.5 ? notch(P[c.ci], Fs, c.ci, now, c.b, c.deep, size.open + ((p.wear ? 0.56 : 0.5) - size.open) * c.sq) : null;
+    const made = c.deep >= least && hyp(now.x - c.x, now.y - c.y) < 0.5 ? notch(P[c.ci], Fs, c.ci, now, c.b, c.deep, size.open + ((p.wear ? 0.56 : 0.5) + T.sqWide * size.wide - size.open) * c.sq, size.wide, p.V, bow) : null;
     if (made) { P[c.ci] = made; Fs[c.ci] = steps(made, 0.05); }
   }
   return P.map(toContour);
 }
 // One notch at corner c of contour ci, along b, `depth` deep, its mouth `open` times as wide. Returns the new pieces of that contour, or null when there is no room.
-function notch(Q: Piece[], Fs: Steps[], ci: number, c: Corner, b: Point, depth: number, open: number): Piece[] | null {
+function notch(Q: Piece[], Fs: Steps[], ci: number, c: Corner, b: Point, depth: number, open: number, flare: number, V: number, bow: number): Piece[] | null { // flare 0 to 1: the mouth goes farther along the strokes, and its sides leave them in a curve
   const F = Fs[ci], T = TRAP;
   // how far the mouth may go along each side: under half of the way to the next corner
   const all = corners(F, T.look).filter(q => Math.abs(q.turn) > 25 * RAD || q.ka === c.ka), i = all.findIndex(q => q.ka === c.ka), m = all.length;
   const prev = all[(i - 1 + m) % m], next = all[(i + 1) % m];
-  const runIn = m > 1 ? ((c.sa - prev.sb) % F.len + F.len) % F.len : F.len, runOut = m > 1 ? ((next.sa - c.sb) % F.len + F.len) % F.len : F.len;
+  const straight = (k: number, dir: 1 | -1, run: number) => { // a fully round stroke end has no corner: the side ends where the outline turns by more than 60 degrees within the length `bow`, or the mouth goes round the end and takes the stroke away
+    if (!bow) return run; const n = F.n, L: Point[] = [], way = (j: number) => { const e = (j + 1) % n; return Math.atan2(F.Y[e] - F.Y[j], F.X[e] - F.X[j]); }; let gone = 0, sum = 0, last: number | null = null, j = dir > 0 ? k : (k - 1 + n) % n;
+    for (let g = 0; g < n && gone < run; g++) { const l = F.S[j + 1] - F.S[j]; if (l > 0.02) { const a = way(j); if (last !== null) { let t = a - last; t -= 2 * Math.PI * Math.round(t / (2 * Math.PI)); sum += t; } last = a; L.push([gone, sum]); while (L.length > 1 && gone - L[0][0] > bow) L.shift(); const q = L.find(q => Math.abs(sum - q[1]) > 60 * RAD); if (q) { let f = q[0]; for (const p of L) if (p[0] >= f && Math.abs(sum - p[1]) > 60 * RAD) f = p[0]; return Math.min(run, f); } } gone += l; j = dir > 0 ? (j + 1) % n : (j - 1 + n) % n; }
+    return run; };
+  const runIn = straight(c.ka, -1, m > 1 ? ((c.sa - prev.sb) % F.len + F.len) % F.len : F.len), runOut = straight(c.kb, 1, m > 1 ? ((next.sa - c.sb) % F.len + F.len) % F.len : F.len);
+  const more = (run: number) => 0.2 + T.run * flare * fade((run / Math.min(V, 130) - 1) / 2.2); // a short bar stays straight in its middle
   const off = (x: number, y: number) => (x - c.x) * b[1] - (y - c.y) * b[0];   // signed distance from the axis of the notch
   const side = (k: number, dir: 1 | -1, run: number, half: number): Mouth | null => { // walk from the corner until the outline is `half` away from the axis
     const n = F.n, w = walk(F, k, dir * Math.min(run, 2)), sg = Math.sign(off(w.x, w.y)) || 1; let gone = 0, o0 = sg * off(F.X[k], F.Y[k]);
@@ -160,7 +165,7 @@ function notch(Q: Piece[], Fs: Steps[], ci: number, c: Corner, b: Point, depth: 
   for (let attempt = 0; attempt < 8 && depth >= T.least; attempt++, depth *= 0.7) {
     let d = depth, A: Mouth | null = null, B: Mouth | null = null;
     for (let pass = 0; pass < 2; pass++) { // a narrow mouth (a short side): a notch that is less deep
-      A = side(c.ka, -1, runIn * 0.2, open / 2 * d); B = side(c.kb, 1, runOut * 0.2, open / 2 * d); if (!A || !B) return null;
+      A = side(c.ka, -1, runIn * more(runIn), open / 2 * d); B = side(c.kb, 1, runOut * more(runOut), open / 2 * d); if (!A || !B) return null;
       const wide = Math.abs(off(A.x, A.y)) + Math.abs(off(B.x, B.y)); if (wide < 0.6 * T.mouth * d) d = wide / (0.6 * T.mouth); else break;
     }
     if (d < T.least || !A || !B) return null;
@@ -187,7 +192,11 @@ function notch(Q: Piece[], Fs: Steps[], ci: number, c: Corner, b: Point, depth: 
     const out: Piece[] = [];
     if (ia === ib && ta > tb) out.push(cut(cut(Q[ia], ta)[0], tb / ta)[1]);
     else { out.push(cut(Q[ib], tb)[1]); for (let j = (ib + 1) % n; j !== ia; j = (j + 1) % n) out.push(Q[j]); out.push(cut(Q[ia], ta)[0]); }
-    const a = out[out.length - 1].at(-1)!, z = out[0][0]; out.push([a, tip], [tip, z]);
+    const a = out[out.length - 1].at(-1)!, z = out[0][0];
+    if (flare > 0.01) { const q = out[out.length - 1], w = out[0], ta = unit(a[0] - q.at(-2)![0], a[1] - q.at(-2)![1]), tz = unit(z[0] - w[1][0], z[1] - w[1][1]), bow = (e: Point, t: Point): Point[] => { const l = hyp(tip[0] - e[0], tip[1] - e[1]), n = unit(tip[0] - e[0], tip[1] - e[1]), m = (u: Point, f: number): Point => [n[0] + (u[0] - n[0]) * f, n[1] + (u[1] - n[1]) * f], h1 = m(t, flare), f = 0.55 * flare, q = l * 0.33, q2 = Math.min(q, 0.7 * d), h2: Point = [n[0] * q * (1 - f) + b[0] * q2 * f, n[1] * q * (1 - f) + b[1] * q2 * f]; /* in a sharp corner the sides are long: they stay on their side of the axis */ return [[e[0] + h1[0] * l * (0.33 + 0.12 * flare), e[1] + h1[1] * l * (0.33 + 0.12 * flare)], [tip[0] - h2[0], tip[1] - h2[1]]]; };
+      const [a1, a2] = bow(a, ta), [z1, z2] = bow(z, tz), safe = (e: Point, p: Point, q: Point) => { // the side stays between its stroke and the straight line to the tip
+        const l = unit(tip[0] - e[0], tip[1] - e[1]), h = ([x, y]: Point) => (x - e[0]) * l[1] - (y - e[1]) * l[0], k = h([c.x, c.y]), g = Math.sign(k); return [0.15, 0.3, 0.45, 0.6, 0.75, 0.9].every(t => { const w = at([e, p, q, tip], t), v = h(w) * g; return v > -0.5 && v < Math.abs(k) + 0.5 + T.bulge * hyp(tip[0] - e[0], tip[1] - e[1]) && off(...w) * off(...e) >= 0; }); };
+      out.push(safe(a, a1, a2) ? [a, a1, a2, tip] : [a, tip], safe(z, z1, z2) ? [tip, z2, z1, z] : [tip, z]); } else out.push([a, tip], [tip, z]);
     return out.filter(S => S.length === 4 || hyp(S[1][0] - S[0][0], S[1][1] - S[0][1]) > 1e-9);
   }
   return null;

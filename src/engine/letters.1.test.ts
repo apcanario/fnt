@@ -4,5 +4,5 @@ import { START } from './sliders.ts';
 import { TESTS } from './tests.ts';
 
 test('the start and the fixed tests: each letter holds together', () => {
-  expect(look([START, ...TESTS])).toEqual({ bad: [], sharp: 0 });
+  expect(look([START, ...TESTS])).toMatchObject({ bad: [], sharp: 0 });
 }, 60_000);

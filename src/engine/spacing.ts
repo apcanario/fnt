@@ -9,7 +9,7 @@
 import type { Contour, Plan, Point } from './types.ts';
 
 /** The Spacing slider in units: what each pair gets. */
-export const trackOf = (g: Plan) => { const n = (0.545 - 0.045 * g.geo) * g.cN + 0.1 * g.V; return g.track < 0 ? g.track * 0.45 * n : g.track * 0.9 * n; };
+export const trackOf = (g: Plan) => { const n = (0.545 - 0.045 * g.geo) * g.cN + 0.1 * g.V; if (g.trackW) return ((1 + g.track * (g.track < 0 ? 0.45 : 0.9)) * (1 + 0.45 * g.trackW) - 1) * n; /* trackW: what very wide and very narrow letters take away; the slider works on what is left */ return g.track < 0 ? g.track * 0.45 * n : g.track * 0.9 * n; };
 
 const P = {
   g: [10, 68], w: [0.3, 0.7],      // the two scales (units at x-height 500) and their weights; the weights add up to 1
@@ -135,6 +135,9 @@ export interface LayoutOptions {
   xh: number; cap: number; track: number;
   ct: number;      // contrast: 0 even strokes to 1 hairlines
   wear: number;    // Old print, 0 to 1: worn letters keep more distance
+  tight: number;   // 0 to 1: the low end of Spacing, where letters may touch
+  wide: number;    // more than 0: very wide or very narrow letters, which stand closer
+  tall?: boolean;  // heights past 1300 units count too
   as?: (c: string) => string; // the letter that a glyph looks like, when its name is another one: a decorative form, a plain capital in the place of a small letter
   least?: (a: string, b: string) => number; // a pair comes never nearer than this, when it is more than the rule says
   only?: string[]; // kerning for these pairs only, as 'wy', 'To': the pairs of a text. Much faster while a finger moves
@@ -145,9 +148,9 @@ export interface LayoutOptions {
  */
 export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   const as = o.as ?? ((c: string) => c), kindOf = (c: string) => kindOfLetter(as(c)), baseOf = (c: string) => baseOfLetter(as(c));
-  const p = P, names = Object.keys(raw), { xh, cap, track } = o, y0 = Y0, step = STEP, sc = xh / 500, prof: Profiles = {}; let high = cap;
-  for (const c of names) for (const q of raw[c]) { high = Math.max(high, q.y); for (const s of q.segs) high = Math.max(high, s[0] === 'L' ? s[2] : s[6]); }
-  const n = Math.min(92, Math.ceil((high + 60 - y0) / step)); for (const c of names) prof[c] = profile(flat(raw[c], 6), y0, n, step);
+  const p = P, names = Object.keys(raw), { xh, cap } = o, step = STEP, sc = xh / 500, prof: Profiles = {}; let high = cap, deep = Y0;
+  for (const c of names) for (const q of raw[c]) { high = Math.max(high, q.y); deep = Math.min(deep, q.y); for (const s of q.segs) { const y = s[0] === 'L' ? s[2] : s[6]; high = Math.max(high, y); deep = Math.min(deep, y); } }
+  const under = Math.ceil((Y0 - deep) / step), y0 = Y0 - under * step, n = under + Math.min(o.tall ? 121 : 92, Math.ceil((high + 60 - Y0) / step)); /* under: rows for long descenders, so that two tails never cross */ for (const c of names) prof[c] = profile(flat(raw[c], 6), y0, n, step);
   const g = p.g.map(v => v * sc), slope = p.slope * step, ng = g.length, G = {} as Record<string, Known>;
   const soft = (sum: number, k: number) => p.w[k] * g[k] * Math.log(Math.max(sum, 1e-5)); // the soft minimum at one scale
   const zone = (c: string, k: Kind): [number, number] => k === 'low' ? [0, xh] : k === 'cap' ? [0, cap] : [prof[c].bot, prof[c].top]; // a figure or a mark: its own height
@@ -155,6 +158,7 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   let i0 = n - 1, i1 = 0; for (const c of names) { const k = kindOf(c), z = k === 'low' || k === 'cap' ? [0, Math.max(xh, cap)] : zone(c, k); i0 = Math.min(i0, Math.max(0, Math.floor((z[0] - y0) / step))); i1 = Math.max(i1, Math.min(n - 1, Math.ceil((z[1] - y0) / step))); }
   // the level: the space that a straight wall gets on each side, for small letters, for capitals, and for the rest. Figures keep more space than letters in heavy weights
   const m = measure(prof, xh, y0, step), serifs = Math.min(1, m.serif / (p.serif * xh)), low = p.level.k * Math.max(20, m.counter) ** p.level.a * xh ** p.level.b * Math.exp(p.level.s * m.serif / xh);
+  const least = -1.56 * low, few = Math.min(1, Math.max(4 * o.tight, o.wide)), track = few ? Math.max(o.track, least + (Math.min(o.track, least) - least) * (1 - few)) : o.track; // two stems keep a fifth of their white: they never become one
   const lv = { low, cap: p.cap.a * low + p.cap.s * m.serif, fig: (p.figK[0] * low + p.figK[1] * cap) / p.mark.fig, other: low + p.mark.serif * m.serif };
   const part = (c: string, k: Kind, s: Reach): [number, number] => { // of its level, at the left and at the right
     if (k === 'low' || k === 'cap') return [1, 1]; const t = (p.marks as Record<string, number | number[]>)[as(c)]; if (t != null) return typeof t === 'number' ? [t, t] : [t[0], t[1]];
@@ -199,7 +203,7 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   // kerning: the same measure for the pair, on the rows where the two glyphs face each other.
   // It takes a part of what the two sides do not explain (the parts are in P.kern), and never lets the glyphs come nearer than minGap.
   const PH = new Map<string, Map<string, number>>(); for (const [k, t] of HAB.pair) { const [x, y] = k.split(' '); let q = PH.get(x); if (!q) PH.set(x, q = new Map()); q.set(y, habit(t)); }
-  const kp = p.kern, minGap = 16 * sc * o.wear + sc * (p.gap.sans + (p.gap.serif - p.gap.sans) * fx[1] + (p.gap.fine - p.gap.serif) * fx[2] + p.gap.slab * heavySlab), accGap = p.accent * lv.low;
+  const kp = p.kern, minGap = (1 - o.tight) * (16 * sc * o.wear + sc * (p.gap.sans + (p.gap.serif - p.gap.sans) * fx[1] + (p.gap.fine - p.gap.serif) * fx[2] + p.gap.slab * heavySlab)), accGap = p.accent * lv.low;
   const near = ({ s: { r, lo, hi } }: Known, { s: { l, lo: lo2, hi: hi2 } }: Known) => { let m = Infinity; for (let i = Math.max(0, Math.min(lo, lo2) - 2), e = Math.min(n - 1, Math.max(hi, hi2) + 2); i <= e; i++) if (r[i] + l[i] < m) m = r[i] + l[i]; return m; }; // the nearest that the two shapes come, with the sidebearings at zero
   // the same on the heights where one of the two has ink that stands apart (a dot, an accent)
   const nearApart = (A: Known, B: Known) => { let m = Infinity; for (const rows of [A.apart, B.apart]) if (rows) for (const i of rows) m = Math.min(m, A.s.r[i] + B.s.l[i]); return m; };

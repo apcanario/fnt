@@ -5,7 +5,8 @@ import { anywhere, FULL, holds } from './hold.ts';
 import { GLYPHS } from './glyphs.ts';
 import { plan } from './letters.ts';
 import { START, values } from './sliders.ts';
-import type { Letter } from './types.ts';
+import { against, KNOWN, listOf, type Found } from './known.ts';
+import type { Letter, Setting } from './types.ts';
 
 // the parts and the holes of each form
 const WANT: Record<string, [number, number]> = {
@@ -15,14 +16,26 @@ const WANT: Record<string, [number, number]> = {
 };
 const all = Object.entries(FORMS).flatMap(([c, l]) => l.map(f => ({ c, f, want: WANT[`${c} ${f}`] })));
 
-test('random settings inside the limits: each decorative form holds together, or the letter stays plain', () => {
-  const bad: string[] = [], rests: Record<string, number> = {}, runs = FULL ? 60 : 3; let n = 0;
-  for (const s0 of anywhere(26, runs)) {
-    const s = { ...s0, serifs: 0, bends: [0, 50, 100, 0, 25, 75][n++ % 6] }, g = plan(values(s));
-    for (const { c, f, want } of all) { const d = formed(c, f, g); if (!d) { rests[`${c} ${f}`] = (rests[`${c} ${f}`] ?? 0) + 1; continue; } let { why } = holds(c, d, g, ...want); if (why.length && c + f === 'Acut') why = holds(c, d, g, 2, 0).why; /* its cut stands beside the bar, or along the whole left leg */ if (why.length) bad.push(`${c} ${f}: ${why.join(', ')} at ${JSON.stringify(s)}`); }
+function forms(settings: Iterable<Setting>, fine: boolean) {
+  const found: Found[] = [], rests: Record<string, number> = {}; let n = 0;
+  for (const s0 of settings) {
+    const s = { ...s0, serifs: 0, bends: [0, 50, 100, 0, 25, 75][n++ % 6] }, g = plan(values(s)), bad: Found['bad'] = [];
+    for (const { c, f, want } of all) { const d = formed(c, f, g); if (!d) { rests[`${c} ${f}`] = (rests[`${c} ${f}`] ?? 0) + 1; continue; } let { why } = holds(c, d, g, ...want, fine); if (why.length && c + f === 'Acut') why = holds(c, d, g, 2, 0, fine).why; /* its cut stands beside the bar, or along the whole left leg */ if (why.length) bad.push({ c: `${c} ${f}`, why: why.join(', ') }); }
+    found.push({ s, asked: all.map(({ c, f }) => `${c} ${f}`), bad });
   }
-  console.log(`${runs * all.length} letters, ${bad.length} that do not hold together, ${Object.values(rests).reduce((a, b) => a + b, 0)} that stay plain: ${Object.entries(rests).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x.join(' ')).join(', ')}\n${bad.slice(0, FULL ? 60 : 9).join('\n')}`);
-  expect(bad.length).toBeLessThan(Math.max(2, runs * all.length * 0.005));
+  const bad = found.flatMap(({ s, bad }) => bad.map(b => `${b.c}: ${b.why} at ${JSON.stringify(s)}`));
+  console.log(`${n * all.length} forms, ${bad.length} that do not hold together, ${Object.values(rests).reduce((a, b) => a + b, 0)} that stay plain: ${Object.entries(rests).sort((a, b) => b[1] - a[1]).slice(0, 8).map(x => x.join(' ')).join(', ')}\n${bad.slice(0, FULL ? 60 : 9).join('\n')}`);
+  return { found, bad };
+}
+test('random settings inside the old limits: each decorative form holds together, or the letter stays plain', () => {
+  const runs = FULL ? 60 : 3, { bad } = forms(anywhere(26, runs, true), false); if (!FULL) return expect(bad).toEqual([]);
+  expect(bad.length).toBeLessThan(runs * all.length * 0.001);
+}, 90_000);
+
+test('random settings over the whole way: no decorative form is wrong but the known ones', () => {
+  const { found } = forms(anywhere(26, FULL ? 60 : 1), true), off = against(KNOWN.forms ?? [], found);
+  if (off.length) console.log(`"forms": ${JSON.stringify(listOf(found))}`);
+  expect(off).toEqual([]);
 }, 90_000);
 
 test('at the start setting each form is drawn, each one is another letter, and a letter with serifs stays plain', () => {

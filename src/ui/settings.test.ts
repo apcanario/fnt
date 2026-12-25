@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { broken, START, values } from '../engine/sliders.ts';
+import { START, values } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
 import { Settings } from './settings.ts';
@@ -13,7 +13,7 @@ test('a change never touches a test: it goes in a setting of the person, with it
 
 test('the line names the marks, the sliders of an own setting, and the tests that nobody opened', () => {
   const all = new Settings(); all.mark('s'); all.mark('a'); all.mark('v'); all.mark('v'); all.open(all.list[1]); all.own();
-  expect(all.line()).toBe('Letters 9. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 0, smooth to square 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, end cut 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
+  expect(all.line()).toBe('Letters 10. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 0, smooth to square 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, end cut 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
 });
 
 test('delete opens the neighbour, and a test cannot go', () => {
@@ -36,11 +36,11 @@ test('marks for older letters go from the buttons and stay in the line under the
   const all = new Settings(); all.mark('s'); all.open(all.list[1]); all.own(); Object.assign(all.now.s, { width: 70, serifs: 30 }); all.mark('g'); const old = { ...structuredClone(all.pack()), letters: '5' }; for (const k of ['point', 'bends', 'cut'] as const) delete (old.store[6].s as Partial<Setting>)[k];
   const again = new Settings(); again.unpack(old);
   expect(again.list.flatMap(x => [...x.marks])).toEqual([]); expect(again.list[0].seen).toBe(false); expect([again.now.name, again.now.s.width, again.now.s.serifs, again.now.s.point]).toEqual(['Mine 1', 70, 30, 0]);
-  expect(again.line()).toMatch(/^Letters 9\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
+  expect(again.line()).toMatch(/^Letters 10\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
   const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.line()).toBe(again.line());
   expect(again.line().split('Letters 5.')[1]).not.toMatch(/sharp points|end cut|smooth to square/); expect([again.now.s.bends, again.now.s.cut]).toEqual([0, 50]);
   const oldest = structuredClone(old); delete (oldest as { letters?: string }).letters; for (const x of oldest.store) for (const k of ['trap', 'xh', 'asc', 'desc', 'cap', 'capw', 'g'] as const) delete (x.s as Partial<Setting>)[k];
-  const fourth = new Settings(); fourth.unpack(oldest); expect(fourth.line()).toMatch(/^Letters 9\. .*g with one storey.* Letters 3\. Test 1: wrong s\..*g with one storey\): wrong g\./); expect(fourth.line()).not.toContain('g with two');
+  const fourth = new Settings(); fourth.unpack(oldest); expect(fourth.line()).toMatch(/^Letters 10\. .*g with one storey.* Letters 3\. Test 1: wrong s\..*g with one storey\): wrong g\./); expect(fourth.line()).not.toContain('g with two');
   const none = new Settings(); none.unpack({ ...structuredClone(new Settings().pack()), letters: '5' }); expect(none.line()).toBe(new Settings().line());
 });
 
@@ -58,10 +58,8 @@ test('a setting for older letters keeps its serifs, and a slider that is new get
   }
 });
 
-test('a setting that is not allowed today gets shorter or thinner serifs, or it goes; other tests are refused', () => {
-  const all = new Settings(); all.own(); const old = structuredClone(all.pack()), s = old.store[6].s as Partial<Setting>; delete s.trap; delete old.letters; const again = new Settings();
-  Object.assign(s, { weight: 53, width: 58, contrast: 17, shape: 16, serifs: 89 }); again.unpack(old); expect(again.now.name).toBe('Mine 1'); expect(again.now.s.serifs).toBeGreaterThan(0); expect(broken(again.now.s)).toEqual([]);
-  old.store.splice(5, 1); expect(() => again.unpack(old)).toThrow('other tests');
+test('a memory with other tests is refused', () => {
+  const all = new Settings(); all.own(); const old = structuredClone(all.pack()), again = new Settings(); old.store.splice(5, 1); expect(() => again.unpack(old)).toThrow('other tests');
 });
 
 test('without a choice by hand g follows the serifs; a choice stays, and the line says what the page shows', () => {

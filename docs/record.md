@@ -27,6 +27,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The decorative letters, for a look | 23:47 | 00:16 | 30 | ten boxes, the forms letter by letter, small letters as plain capitals; only at `?try=decorative` | see "The decorative letters" | measured |
 | 2026-12-25 | Letters 9 come into the app | 00:19 | 01:12 | 53, a part of it waiting for the J | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
 | 2026-12-25 | The decorative letters, drawn again | 00:42 | 01:30 | 48 | strokes and width of the letter stay, larger cuts; the last line of the list on the page is out | see "The decorative letters, drawn again" | measured |
+| 2026-12-25 | Letters 10: the sliders go farther | 02:00 | 03:35 | 95, a part of it waiting for repaired letters | twelve sliders have farther ends, a person sees 0 to 100 on each, no slider stops; larger ink traps | see "Letters 10" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -308,6 +309,43 @@ Pedro saw them on the page: an added part may not cost the letter its thickness 
 
 **Time of the cuts:** 21 letters with a cut take 16 ms at the start setting and about 50 ms in black letters, where the search for room is longer.
 
+## Letters 10
+Pedro asked for sliders without limits. Twelve of them go farther now: Weight, Width, Contrast, Serifs, Corners, Spacing, Serif thickness, X-height, Ascenders, Descenders, Capital height and Capital widths. Ink traps go farther in their second half: the cuts get wide mouths with curved sides.
+
+**Two numbers for one place.** Inside, the old numbers keep their letters: Weight goes on from 100 to 137, Width goes from -40 to 160. A person sees 0 to 100 over the whole way. The page stores the number inside, and the copied line has it too, so an old setting and an old line still mean the same letters. The six tests did not change; their sliders stand at other places now (Weight 34 shows 25). An arrow key goes to the next number inside.
+
+**The limits are gone.** Seven rules stopped a slider before. The letters adapt now: long serifs give way inside n, hairlines stay 10 units thick, and each corner takes its radius from its own place. So the message "Stops at 71: raise Contrast" can not appear any more, and its code is out of the page.
+
+| | Compared with the source | Different |
+|---|---|---|
+| Letters, 548 settings over the whole way, a part of them at each stop | 83,296 | 0 |
+| Font files, a third of them as they are while a finger moves | 180 | 0 |
+| Letters 9 against letters 10, 200 settings inside the old limits, without ink traps, Corners and Old print | 30,000 | 21: ( ) had a corner at high contrast, one g |
+| The six tests, letters 9 against letters 10 | 6 files | 0 |
+
+The letters came in five versions in 45 minutes, from two sessions side by side. Each was carried over, so that the last step was small.
+
+**Two faults found here, both repaired:**
+- The test of all pairs: at the longest descenders the tails of two letters crossed (q before y by 151 units, Q before y by 302). The spacing read the ink only down to 524 units under the line. It reads all of it now; a font with no ink that deep is the same, byte for byte. The source took it over.
+- A look at two sliders together: with Corners and Ink traps both high, M lost its stems and V an arm. An ink trap measured its mouth up to the next corner, and a round end has none. It stops at a round end now. No test had seen it, because a letter without an arm is still one part. The random test compares the ink now, with and without the traps: 5,820 letters keep 90 to 105 % of it, before the repair some kept 14 %. The source has the repair too.
+
+**The decorative forms at the new ends:** all 69 are there at Width 0, Width 100 and Contrast 100. In the blackest letters 8 to 14 stay plain, most of them dots, because no white is left for them. A cut M gets wider, by 36 % at Weight 100.
+
+**The tests have two halves now.** A first version allowed a few wrong letters in each run, because about 1 letter of 1,000 is wrong at the new ends. That allowance could hide a new fault in the old range, so it was not taken.
+- **Inside the old limits** (`src/engine/old-range.ts`, for the tests only) the settings are the same 341 as before, and so are the bounds: no wrong letter in the quick run. In the full run 4 of 30,150 letters and 7 of 12,000 at the square stops: letters 9 had 4 and 7.
+- **Beyond them** `src/engine/known.json` names each letter that the tests find wrong, with its setting and its fault, from fixed seeds: 33 of 30,150 letters, 133 of 12,000 at the square stops, 6 of 4,140 decorative forms. Any other wrong letter makes the test red, and so does a listed one with another fault. A repaired one does too, until it leaves the list. Most are black letters with thick slabs, or hairlines at the ends of Weight and Width. At the square stops about half look right: full Corners take the curves of serifs, and that is a lot of the ink of a hairline letter. They stand in the list, because the bounds are the old ones.
+- **Planted faults,** an o drawn as a c: in the old range and in the new one, in the smooth letters and at the square stops. The quick run finds all four, each in its own half. The fourth needed 8 settings, not 4. A fifth, a listed & with another fault, is found too.
+- In the new half only: a letter that looks wrong on the coarse grid is counted again on a fine one (81 alarms became 31), and a letter whose outlines do not go together is a fault.
+- The darkest letters and the crossing test of the saved file have settings of both halves.
+- The page test: a finger drags at 360 and 430 px, not at 390 too, and each of the 20 sliders goes to both ends with the keys.
+- The quick gate takes 54 seconds. The full random run takes 170, before 90.
+
+**Review of the last version, two fresh readers.** The letters: nothing broken; two doubts, r in very narrow square letters with serifs reads as I, and the leg of & in black square ones is a long needle. The code: no fault in the app, and five ways in which the tests could stay green with a broken letter. All five are closed: the list held no fault but only the letter, six letters whose outlines do not go together were skipped, two checks had lost their old settings, and looser bounds at the square stops hid letters.
+
+**Review before that:** one fresh reviewer, each slider at both ends and 28 random settings, on the second version. Five kinds of faults: the euro sign and S in black letters, the tilde in narrow ones, brackets with a corner, and one very tight setting. The first four are repaired. Left: & is lighter than its neighbours in black letters, and the quotes are darker in the lightest ones.
+
+**The time of a slider step,** a processor four times slower: Test 1 49 to 55 ms, Test 3 with Old print and ink traps 107 to 123 ms, as before.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -345,6 +383,7 @@ Pedro saw them on the page: an added part may not cost the letter its thickness 
 | `6c64032` | gate, whole run | 23:15:06 | | 23:17:10 | | 124 | green; merged 23:17:41 |
 | `333eb6a` | gate, whole run | 00:16:56 | | 00:18:59 | | 123 | green; merged 00:19:31 |
 | `ae93731` | gate, whole run | 01:13:08 | | 01:15:08 | | 120 | green; merged 01:19:44 |
+| `eff916d` | gate, whole run | 01:31:14 | | 01:32:56 | | 102 | green; merged 01:33:02 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -362,6 +401,7 @@ Pedro saw them on the page: an added part may not cost the letter its thickness 
 | `446c4e3` | 23:17:43 | 23:18:57 | 74 |
 | `e98f407` | 00:19:33 | 00:20:40 | 67 |
 | `bf3392c` | 01:19:46 | 01:20:44 | 58 |
+| `e677658` | 01:33:03 | 01:33:56 | 53 |
 
 The times are those of the whole run, waiting included.
 
