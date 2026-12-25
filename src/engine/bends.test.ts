@@ -17,14 +17,14 @@ test('at each stop of Smooth to square a letter keeps its ink, its whites and it
     for (const c of GLYPHS) {
       const [A, B] = [smooth[c].contours, square[c].contours], why: string[] = [], sum = (L: Contour[]) => L.reduce((t, k) => t + area(k), 0), whites = (L: Contour[]) => L.filter(k => Math.sign(area(k)) !== Math.sign(sum(L)) && Math.abs(area(k)) > 500).length, parts = (L: Contour[]) => L.filter(k => Math.sign(area(k)) === Math.sign(sum(L))).length; letters++;
       if (!B.length || !B.flatMap(k => [k.x, k.y, ...k.segs.flatMap(([, ...n]) => n)]).every(Number.isFinite)) { empty.push(`${c}: empty, or a place that is no number, ${STOPS.bends![stop]} ${JSON.stringify(s)}`); continue; }
-      const ink = sum(B) / sum(A); if (ink < 0.8 || ink > 1.42) why.push(`${ink.toFixed(2)} times the ink`);
+      const ink = sum(B) / sum(A); if (ink < 0.8 || ink > ('()'.includes(c) ? 1.55 : 1.42) /* a bow with thin ends gets a straight middle, thick from end to end */) why.push(`${ink.toFixed(2)} times the ink`);
       if (B.some(k => Math.abs(area(k)) < 60)) why.push('a speck'); if (whites(A) !== whites(B)) why.push(`${whites(B)} whites, not ${whites(A)}`); if (parts(A) !== parts(B)) why.push(`${parts(B)} parts, not ${parts(A)}`);
       const p = box(A.map(polygon)), q = box(B.map(polygon)); if (c !== 'Q' && (Math.abs(p[1] - q[1]) > 40 || Math.abs(p[3] - q[3]) > 40 || Math.abs(p[2] - p[0] - q[2] + q[0]) > 0.16 * (p[2] - p[0]) + 24)) why.push(`from ${p.map(Math.round)} to ${q.map(Math.round)}`);
       if (why.length) bad.push(`${c}: ${why.join(', ')}, ${STOPS.bends![stop]} ${JSON.stringify(s)}`);
     }
   }
   if (FULL) console.log(`${letters} letters, ${bad.length} not as they were\n${bad.join('\n')}`);
-  expect(empty).toEqual([]); expect(bad.length / letters, `the part of all letters\n${bad.join('\n')}`).toBeLessThan(0.002); // Q gets another tail, so its size is not asked. Known: ( ) and & in very dark or very wide letters
+  expect(empty).toEqual([]); expect(bad.length / letters, `the part of all letters\n${bad.join('\n')}`).toBeLessThan(0.001); // Q gets another tail, so its size is not asked. Known: & and R in very dark and wide letters, q and j where the smooth one has a part more or less
 }, FULL ? 600_000 : 60_000);
 
 // a letter in a grid of 48 by 48, stretched to fill it
