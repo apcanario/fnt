@@ -6,6 +6,7 @@
 import { draw, own, type Shape } from './letters.ts';
 import type { Contour, Letter, Plan, Point, Seg } from './types.ts';
 import type { Limits } from './finish.ts';
+import { union } from './union.ts';
 
 const LEVEL = [0, 2, 3, 4, 5];
 type Bend = [Point, Point, Point, Point]; // start, two handles, end
@@ -284,11 +285,17 @@ const hookSquare = (c: Contour, V: number, stop: number): Seg[] => { const P: Po
 
 /** A letter as the setting asks for it: `draw` of letters.ts, and then its bends. Each place that shows a letter takes this one. */
 export function letter(ch: string, g: Shape): Letter {
+  if (ch === '$') { // the S at this stop, with a bar over it and under it. Its S is joined first: with four or five parts and a bar on one another, no outline came out at some settings
+    const d = draw(ch, g), s = draw('S', g), k = d.width / s.width, S = letter('S', g).contours, one = (union(S) ?? S).map(c => mapped(c, (x, y) => [x * k, y])), marks = S.flatMap(c => c.bends ?? []).map((q): Point => [q[0] * k, q[1]]); if (marks.length) one[0].bends = marks;
+    const bars = d.contours.slice(s.contours.length), deep = [1, 0.75, 1.25, 0.5], all = (f: number) => [...one, ...bars.map(c => mapped(c, (x, y) => [x, y > g.cap / 2 && y < g.cap ? g.cap - (g.cap - y) * f : y > 0 && y < g.cap / 2 ? y * f : y]))]; // how far a bar goes into the S does not show: the first depth where the outlines join
+    return { ...d, contours: all(deep.find(f => union(all(f))) ?? 1) };
+  }
   const stop = g.bends; if (!stop) return draw(ch, g); const p = planFor(own(ch, g), LEVEL[stop]), n = ch.normalize('NFD');
   if (ch === '\u00bf') { const d = letter('?', g), f = (x: number, y: number): Point => [d.width - x, g.xh - y]; return { ...d, contours: d.contours.map(c => ({ ...mapped(c, f), bends: c.bends?.map(q => f(...q)) })) }; }
-  const d = draw(ch, p); if (n.length < 2) { const cs = bends(d.contours, p, ch, stop); return { ...d, contours: cs, width: ch === '&' ? d.width + box(cs)[2] - box(d.contours)[2] : d.width }; }
+  const node = (c: Contour): Contour => ({ x: c.x, y: c.y, segs: c.segs.map((q): Seg => ['L', ...last(q)]) }); // a wave: a straight piece from node to node
+  const d = draw(ch, p); if (ch === '~') return { ...d, contours: d.contours.map(node) }; if (n.length < 2) { const cs = bends(d.contours, p, ch, stop); return { ...d, contours: cs, width: ch === '&' ? d.width + box(cs)[2] - box(d.contours)[2] : d.width }; }
   const base = n[0] === 'i' ? '\u0131' : n[0], k = draw(base, p).contours.length, wavy = n[1] === '\u0303' || n[1] === '\u0327'; // tilde and cedilla: a straight piece from node to node
-  return { ...d, contours: [...bends(d.contours.slice(0, k), p, base, stop), ...(wavy ? d.contours.slice(k).map(c => ({ x: c.x, y: c.y, segs: n[1] === '\u0327' ? (stop > 2 ? hookSquare : hook)(c, g.V, stop) : c.segs.map((q): Seg => ['L', ...last(q)]) })) : bends(d.contours.slice(k), p, n[1] === '\u0308' ? '\u00a8' : '\u00b0', stop))] };
+  return { ...d, contours: [...bends(d.contours.slice(0, k), p, base, stop), ...(wavy ? d.contours.slice(k).map(c => ({ x: c.x, y: c.y, segs: n[1] === '\u0327' ? (stop > 2 ? hookSquare : hook)(c, g.V, stop) : node(c).segs })) : bends(d.contours.slice(k), p, n[1] === '\u0308' ? '\u00a8' : '\u00b0', stop))] };
 }
 // Round bends. After the overlaps are gone. k: 0 to 1 (the slider Corners), marks: the bends of all contours, t: thickness of the stroke.
 // The ends of strokes get the corner of today (r). A bend gets a larger one: the outer edge turns round the same middle as the inner edge, so the stroke keeps its thickness.

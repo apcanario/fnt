@@ -1,7 +1,6 @@
 // The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
-import { letter } from './engine/bends.ts';
-import { plan, VERSION } from './engine/letters.ts';
-import { ALL, aOf, ends, gOf, inside, MORE, NAMES, shown as seen, STOPS, values } from './engine/sliders.ts';
+import { VERSION } from './engine/letters.ts';
+import { ALL, aOf, ends, gOf, inside, MORE, NAMES, shown as seen, STOPS } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
@@ -45,21 +44,25 @@ function set(k: SliderKey, to: number) {
   if (v !== all.now.s[k]) { all.own(); all.now.s[k] = v; font.paint(); } show();
 }
 
+// the form of a and of g: sliders with two places. In an own setting, a touch on the form that follows the serifs keeps it from now on
+const FORMS = ['a', 'g'] as const, STOREYS = { a: ['Two storeys', 'One storey'], g: ['One storey', 'Two storeys'] };
+const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : aOf(s), rest = (k: 'a' | 'g', s: Setting) => s.deco?.two ? 'rests with mixed letters' : k === 'a' && aOf({ ...s, a: 100 }) !== 100 ? `two storeys at ${STOPS.bends![Math.round(s.bends / gap('bends'))]}` : ''; // why it does nothing now
+const forms = FORMS.map(k => {
+  const row = slider(`Form of ${k}`, {
+    step: 100, page: 100, value: () => form(k, all.now.s), hold: on => { sliding = on; font.fast(on); if (!on) { show(); font.paint(); } },
+    to: v => { const to = v < 50 ? 0 : 100; if (rest(k, all.now.s) || to === (all.now.test ? form(k, all.now.s) : all.now.s[k])) return; all.own(); all.now.s[k] = to; show(); font.paint(); },
+    start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s = { ...from.s, [k]: v }; show(); font.paint(); }; },
+  });
+  $('#forms').append(row.e); return { k, row };
+});
+
 // ---- what the page shows ----
-const FORMS = ['a', 'g'] as const;
-const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : aOf(s);
-function picture(which: 'a' | 'g', s: Setting) { // each button shows its own form
-  const g = plan(values(s)), { contours, width } = letter(which, g), r = (n: number) => Math.round(n * 10) / 10;
-  const d = contours.map(c => `M${r(c.x)} ${r(c.y)}` + c.segs.map(([kind, ...n]) => kind + n.map(r).join(' ')).join('') + 'Z').join('');
-  return `<svg viewBox="-20 -540 ${width + 60} ${560 - g.desc}" height="${which === 'a' ? 30 : 36}" aria-hidden="true"><path fill="currentColor" transform="scale(1 -1)" d="${d}"/></svg>`;
-}
 let listed = 0; // how many settings the lists show
 function show() {
   const { s, marks, name, test } = all.now;
   for (const { k, row } of rows) { const rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, note: rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
-  for (const k of FORMS) for (const b of $$(`[data-${k}]`)) { b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`); (b as HTMLButtonElement).disabled = form(k, { ...s, [k]: Number(b.dataset[k]) }) !== Number(b.dataset[k]) || !!s.deco?.two; }
+  for (const { k, row } of forms) row.show({ value: form(k, s), say: rest(k, s) ? '' : STOREYS[k][form(k, s) / 100], note: rest(k, s) });
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
-  if (!sliding) for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.innerHTML = picture(k, { ...s, [k]: Number(b.dataset[k]) });
   if (!sliding) group.show();
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
   $('#nomine').hidden = mine.length > 0; $('#mine').hidden = !mine.length; $('#drop').hidden = test; if (all.now === mine.at(-1)) $('#mine').scrollLeft = 1e5;
@@ -76,7 +79,6 @@ function go(x: Entry) { all.open(x); show(); font.paint(); }
 function tell(q: string, text: string) { $(q).textContent = text; setTimeout(() => { if ($(q).textContent === text) $(q).textContent = ''; }, 5000); }
 
 $('#drop').onclick = () => { all.drop(); go(all.now); };
-for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.onclick = () => { const v = Number(b.dataset[k]); if (v === (all.now.test ? form(k, all.now.s) : all.now.s[k])) return; /* in an own setting, a tap on the form that follows the serifs keeps it from now on */ all.own(); all.now.s[k] = v; show(); font.paint(); };
 for (const c of TEN) $('#ten').append(button(c, () => { all.mark(c); show(); }));
 
 // ---- take it along ----

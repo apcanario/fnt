@@ -16,11 +16,13 @@ claim:
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page has letters 10b: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
+The page has letters 10c: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 
 **Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
+
+**State, 25 December 2026:** part 1 passed (Test 1 to 6 opened with letters 10b, no letter marked). Parts 2 and 3 are open, so the test is not passed. Slice 1 started before them on Pedro's yes; slice 2 waits.
 
 **Serves:** `docs/idea.md` headings 7 and 8.
 

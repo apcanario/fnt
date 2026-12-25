@@ -38,7 +38,7 @@ export function slider(name: string, on: SliderActions) {
 
   const show = (x: SliderView) => {
     v.textContent = x.say; w.textContent = x.note; knob.style.left = fill.style.width = `${x.value}%`;
-    e.setAttribute('aria-valuenow', `${Math.round(x.value)}`); e.setAttribute('aria-valuetext', x.note ? `${x.say}. ${x.note}` : x.say);
+    e.setAttribute('aria-valuenow', `${Math.round(x.value)}`); e.setAttribute('aria-valuetext', [x.say, x.note].filter(Boolean).join('. '));
   };
   return { e, show };
 }
