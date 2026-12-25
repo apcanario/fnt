@@ -26,6 +26,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | Letters 8 come into the app | 22:55 | 23:15 | 20 | a new leg of R, joins and openings repaired, and the quick pictures while a finger moves | see "Letters 8" | measured |
 | 2026-12-24 | The decorative letters, for a look | 23:47 | 00:16 | 30 | ten boxes, the forms letter by letter, small letters as plain capitals; only at `?try=decorative` | see "The decorative letters" | measured |
 | 2026-12-25 | Letters 9 come into the app | 00:19 | 01:12 | 53, a part of it waiting for the J | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
+| 2026-12-25 | The decorative letters, drawn again | 00:42 | 01:30 | 48 | strokes and width of the letter stay, larger cuts; the last line of the list on the page is out | see "The decorative letters, drawn again" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -280,6 +281,33 @@ After it: 7 of 12,000 square letters change too much (limit 12), and 4 of 30,150
 
 **Time:** with Old print at 60, one quick font takes 9.3 ms against 8.6 (Test 1) and 13.8 against 13.0 (Test 3), in Node, in turns.
 
+## The decorative letters, drawn again
+Pedro saw them on the page: an added part may not cost the letter its thickness or its width, a line under a letter is as wide as the letter, closed tops are as thick as the letter, and the cuts can be larger.
+
+**Measured before, each form against its plain letter,** at eight settings from light to black, contrast 0 and 80, narrow and wide:
+| What | Before | Now |
+|---|---|---|
+| Ring of O and o with a dot | up to 31 and 34 % thinner | the same |
+| Closed tops of V W X Y against a level stroke | 8 to 39 % thinner | the same |
+| Line below against its letter | 12 % shorter, 16 % for O | as wide |
+| O raised on a line | 16 to 28 % narrower, stroke up to 40 % thinner | the same width and stroke |
+| Arches: A, E, N, W | 14 % narrower, up to 38 % wider, 6 % narrower, 25 % narrower | the same width |
+| Bars of E and F at high contrast | up to 152 % thicker than a level stroke | the same |
+
+**Four rules in the code** (`src/engine/deco.ts`): the plain letter is drawn first and keeps its strokes and its outer width. What is added is as thick as its level strokes. A line is as wide as its letter. Where the white is too small the letter gets wider, by about a fifth at most, and no stroke gets thinner. In heavy letters the line goes below the foot of the other letters, so the raised letter keeps four fifths of its height.
+
+**The cut:** 0.062 of the capital height before, in each weight. Now 0.085 of the capital height and 0.33 of the stroke: about 70 units in light letters, 130 in black ones. Pedro chose this one, the largest of three. The cut never gets smaller: where a rest would be too small, the letter gets wider, and in heavy letters three cuts move. In A it goes along the whole left leg, in M between the two halves, in S straight through the top and the foot. In twelve settings with 21 letters each, four letters stay plain: b d p q in the blackest letters with the lowest x-height, where the bowl has no white. The a with two storeys has no cut. `docs/pictures/decorative-old-new.png` shows old and new.
+
+**Exceptions:** I with feet gets wider, because it is only a stem. r and K with a cut get wider, because the cut takes their white: r by the whole cut, K by a half. Very narrow and black letters with a cut get up to a third wider, M up to 42 %, r up to 64 %. U closed stays plain at Square.
+
+**Review, blind:** 48 rows in six settings, old and new, the side by chance. New 34, old 8, the same 6. After that the points of the reviewer were repaired: the A with a dot and the X were too wide, the arms of K too thick, the second stroke of N had spurs, the notch of P and R closed. Left: the raised O is flat in heavy letters, because it keeps its width. The reviewer saw the cut of the middle size; the largest one was looked at by the session alone.
+
+**The full random run:** 1 of 4,140 forms does not hold together (Q filled, with large ink traps). Beyond the ends of Weight and Width of today (weight 130 and 150, width 150 and -30) nothing breaks: a form without room stays plain.
+
+**With all boxes off** nothing changes: 240 font files and 12 page pictures are equal to the ones before (the page without the removed list).
+
+**Time of the cuts:** 21 letters with a cut take 16 ms at the start setting and about 50 ms in black letters, where the search for room is longer.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -316,6 +344,7 @@ After it: 7 of 12,000 square letters change too much (limit 12), and 4 of 30,150
 | `f54c9f4` | gate, whole run | 22:25:56 | | 22:27:43 | | 107 | green; merged 22:36:55 |
 | `6c64032` | gate, whole run | 23:15:06 | | 23:17:10 | | 124 | green; merged 23:17:41 |
 | `333eb6a` | gate, whole run | 00:16:56 | | 00:18:59 | | 123 | green; merged 00:19:31 |
+| `ae93731` | gate, whole run | 01:13:08 | | 01:15:08 | | 120 | green; merged 01:19:44 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -332,6 +361,7 @@ After it: 7 of 12,000 square letters change too much (limit 12), and 4 of 30,150
 | `3bade14` | 22:36:57 | 22:37:56 | 59 |
 | `446c4e3` | 23:17:43 | 23:18:57 | 74 |
 | `e98f407` | 00:19:33 | 00:20:40 | 67 |
+| `bf3392c` | 01:19:46 | 01:20:44 | 58 |
 
 The times are those of the whole run, waiting included.
 
