@@ -16,7 +16,7 @@ Pedro wants a typeface of his own for text and titles, and wants to make it on t
 - **The controls:** each one is a slider from 0 to 100. Where a form jumps, the slider has steps (an a with one or two storeys). There are 34 from the research, and more since: the widths of the capitals, and the decorative ones.
 - **Decorative controls:** a short list, each one named by the place of the letter that it changes. The list comes from a map of the places that decorative typefaces change (`backlog/26`). A degree is a slider. Yes or no is a box to tick: the one exception to "each one is a slider".
 - **Simple mode, 8 sliders:** Weight, Width, Contrast, Serifs, Shape, Corners, Old print, Spacing. The others are in an advanced mode.
-- **At a limit:** the slider stops, shows its free range and names the slider that blocks it.
+- **At a limit:** the letters adapt, so that a slider goes to its end. Where they cannot, it stops, shows its free range and names the slider that blocks it (today only Corners in light letters).
 - **Calculated:** spacing and kerning.
 - **Proportions first:** the heights and the widths each have a slider, from compact to tall.
 - **In the first version:** ligatures, ink traps (from none to so large that they are decoration), decorative controls, waves, small caps, slanted italics.
@@ -63,6 +63,6 @@ The test of heading 7 fails two times.
 Answered by the plan: OTF, WOFF and WOFF2 come after TTF (slice 6c). The characters are those of the public lists Latin Core and Latin Plus, 465 (slices 5a and 5b).
 
 ## 12. Status
-Go for slice 0. The page has letters 9. A look at them is not the final test (`backlog/05`), and the early looks at versions 2 and 3 do not count. Slices 1 to 9 wait for a pass.
+Go for slice 0. The page has letters 10. A look at them is not the final test (`backlog/05`), and the early looks at versions 2 and 3 do not count. Slices 1 to 9 wait for a pass.
 
 Results of the letter test: none yet. Fails: 0 of 2.

@@ -2,7 +2,7 @@
 import { noThrow } from '../../lib/core.js';
 
 export interface SliderActions {
-  step: number;              // from one place to the next: 1, or more for a slider that stands only at some places
+  step: number;              // from one place to the next. 100 is the whole way; a place can be less than 1 of it
   value(): number;
   to(value: number): void;
   hold(on: boolean): void;   // a finger starts or ends to slide
@@ -33,12 +33,12 @@ export function slider(name: string, on: SliderActions) {
   };
   noThrow(e, '[data-slides]'); // or a quick slide takes the next tap on the page away. Only while the finger goes across: up and down must still scroll
   e.addEventListener('pointerup', end); e.addEventListener('pointercancel', end);
-  e.addEventListener('keydown', ev => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10, Home: -100, End: 100 }[ev.key]; if (d) { ev.preventDefault(); on.to(on.value() + Math.sign(d) * Math.max(on.step, Math.abs(d))); } });
+  e.addEventListener('keydown', ev => { const d = { ArrowRight: on.step, ArrowUp: on.step, ArrowLeft: -on.step, ArrowDown: -on.step, PageUp: 10, PageDown: -10, Home: -100, End: 100 }[ev.key]; if (d) { ev.preventDefault(); on.to(on.value() + Math.sign(d) * Math.max(on.step, Math.abs(d))); } });
 
   const show = (x: SliderView) => {
     const why = x.note || x.stop; v.textContent = x.say; w.textContent = why; knob.style.left = fill.style.width = `${x.value}%`; free.style.left = `${x.lo}%`; free.style.width = `${x.hi - x.lo}%`;
     e.classList.toggle('stop', !!x.stop); e.classList.toggle('block', x.blocks);
-    e.setAttribute('aria-valuenow', `${x.value}`); e.setAttribute('aria-valuetext', why ? `${x.say}. ${why}. Free: ${x.lo} to ${x.hi}` : x.say);
+    e.setAttribute('aria-valuenow', `${Math.round(x.value)}`); e.setAttribute('aria-valuetext', why ? `${x.say}. ${why}. Free: ${Math.round(x.lo)} to ${Math.round(x.hi)}` : x.say);
   };
   return { e, show };
 }

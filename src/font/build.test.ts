@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { GLYPHS } from '../engine/glyphs.ts';
-import { ALL, broken, START } from '../engine/sliders.ts';
+import { ALL, broken, inside, START } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Contour, Setting } from '../engine/types.ts';
 import { build, place } from './build.ts';
@@ -32,8 +32,8 @@ function edges(cs: Contour[]) {
 // thin serifs may come as near as 13 units, on the lines that the spacing reads; the hook of f may run into the stem of b h k l, and never through it
 test('at the ends of the heights no two letters come too near, and no ink leaves the line', () => {
   const chars = GLYPHS, near: string[] = [];
-  for (const t of [START, TESTS[2], TESTS[4]]) for (const xh of [0, 100]) for (const long of [0, 100]) for (const cap of [0, 100]) {
-    const s = { ...t, xh, asc: long, desc: long, cap }, { M, pairs, g, low } = place(s, { chars }), kern = new Map(pairs.map(([a, b, k]) => [a + b, k])), E = Object.fromEntries([...chars].map(c => [c, edges(M[c].contours)]));
+  for (const t of [START, TESTS[2], TESTS[4]]) for (const x of [0, 100]) for (const long of [0, 100]) for (const c of [0, 100]) {
+    const xh = inside('xh', x), cap = inside('cap', c), s = { ...t, xh, asc: inside('asc', long), desc: inside('desc', long), cap }, { M, pairs, g, low } = place(s, { chars }), kern = new Map(pairs.map(([a, b, k]) => [a + b, k])), E = Object.fromEntries([...chars].map(c => [c, edges(M[c].contours)]));
     for (const a of chars) {
       const A = E[a]; if (underTop(a)) expect(A.head, a).toBeLessThan(g.line[0]); if (inLine(a)) expect(A.foot, a).toBeGreaterThanOrEqual(low);
       for (const b of chars) { const B = E[b]; let gap = 1e9; for (let i = Math.max(A.lo, B.lo); i <= Math.min(A.hi, B.hi); i++) if (B.L[i] - A.R[i] < gap) gap = B.L[i] - A.R[i]; gap += M[a].adv - M[a].lsb + M[b].lsb + (kern.get(a + b) ?? 0); if (gap < (a === 'f' && 'bhkl'.includes(b) ? -0.7 * g.V : 8)) near.push(`${a}${b} ${Math.round(gap)} (x-height ${xh}, ends ${long}, capitals ${cap})`); }
@@ -41,7 +41,7 @@ test('at the ends of the heights no two letters come too near, and no ink leaves
   }
   expect(near).toEqual([]);
   for (const t of [START, ...TESTS]) { const { M, g, low } = place(t); for (const c of chars) { const { head, foot } = edges(M[c].contours); expect(head, `${c}, natural heights`).toBeLessThan(g.line[0]); expect(foot, `${c}, natural heights`).toBeGreaterThanOrEqual(low); } }
-  const black = { ...START, weight: 100, contrast: 60, xh: 100, desc: 0 }, { M, g, low } = place(black), foot = Math.min(...Object.keys(M).filter(inLine).map(c => edges(M[c].contours).foot));
+  const black = { ...START, weight: 100, contrast: 60, xh: inside('xh', 100), desc: inside('desc', 0) }, { M, g, low } = place(black), foot = Math.min(...Object.keys(M).filter(inLine).map(c => edges(M[c].contours).foot));
   expect(broken(black)).toEqual([]); expect(foot, 'ink below the line of the plan').toBeLessThan(g.line[1]); expect(foot).toBeGreaterThanOrEqual(low);
 }, 60_000);
 

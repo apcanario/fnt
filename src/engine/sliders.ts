@@ -1,5 +1,4 @@
 // The sliders, 0 to 100, and what each one means for the letters.
-import { plan } from './letters.ts';
 import type { Setting, SliderKey, Values } from './types.ts';
 
 const mix = (a: number, b: number, v: number) => a + (b - a) * v / 100;
@@ -19,31 +18,34 @@ const wearOf = (w: number, thin: number) => { const most = Math.min(1, thin / 48
 export const NAMES: Partial<Record<SliderKey, Record<number, string>>> = { cut: { 0: 'Level', 50: 'Square to the curve', 100: 'Upright' } };
 export function values(s: Setting): Values {
   const side = (k: SliderKey) => (s[k] - 50) / 50, hx = side('xh'), em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx; // a small x-height gets a larger em, so its strokes are a little thicker against it
-  const wd = s.width < 50 ? 0.55 + 0.45 * s.width / 50 : 1 + 0.8 * (s.width - 50) / 50, pen = mix(16, 210, s.weight) * (1 + (wd < 1 ? 0.45 : 0.25) * Math.min(0.3, wd - 1)) * em ** 0.75, V = pen, U = pen * (1 - 0.88 * s.contrast / 100);
-  return { h: { x: hx, a: side('asc'), d: side('desc'), c: side('cap'), w: side('capw') }, V, U, wd, form: s.shape / 100, sL: 152 * (s.serifs / 100) ** 0.5, bends: Math.round(s.bends / 25), cutQ: (s.cut - 50) / 50, round: mix(0, 45, s.corners), wear: wearOf(s.print / 100, Math.min(U, V)), track: (s.spacing - 50) / 50, aForm: s.a >= 50 ? 1 : 0, gForm: gOf(s) >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100, point: s.point / 100, trapT: s.trap / 100 };
+  const wd = Math.max(0.12, s.width < 50 ? 0.55 + 0.45 * s.width / 50 : 1 + 0.8 * (s.width - 50) / 50), pen = mix(16, 210, s.weight) * (1 + (wd < 1 ? 0.45 : 0.25) * Math.min(0.3, wd - 1)) * em ** 0.75, less = em > 1 && s.weight > 100 ? em ** (-0.7 * Math.min(1, (s.weight - 100) / 37)) : 1, /* black with small x-height: the larger em may not make the strokes still thicker */ U0 = pen * less * (1 - 0.88 * s.contrast / 100), V = U0 < 10 ? pen * Math.sqrt(10 / U0) : pen * less, /* a hairline stays 10 thick, so that it prints; past that the stems get thicker and carry the contrast */ U = U0 < 10 ? 10 : U0 <= 130 ? U0 : 130 + 45 * Math.tanh((U0 - 130) / 130); // past 130 the level strokes hardly get thicker, as in black faces
+  const far = Math.min(1, Math.max(0, (U0 - 130) / 90, (s.weight - 100) / 50)); /* 0 inside the limits of letters 9: all that is built for beyond them hangs on it */ const wide = Math.min(1, Math.max(0, (wd - 1.8) / 0.96)), slim = Math.min(1, Math.max(0, (0.55 - wd) / 0.36)); /* beyond the widths of letters 9 */ const dark = Math.min(1, Math.max(0, (1 - wd) / 0.36)) * Math.min(1, Math.max(0, (V - 60) / 50)), hair = Math.min(1, Math.max(0, (s.contrast - 100) / 3, (10 - U0) / 2, (0.32 * dark - U / V) / 0.06 - 0.001)); /* hair: more contrast than letters 9 allowed: its thin joins are held apart */ return { hair, far, wide, slim, h: { x: hx, a: side('asc'), d: side('desc'), c: side('cap'), w: side('capw') }, V, U, wd, form: s.shape / 100, sL: s.serifs <= 100 ? 152 * (s.serifs / 100) ** 0.5 : 152 + 73 * (s.serifs - 100) / 80, round: mix(0, 45, s.corners), bends: Math.round((s.bends) / 25), wear: wearOf(s.print / 100, Math.min(U, V)), track: (s.spacing - 50) / 50, trackW: -(0.4 + 0.55 * Math.min(1, s.weight / 90)) * wide - 0.25 * slim * (1 - far), tight: Math.max(0, -s.spacing / 38), /* 1: letters may touch */ aForm: s.a >= 50 ? 1 : 0, gForm: gOf(s) >= 50 ? 1 : 0, thick: s.thick / 100, curve: s.curve / 100, ap: s.ap / 100, point: s.point / 100, trapT: s.trap / 100, cutQ: (s.cut - 50) / 50 };
 }
+
+/** The ends of a slider in the numbers inside; one that is not here goes from 0 to 100. Old settings keep their numbers and so their letters: the new ends lie past the old ones. */
+export const ENDS: Partial<Record<SliderKey, [number, number]>> = {
+  weight: [0, 137], width: [-40, 160], serifs: [0, 180], thick: [-40, 150], spacing: [-38, 134], contrast: [0, 107],
+  xh: [-25, 150], asc: [-10, 150], desc: [-35, 147], cap: [-50, 150], capw: [-15, 150],
+};
+const ends = (k: SliderKey) => ENDS[k] ?? [0, 100];
+/** What a person sees: 0 to 100 over the whole way. And back. */
+export const shown = (k: SliderKey, v: number) => { const [a, b] = ends(k); return (v - a) / (b - a) * 100; };
+export const inside = (k: SliderKey, x: number) => { const [a, b] = ends(k); return a + (b - a) * x / 100; };
 
 // ---- limits ----
 // Each rule says how much room is left (0 or more is good) and which sliders share it. All rules work in both directions.
 type Rule = { by: SliderKey[]; room: (v: Values) => number };
 const thinner = (v: Values) => Math.min(v.U, v.V);
 const RULES: Rule[] = [
-  { by: ['contrast', 'width', 'weight', 'xh'], room: v => v.U / v.V - 0.32 * Math.min(1, Math.max(0, (1 - v.wd) / 0.36)) * Math.min(1, Math.max(0, (v.V - 60) / 50)) }, // narrow and dark with hairlines: the ends of c and G have no room
-  { by: ['weight', 'contrast', 'width', 'xh'], room: v => 130 - v.U },                  // level strokes thicker than this fill up e, a and s
-  { by: ['weight', 'contrast', 'width', 'xh'], room: v => v.U - 10 },                    // a hairline that still prints
-  { by: ['serifs', 'width', 'weight', 'shape', 'xh'], room: v => 0.42 * plan(v).cN - v.sL },     // serifs inside n may not touch
-  { by: ['thick', 'weight', 'contrast', 'width', 'xh'], room: v => 120 - v.U * (0.45 + 0.8 * v.thick) }, // a slab thicker than this fills the counters
   { by: ['corners', 'weight', 'contrast', 'width', 'xh'], room: v => 0.48 * thinner(v) - v.round },
-
-  { by: ['spacing', 'serifs', 'width', 'weight', 'shape', 'xh'], room: v => { const g = plan(v), n = (0.545 - 0.045 * g.geo) * g.cN + 0.1 * g.V; return n + (g.track < 0 ? 0.45 : 0.9) * n * g.track - 0.9 * g.sL - 8; } },
 ];
 const ok = (r: Rule, s: Setting) => r.room(values(s)) >= -1e-6;
 export const broken = (s: Setting) => RULES.filter(r => !ok(r, s));
 export type Stop = { k: SliderKey; up: boolean }; // the slider to move, and in which direction
 export function range(s: Setting, key: SliderKey) { // the free part of one slider now, and what stops it at each end
-  const free = (v: number) => RULES.every(r => !r.by.includes(key) || ok(r, { ...s, [key]: v })); let lo = s[key], hi = s[key]; while (lo > 0 && free(lo - 1)) lo--; while (hi < 100 && free(hi + 1)) hi++;
+  const free = (v: number) => RULES.every(r => !r.by.includes(key) || ok(r, { ...s, [key]: v })); const [least, most] = ends(key); let lo = s[key], hi = s[key]; while (lo > least && free(lo - 1)) lo--; while (hi < most && free(hi + 1)) hi++;
   const who = (v: number): Stop | null => { // the slider that has to move least to make room, and in which direction
     const r = RULES.find(r => r.by.includes(key) && !ok(r, { ...s, [key]: v })); if (!r) return null; let best: Stop | null = null, bd = 1e9;
     for (const k of r.by) if (k !== key) for (let d = 1; d <= 100 && d < bd; d++) if ([s[k] - d, s[k] + d].some(x => x >= 0 && x <= 100 && ok(r, { ...s, [key]: v, [k]: x }))) { bd = d; best = { k, up: s[k] + d <= 100 && ok(r, { ...s, [key]: v, [k]: s[k] + d }) }; } return best ?? { k: r.by.find(k => k !== key)!, up: true }; };
-  return { lo, hi, byLo: lo > 0 ? who(lo - 1) : null, byHi: hi < 100 ? who(hi + 1) : null };
+  return { lo, hi, byLo: lo > least ? who(lo - 1) : null, byHi: hi < most ? who(hi + 1) : null };
 }

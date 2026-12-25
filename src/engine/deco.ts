@@ -183,7 +183,7 @@ function roomy(ch: string, g: Shape, d: Letter, tight: boolean) {
 /** One form of a letter; null when it does not work with this setting: then the letter stays plain. */
 export function formed(ch: string, f: Form, g: Shape): Letter | null {
   if (g.sL > 0 || f === 'cut' && ch === 'a' && g.aForm < 0.5) return null; const need = WHITES[f + ch] ?? 0;
-  for (const tight of [false, true]) for (const more of tight ? [0, 0.06, 0.13, 0.2, ...(f === 'cut' ? [0.27] : [])] : [0, 0.03, 0.06, 0.09, 0.13]) { // the letter gets wider until its whites are large enough, by about a fifth at most: then smaller whites must do
+  for (const tight of [false, true]) for (const more of tight ? [0, 0.06, 0.13, 0.2, ...(f === 'cut' ? [0.27, 0.4] : [])] : [0, 0.03, 0.06, 0.09, 0.13]) { // the letter gets wider until its whites are large enough, by about a fifth at most: then smaller whites must do
     const e = more * g.cap, p = more ? { ...g, Hw: g.Hw + e, cF: g.cF + e, cO: g.cO + e, cN: g.cN + e, nW: g.nW + e } : g, q = letter(ch, p), d = f === 'cut' && !roomy(ch, p, q, tight) ? null : drawn(ch, f, p, q, tight, more > 0); if (!d || !d.contours.length) continue;
     if (f === 'cut' && 'MNSXr'.includes(ch) && d.contours.some(c => area(c) < (tight ? 0.6 : 0.9) * g.V * g.U)) continue; // a rest that is too small to be a part of its letter
     const l: Letter = g.bends ? { ...d, contours: d.contours.flatMap(c => c.segs.some(s => s[0] === 'C') ? bends([c], g, '\u00b0', g.bends) : [c]) } : d; // the curves that a form brings with it

@@ -27,6 +27,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | The decorative letters, for a look | 23:47 | 00:16 | 30 | ten boxes, the forms letter by letter, small letters as plain capitals; only at `?try=decorative` | see "The decorative letters" | measured |
 | 2026-12-25 | Letters 9 come into the app | 00:19 | 01:12 | 53, a part of it waiting for the J | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
 | 2026-12-25 | The decorative letters, drawn again | 00:42 | 01:30 | 48 | strokes and width of the letter stay, larger cuts; the last line of the list on the page is out | see "The decorative letters, drawn again" | measured |
+| 2026-12-25 | Letters 10: the sliders go farther | 02:00 | @END@ | @MIN@, a part of it waiting for repaired letters | eleven sliders have farther ends, a person sees 0 to 100 on each, only Corners still stops | see "Letters 10" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -308,6 +309,21 @@ Pedro saw them on the page: an added part may not cost the letter its thickness 
 
 **Time of the cuts:** 21 letters with a cut take 16 ms at the start setting and about 50 ms in black letters, where the search for room is longer.
 
+## Letters 10
+Pedro asked for sliders without limits. Eleven of them go farther now: Weight, Width, Contrast, Serifs, Spacing, Serif thickness, X-height, Ascenders, Descenders, Capital height and Capital widths.
+
+**Two numbers for one place.** Inside, the old numbers keep their letters: Weight goes on from 100 to 137, Width goes from -40 to 160. A person sees 0 to 100 over the whole way. The page stores the number inside, and the copied line has it too, so an old setting and an old line still mean the same letters. The six tests did not change; their sliders stand at other places now (Weight 34 shows 25). An arrow key goes to the next number inside.
+
+**The limits are gone, but one.** Six rules stopped a slider before. The letters adapt now: long serifs give way inside n, hairlines stay 10 units thick. One rule is left: round corners need a stroke, so Corners stops in light letters.
+
+@TABLE@
+
+**A fault that the test of all pairs found:** at the longest descenders the tails of two letters crossed (q before y by 151 units, Q before y by 302). The spacing read the ink only down to 524 units under the line. It reads all of it now; a font with no ink that deep is the same, byte for byte.
+
+**The decorative forms at the new ends:** all 69 are there at Width 0, Width 100 and Contrast 100. In the blackest letters 12 to 15 stay plain, most of them dots, because no white is left for them. A cut M gets wider, by 35 % at Weight 100.
+
+@TESTS@
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -345,6 +361,7 @@ Pedro saw them on the page: an added part may not cost the letter its thickness 
 | `6c64032` | gate, whole run | 23:15:06 | | 23:17:10 | | 124 | green; merged 23:17:41 |
 | `333eb6a` | gate, whole run | 00:16:56 | | 00:18:59 | | 123 | green; merged 00:19:31 |
 | `ae93731` | gate, whole run | 01:13:08 | | 01:15:08 | | 120 | green; merged 01:19:44 |
+| `eff916d` | gate, whole run | 01:31:14 | | 01:32:56 | | 102 | green; merged 01:33:02 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -362,6 +379,7 @@ Pedro saw them on the page: an added part may not cost the letter its thickness 
 | `446c4e3` | 23:17:43 | 23:18:57 | 74 |
 | `e98f407` | 00:19:33 | 00:20:40 | 67 |
 | `bf3392c` | 01:19:46 | 01:20:44 | 58 |
+| `e677658` | 01:33:03 | 01:33:56 | 53 |
 
 The times are those of the whole run, waiting included.
 

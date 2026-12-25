@@ -3,7 +3,7 @@
 // The slider has five stops: 0 smooth, 1 eight sides, 2 six sides, 3 square with cut corners, 4 square. Inside this file they are the levels 0 2 3 4 5: level 1 (twelve sides) is still here, but a fresh reviewer read it as a badly drawn curve, so it is no stop.
 // Idea: a curve that turns from level to upright has one corner Q, where its two tangents meet. The stop says how much of Q is left.
 // Outer and inner edge follow the same rule, and the inner one is moved so that the stroke is as thick on the slant as beside it.
-import { draw, type Shape } from './letters.ts';
+import { draw, own, type Shape } from './letters.ts';
 import type { Contour, Letter, Plan, Point, Seg } from './types.ts';
 
 const LEVEL = [0, 2, 3, 4, 5];
@@ -93,7 +93,7 @@ function prepare(contours: Contour[], g: Plan, ch: string, stop: number): Contou
   }
   if (ch === '&') { // an upper ring, a bow, and two slanted strokes that cross at the lower right: the leg from the ring to the foot, and the arm from the bow up to the right
     const W = box(contours)[2], v = Math.min(Vc * 0.96, W * 0.24), dark = clamp((V - 85) / 65, 0, 1), o = v * lerp(1, 0.76, dark), /* the sides of the ring: thinner in heavy letters, or its white closes */ m = cap * 0.52, x1 = W * 0.08, x2 = Math.max(W * lerp(0.6, 0.64, dark), x1 + 2 * o + Math.max(v * 0.4, cap * 0.13)), r1 = Math.min(cap - m + u / 2, x2 - x1) / 2 - 1, r2 = (m + u / 2) / 2, ri = Math.max(1, Math.min(r1 - o, (cap - m - 1.5 * u) * 0.45)), rj = Math.max(1, Math.min(r2 - v, (m - 1.5 * u) * 0.45));
-    const cutx = stop < 4 ? r1 * 0.6 : 0, xj = x1 + Math.max(v, cutx + v * 0.2), xs = x1 + Math.max(v * 0.45, cutx), /* where the ring has its flat foot */ k = (W - v * 1.25 - xs) / m, d = v * lerp(0.96, 0.8, dark) * Math.hypot(k, 1), xe = xs + k * m, c = d * 0.3, t = clamp(v * 0.62, Math.min(u, v) * lerp(1, 0.85, dark), v), ya = cap * 0.47, xt = W * 0.97, xb = W * 0.52, q = (xt - xb) / (ya - u / 2), h = t * Math.hypot(q, 1) / 2, at0 = (y: number) => xb + (y - u / 2) * q;
+    const cutx = stop < 4 ? r1 * 0.6 : 0, xj = x1 + Math.max(v, cutx + v * 0.2), xs = x1 + Math.max(v * 0.45, cutx), /* where the ring has its flat foot */ k = (W - v * 1.25 - xs) / m, d = v * lerp(0.96, 0.8, dark) * Math.hypot(k, 1), xe = xs + k * m, c = d * 0.3, t = clamp(v * 0.62, Math.min(u, v) * lerp(1, 0.85, dark), v), ya0 = cap * 0.47, ya = ya0 - g.slim * Math.max(0, ya0 - (m - u / 2 - 18)), /* very narrow: the arm stands under the ring and keeps free of it */ xt = W * 0.97, xb = W * 0.52, q = (xt - xb) / (ya - u / 2), h = t * Math.hypot(q, 1) / 2, at0 = (y: number) => xb + (y - u / 2) * q;
     contours = [shape([[x1, m - u / 2, r1], [x2, m - u / 2, r1], [x2, cap, r1], [x1, cap, r1]]), shape([[x1 + o, m + u / 2, ri], [x1 + o, cap - u, ri], [x2 - o, cap - u, ri], [x2 - o, m + u / 2, ri]]),
       shape([[xj, m + u / 2], [0, m + u / 2, r2], [0, 0, r2], [at0(0) + h, 0], [at0(ya) + h, ya], [at0(ya) - h, ya], [at0(u) - h, u], [v, u, rj], [v, m - u / 2, rj], [xj, m - u / 2]]),
       shape([[xs, m], [xe, 0], [xe + d - c, 0], [xe + d - c, c / k], [xs + d, m]])];
@@ -270,7 +270,7 @@ const hookSquare = (c: Contour, V: number, stop: number): Seg[] => { const P: Po
 
 /** A letter as the setting asks for it: `draw` of letters.ts, and then its bends. Each place that shows a letter takes this one. */
 export function letter(ch: string, g: Shape): Letter {
-  const stop = g.bends; if (!stop) return draw(ch, g); const p = planFor(g, LEVEL[stop]), n = ch.normalize('NFD');
+  const stop = g.bends; if (!stop) return draw(ch, g); const p = planFor(own(ch, g), LEVEL[stop]), n = ch.normalize('NFD');
   if (ch === '\u00bf') { const d = letter('?', g), f = (x: number, y: number): Point => [d.width - x, g.xh - y]; return { ...d, contours: d.contours.map(c => ({ ...mapped(c, f), bends: c.bends?.map(q => f(...q)) })) }; }
   const d = draw(ch, p); if (n.length < 2) { const cs = bends(d.contours, p, ch, stop); return { ...d, contours: cs, width: ch === '&' ? d.width + box(cs)[2] - box(d.contours)[2] : d.width }; }
   const base = n[0] === 'i' ? '\u0131' : n[0], k = draw(base, p).contours.length, wavy = n[1] === '\u0303' || n[1] === '\u0327'; // tilde and cedilla: a straight piece from node to node
