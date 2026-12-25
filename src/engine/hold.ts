@@ -4,9 +4,9 @@ import { rng } from '../../engines/random.js';
 import { finish } from './finish.ts';
 import { GLYPHS } from './glyphs.ts';
 import { letter } from './bends.ts';
-import { plan } from './letters.ts';
+import { plan, type Shape } from './letters.ts';
 import { ALL, broken, range, START, values } from './sliders.ts';
-import type { Contour, Point, Setting } from './types.ts';
+import type { Contour, Letter, Point, Setting } from './types.ts';
 import { union, type Info } from './union.ts';
 
 const PARTS: Record<string, number> = { i: 2, j: 2, ':': 2, ';': 2, '!': 2, '?': 2, '"': 2, '\u201C': 2, '\u201D': 2, '%': 3, '¿': 2, '¡': 2, '«': 2, '»': 2 };
@@ -58,25 +58,31 @@ export function look(settings: Iterable<Setting>, chars = GLYPHS) {
   return { bad, sharp: gaveUp / letters };
 }
 function faults(s: Setting, chars: string) {
-  const v = values(s), g = plan(v), step = Math.max(2.5, Math.min(7, Math.min(v.U, v.V) * 0.3)), most = Math.min(v.U, v.V) < 30 ? 0.02 : 0.01, bad: string[] = []; let gaveUp = 0; // most: the union moves an edge by a part of a unit, and a hairline feels it more
+  const g = plan(values(s)), bad: string[] = []; let gaveUp = 0;
   if (broken(s).length) throw Error(`outside the limits: ${JSON.stringify(s)}`);
   for (const c of chars) {
-    const d = letter(c, g), A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
-    if (!d.contours.every(c => [c.x, c.y, ...c.segs.flatMap(([, ...n]) => n)].every(Number.isFinite))) why.push('a place that is no number');
     const [base, mark] = c.normalize('NFD'), parts = mark ? 1 + (mark === '\u0308' ? 2 : mark === '\u0327' ? 0 : 1) : PARTS[c] ?? 1, holes = (base === 'g' && g.gForm ? 2 : HOLES[base] ?? 0) + (mark === '\u030A' ? 1 : 0); // a letter with a mark: the parts and holes of both
+    const { why, u } = holds(c, letter(c, g), g, parts, holes); if (!u) gaveUp++;
+    if (why.length) bad.push(`${c}: ${why.join(', ')} at ${JSON.stringify(s)}`);
+  }
+  return { bad, gaveUp };
+}
+/** Has this drawing the parts and the holes that it should have, before and after `finish`, and does `union` keep its ink? */
+export function holds(c: string, d: Letter, g: Shape, parts: number, holes: number) {
+  const step = Math.max(2.5, Math.min(7, Math.min(g.U, g.V) * 0.3)), most = Math.min(g.U, g.V) < 30 ? 0.02 : 0.01; // most: the union moves an edge by a part of a unit, and a hairline feels it more
+    const A = count(d.contours, step), info: Info = {}, u = union(d.contours, info), why: string[] = [];
+    if (!d.contours.every(c => [c.x, c.y, ...c.segs.flatMap(([, ...n]) => n)].every(Number.isFinite))) why.push('a place that is no number');
     if (A.parts !== parts) why.push(`${A.parts} parts`);
     if (A.holes !== holes) why.push(`${A.holes} holes`);
-    if (!u) gaveUp++; // the page then shows the letter with its overlaps: the ink is right, only its corners stay sharp
-    else {
+    if (u) // without one the page then shows the letter with its overlaps: the ink is right, only its corners stay sharp
+    {
       let off = offBy(d.contours, u, 1.5); if (off > most) off = offBy(d.contours, u, 0.1); // level strokes need finer lines
       if (off > most) why.push(`union: ${(100 * off).toFixed(1)} % of the ink`);
       const wrong = (f: typeof A) => f.parts !== A.parts || f.holes !== A.holes; let B = count(u, step); if (wrong(B)) B = count(u, 0.5); if (wrong(B)) why.push(`union: ${B.parts} parts, ${B.holes} holes`); // a lost dot is a small part of the ink
       if (g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01) { const cs = finish(d.contours, g, c.charCodeAt(0)); let f = count(cs, g.trapT > 0.01 ? 2 : step); if (wrong(f)) f = count(cs, 0.5); // the tip of a trap is thinner than a coarse grid
       if (wrong(f)) why.push(`corners, wear and traps: ${f.parts} parts, ${f.holes} holes`); }
     }
-    if (why.length) bad.push(`${c}: ${why.join(', ')} at ${JSON.stringify(s)}`);
-  }
-  return { bad, gaveUp };
+  return { why, u };
 }
 
 /** The nightly run on GitHub sets GATE_TIER to "full". It takes many more settings than a pull request. */

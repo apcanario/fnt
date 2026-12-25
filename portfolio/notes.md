@@ -15,3 +15,5 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-24: A reviewer who looked only at pictures found faults that no test had found: dark wedges in very light square letters. The page names what is not finished, so nobody has to report it.
 - 2026-12-24: Pedro marked one letter in letters 7: the leg of R in Test 5, which leaned inwards. Letters 8 have a new leg. Four faults left the list on the page (`docs/record.md`, "Letters 8").
 - 2026-12-24: A change that should make a slider step faster came with a fault that no test saw: a letter lost its round corners for one step, 516 times in 37,920 letters. After the repair: 0. The step is not measurably faster (`src/font/fast.test.ts`).
+- 2026-12-25: Pedro tried a test page of the decorative forms and chose how they come into the app: an add-on beside the sliders, all off at the start. They went live behind an address of their own, so he can look at them before the words are approved (`backlog/26`).
+- 2026-12-25: With all boxes off, 480 font files and 12 pictures of the page were equal to the ones before (`docs/record.md`, "The decorative letters").

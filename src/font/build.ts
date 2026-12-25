@@ -2,6 +2,7 @@
 import { finish, type Unions } from '../engine/finish.ts';
 import { GLYPHS } from '../engine/glyphs.ts';
 import { letter } from '../engine/bends.ts';
+import { look } from '../engine/deco.ts';
 import { plan } from '../engine/letters.ts';
 import { values } from '../engine/sliders.ts';
 import { layout, trackOf } from '../engine/spacing.ts';
@@ -37,13 +38,15 @@ function beside(c: string, { contours, width }: Letter, { lsb, adv }: { lsb: num
 /** The outlines of each letter with its place, and the kerning of each pair: [left, right, units]. */
 export function place(s: Setting, o: BuildOptions = {}) {
   const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01, info: Info = { fast: o.fast };
-  const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
-  const raw = Object.fromEntries(list.map(c => [c, letter(c, g)])), of = (c: string) => (raw[c] ?? letter(c, g)).contours, M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
-  const { glyphs, pairs, word } = layout(Object.fromEntries([...new Set(['n', 'l', 'H', ...list])].map(c => [c, of(c)])), { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, only: o.only });
-  for (const c of list) M[c] = { ...beside(c, raw[c], glyphs[c]), contours: clean ? finish(raw[c].contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32) : raw[c].contours };
+  const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast, s.deco]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
+  const plain = (c: string) => letter(c, g), raw = Object.fromEntries(list.map(c => [c, s.deco ? look(c, g, s.deco) : { ...plain(c), as: c, own: false, changed: false }])), M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
+  // a letter with another form gets another name for the spacing: n, l and H stay the plain ones, because the rule reads the stem and the white from them
+  const name = Object.fromEntries(list.map((c, i) => [c, raw[c].own ? String.fromCharCode(0xE000 + i) : c])), slot = Object.fromEntries(list.map(c => [name[c], c]));
+  const { glyphs, pairs, word } = layout({ n: plain('n').contours, l: plain('l').contours, H: plain('H').contours, ...Object.fromEntries(list.map(c => [name[c], raw[c].contours])) }, { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, as: c => slot[c] ? raw[slot[c]].as : c, least: (a, b) => slot[a] && raw[slot[a]].changed || slot[b] && raw[slot[b]].changed ? 0.062 * g.cap + 0.18 * g.V : 0 /* two bars side by side must not look like one line */, only: o.only?.map(([a, b]) => (name[a] ?? a) + (name[b] ?? b)) });
+  for (const c of list) M[c] = { ...beside(raw[c].as, raw[c], glyphs[name[c]]), contours: clean ? finish(raw[c].contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32) : raw[c].contours };
   // the line: a black comma, g or turned question mark goes lower than short descenders, and the ring of a capital goes higher than short ascenders
-  let [high, low] = g.line; for (const c of 'g,¿Å') for (const y of of(c).flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6]))) { low = Math.min(low, y - (c === '¿' ? 4 : 24)); high = Math.max(high, y + 4); }
-  return { g, list, clean, M, pairs: pairs.filter(([a, b]) => M[a] && M[b]), word, high, low };
+  let [high, low] = g.line; for (const c of 'g,¿Å') for (const y of (raw[c]?.own ? plain(c) : raw[c] ?? plain(c)).contours.flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6]))) { low = Math.min(low, y - (c === '¿' ? 4 : 24)); high = Math.max(high, y + 4); }
+  return { g, list, clean, M, pairs: pairs.flatMap(([a, b, k]): [string, string, number][] => slot[a] && slot[b] ? [[slot[a], slot[b], k]] : []), word, high, low };
 }
 
 /** The bytes of a TTF file. */

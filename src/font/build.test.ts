@@ -49,3 +49,10 @@ test('the pairs of a text alone get the same kerning as all pairs together', () 
   const all = place(TESTS[4]).pairs, only = place(TESTS[4], { only: ['To', 'AV', 'r.', 'nn', 'a ', 'ő?'] }).pairs, near = (p: typeof all) => p.filter(([a, b]) => ['To', 'AV', 'r.', 'nn'].includes(a + b)).map(String).sort();
   expect(only.length).toBeGreaterThan(1); expect(near(only)).toEqual(near(all)); expect(only.length).toBe(near(only).length);
 });
+
+test('with all decorative boxes off a font is the same, byte for byte; a changed letter changes only itself and its pairs', () => {
+  const s: Setting = { ...START, weight: 45 }, chars = 'AVOnHl', off = build(s, { chars }), one = place({ ...s, deco: { forms: { V: 'closed' }, two: false } }, { chars }), plain = place(s, { chars });
+  expect(same(off, build({ ...s, deco: { forms: {}, two: false } }, { chars }))).toBe(true); expect(same(off, build({ ...s, deco: { forms: { V: 'closed' }, two: false } }, { chars }))).toBe(false);
+  for (const c of 'AOnHl') expect(one.M[c]).toEqual(plain.M[c]); expect(one.pairs.filter(p => !p.slice(0, 2).includes('V'))).toEqual(plain.pairs.filter(p => !p.slice(0, 2).includes('V')));
+  const two = place({ ...s, deco: { forms: { O: 'slash' }, two: true } }, { chars: 'oOn' }), N = place(s, { chars: 'NO' }); expect(two.M.n).toEqual(N.M.N); expect(two.M.o).toEqual(N.M.O); expect(two.M.O).not.toEqual(two.M.o); expect(two.g.V).toBe(plain.g.V);
+});

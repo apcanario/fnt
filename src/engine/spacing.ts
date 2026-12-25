@@ -54,7 +54,7 @@ const GROUP1 = '0\t0\n1\t0\n2\t0\n3\t0\n4\t0\n5\t0\n6\t0\n7\t7\n8\t0\n9\t0\nvwy\
 const table = (t: string) => new Map(t.split('|').map((e): [string, number[]] => { const [k, v] = e.split('\t'); return [k, v.split(',').map(Number)]; }));
 const groupMap = (t: string) => new Map(t.split('\n').flatMap(e => { const [k, v] = e.split('\t'); return [...k].map((c): [string, string] => [c, v]); }));
 const HAB = { side: table(SIDE), pair: table(PAIR), g1: groupMap(GROUP1), g2: groupMap(GROUP2) };
-const baseOf = (c: string) => c.normalize('NFD')[0]; // an accented letter has the habits of its base letter
+const baseOfLetter = (c: string) => c.normalize('NFD')[0]; // an accented letter has the habits of its base letter
 const ease = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const flat = (cs: Contour[], n: number) => cs.map(c => { const Q: Point[] = [[c.x, c.y]]; let q = Q[0]; for (const s of c.segs) { const e: Point = s[0] === 'L' ? [s[1], s[2]] : [s[5], s[6]]; if (s[0] === 'L') Q.push(e); else for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t, at = (p: number, a: number, b: number, z: number) => u ** 3 * p + 3 * u * u * t * a + 3 * u * t * t * b + t ** 3 * z; Q.push([at(q[0], s[1], s[3], e[0]), at(q[1], s[2], s[4], e[1])]); } q = e; } return Q; });
 
@@ -84,7 +84,7 @@ function profile(polys: Point[][], y0: number, n: number, step: number): Profile
 }
 
 type Kind = 'low' | 'cap' | 'fig' | 'other'; // small letter, capital, figure, punctuation
-const kindOf = (c: string): Kind => c >= '0' && c <= '9' ? 'fig' : c.toLowerCase() !== c ? 'cap' : c.toUpperCase() !== c ? 'low' : 'other';
+const kindOfLetter = (c: string): Kind => c >= '0' && c <= '9' ? 'fig' : c.toLowerCase() !== c ? 'cap' : c.toUpperCase() !== c ? 'low' : 'other';
 
 // depth of each row behind the outermost point of that side, with the reach of the ink up and down. lf, rf: the same on each line of the profile.
 interface Reach { l: Float64Array; r: Float64Array; lf: Float64Array; rf: Float64Array; lo: number; hi: number; min: number; max: number }
@@ -135,6 +135,8 @@ export interface LayoutOptions {
   xh: number; cap: number; track: number;
   ct: number;      // contrast: 0 even strokes to 1 hairlines
   wear: number;    // Old print, 0 to 1: worn letters keep more distance
+  as?: (c: string) => string; // the letter that a glyph looks like, when its name is another one: a decorative form, a plain capital in the place of a small letter
+  least?: (a: string, b: string) => number; // a pair comes never nearer than this, when it is more than the rule says
   only?: string[]; // kerning for these pairs only, as 'wy', 'To': the pairs of a text. Much faster while a finger moves
 }
 /**
@@ -142,6 +144,7 @@ export interface LayoutOptions {
  * and the serifs from them. lsb: move the outline by this much; adv: its advance width; word: the width of the space.
  */
 export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
+  const as = o.as ?? ((c: string) => c), kindOf = (c: string) => kindOfLetter(as(c)), baseOf = (c: string) => baseOfLetter(as(c));
   const p = P, names = Object.keys(raw), { xh, cap, track } = o, y0 = Y0, step = STEP, sc = xh / 500, prof: Profiles = {}; let high = cap;
   for (const c of names) for (const q of raw[c]) { high = Math.max(high, q.y); for (const s of q.segs) high = Math.max(high, s[0] === 'L' ? s[2] : s[6]); }
   const n = Math.min(92, Math.ceil((high + 60 - y0) / step)); for (const c of names) prof[c] = profile(flat(raw[c], 6), y0, n, step);
@@ -154,7 +157,7 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   const m = measure(prof, xh, y0, step), serifs = Math.min(1, m.serif / (p.serif * xh)), low = p.level.k * Math.max(20, m.counter) ** p.level.a * xh ** p.level.b * Math.exp(p.level.s * m.serif / xh);
   const lv = { low, cap: p.cap.a * low + p.cap.s * m.serif, fig: (p.figK[0] * low + p.figK[1] * cap) / p.mark.fig, other: low + p.mark.serif * m.serif };
   const part = (c: string, k: Kind, s: Reach): [number, number] => { // of its level, at the left and at the right
-    if (k === 'low' || k === 'cap') return [1, 1]; const t = (p.marks as Record<string, number | number[]>)[c]; if (t != null) return typeof t === 'number' ? [t, t] : [t[0], t[1]];
+    if (k === 'low' || k === 'cap') return [1, 1]; const t = (p.marks as Record<string, number | number[]>)[as(c)]; if (t != null) return typeof t === 'number' ? [t, t] : [t[0], t[1]];
     const h = prof[c].L.filter(l => l < Infinity).length * step, w = s.max - s.min, x = k === 'fig' ? p.mark.fig : h < 0.14 * cap && w > 2 * h ? p.mark.dash : p.mark.low + (p.mark.tall - p.mark.low) * Math.max(0, Math.min(1, (h - 0.35 * cap) / (0.35 * cap))); return [x, x]; };
 
   for (const c of names) {
@@ -203,7 +206,7 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   // the two limits of a pair: never nearer than minGap; and kerning never brings a dot or an accent nearer than accGap (it does not open a pair for it).
   // f with a long hook before b h k l: to keep the two apart opens a hole in the word. Most book faces let the hook run into the stem. So up to
   // `from` units the pair opens; above that it opens less and less (at `to` only `part`), and the hook joins the stem, but never goes through it.
-  const gapOf = (a: string, b: string) => G[a].kind === 'cap' && G[b].kind === 'cap' ? minGap * p.gap.cap : baseOf(b) === 'j' && 'gjyqç'.includes(a) ? minGap * p.gap.j : minGap;
+  const gapOf = (a: string, b: string) => Math.max(o.least?.(a, b) ?? 0, G[a].kind === 'cap' && G[b].kind === 'cap' ? minGap * p.gap.cap : baseOf(b) === 'j' && 'gjyqç'.includes(as(a)) ? minGap * p.gap.j : minGap);
   const guard = (a: string, b: string, k: number) => { const A = G[a], B = G[b], base = A.right + B.left, minGap = gapOf(a, b), joins = baseOf(a) === 'f' && 'bhkl'.includes(baseOf(b)), nr = base + k >= minGap && !joins ? 0 : near(A, B);
     if (base + k + nr < minGap) { const k0 = Math.min(k, 0), open = minGap - nr - base; k = open; if (joins) { const need = open - k0; k = k0 + Math.max(need * (1 - ease((need - p.join.from * sc) / ((p.join.to - p.join.from) * sc)) * (1 - p.join.part)), need - minGap - 0.7 * m.stem); } }
     if (k < 0 && (A.apart || B.apart)) { const na = nearApart(A, B); if (base + k + na < accGap) k = Math.min(0, accGap - na - base); } return k; };

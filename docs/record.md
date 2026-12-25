@@ -24,6 +24,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | Letters 6 come into the app | 20:47 | 21:06 | 19 | 150 characters, smoother tops, the slider Sharp points; marks for older letters stay in the copied line | see "Letters 6" | measured |
 | 2026-12-24 | Letters 7 come into the app | 22:05 | 22:24 | 19 | the sliders Smooth to square and End cut, a longer arm of a, larger whites in black letters | see "Letters 7" | measured |
 | 2026-12-24 | Letters 8 come into the app | 22:55 | 23:15 | 20 | a new leg of R, joins and openings repaired, and the quick pictures while a finger moves | see "Letters 8" | measured |
+| 2026-12-24 | The decorative letters, for a look | 23:47 | 00:16 | 30 | ten boxes, the forms letter by letter, small letters as plain capitals; only at `?try=decorative` | see "The decorative letters" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -222,6 +223,37 @@ One more line came after the first look: the leg of R stands a little more to th
 
 **The time of a slider step**, a processor four times slower, letters 7 and the last code of letters 8 in turns, three runs each. Test 1: 61, 69, 79 and 64, 64, 73 ms. Test 3 with Old print and ink traps: 132, 127, 149 and 141, 129, 127 ms. So no gain that can be told from the noise. One run of the whole check was red here with 259 ms (limit 250), while two reviews and the full random run used the same four processors. The limit stays.
 
+## The decorative letters
+69 forms of 34 letters, drawn on the letters of the app (`src/engine/deco.ts`). The source draws them as rings of short lines. Here a cut splits the curve where the line crosses it, so a saved font keeps its curves.
+
+**With all boxes off nothing changes:**
+| | Compared with `main` | Different |
+|---|---|---|
+| Font files: full ones, quick ones, and with kerning for a few pairs; half of them with an empty choice of forms | 480 | 0 |
+| Pictures of the page and its words, 6 tests at 390 and 1280 px | 12 | 0 |
+
+**What does not work together, measured in 600 random settings (41,400 forms):**
+- Serifs: no form is drawn for them. The group says it and has a button that sets Serifs to 0.
+- A form that would lose its white stays plain, and the box names the letter: 0 with a dot from weight 48 on, seldom A with a cut, N with a second stroke, X closed, S cut.
+- a with a cut needs one storey. U closed stays plain at Square: it would be an O.
+- Each other slider works on every form.
+
+**The full random run of the forms:** 2 of 4,140 do not hold together (limit 20). The first run had 13: slash ends in the white, dots that touched, a bar that went through a thin leg.
+
+**Time of one step of a slider** (all ten boxes on, in Node): 13 ms against 8 ms.
+
+**Review of the drawing**, a fresh pair of eyes, 12 settings: 14 points and a list of forms that read as another sign. Repaired: the ends of the slash, the closed tops of W with sharp points and of X, unequal gaps in E, a thin bent bar in A, a step in the notch, the place of the dot in C, whites that nearly close, closed V W Y that ran into one line, U closed at Square. Left as they are:
+- At Six sides the cut of h m n u goes through a corner.
+- The ring gets thinner around a dot in a dark O. It is on purpose, or the dot has no white around it.
+- Some forms are other signs on purpose: A with no bar is a Lambda, E with three bars a Xi. O with a slash at Square can be read as N in a box.
+
+**Review of the use**, a fresh person at 390 x 844 px who saw no code: ten tasks, all done, no page error. The word stays in view while they tap. Repaired: All plain can be undone; a box says which letters went to which other box; a box with half a tick is explained by that line; clearer names for the bars of A; the line under the text says "a capital" each time; Plain and changed says that a box must be ticked too; nothing jumps after Set Serifs to 0; a changed letter has a line under it and not only a colour. Left for Pedro's look:
+- The group stands about 940 px down, after the sliders, and its title does not say what it is.
+- A tap on a box with half a tick first takes its letters back, and a second tap takes it off.
+- A box keeps its tick when one of its letters stays plain; the line under it names the letter.
+
+What this person found in the rest of the app is in `docs/plans/ux-look/README.md`.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -256,6 +288,7 @@ One more line came after the first look: the leg of R stands a little more to th
 | `df40059` | gate, whole run | 21:19:39 | | 21:21:22 | | 103 | green; merged 21:22:07 |
 | `8df12ed` | gate, whole run | 22:23:25 | | 22:25:04 | | 99 | green |
 | `f54c9f4` | gate, whole run | 22:25:56 | | 22:27:43 | | 107 | green; merged 22:36:55 |
+| `6c64032` | gate, whole run | 23:15:06 | | 23:17:10 | | 124 | green; merged 23:17:41 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -270,6 +303,7 @@ One more line came after the first look: the leg of R stands a little more to th
 | `afb34f7` | 20:03:44 | 20:04:48 | 64 |
 | `c6885c5` | 21:22:10 | 21:22:58 | 48 |
 | `3bade14` | 22:36:57 | 22:37:56 | 59 |
+| `446c4e3` | 23:17:43 | 23:18:57 | 74 |
 
 The times are those of the whole run, waiting included.
 
