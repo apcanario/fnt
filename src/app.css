@@ -11,6 +11,7 @@ header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bot
 #say::placeholder { color: #8d8791; }
 header:focus-within { border-color: var(--acc); }
 #lack { margin: 0; padding: 2px 0 7px; font-size: 14px; line-height: 20px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#lack.hint { white-space: normal; }
 #lack.no,#lack2 { color: #f4a261; }
 #lack2 { margin: 10px 0 0; font-size: 14px; }
 #lack2:empty { display: none; }

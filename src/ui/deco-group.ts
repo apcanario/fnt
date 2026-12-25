@@ -23,9 +23,9 @@ function picture(L: Letter[], cap: number, h: number) {
 
 export function decoGroup(on: DecoActions) {
   const e = document.createElement('section'); e.id = 'deco';
-  e.innerHTML = `<h2>One change for one letter</h2><div class="top"><p role="status"></p><button>Set Serifs to 0</button></div>
-    <div class="boxes" role="group" aria-label="One change for one letter"></div>
-    <button class="wide" role="checkbox"><i></i><span>Plain and changed in one word<small>Write a small letter for the plain capital, a capital for the changed one</small></span></button>
+  e.innerHTML = `<h2>Decorative letters</h2><div class="top"><p role="status"></p><button>Set Serifs to 0</button></div>
+    <div class="boxes" role="group" aria-label="Decorative letters"></div>
+    <button class="wide" role="checkbox"><i></i><span>Mix plain and changed letters in one word<small>Type small letters for the plain ones and capitals for the changed ones</small></span></button>
     <details><summary>Letter by letter</summary><div class="strip"></div><div class="forms"></div></details><div class="row"><button class="plain">All plain</button></div>`;
   const $ = <E extends HTMLElement = HTMLElement>(q: string) => e.querySelector<E>(q)!, top = $('.top p'), noSerifs = $('.top button'), two = $<HTMLButtonElement>('.wide'), fold = $<HTMLDetailsElement>('details'), strip = $('.strip'), forms = $('.forms'), plain = $('.plain');
   const deco = (): Deco => on.setting().deco ?? { forms: {}, two: false }, was: Record<string, Form | undefined> = {}; // was: the form that a letter had before a box took it
@@ -44,12 +44,12 @@ export function decoGroup(on: DecoActions) {
     $('.boxes').append(b); return { fam, b };
   });
   two.onclick = () => give({ ...deco(), two: !deco().two }); noSerifs.onclick = on.noSerifs;
-  plain.onclick = () => { if (wiped) { give(wiped); return; } const d = deco(); asked = null; ticked.clear(); for (const c in was) delete was[c]; on.change(undefined); wiped = d; show(); };
+  plain.onclick = () => { if (wiped) { give(wiped); return; } const d = deco(); asked = null; ticked.clear(); for (const c in was) delete was[c]; wiped = d; on.change(undefined); }; // wiped first: a button that hides for a moment loses the keyboard
   const letters = Object.keys(FORMS).sort((a, b) => Number(a >= 'a') - Number(b >= 'a') || Number(a < 'A') - Number(b < 'A') || (a < b ? -1 : 1)).map(c => { const b = document.createElement('button'); b.textContent = c; b.onclick = () => { open = c; show(); }; strip.append(b); return b; });
   fold.ontoggle = () => show();
 
   function show() {
-    const s = on.setting(), d = deco(), g = plan(values(s)), serifs = s.serifs > 0; top.textContent = serifs ? 'These forms need letters without serifs.' : 'The boxes change capitals only.'; top.classList.toggle('no', serifs); noSerifs.hidden = !serifs; e.classList.toggle('rests', serifs);
+    const s = on.setting(), d = deco(), g = plan(values(s)), serifs = s.serifs > 0; top.textContent = serifs ? 'These only work without serifs.' : 'The boxes change capitals only.'; top.classList.toggle('no', serifs); noSerifs.hidden = !serifs; e.classList.toggle('rests', serifs);
     for (const { fam: { form, of, name }, b } of boxes) {
       const L = Object.fromEntries([...of].map(c => [c, formed(c, form, serifs ? { ...g, sL: 0 } : g)])), out = serifs ? '' : [...of].filter(c => !L[c]).join('');
       b.setAttribute('aria-checked', state(form, of)); b.disabled = serifs || out.length === of.length;
@@ -58,16 +58,17 @@ export function decoGroup(on: DecoActions) {
       const small = b.querySelector('small')!; small.textContent = by.length ? by.join(', ') : out ? `${list(out)}: stays plain` : list(of); small.classList.toggle('no', by.length > 0 || !!out); b.setAttribute('aria-label', `${name}: ${small.textContent}`);
     }
     two.setAttribute('aria-checked', `${d.two}`); const none = !Object.keys(d.forms).length; if (wiped && (!none || d.two)) wiped = null; plain.hidden = none && !d.two && !wiped; plain.textContent = wiped ? 'Undo All plain' : 'All plain';
-    two.querySelector('small')!.textContent = d.two && none ? 'Now tick a box too: each letter is a plain capital' : 'Write a small letter for the plain capital, a capital for the changed one';
+    two.querySelector('small')!.textContent = d.two && none ? 'Now tick a box as well, or every letter just stays plain' : 'Type small letters for the plain ones and capitals for the changed ones';
     if (!fold.open) return; if (d.two && open >= 'a') open = open.toUpperCase() in FORMS ? open.toUpperCase() : 'A';
     for (const b of letters) { const c = b.textContent; b.hidden = d.two && c >= 'a'; b.disabled = serifs; b.setAttribute('aria-pressed', `${c === open}`); b.classList.toggle('on', c in d.forms); b.setAttribute('aria-label', c + (c in d.forms ? `, ${NAME[d.forms[c]].toLowerCase()}` : '')); }
+    const held = [...forms.children].indexOf(document.activeElement!); // the new buttons keep the keyboard where it was
     forms.replaceChildren(...[null, ...FORMS[open]].map(f => {
       const b = document.createElement('button'), L = f ? formed(open, f, g) : letter(open, g), storeys = open === 'a' && f === 'cut' && !aOf(s); b.disabled = serifs || !L; b.setAttribute('aria-pressed', `${(d.forms[open] ?? null) === f}`);
       b.innerHTML = picture([L ?? letter(open, g)], Math.max(g.cap, open >= 'a' ? g.asc : 0), 44) + `<span>${f ? NAME[f] : 'Plain'}</span>`; if (!L && !serifs) b.lastElementChild!.textContent += storeys ? ': needs a with one storey' : ': not here';
       b.onclick = () => { const q = { ...d.forms }; if (f) q[open] = f; else delete q[open]; delete was[open]; asked = null; give({ ...d, forms: q }); }; return b;
-    }));
+    })); if (held >= 0) (forms.children[held] as HTMLElement | undefined)?.focus({ preventScroll: true });
   }
   /** What the line under the text says: a box was ticked, and no letter of it is in the text. */
-  const hint = () => { if (!asked || on.setting().serifs > 0) return ''; const base = on.text().normalize('NFD'); return [...asked.of].some(c => base.includes(c)) ? '' : `Not in your text yet: write a capital ${list(asked.of.replace('0', '').slice(0, 6))}.`; };
+  const hint = () => { if (!asked || on.setting().serifs > 0 || state(asked.form, asked.of) === 'false') return ''; /* another setting can be open now */ const base = on.text().normalize('NFD'); return [...asked.of].some(c => base.includes(c)) ? '' : `None of these are in your text yet, so type a capital ${list(asked.of.replace('0', '').slice(0, 6))}.`; };
   return { e, show, hint };
 }

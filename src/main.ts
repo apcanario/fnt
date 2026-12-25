@@ -6,22 +6,27 @@ import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
 import { liveFont, missing } from './ui/live-font.ts';
-import type { decoGroup } from './ui/deco-group.ts';
+import { decoGroup } from './ui/deco-group.ts';
 import { Settings, type Entry, type Packed } from './ui/settings.ts';
 import { slider } from './ui/slider.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
 const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
-let all = new Settings(), sliding = false, group: ReturnType<typeof decoGroup> | null = null; // group: the decorative forms, only at the address ?try=decorative.
+let all = new Settings(), sliding = false;
+
+// ---- the decorative letters ----
+const group = decoGroup({ setting: () => all.now.s, text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; show(); font.paint(); } });
+$('#sliders').closest('section')!.after(group.e);
 
 // ---- the font ----
 const font = liveFont(() => ({ s: all.now.s, text: say.value + shown() + TEN.join('') + 'a' }), () => {
-  fit(); const top = missing(say.value), page = missing(shown());
-  $('#lack').textContent = top.length ? 'Not drawn yet: ' + top.join(' ') : group?.hint() || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!group?.hint());
+  const top = missing(say.value), page = missing(shown()), hint = top.length ? '' : group.hint();
+  $('#lack').textContent = top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
   $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; remember();
 });
 function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
   for (let z = innerWidth < 760 ? 36 : 46; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
+  $('header').style.marginBottom = `${29 - $('#lack').offsetHeight}px`; // a hint with a second line lies over the page, so nothing below jumps
 }
 
 // ---- the sliders ----
@@ -55,7 +60,7 @@ function show() {
   for (const k of FORMS) for (const b of $$(`[data-${k}]`)) { b.setAttribute('aria-pressed', `${Number(b.dataset[k]) === form(k, s)}`); (b as HTMLButtonElement).disabled = form(k, { ...s, [k]: Number(b.dataset[k]) }) !== Number(b.dataset[k]) || !!s.deco?.two; }
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) for (const k of FORMS) for (const b of $$(`[data-${k}]`)) b.innerHTML = picture(k, { ...s, [k]: Number(b.dataset[k]) });
-  if (!sliding) group?.show();
+  if (!sliding) group.show();
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
   $('#nomine').hidden = mine.length > 0; $('#mine').hidden = !mine.length; $('#drop').hidden = test; if (all.now === mine.at(-1)) $('#mine').scrollLeft = 1e5;
   $('#which').textContent = `Tap each letter that is wrong in ${name}. Tap again to undo.`;
@@ -110,10 +115,6 @@ say.addEventListener('input', font.paint);
 for (const e of $$('[data-t]')) e.addEventListener('input', () => { write(e.dataset.t!, e.textContent); font.paint(); });
 for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
 $('#version').textContent = `letters ${VERSION}`; 
-if (new URLSearchParams(location.search).get('try') === 'decorative') { // for a look before the words are approved: without this address nothing of it is on the page
-  const { decoGroup } = await import('./ui/deco-group.ts'); say.value = 'VIVA QUARTO 10 JAZZ PIXEL Harmony';
-  group = decoGroup({ setting: () => all.now.s, text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; show(); font.paint(); } }); $('#sliders').closest('section')!.after(group.e);
-}
 recall(); addEventListener('resize', fit); show(); font.paint();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
