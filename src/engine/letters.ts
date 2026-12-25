@@ -5,7 +5,7 @@
 import type { Contour, Curve, Letter, Plan, Point, Seg, Values } from './types.ts';
 
 /** Which letters these are. The page and the copied result name it, so that marks are never read against other letters. Each swap sets it. */
-export const VERSION = '10';
+export const VERSION = '10b';
 
 const rad = (d: number) => d * Math.PI / 180, lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const mix = (a: Point, b: Point, t: number): Point => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
@@ -336,7 +336,7 @@ export function draw(ch: string, g: Shape): Letter {
     case 'm': { const v = V * lerp(0.98, 0.93, ramp(V, 90, 170)), c = cN * lerp(0.93, 0.98, z) - nW * 0.04 * lng; stem(0, 0, xh, { v, fl: oL, fr: 0.8, ...FLAG }); const a = arch(v, c, { v, foot: true, fl: 0.8, fr: 0.8 }); w = arch(a, c, { v, foot: true, fl: 0.8, fr: oL, from: true }); break; }
     case 'u': { const c = cN * (0.99 + 0.08 * z); w = 2 * V + c; turn(() => arch(V, c, { y0: z * (24 + old * 30) }), w, xh); stem(w - V, 0, xh, { fr: 0.9 * oL, ...FLAGin }); if (sL) stem(0, xh * 0.6, xh, FLAG); break; }
     case 'r': {
-      stem(0, 0, xh, { fl: oL, fr: 1.1 * oL, ...FLAG }); w = Math.max(nW * (0.65 + 0.02 * geo + 0.05 * z + 0.03 * dz) + 0.12 * (V - 85) + 0.16 * z * (1 - dz) * Math.max(0, V - 90), V + 60 + 0.4 * V * (g.slim ?? 0)); const c = w - V, nt = lerp(0.125, 0.16, form) * xh + old * 14, yo = xh - nt, yi = yo - Math.max(J * 1.55, 30 + 24 * ct * hv, 0.9 * Math.max(J, 14) / Math.max(0.3, cos(tang(V + c * lerp(0.74, 0.62, z), xh, V, yo) + 180))), T = xh + os * 0.8, u = U * lerp(1.02, 0.97, ct) * (1 - 0.1 * old);
+      const rq = (g.bends ?? 0) >= 3 ? (g.slim ?? 0) * ramp(sL * oL, 20, 90) : 0; /* very narrow, square, with long serifs: the head serif is shorter and the arm longer, or r reads as I */ stem(0, 0, xh, { fl: oL * (1 - 0.2 * rq), fr: 1.1 * oL, ...FLAG, ...(rq ? { hl: oL * (1 - 0.6 * rq) } : {}) }); w = rq * Math.min(56, xh * 0.11) + Math.max(nW * (0.65 + 0.02 * geo + 0.05 * z + 0.03 * dz) + 0.12 * (V - 85) + 0.16 * z * (1 - dz) * Math.max(0, V - 90), V + 60 + 0.4 * V * (g.slim ?? 0)); const c = w - V, nt = lerp(0.125, 0.16, form) * xh + old * 14, yo = xh - nt, yi = yo - Math.max(J * 1.55, 30 + 24 * ct * hv, 0.9 * Math.max(J, 14) / Math.max(0.3, cos(tang(V + c * lerp(0.74, 0.62, z), xh, V, yo) + 180))), T = xh + os * 0.8, u = U * lerp(1.02, 0.97, ct) * (1 - 0.1 * old);
       const xo = V + c * lerp(0.74, 0.62, z), e = armEnd(xo, T, w, u, { fall: 8, r: Math.min(rd, c * 0.27, xh * 0.13), bh: xh * lerp(0.2, 0.17, ramp(V, 90, 140)), far: 1.4, hang: lerp(0.5, 0.3, ramp(V, 80, 130)) }), xi = Math.min(V + c * lerp(lerp(0.72, 0.62, th), 0.5, z), Math.max(e.i[0] - c * 0.2, V + c * 0.3)), ti = Math.min(T - u, yo + (T - yo) * Math.sqrt(1 - ((xo - xi) / (xo - V)) ** 2) - u * 1.05 - 3); if (z < 0.01) { const fl = ti - e.i[1], dx = Math.max(4, e.i[0] - xi); e.ai = fl > 0 ? Math.max(e.ai, -Math.atan2(fl, dx * 0.45) * 180 / Math.PI) : 0; if (fl <= 0) e.i[1] = ti; Object.assign(e, end(e.o, e.ao, e.i, e.ai)); } // the lower edge of the arm runs into its corner without a hook
       const q = P(V, yo, tang(xo, T, V, yo) + 180).C(xo, T, 0).C(...e.o, e.ao); over(q, e).C(xi, ti, 180, ki).C(V, yi, tang(xi, ti, V, yi, lerp(0.62, lerp(0.7, 0.78, form), th)), ki).L(V * 0.6, yi).L(V * 0.6, yo); add(q); break;
     }

@@ -23,3 +23,4 @@ One dated line per thing worth telling, with a pointer to a commit or a file.
 - 2026-12-25: Letters 10: twelve sliders go farther and no slider stops another one. Inside the old limits 21 of 30,000 letters changed, 20 of them brackets that had a corner (`docs/record.md`, "Letters 10").
 - 2026-12-25: Two extremes that were fine alone broke letters together: round corners and ink traps. Counting parts did not see a V without an arm; counting ink did (`src/engine/hold.ts`).
 - 2026-12-25: A test that allowed two wrong letters of 1,800 was turned into a list of 172 known faults with no free place. A fresh reader then found five ways past that list, and all are closed (`src/engine/known.ts`).
+- 2026-12-25: The list of known faults did its first work: with letters 10b it named five repaired letters and no new fault, and went from 172 to 167 (`docs/record.md`, "Letters 10b").

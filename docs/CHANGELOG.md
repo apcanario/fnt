@@ -37,6 +37,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- Letters 10b, at the square stops: r with an arm in very narrow letters, & without a needle, whole 6 and 9 in narrow black, p q b d and g that hold together in hairlines.
 - Parts of a letter that did not go together because of a tiny edge do now, so Corners and Old print work on them too.
 - While a finger moves a slider, no letter loses its round corners for a step. A mouse that lets go in the middle of a slide leaves the page ready.
 - In a saved file, a level edge between two very small corners keeps its place. It had a slope of one unit.
