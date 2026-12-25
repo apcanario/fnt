@@ -28,6 +28,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-25 | Letters 9 come into the app | 00:19 | 01:12 | 53, a part of it waiting for the J | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
 | 2026-12-25 | The decorative letters, drawn again | 00:42 | 01:30 | 48 | strokes and width of the letter stay, larger cuts; the last line of the list on the page is out | see "The decorative letters, drawn again" | measured |
 | 2026-12-25 | Letters 10: the sliders go farther | 02:00 | 03:35 | 95, a part of it waiting for repaired letters | twelve sliders have farther ends, a person sees 0 to 100 on each, no slider stops; larger ink traps | see "Letters 10" | measured |
+| 2026-12-25 | Letters 10b: repaired letters | 04:01 | 04:20 | 19 | r, &, 6 9, p q b d and g at the square stops | see "Letters 10b" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -346,6 +347,19 @@ The letters came in five versions in 45 minutes, from two sessions side by side.
 
 **The time of a slider step,** a processor four times slower: Test 1 49 to 55 ms, Test 3 with Old print and ink traps 107 to 123 ms, as before.
 
+## Letters 10b
+The two doubts of the last reader, and four letters from the list of known faults, all at the square stops of Smooth to square: r has an arm in very narrow letters with serifs, the leg of & ends upright and no more in a needle, 6 and 9 keep the stroke between their whites in narrow black, the hairlines of p q b d reach their stem, and the link of a wide g stands under its bowl.
+
+| | Compared with the source | Different |
+|---|---|---|
+| Letters, 548 settings over the whole way | 83,296 | 0 |
+| Font files | 180 | 0 |
+| Letters 9 against letters 10b, inside the old limits | 30,000 | 21, the same ones as with letters 10 |
+
+**The list of known faults worked as meant:** it was red, with no new fault, five repaired letters (g 6 9 p q) and six & that are nearer to their right ink. 167 letters stay in it, 172 before. Inside the old limits the numbers are the same: 4 of 30,150 and 7 of 12,000.
+
+**Left:** a loose piece at the ear of g and a small white in k, in the lightest and widest letters at Cut corners.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
@@ -384,6 +398,8 @@ The letters came in five versions in 45 minutes, from two sessions side by side.
 | `333eb6a` | gate, whole run | 00:16:56 | | 00:18:59 | | 123 | green; merged 00:19:31 |
 | `ae93731` | gate, whole run | 01:13:08 | | 01:15:08 | | 120 | green; merged 01:19:44 |
 | `eff916d` | gate, whole run | 01:31:14 | | 01:32:56 | | 102 | green; merged 01:33:02 |
+| `08a11ad` | gate, whole run | 02:56:33 | | 02:58:18 | | 105 | green; not merged, two tests were too weak |
+| `ddece87` | gate, whole run | 03:33:47 | | 03:36:10 | | 143 | green; merged 03:37:06 |
 
 ## Deploys
 | Commit | Created | Completed | Seconds |
@@ -402,6 +418,7 @@ The letters came in five versions in 45 minutes, from two sessions side by side.
 | `e98f407` | 00:19:33 | 00:20:40 | 67 |
 | `bf3392c` | 01:19:46 | 01:20:44 | 58 |
 | `e677658` | 01:33:03 | 01:33:56 | 53 |
+| `02fa82f` | 03:37:07 | 03:38:14 | 67 |
 
 The times are those of the whole run, waiting included.
 
