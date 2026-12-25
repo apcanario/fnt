@@ -90,9 +90,25 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
 }
 
 test('g follows the serifs until a person chooses its form', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
-  const one = page.getByLabel('g with one storey'), two = page.getByLabel('g with two storeys'), serifs = page.getByRole('slider', { name: 'Serifs' }), pressed = async (b, on) => expect(b).toHaveAttribute('aria-pressed', `${on}`);
-  await pressed(one, true); await one.tap(); await expect(page.locator('#line')).not.toHaveText(/Mine 1/); await serifs.press('PageUp'); await pressed(two, true); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('Home'); await pressed(one, true);
-  await one.tap(); await serifs.press('PageUp'); await idle(); await pressed(one, true); await page.reload(); await pressed(one, true); await pressed(two, false);
+  const g = page.getByRole('slider', { name: 'Form of g' }), serifs = page.getByRole('slider', { name: 'Serifs' }), says = async (words, value) => { await expect(g.locator('.v')).toHaveText(words); await expect(g).toHaveAttribute('aria-valuenow', value); }, one = () => says('One storey', '0'), two = () => says('Two storeys', '100');
+  await one(); await g.press('Home'); await expect(page.locator('#line')).not.toHaveText(/Mine 1/); await serifs.press('PageUp'); await two(); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('Home'); await one();
+  await g.press('Home'); await serifs.press('PageUp'); await idle(); await one(); await page.reload(); await one();
+}));
+
+test('Form of a and Form of g are sliders with two steps, for a finger, a tap and keys, and each one changes its letter', ({ browser }) => phone(browser, 360, async ({ page, idle, drag, values }) => {
+  const say = page.getByLabel('Your text'), look = async () => { await idle(); return (await say.screenshot({ animations: 'disabled' })).toString('base64'); }, line = page.locator('#line');
+  for (const [i, k, names] of [[9, 'a', ['Two storeys', 'One storey']], [10, 'g', ['One storey', 'Two storeys']]]) {
+    const row = page.getByRole('slider', { name: `Form of ${k}` }), at = async n => { await expect(row.locator('.v')).toHaveText(names[n]); await expect(row).toHaveAttribute('aria-valuenow', `${100 * n}`); }, word = n => new RegExp(`${k} with ${names[n].toLowerCase()}`);
+    await say.fill(k === 'a' ? 'banana' : 'eggs'); const before = await look(), rest = (await values()).filter((_, j) => j !== i); await at(0);
+    await drag(i, 60); await at(0); await drag(i, 200); await at(1); await expect(line).toHaveText(word(1)); const other = await look(); expect(other, 'another letter').not.toBe(before); expect((await values()).filter((_, j) => j !== i), 'no other slider moved').toEqual(rest);
+    await row.press('ArrowLeft'); await at(0); expect(await look(), 'and back').toBe(before); await row.press('ArrowRight'); await at(1); const b = await row.boundingBox(); await row.tap({ position: { x: 30, y: 40 } }); await at(0); await row.tap({ position: { x: b.width - 30, y: 40 } }); await at(1);
+  }
+}));
+
+test('all 95 characters of a basic keyboard are drawn', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
+  const keys = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join(''), lack = page.locator('#lack'), before = await made(page);
+  await page.getByLabel('Your text').fill(`${keys}\u0416`); await expect(lack).toHaveText('Not drawn yet: \u0416'); // it still says what is not there
+  await page.getByLabel('Your text').fill(keys); await expect(lack).toHaveText('Tap the text to write your own.'); await idle(); expect(await made(page)).not.toBe(before);
 }));
 
 test('after a quick slide the next tap on a button counts', ({ browser }) => phone(browser, 390, async ({ page, row, chip, touch }) => {
@@ -124,17 +140,17 @@ test('Smooth to square stands at five places with a name, for keys and for a fin
   await page.getByText('More sliders').tap(); await expect(cut.locator('.w')).toHaveText(''); for (const [key, name] of [['Home', 'Level'], ['ArrowRight', '1'], ['End', 'Upright']]) { await cut.press(key); await expect(cut.locator('.v')).toHaveText(name); } for (let i = 0; i < 5; i++) await cut.press('PageDown'); await expect(cut.locator('.v')).toHaveText('Square to the curve'); await idle(); const pictures = [smooth.toString('base64')];
   for (const [i, name] of names.entries()) { if (i) await square.press('ArrowRight'); await expect(square.locator('.v')).toHaveText(name); await expect(square).toHaveAttribute('aria-valuenow', `${25 * i}`); await idle(); if (i) pictures.push((await say.screenshot({ animations: 'disabled' })).toString('base64')); }
   expect(new Set(pictures).size, 'five pictures').toBe(5); await expect(cut.locator('.w')).toHaveText('rests with Smooth to square'); expect(await cut.locator('.w').evaluate(e => e.scrollWidth <= e.clientWidth), 'the message fits').toBe(true); const before = await say.screenshot({ animations: 'disabled' }); await cut.press('End'); await idle(); expect((await say.screenshot({ animations: 'disabled' })).equals(before), 'End cut changes nothing').toBe(true);
-  const one = page.getByLabel('a with one storey'); await expect(one).toBeDisabled(); await expect(page.getByLabel('a with two storeys')).toHaveAttribute('aria-pressed', 'true');
-  await square.press('Home'); await expect(square.locator('.v')).toHaveText('Smooth'); await expect(cut.locator('.w')).toHaveText(''); await expect(one).toBeEnabled(); await drag(5, 90); const now = Number(await row(5).getAttribute('aria-valuenow')); expect(now).toBeGreaterThan(0); expect(now % 25).toBe(0);
+  const a = page.getByRole('slider', { name: 'Form of a' }), why = a.locator('.w'); await expect(why).toHaveText('two storeys at Square'); await a.press('End'); await expect(a).toHaveAttribute('aria-valuenow', '0'); await square.press('ArrowLeft'); await expect(why).toHaveText('two storeys at Cut corners'); expect(await why.evaluate(e => e.scrollWidth <= e.clientWidth), 'the message fits').toBe(true);
+  await square.press('Home'); await expect(square.locator('.v')).toHaveText('Smooth'); await expect(cut.locator('.w')).toHaveText(''); await expect(why).toHaveText(''); await a.press('End'); await expect(a).toHaveAttribute('aria-valuenow', '100'); await drag(5, 90); const now = Number(await row(5).getAttribute('aria-valuenow')); expect(now).toBeGreaterThan(0); expect(now % 25).toBe(0);
 }));
 
 test('the sliders under the fold move, each goes from 0 to 100, and an arrow goes to the next number inside', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
   const fold = page.locator('#fold'); await expect(fold).not.toHaveAttribute('open'); await chip(2).tap(); await idle(); await page.getByText('More sliders').tap();
-  const before = await values(); for (const [i, dx] of [[9, 60], [10, -80], [11, 50]]) await drag(i, dx); const now = await values();
-  expect(now[9]).toBeGreaterThan(before[9]); expect(now[10]).toBeLessThan(before[10]); expect(now[11]).toBeGreaterThan(before[11]); expect(now.slice(0, 9)).toEqual(before.slice(0, 9));
+  const before = await values(); for (const [i, dx] of [[11, 60], [12, -80], [13, 50]]) await drag(i, dx); const now = await values(); // 9 and 10 are the two forms
+  expect(now[11]).toBeGreaterThan(before[11]); expect(now[12]).toBeLessThan(before[12]); expect(now[13]).toBeGreaterThan(before[13]); expect(now.slice(0, 11)).toEqual(before.slice(0, 11));
   const high = page.getByRole('slider', { name: 'X-height' }), line = page.locator('#line'); // the line has the numbers inside, so an old line still says the same letters
   for (const [key, seen, inside] of [['Home', '0', '-25'], ['End', '100', '150'], ['ArrowLeft', '99', '149'], ['ArrowLeft', '99', '148']]) { await high.press(key); await expect(high).toHaveAttribute('aria-valuenow', seen); await expect(high.locator('.v')).toHaveText(seen); await expect(line).toContainText(`x-height ${inside},`); }
-  const rows = page.getByRole('slider'), n = await rows.count(); expect(n).toBe(20); for (let i = 0; i < n; i++) for (const [key, end] of [['Home', '0'], ['End', '100']]) { await rows.nth(i).press(key); await expect(rows.nth(i)).toHaveAttribute('aria-valuenow', end); } // whatever the others are
+  const rows = page.getByRole('slider'), n = await rows.count(); expect(n).toBe(22); for (let i = 0; i < n; i++) { if (i === 9) await page.getByRole('slider', { name: 'Smooth to square' }).press('Home'); /* a has two forms again */ for (const [key, end] of [['Home', '0'], ['End', '100']]) { await rows.nth(i).press(key); await expect(rows.nth(i)).toHaveAttribute('aria-valuenow', end); } } // whatever the others are
   await page.getByText('More sliders').tap(); await expect(fold).not.toHaveAttribute('open');
 }));
 

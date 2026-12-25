@@ -63,6 +63,11 @@ The test of heading 7 fails two times.
 Answered by the plan: OTF, WOFF and WOFF2 come after TTF (slice 6c). The characters are those of the public lists Latin Core and Latin Plus, 465 (slices 5a and 5b).
 
 ## 12. Status
-Go for slice 0. The page has letters 10c. A look at them is not the final test (`backlog/05`), and the early looks at versions 2 and 3 do not count. Slices 1 to 9 wait for a pass.
+Go for slice 0. The page has letters 10c. A look at them is not the final test (`backlog/05`), and the early looks at versions 2 and 3 do not count. Slices 2 to 9 wait for a pass.
 
-Results of the letter test: none yet. Fails: 0 of 2.
+Results of the letter test, so far:
+- Part 1, at most one wrong letter in each fixed setting: passed on 25 December 2026. Pedro opened Test 1 to 6 with letters 10b and marked no letter. Letters 10c came after that look: they change only the dots, and in Tests 1 and 4 the square dots are narrower.
+- Part 2, one setting of his own that he would use: open.
+- Part 3, it still looks right the next day: open.
+
+So the test is not passed yet. Fails: 0 of 2. Slice 1 started before parts 2 and 3, on Pedro's yes of 25 December. That is for slice 1 only: the rule stays, and slice 2 waits for the pass.

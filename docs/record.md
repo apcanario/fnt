@@ -31,6 +31,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-25 | Letters 10b: repaired letters | 04:01 | 04:20 | 19 | r, &, 6 9, p q b d and g at the square stops | see "Letters 10b" | measured |
 | 2026-12-25 | The decorative letters, on the page for all | 09:25 | 09:34 | 9 | the group stands after the sliders, all boxes off, with placeholder words; no text of it is cut | three red runs: one of the page (a gap of 4 px), two of the new tests; see "The decorative letters, on the page for all" | measured |
 | 2026-12-25 | Letters 10c: the dots | 10:37 | 11:01 | 24 | one rule for all dots: as wide as the stem, a round one a little wider | red on the way: the old test of the square stops two times, for lost ink; the new test for an older fault and for Ö above the line; one time limit. See "Letters 10c" | measured |
+| 2026-12-25 | Letters 10c, larger dots in the light, and slice 1 | 12:01 | 12:28 | 27 | the lightest letters keep larger dots; 17 characters; the two forms are sliders | red on the way: ink traps took too much out of six signs; the parts of $ did not join at some settings. See "Letters 10c" and "Slice 1" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -404,6 +405,33 @@ Pedro saw it on the live page: at the boldest and widest end the dot of i was cl
 **Seen, not repaired:** the balls of a c f r y j and of the ear of g stop at 62 units too, and the rings of % and @ stay thin (`backlog/31`, `docs/pictures/parts-that-lag.jpg`).
 
 Picture, with the old dots, the first new ones and the ones with larger dots in the light: `docs/pictures/dots-old-new.jpg`.
+
+## Slice 1
+`backlog/06`, the rest of the keyboard. It started before parts 2 and 3 of the letter test, on Pedro's yes.
+
+**There already:** & % @ and the second form of g. **New:** 17 characters, # $ * + < = > [ \ ] ^ _ { | } ~ and the backtick. They follow the same sliders:
+- + < = > ~ ^ and _ have one even stroke, between the thick and the thin one, and the first six stand in the width of a figure.
+- $ is the S of the setting with a bar over it and under it, so its whites stay open. The backtick is the grave accent.
+- * # + < > ^ get no ink traps: they are nearly all joins, and with round corners the cuts took up to a third of their ink.
+
+| | Compared with letters 10c | Different |
+|---|---|---|
+| The 150 characters from before, 56 settings | 8,400 | 0 |
+| Their kerning | 1,260,000 pairs | 0 |
+| The line and the word space | 56 | 0 |
+
+**The random settings, full run:** green with 167 characters. Inside the old limits no new character is wrong in 201 settings; at the square stops 7 of 13,360 letters change too much, the same ones as before. Beyond the old limits the list of known faults has 4 new entries, all $: at three of them the S that it is made of is on the list too, and at the fourth the whites of the S nearly close. 168 letters stay in the list.
+
+**The type review, blind:** a fresh reader saw six pictures with no setting named.
+
+| | Wrong |
+|---|---|
+| The ten letters, in each of the six tests | 0 |
+| The second g and the 20 signs | 1: _ in Test 5, too thin |
+
+The limit is one letter and two signs in each test. The underscore is repaired, and | is lighter with high contrast; the reader did not see these two repairs. No letter was called wrong, so no old letter was changed. Points of taste, left: the second g is a little dark in Test 6, its ear is thin without serifs, \ is heavy in Test 5.
+
+**The page:** Form of a and Form of g are sliders with two steps, for a finger, a tap and keys. At Cut corners and Square the slider says why a stays as it is. The two small pictures on the old buttons are gone; the text over the sliders shows the form. An engine step takes the same time as before (8 ms, and 24 ms with Old print and ink traps).
 
 ## The decorative letters, on the page for all
 Pedro approved the drawing of the forms. The group is on the page without an address of its own, and `?try=decorative` still opens the page. The words are placeholders (`backlog/30`).

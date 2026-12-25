@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- 17 more characters: # $ * + < = > [ \ ] ^ _ { | } ~ and the backtick. All 95 of a basic keyboard are there now, and the font has 167.
 - Decorative letters, a group on the page for all, after the sliders. Ten boxes, each for one idea in some capitals; the forms of one letter one step deeper; and small letters as plain capitals. All off at the start. The saved font holds them.
 - The slider Smooth to square, with five places: Smooth, Eight sides, Six sides, Cut corners, Square.
 - The slider End cut: how the open ends of letters are cut, from level to upright.
@@ -21,6 +22,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- Form of a and Form of g are sliders with two steps. Each one says its form in words, and says why when it can not move.
 - Letters 10c: a dot is as wide as the stem it stands for, at each weight and width. This holds for i, j, the full stop, comma, colon, semicolon, ! ?, the curly quotes and the two dots of ä ë ï ö ü ÿ. A round dot is a little wider, so that it looks the same. In the lightest letters a dot stays larger than the stem, or a full stop nearly disappears. Before, a dot stopped at 200 units, while the stem goes to 303.
 - The words of the group Decorative letters are new. They are placeholders until Pedro writes them (`backlog/30`). The hint under the text and the small line of a box wrap now, so no word is cut on a phone.
 - The list of what is known and not finished is gone: its last line was no fault. The waist of 8 is as in 29 open fonts.

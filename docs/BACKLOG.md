@@ -19,11 +19,13 @@ Minutes: about 10
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page has letters 10b: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
+The page has letters 10c: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 
 **Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
+
+**State, 25 December 2026:** part 1 passed (Test 1 to 6 opened with letters 10b, no letter marked). Parts 2 and 3 are open, so the test is not passed. Slice 1 started before them on Pedro's yes; slice 2 waits.
 
 **Serves:** `docs/idea.md` headings 7 and 8.
 
@@ -36,6 +38,8 @@ You see: the word Copied
 Minutes: about 10
 
 ### 06-slice-1-all-letters-figures-punctuation · Slice 1: the rest of the keyboard (M · blocked by 05-slice-0-the-letter-test)
+
+**Built on 25 December 2026; nothing is left to build here.** All of "done when" is met (`docs/record.md`, "Slice 1"). It started before the letter test was passed, on Pedro's yes. The item stays open because the board closes nothing behind an open test, and so slice 2 stays shut too. Close it when `backlog/05` is done.
 
 **After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today each form is two buttons.
 

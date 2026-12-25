@@ -66,8 +66,9 @@ export function finish(contours: Contour[], g: Plan, seed: number, info?: Info, 
   const amp = Math.max(0.4, Math.min(1, g.U / 62)), small = Math.max(g.round, 20 * g.wear);
   if (info?.fast && small <= 6 && g.trapT <= 0.01 && !g.bends) return contours.map(c => worn(roundCorners(c, small), g.wear, seed, step, amp)); // while a finger moves, with small corners: the parts stay as they are and lie over each other. The last picture joins them
   const u = keep?.[seed] ?? union(contours, info)?.filter(c => !g.bends || Math.abs(area(c)) > 60) ?? null; if (keep) keep[seed] = u; if (!u) return contours; const r = small;
+  // * # + < > ^ get no ink traps: they are nearly all joins, and with round corners the cuts took up to a third of their ink
   // with ink traps the outer corners get round first, then the notches are cut: a notch stays open
   const bent = contours.flatMap(c => c.bends ?? []), t = Math.max(g.V, g.U), lim = cornerLimits(g.round, g.V, g.U), round = (c: Contour, swell?: number) => g.bends ? soften(c, r, Math.min(1, r / 45), bent, t, g.bends, lim) : roundCorners(c, r, swell, lim); if (lim && !g.bends) lim.edges = edgesOf(u);
-  if (g.trapT > 0.01) return inkTraps(u.map(c => round(c, 0)), { ...g, lines: [0, g.xh, g.cap, g.asc, g.desc], round: r }).map(c => worn(c, g.wear, seed, step, amp));
+  if (g.trapT > 0.01 && !'*#+<>^'.includes(String.fromCharCode(seed))) return inkTraps(u.map(c => round(c, 0)), { ...g, lines: [0, g.xh, g.cap, g.asc, g.desc], round: r }).map(c => worn(c, g.wear, seed, step, amp));
   return u.map(c => worn(round(c, 1 + 1.2 * Math.min(1, 3 * g.wear)), g.wear, seed, step, amp));
 }

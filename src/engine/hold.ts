@@ -11,8 +11,8 @@ import { range9 } from './old-range.ts';
 import type { Contour, Letter, Point, Setting, SliderKey } from './types.ts';
 import { area as signed, union, type Info } from './union.ts';
 
-const PARTS: Record<string, number> = { i: 2, j: 2, ':': 2, ';': 2, '!': 2, '?': 2, '"': 2, '\u201C': 2, '\u201D': 2, '%': 3, '¿': 2, '¡': 2, '«': 2, '»': 2 };
-const HOLES: Record<string, number> = { a: 1, b: 1, d: 1, e: 1, g: 1, o: 1, p: 1, q: 1, A: 1, B: 2, D: 1, O: 1, P: 1, Q: 1, R: 1, 4: 1, 6: 1, 8: 2, 9: 1, 0: 1, æ: 2, œ: 2, ø: 2, Æ: 1, Œ: 1, Ø: 2, '&': 2, '%': 2, '@': 1 };
+const PARTS: Record<string, number> = { i: 2, j: 2, ':': 2, ';': 2, '!': 2, '?': 2, '"': 2, '\u201C': 2, '\u201D': 2, '%': 3, '¿': 2, '¡': 2, '«': 2, '»': 2, '=': 2 };
+const HOLES: Record<string, number> = { a: 1, b: 1, d: 1, e: 1, g: 1, o: 1, p: 1, q: 1, A: 1, B: 2, D: 1, O: 1, P: 1, Q: 1, R: 1, 4: 1, 6: 1, 8: 2, 9: 1, 0: 1, æ: 2, œ: 2, ø: 2, Æ: 1, Œ: 1, Ø: 2, '&': 2, '%': 2, '@': 1, '#': 1 };
 
 function polygon(c: Contour) {
   const P: Point[] = [[c.x, c.y]]; let [x, y] = P[0];
