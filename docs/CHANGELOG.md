@@ -22,7 +22,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
-- Letters 9: with Smooth to square, no gaps and wedges in very light letters, open whites in dark ones, a cedilla of its own, and a and e that turn in at Cut corners and Square where there is room. The @ stays open in dark letters. The smooth letters are the same.
+- Letters 9: a wider J with a round hook. With Smooth to square, no gaps and wedges in very light letters, open whites in dark ones, a cedilla of its own, and ends of a c e s that go together at Cut corners and Square. The @ stays open in dark letters.
 - Old print goes to its end with each weight. A thin stroke wears less.
 - Letters 8: the leg of R stands under the side of its bowl and leans outwards, 6 and 9 end in balls like the other figures, and the square forms have cleaner joins and more open whites.
 - Letters 7: a longer arm of a, open ends cut square to the curve, larger whites in black letters, shorter outer serifs on v w x y, more room beside í î ï, and Å and ¿ stay in the line.

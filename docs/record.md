@@ -25,7 +25,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-24 | Letters 7 come into the app | 22:05 | 22:24 | 19 | the sliders Smooth to square and End cut, a longer arm of a, larger whites in black letters | see "Letters 7" | measured |
 | 2026-12-24 | Letters 8 come into the app | 22:55 | 23:15 | 20 | a new leg of R, joins and openings repaired, and the quick pictures while a finger moves | see "Letters 8" | measured |
 | 2026-12-24 | The decorative letters, for a look | 23:47 | 00:16 | 30 | ten boxes, the forms letter by letter, small letters as plain capitals; only at `?try=decorative` | see "The decorative letters" | measured |
-| 2026-12-25 | Letters 9 come into the app | 00:19 | @END@ | @MIN@ | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
+| 2026-12-25 | Letters 9 come into the app | 00:19 | 01:12 | 53, a part of it waiting for the J | repaired faults, most with Smooth to square; Old print goes to its end | see "Letters 9" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -262,9 +262,11 @@ What this person found in the rest of the app is in `docs/plans/ux-look/README.m
 | Font files, a third of them as they are while a finger moves | 120 | 0 |
 | Pictures of the page, 6 tests at 390 and 1280 px | 12 | 0 |
 
-The source had three freezes in half an hour. The numbers are those of the third one.
+The source had four freezes in an hour. The numbers are those of the last one.
 
-**The list on the page:** each line was looked at with letters 8 and letters 9 one above the other. Four lines are out: the cedilla, the @, Old print, and the dark a c & 5. Three stay. 8 is the same drawing; the letters stream measured 29 open fonts and says that its waist is no fault. At the highest contrast f has no tick any more, and r still has one. The ends of a and e turn in like C now, as Pedro chose, but not in the same weights as c: at 45 only c does, at 93 only a and e.
+**A new J:** Pedro marked it in letters 8, its hook was pointed and its width uneven. It is wider now, with a round hook. C and G without serifs are a little flatter at the top and the foot.
+
+**The list on the page:** each line was looked at with letters 8 and letters 9 one above the other. Six lines are out: the cedilla, the @, Old print, the dark a c & 5, the tick of f and r, and the ends of c a e. a c e s turn in together now where they have room, as Pedro chose, and end flat together in dark letters. One stays: 8 is the same drawing. The letters stream measured 29 open fonts and says that its waist is no fault.
 
 **The full random run was red two times, for two reasons:**
 - One light a at Cut corners did not go together: a spike of one unit at its tail broke the ring, and its six forms with a mark counted too. `union` now tries a last time without edges under 3 units. In 182 settings near it: 14 failed before, 0 now. The 120 files stay equal.
@@ -274,12 +276,9 @@ After it: 7 of 12,000 square letters change too much (limit 12), and 4 of 30,150
 
 **The decorative forms on letters 9:** 2 of 4,140 do not hold together. The raised O takes the ring of the letter itself at the square stops: with hairlines its own ring had no white.
 
-**Review:** one fresh pair of eyes, letters 8 above letters 9, light to black, five stops, the six tests: nothing broken, and the smooth letters look the same. Worse than letters 8, all in dark letters or at the end of a slider:
-- a, black, at Cut corners and Square: its new hook leaves only a slit to the bowl.
-- The ends of a c e s do not go together in all weights.
-- Old print at 100 leaves nearly no wear on letters with thin strokes.
+**Review:** one fresh pair of eyes, on the third freeze, letters 8 above letters 9, light to black, five stops, the six tests: nothing broken. Three points went back to the letters stream. Two are repaired in the last freeze: the ends of a c e s did not go together, and the new hook of a left only a slit in black letters. One stays: Old print at 100 leaves nearly no wear on letters with thin strokes. The last freeze was looked at without a second reader: J, the ends, f and r.
 
-The letters stream has these points with their settings.
+**Time:** with Old print at 60, one quick font takes 9.3 ms against 8.6 (Test 1) and 13.8 against 13.0 (Test 3), in Node, in turns.
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |

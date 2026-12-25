@@ -1,6 +1,6 @@
 # Next
 
-Letters 9 are in the app: DONE. Repaired faults, most with Smooth to square; the smooth letters stay, with the R that Pedro approved. Four lines left the list on the page. Numbers: `docs/record.md`, "Letters 9".
+Letters 9 are in the app: DONE. A new J after Pedro's mark, and repaired faults, most with Smooth to square. Six lines left the list on the page. Numbers: `docs/record.md`, "Letters 9".
 The decorative letters are in the app, for a look: DONE
 Did: 69 forms on the letters of the app, ten boxes, the forms letter by letter, small letters as plain capitals. All off at the start, and only at the address `?try=decorative`. Without it the page is as before.
 Evidence: with all boxes off, 480 font files and 12 pictures are equal to the ones before; `npm run check` -> green. The numbers are in `docs/record.md`.
