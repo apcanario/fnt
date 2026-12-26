@@ -1,9 +1,9 @@
 // The slider Shape: styles that are drawn letter by letter, and Intensity, how far the base letter goes to them.
 // A style is data (shapes/*.json): for each character one or two drawings, [advance, path], the normal weight first. They are the approved drawings; shape.test.ts holds them. The list of the styles is styles.ts.
-import { alike, between, contourOf, edges, match, tidy, way, type Match } from './morph.ts';
+import { alike, between, contourOf, cut, edges, match, slices, tidy, way, type Match } from './morph.ts';
 import { aOf, gOf, START } from './sliders.ts';
 import type { Contour, Point, Seg, Setting, SliderKey } from './types.ts';
-import { area, hyp } from './union.ts';
+import { area, hyp, union } from './union.ts';
 import { RULES, STYLES, type DrawnName, type Drawings, type Rule, type StyleName } from './styles.ts';
 
 type Drawing = { contours: Contour[]; adv: number };
@@ -45,19 +45,37 @@ export function drawings(style: DrawnName, ch: string): Drawing[] | null {
 }
 
 // ---- weight by stroke ----
-/** Each edge goes `d` to the outside; heights stay on their lines. */
-export function thicker(cs: Contour[], d: number, lines: number[]): Contour[] {
-  if (Math.abs(d) < 1e-6) return cs;
+const SPECK = 30; // what is left of a fold: less than 6 x 6 units
+/** How thick the ink is at each corner or joint of the pieces `E`, straight in from there. L: all outlines of the letter as short lines. A joint can lie a little beside the lines of its own curve, so what is nearer than 4 units does not count. */
+function inks(E: ReturnType<typeof edges>, L: Float64Array): number[] {
+  return E.map(({ p }, i) => {
+    const a = way(p, true), b = way(E[(i + 1) % E.length].p, false), [x, y] = p[3]; let u = -Math.sin(a) - Math.sin(b), v = Math.cos(a) + Math.cos(b), best = 1e9; const l = hyp(u, v); if (l < 0.1) return best; u /= l; v /= l;
+    for (let k = 0; k < L.length; k += 4) { const ex = L[k + 2] - L[k], ey = L[k + 3] - L[k + 1], det = u * ey - v * ex; if (Math.abs(det) < 1e-9) continue; const X = L[k] - x, Y = L[k + 1] - y, t = (X * ey - Y * ex) / det, q = (X * v - Y * u) / det; if (t > 4 && t < best && q >= 0 && q <= 1) best = t; }
+    return best;
+  });
+}
+const parted = (E: ReturnType<typeof edges>, long: number) => E.flatMap(e => e.line || hyp(e.p[3][0] - e.p[0][0], e.p[3][1] - e.p[0][1]) < long ? [e] : slices(e.p, 6));
+const lines = (cs: Contour[]) => Float64Array.from(cs.flatMap(c => edges(c).flatMap(({ p, line }) => { const n = line ? 1 : 16, out: number[] = []; let q = p[0]; for (let i = 1; i <= n; i++) { const z = i === n ? p[3] : cut(p, i / n)[0].p[3]; out.push(...q, ...z); q = z; } return out; })));
+const THIN = 0.6;
+/** Each edge goes `d` to the outside; heights stay on their lines. With `stem`, the thickness of the stems: a thin join, under THIN of a stem, gets thinner by less, or its two edges would cross. All other edges go the same way, or straight sides bow. */
+export function thicker(cs: Contour[], d: number, heights: number[], stem = 0): Contour[] {
+  if (Math.abs(d) < 1e-6) return cs; let folds = false; // two edges at a sharp inner corner can change places
+  const all = d < 0 && stem ? lines(cs) : null, least = (E: ReturnType<typeof edges>) => Math.min(...inks(E, all!)), own = !!all && cs.some(c => least(parted(tidy(edges(c), 1.5), 40)) < THIN * stem);
   const Y = cs.flatMap(c => edges(c).flatMap(({ p }) => [p[0][1], p[3][1]])), lo = Math.min(...Y), hi = Math.max(...Y);
-  const keep = [...new Set([lo, ...lines.filter(l => l > lo + 40 && l < hi - 40 && Y.some(y => Math.abs(y - l) < 6)), hi])].sort((a, b) => a - b), from = keep.map(l => l + (l < 100 ? -d : d));
+  const keep = [...new Set([lo, ...heights.filter(l => l > lo + 40 && l < hi - 40 && Y.some(y => Math.abs(y - l) < 6)), hi])].sort((a, b) => a - b);
+  const moved = cs.map(c => {
+    let E = tidy(edges(c), 1.5); if (own) E = E.flatMap(e => { const many = parted([e], 40), t = many.length > 1 ? inks([...many, e], all!) : []; return t.slice(0, many.length).some(v => v < THIN * stem) ? many : [e]; }); // the ink can be thin in the middle of a curve
+    const n = E.length, much = own ? inks(E, all!).map(t => d * Math.min(1, t / stem / THIN) ** 2) : E.map(() => d);
+    return { E, end: E.map(({ p }, i): Point => { const off = (a: number): Point => [Math.sin(a) * much[i], -Math.cos(a) * much[i]], a = way(p, true), b = way(E[(i + 1) % n].p, false), half = Math.cos((b - a) / 2), u = off(a), v = off(b), m = Math.max(half * half, 0.05); return [p[3][0] + (u[0] + v[0]) / 2 / m, p[3][1] + (u[1] + v[1]) / 2 / m]; }) };
+  });
+  const from = keep.map(l => l + (l < 100 ? -d : d)); // where the lines went to; `at`: and back
   const at = (y: number) => { let i = 0; while (i < keep.length - 2 && y > from[i + 1]) i++; return keep.length < 2 ? y : keep[i] + (y - from[i]) * (keep[i + 1] - keep[i]) / (from[i + 1] - from[i]); };
-  return cs.map(c => {
-    const E = tidy(edges(c), 1.5), n = E.length, off = (a: number): Point => [Math.sin(a) * d, -Math.cos(a) * d], end = E.map(({ p }, i): Point => {
-      const a = way(p, true), b = way(E[(i + 1) % n].p, false), half = Math.cos((b - a) / 2), u = off(a), v = off(b), m = Math.max(half * half, 0.05); return [p[3][0] + (u[0] + v[0]) / 2 / m, p[3][1] + (u[1] + v[1]) / 2 / m]; });
-    const put = ([x, y]: Point): Point => [x, at(y)];
-    return contourOf(tidy(E.map(({ p, line }, i) => { const a = end[(i + n - 1) % n], z = end[i], l = hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) || 1, u: Point = [(p[3][0] - p[0][0]) / l, (p[3][1] - p[0][1]) / l], k = Math.max(0, ((z[0] - a[0]) * u[0] + (z[1] - a[1]) * u[1]) / l);
+  const out = moved.map(({ E, end }) => {
+    const n = E.length, put = ([x, y]: Point): Point => [x, at(y)];
+    return contourOf(tidy(E.map(({ p, line }, i) => { const a = end[(i + n - 1) % n], z = end[i], l = hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) || 1, u: Point = [(p[3][0] - p[0][0]) / l, (p[3][1] - p[0][1]) / l], along = ((z[0] - a[0]) * u[0] + (z[1] - a[1]) * u[1]) / l, k = Math.max(0, along); if (along < 0) folds = true;
       return { line, p: [put(a), put([a[0] + (p[1][0] - p[0][0]) * k, a[1] + (p[1][1] - p[0][1]) * k]), put([z[0] + (p[2][0] - p[3][0]) * k, z[1] + (p[2][1] - p[3][1]) * k]), put(z)] }; }), 1));
   });
+  return folds ? union(out, { folds })?.filter(c => Math.abs(area(c)) > SPECK) ?? out : out;
 }
 const NORMAL = START.weight; // there a style has the weight that it was drawn with
 const pen = (weight: number) => 16 + 1.94 * weight; // the stem of the base letter, before Width and X-height change it
@@ -65,11 +83,11 @@ const pen = (weight: number) => 16 + 1.94 * weight; // the stem of the base lett
 export const stemOf = (style: DrawnName, weight: number) => { const { strokes, least, most } = STYLES[style]; return Math.max(least, Math.min(most, strokes[0] * pen(weight) / pen(NORMAL))); };
 /** The places of Weight where the style is at its thinnest and at its thickest. */
 export const weightEnds = (style: DrawnName) => { const { strokes, least, most } = STYLES[style]; return [least, most].map(v => NORMAL + (v / strokes[0] - 1) * pen(NORMAL) / 1.94); };
-const weights: Record<string, Match> = {};
+const weights: Record<string, Match> = {}, last: Record<string, { stem: number; drawing: Drawing }> = {}; // last: while a finger moves Intensity, the stem stays
 /** A letter of the style with this stem. */
 export function styled(style: DrawnName, ch: string, stem: number): Drawing | null {
-  const D = drawings(style, ch); if (!D) return null; const { strokes, xh, cap } = STYLES[style], [a, b] = strokes, lines = [0, ch >= 'a' ? xh : cap];
-  if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2; return { contours: thicker(D[0].contours, d, lines), adv: D[0].adv + 2 * d }; }
+  const D = drawings(style, ch); if (!D) return null; const { strokes, xh, cap } = STYLES[style], [a, b] = strokes, heights = [0, ch >= 'a' ? xh : cap];
+  if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2, was = last[style + ch]; if (was?.stem === stem) return was.drawing; const drawing = { contours: thicker(D[0].contours, d, heights, a), adv: D[0].adv + 2 * d }; last[style + ch] = { stem, drawing }; return drawing; }
   if (stem <= b + 1e-6) return D[1];
   const t = (a - stem) / (a - b); return { contours: between(weights[style + ch] ??= match(D[0].contours, D[1].contours, true), t), adv: D[0].adv + (D[1].adv - D[0].adv) * t };
 }
@@ -94,8 +112,8 @@ export function faded(s: Setting): Setting {
   const t = intensityOf(s) / 100; if (!t) return s; const { rest } = about(s.style!), out: Setting = { ...s, g: s.g }, to = (a: number, b: number) => a + (b - a) * t, style = drawnOf(s);
   if (!style) { for (const [k, v] of Object.entries(rest) as [SliderKey, number][]) out[k] = Math.round(to(s[k], v) * 1e6) / 1e6; return out; }
   for (const k of Object.keys(START) as (keyof Setting)[]) { const v = s[k], z = { ...START, ...rest }[k]; if ((LIVE as string[]).includes(k)) continue; if (k === 'a' || k === 'g') { if (t >= JUMP / 100) (out[k] as unknown) = z; } else (out[k] as number) = to(v as number, z as number); }
-  const hx = (rest.xh! - 50) / 50, em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx; // the em that `values` and `plan` give for this x-height
-  out.weight = to(s.weight, (stemOf(style, s.weight) * em ** 0.25 - 16) / 1.94); return out; // the base letter gets the stem of the style
+  const hx = (rest.xh! - 50) / 50, em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx, wide = 1 + 0.25 * Math.min(0.3, 0.8 * ((rest.width ?? 50) - 50) / 50); // the em that `values` and `plan` give for this x-height, and what they add to the stem at a Width over 50
+  out.weight = to(s.weight, (stemOf(style, s.weight) * em ** 0.25 / wide - 16) / 1.94); return out; // the base letter gets the stem of the style
 }
 export interface Shaped { contours: Contour[]; adv: number; own: number; stem: number } // adv: the advance of the style, with its own white at the left; own: how far it is the style, 0 to 1
 /** The base letter `base` (outlines without overlaps) on its way to the style. s: the setting that is `faded`; weight: the place of Weight before that; em: the em of the font in parts of 1000. null: the base letter stays. */
