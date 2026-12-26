@@ -14,8 +14,8 @@ claim:
 
 # A finger on the sliders in Safari and Firefox
 
-**Not checked:** the slider holds the touch while the finger goes across (`noThrow` in `lib/core.js`), so that the next tap counts. In Chromium a finger that starts across and then goes up still scrolls the page. Safari and Firefox can decide the whole touch from its first move: then the page would stay still, and the small slide would be kept.
+**Not checked:** the slider holds the touch while the finger goes across (`noThrow` in `lib/strokes.js`), so that the next tap counts. In Chromium a finger that starts across and then goes up still scrolls the page. Safari and Firefox can decide the whole touch from its first move: then the page would stay still, and the small slide would be kept.
 
-**From the library:** `noThrow` is made for parts that never scroll. The slider scrolls up and down, so it sets the attribute `data-slides` by itself. When the library has a form for one side, take it with `ui/take.py` and remove the attribute.
+**From the library, done 26 December 2026:** the slider uses the side form of `noThrow` (`lib/strokes.js`), and the attribute `data-slides` is gone. The test in the two browsers is still open.
 
 **Test:** the touch test of `tests/page.spec.mjs` in WebKit and Firefox, or by hand on an iPhone.
