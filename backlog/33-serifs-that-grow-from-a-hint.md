@@ -20,6 +20,10 @@ FN-21, part 1. Pedro, 26 December: the slider "goes from no serif in zero to a f
 The curves are one table in `src/engine/serifs.ts`: lengths, thickness and the height of a hint at nine places, in parts of the stem. They are a choice by eye. Letters 10d.
 
 - The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys, the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
-- Pictures: `docs/pictures/serifs-old-new.png`, `docs/pictures/serifs-mine-1.png`.
+- Picture: `docs/pictures/serifs-old-new.png`.
 
 Open: the place where g changes is Pedro's look. The slider Shape is part 2 and waits for his answer.
+
+Known and left:
+- A kept setting with a very small old serif (1 to 5 on the page) opens with the same length, but thinner: today a serif of that length is a hint. Its dots and commas can also be those of a plain letter.
+- At weights over 100 and at the stops of Smooth to square some ends still move by 10 to 50 units in one step.

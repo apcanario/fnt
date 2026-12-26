@@ -4,7 +4,7 @@ The letter test: parts 1 and 2 are PASSED, part 3 is open. Pedro found one setti
 Did: the case, a picture of it (`docs/plans/fnt-night/mine-1.png`), the full set on main in the container: green. `backlog/30` is closed for now: he keeps the draft words of Decorative letters.
 Evidence: `docs/record.md`, "His setting, and the full set".
 The night run by the clock is green, on 25 and 26 December (`backlog/15`). A finger on the sliders is tried in WebKit, the engine of Safari, and two faults are repaired (`backlog/29`).
-The slider Serifs starts gradually now, letters 10d (`backlog/33`): nothing to see at 1, a hint at 10, half serifs at 20, full ones at 50. His Mine 1 keeps its font, byte for byte. His look: is 35 the right place for the second storey of g? Picture: `docs/pictures/serifs-old-new.png`. The slider Shape is part 2 of that row and waits for his answer.
+The slider Serifs starts gradually now, letters 10d (`backlog/33`): nothing to see at 1, a hint at 10, half serifs at 20, full ones at 50. Letters without serifs are as before. His look: is 35 the right place for the second storey of g? Picture: `docs/pictures/serifs-old-new.png`. The slider Shape is part 2 of that row and waits for his answer.
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
 Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read. A real phone, Safari itself, and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
 
