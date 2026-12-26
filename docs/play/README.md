@@ -7,16 +7,16 @@ Everything that the store page needs, and what is missing. State of 26 December 
 | Name, short and full description, alt texts | `listing.md` | draft |
 | Icon | `icon-512.png` | there: Pedro chose it on 26 December 2026. `npm run icons` makes it from `public/icon.svg` |
 | Feature graphic | `feature-graphic-1024x500.png` | there |
-| Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 6 for phones (1080 x 1920), 4 for tablets |
+| Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there, 26 December 2026: 5 for phones (1080 x 1920), 2 for 7 inch (1296 x 2304), 2 for 10 inch (1620 x 2880) |
 | Answers for the forms | `forms.md` | there |
 | Privacy page | `public/privacy.html` | https://apcanario.github.io/fnt/privacy.html, live. The last line of the app links to it |
 | Package name | | `com.apcanario.fnt`, a proposal. It can never change after the first upload, so say yes to it before that |
 | Android project, signed bundle | | **missing**, see below |
 
-The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
+The icon, the banner and the pictures again: `npm run store`, about a minute. `tests/shell.test.mjs` holds the limits of Google. The frame is the same in all apps: its numbers stand at the top of `shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
 
 ## Missing
-- **This page is still the letter test.** The pictures show "Test 1 to 6" and "Your result". The page of the app comes later (`backlog/03`, `backlog/09`); after it the pictures are made again, and the text is read again. I would not upload fnt before that.
+- **This page is still the letter test.** The pictures show only the parts that stay: the sliders, the decorative letters and the page of text. The page of the app comes later (`backlog/03`, `backlog/09`); after it the pictures are made again, and the text is read again. I would not upload fnt before that.
 - Settings are gone when the app is closed: many fonts on the device is `backlog/14`. The listing does not promise it.
 
 ## The Android project: what has to be made

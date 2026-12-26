@@ -1,6 +1,6 @@
 // The app installs, and the files from the toolkit are looked at. Yours: add your own tests of logic beside the code, as src/<name>.test.ts.
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
 const at = name => new URL(`../${name}`, import.meta.url);
@@ -41,6 +41,25 @@ test('the icon is the chosen one, and each file of it is there in its size', () 
     ['icon-192.png', '192x192', 'any'], ['icon-512.png', '512x512', 'any'], ['icon-maskable-512.png', '512x512', 'maskable'],
   ]);
   expect(read('index.html')).toContain('<link rel="apple-touch-icon" href="/icon-192.png">');
+});
+
+// STORE. The limits of Google Play: https://support.google.com/googleplay/android-developer/answer/9866151
+test('the store pictures keep the limits of Google Play', () => {
+  const look = file => { const png = readFileSync(at(`docs/play/${file}`)); expect(png.toString('latin1', 1, 4), file).toBe('PNG'); return { size: png.length, w: png.readUInt32BE(16), h: png.readUInt32BE(20), bits: png[24], colour: png[25] }; }; // colour 2: no alpha, 6: with alpha
+  const icon = look('icon-512.png'), banner = look('feature-graphic-1024x500.png');
+  expect([icon.w, icon.h, icon.bits, icon.colour]).toEqual([512, 512, 8, 6]);
+  expect(icon.size).toBeLessThan(1024 * 1024);
+  expect([banner.w, banner.h, banner.bits, banner.colour]).toEqual([1024, 500, 8, 2]);
+  const listing = read('docs/play/listing.md');
+  for (const [folder, least] of [['phone', 4], ['tablet-7', 2], ['tablet-10', 2]]) {
+    const files = readdirSync(at(`docs/play/${folder}`));
+    expect(files.length, folder).toBeGreaterThanOrEqual(least); expect(files.length, folder).toBeLessThanOrEqual(8);
+    for (const name of files) {
+      const p = look(`${folder}/${name}`), [short, long] = [p.w, p.h].sort((a, b) => a - b);
+      expect(short, name).toBeGreaterThanOrEqual(320); expect(long, name).toBeLessThanOrEqual(3840); expect(long / short, name).toBeLessThanOrEqual(2);
+      expect(p.colour, name).toBe(2); expect(listing, name).toContain(`\`${folder}/${name}\``);
+    }
+  }
 });
 
 test('the title of the store listing starts with KS FNT and fits in 30 characters', () => {

@@ -386,13 +386,17 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 
 ## Done
 
-### 39-the-icon-that-pedro-chose · The icon that Pedro chose (S · closed 2026-12-26)
+### 39-the-icon-that-pedro-chose · The icon that Pedro chose, and the pictures for the store (S · closed 2026-12-26)
 
 ICON. Pedro, 26 December: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones."
 
 The drawing is `public/icon.svg`, and `npm run icons` makes the other files. The square form is for the tab, iPhones, the store and "any". The round form, `public/icon-maskable-512.png`, is only for "maskable": there the drawing is at 0.8, inside the circle that each launcher shows. Launcher icons for Android come with its project (`docs/play/README.md`).
 
-The feature graphic does not show the icon, so it did not change. An app that is installed already can keep the old icon until the browser looks at the manifest again.
+An app that is installed already can keep the old icon until the browser looks at the manifest again.
+
+STORE. Pedro, 26 December: "redo all of the Play Store icon sets and showcase images for all of the apps, take new screenshots, update the everything that's needed to match the fonts and colors".
+
+`npm run store` makes the icon, the banner and nine pictures in `docs/play/`. The frame has the same numbers in all apps. The 10 inch pictures stand upright now: on its side, the frame leaves only a strip for the page. The pictures leave out the parts of the page that are still the letter test.
 
 ### 38-the-installed-name-is-ks-fnt · The installed name is KS FNT (S · closed 2026-12-26)
 
