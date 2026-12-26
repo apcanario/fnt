@@ -8,8 +8,8 @@ import { STYLES, type DrawnName } from './styles.ts';
 import type { Contour, Setting } from './types.ts';
 import { area, union } from './union.ts';
 
-// the points of a path, or of outlines, as a sorted list: where an outline begins, which way it turns and how a curve is written do not count
-export const places = (cs: Contour[], k = 1) => [...new Set(cs.flatMap(c => [[c.x, c.y], ...c.segs.map(s => s.slice(-2) as number[])]).map(p => p.map(v => (Math.round(v / k * 10) / 10 + 0).toFixed(1)).join()))].sort();
+// the points of a path, or of outlines, as a sorted list (0.013: or 26.25 goes up one time and down the other): where an outline begins, which way it turns and how a curve is written do not count
+export const places = (cs: Contour[], k = 1) => [...new Set(cs.flatMap(c => [[c.x, c.y], ...c.segs.map(s => s.slice(-2) as number[])]).map(p => p.map(v => (Math.round(v / k * 10 + 0.013) / 10 + 0).toFixed(1)).join()))].sort();
 export const written = (d: string) => [...new Set([...d.matchAll(/[MLCQ]([^MLCQZ]*)/g)].map(m => m[1].match(/-?[\d.]+/g)!.slice(-2).map(v => (Number(v) + 0).toFixed(1)).join()))].sort();
 
 /** Part `part` (0, 1, 2 ...) of `of` parts of the styles. */
@@ -22,7 +22,7 @@ test('at Intensity 100 and the normal weight each character is the drawing, with
 });
 
 // a letter that changes at JUMP is the drawing from there on, only its stem still moves with the ones that grow; before, it is the base letter
-const changesAt = (style: DrawnName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }), before = at(JUMP - 1), next = at(JUMP), f = faded({ ...s, style, much: JUMP }), stem = stemOnTheWay(f, stemOf(style, s.weight)), outline = (p: typeof next, c: string) => places(p.M[c].contours, p.g.em).join(); return has(style).filter(c => outline(next, c) === places(styled(style, c, stem)!.contours).join() && outline(before, c) !== outline(next, c)); };
+const changesAt = (style: DrawnName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }, { chars: has(style).join('') }), before = at(JUMP - 1), next = at(JUMP), f = faded({ ...s, style, much: JUMP }), stem = stemOnTheWay(f, stemOf(style, s.weight)), outline = (p: typeof next, c: string) => places(p.M[c].contours, p.g.em).join(); return has(style).filter(c => outline(next, c) === places(styled(style, c, stem)!.contours).join() && outline(before, c) !== outline(next, c)); };
 test('the letters that cannot grow change at one place, and all others grow', () => {
   for (const style of NAMES) { expect(changesAt(style).toSorted().join(''), style).toBe([...STYLES[style].jump].filter(c => has(style).includes(c)).toSorted().join('')); if (style === 'creatrio') expect(changesAt(style, { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEFMl'); }
 });
@@ -32,22 +32,24 @@ const edge = (cs: Contour[]) => cs.flatMap(c => { let x = c.x, y = c.y; return c
 const apart = (a: Contour[], b: Contour[]) => { const E = edge(b); return Math.max(...edge(a).map(p => { let m = 1e9; for (const q of E) { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < m) m = d; } return Math.sqrt(m); })); };
 test('Intensity can be seen: each quarter of it moves the growing letters, and one step moves no edge far', () => {
   for (const style of NAMES) {
-    const Q = [0, 25, 50, 75, 100].map(much => place({ ...START, style, much }).M), grown = has(style).filter(c => !STYLES[style].jump.includes(c));
+    if (has(style).every(c => STYLES[style].jump.includes(c))) continue; // all letters change at one place
+    const grown = has(style).filter(c => !STYLES[style].jump.includes(c)), chars = grown.join(''), Q = [0, 25, 50, 75, 100].map(much => place({ ...START, style, much }, { chars }).M);
     for (let i = 1; i < 5; i++) { const moved = grown.filter(c => apart(Q[i][c].contours, Q[i - 1][c].contours) > 3); expect(moved.length / grown.length, `${style}, quarter ${i}`).toBeGreaterThan(0.9); }
-    for (const from of [30, 70, 99]) { const [a, b] = [from, from + 1].map(much => place({ ...START, style, much }).M), far = grown.map(c => `${c} ${Math.round(apart(b[c].contours, a[c].contours))}`).filter(t => Number(t.slice(2)) > 16); expect(far, `${style}, ${from} to ${from + 1}`).toEqual([]); }
+    for (const from of [30, 70, 99]) { const [a, b] = [from, from + 1].map(much => place({ ...START, style, much }, { chars }).M), far = grown.map(c => `${c} ${Math.round(apart(b[c].contours, a[c].contours))}`).filter(t => Number(t.slice(2)) > 16); expect(far, `${style}, ${from} to ${from + 1}`).toEqual([]); }
   }
 }, 60_000);
 
 test('each letter holds together: its parts and whites, at each weight and on the way', () => {
   const bad: string[] = [];
-  for (const style of NAMES) for (const weight of [0, 12, START.weight, 60, 100].map(v => v === START.weight ? v : inside('weight', v))) for (const much of [30, 60, 100]) {
-    const { M, g } = place({ ...START, weight, style, much });
+  for (const style of NAMES) { const done = new Set<number>(); for (const weight of [0, 12, START.weight, 60, 100].map(v => v === START.weight ? v : inside('weight', v))) for (const much of [30, 60, 100]) {
+    const stem = stemOf(style, weight); if (much === 100) { if (done.has(stem)) continue; done.add(stem); } // the same letters again
+    const { M, g } = place({ ...START, weight, style, much }, { chars: has(style).join('') });
     for (const c of has(style)) {
       if (much < JUMP && STYLES[style].jump.includes(c)) continue; const { contours } = M[c], count = (cs: Contour[], hole: boolean) => cs.filter(q => area(q) < 0 === hole).length, [parts, holes] = [count(contours, false), count(contours, true)], D = drawings(style, c)!.map(d => d.contours), H = D.map(d => count(d, true)); // the dots of Black are rings in Hairline, so the whites are those of one of the two
       if (parts !== count(D[0], false) || holes < Math.min(...H) && much === 100 || holes > Math.max(...H)) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${parts} parts and ${holes} holes`);
       const { why } = holds(c, { contours, width: 0 }, { ...g, trapT: 0, round: 0, wear: 0 }, parts, holes, true); if (why.length) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${why.join(', ')}`);
     }
-  }
+  } }
   expect(bad).toEqual([]);
 }, 120_000);
 
@@ -64,16 +66,22 @@ test('at Intensity 100 a character with no drawing has the stem of the style', (
 test('Weight goes from a hairline to the thickest stem of the style, and the letters stay on their lines', () => {
   for (const style of NAMES) {
     const { strokes, least, most } = STYLES[style], [thin, thick] = weightEnds(style); expect(stemOf(style, START.weight)).toBeCloseTo(strokes[0], 9); expect([thin, thick].map(w => Math.round(stemOf(style, w) * 100) / 100)).toEqual([least, most]); expect([0, 137].map(w => stemOf(style, w))).toEqual([least, most]);
-    const middle = (P: number[][]) => { const X = P.filter(p => Math.abs(p[1] - STYLES[style].cap / 2) < 12).map(p => p[0]); return Math.max(...X) - Math.min(...X); }, wide = middle(edge(drawings(style, 'I')![0].contours)) - strokes[0]; // in the middle: the ends of I can have a foot. A capital can be thicker than a small letter
-    for (const w of [0, 20, 50]) { const P = edge(styled(style, 'I', stemOf(style, w))!.contours), Y = P.map(p => p[1] + 0); expect(middle(P) - wide, `${style}, I at ${w}`).toBeCloseTo(stemOf(style, w), 0); for (const [is, line] of [[Math.min(...Y), 0], [Math.max(...Y), STYLES[style].cap]]) expect(Math.abs(is - line), `${style}, the lines of I at ${w}`).toBeLessThan(2); }
+    const middle = (P: number[][]) => { const X = P.filter(p => Math.abs(p[1] - STYLES[style].cap / 2) < 12).map(p => p[0]); return X.length ? Math.max(...X) - Math.min(...X) : 0; }, thickest = (cs: Contour[]) => Math.max(...cs.filter(c => area(c) > 0).map(c => middle(edge([c])))), wide = thickest(drawings(style, 'I')![0].contours) - strokes[0]; // in the middle: the ends of I can have a foot. I can be more than one line. A capital can be thicker than a small letter
+    for (const w of [0, 20, 50]) { const I = styled(style, 'I', stemOf(style, w))!.contours, Y = edge(I).map(p => p[1] + 0); expect(thickest(I) - wide, `${style}, I at ${w}`).toBeCloseTo(stemOf(style, w), 0); for (const [is, line] of [[Math.min(...Y), 0], [Math.max(...Y), STYLES[style].cap]]) expect(Math.abs(is - line), `${style}, the lines of I at ${w}`).toBeLessThan(2); }
   }
+});
+
+test('another Weight leaves straight sides straight: an upright or level edge of the drawing does not lean', () => {
+  const bad: string[] = [], angles = (cs: Contour[], least: number) => cs.flatMap(c => { let x = c.x, y = c.y; return c.segs.flatMap(s => { const [X, Y] = s.slice(-2) as number[], dx = X - x, dy = Y - y; x = X; y = Y; return s[0] === 'L' && Math.hypot(dx, dy) > least ? [(Math.atan2(dy, dx) + 2 * Math.PI) % Math.PI] : []; }); });
+  for (const style of NAMES) { const { least, most, strokes } = STYLES[style]; if (strokes.length > 1) continue; for (const stem of [least, most]) for (const c of has(style)) { const was = [...angles(drawings(style, c)![0].contours, 20), 0, Math.PI / 2, Math.PI], lean = angles(styled(style, c, stem)!.contours, 60).filter(a => Math.min(a, Math.PI - a, Math.abs(a - Math.PI / 2)) < 0.06 && !was.some(b => Math.abs(a - b) < 0.02)); /* a slanted stroke may turn: the heights stay */ if (lean.length) bad.push(`${style} ${c} at stem ${stem}: ${lean.map(a => (a * 180 / Math.PI).toFixed(1)).join(', ')} degrees`); } }
+  expect(bad).toEqual([]);
 });
 
 test('at Intensity 100 the resting sliders move nothing, and those that stay live do', () => {
   const chars = 'HamburgRS29é.', of = (s: Setting) => JSON.stringify(place(s, { chars }).M);
   for (const style of NAMES) { const s: Setting = { ...START, style, much: 100 }, was = of(s);
     for (const o of [{ width: 80 }, { contrast: 60 }, { serifs: 50 }, { shape: 0 }, { bends: 50 }, { xh: 80 }, { cap: 20 }, { ap: 90 }, { a: 100 }, { g: 100 }, { trap: 80 }, { thick: 90 }, { point: 60 }]) expect(of({ ...s, ...o }), `${style}, ${Object.keys(o)}`).toBe(was);
-    for (const o of [{ weight: 10 }, { corners: 60 }, { print: 80 }, { spacing: 80 }]) expect(of({ ...s, ...o }), `${style}, ${Object.keys(o)}`).not.toBe(was); }
+    for (const o of [...(STYLES[style].least < STYLES[style].most ? [{ weight: 10 }] : []), { corners: 60 }, { print: 80 }, { spacing: 80 }]) expect(of({ ...s, ...o }), `${style}, ${Object.keys(o)}`).not.toBe(was); }
 });
 
 test('the lowest Spacing lets no two letters run into each other', () => {

@@ -46,27 +46,42 @@ export function drawings(style: DrawnName, ch: string): Drawing[] | null {
 
 // ---- weight by stroke ----
 const SPECK = 30; // what is left of a fold: less than 6 x 6 units
-/** How thick the ink is at each corner or joint of the pieces `E`, straight in from there. L: all outlines of the letter as short lines. A joint can lie a little beside the lines of its own curve, so what is nearer than 4 units does not count. */
-function inks(E: ReturnType<typeof edges>, L: Float64Array): number[] {
-  return E.map(({ p }, i) => {
-    const a = way(p, true), b = way(E[(i + 1) % E.length].p, false), [x, y] = p[3]; let u = -Math.sin(a) - Math.sin(b), v = Math.cos(a) + Math.cos(b), best = 1e9; const l = hyp(u, v); if (l < 0.1) return best; u /= l; v /= l;
-    for (let k = 0; k < L.length; k += 4) { const ex = L[k + 2] - L[k], ey = L[k + 3] - L[k + 1], det = u * ey - v * ex; if (Math.abs(det) < 1e-9) continue; const X = L[k] - x, Y = L[k + 1] - y, t = (X * ey - Y * ex) / det, q = (X * v - Y * u) / det; if (t > 4 && t < best && q >= 0 && q <= 1) best = t; }
-    return best;
-  });
+type Edges = ReturnType<typeof edges>;
+/** How thick the ink is at each edge of `E`, straight in from its middle, and for a curve from its ends too. L: all outlines of the letter as short lines. A place can lie a little beside the lines of its own curve, so what is nearer than 4 units does not count. */
+function inks(E: Edges, L: Float64Array): number[] {
+  const ray = ([x, y]: Point, a: number) => { const u = -Math.sin(a), v = Math.cos(a); let best = 1e9; for (let k = 0; k < L.length; k += 4) { const ex = L[k + 2] - L[k], ey = L[k + 3] - L[k + 1], det = u * ey - v * ex; if (Math.abs(det) < 1e-9) continue; const X = L[k] - x, Y = L[k + 1] - y, t = (X * ey - Y * ex) / det, q = (X * v - Y * u) / det; if (t > 4 && t < best && q >= 0 && q <= 1) best = t; } return best; };
+  return E.map(({ p, line }) => { const [, z] = cut(p, 0.5), mid = ray(z.p[0], way(z.p, false)); return line ? mid : Math.min(mid, ray(p[0], way(p, false)), ray(p[3], way(p, true))); });
 }
-const parted = (E: ReturnType<typeof edges>, long: number) => E.flatMap(e => e.line || hyp(e.p[3][0] - e.p[0][0], e.p[3][1] - e.p[0][1]) < long ? [e] : slices(e.p, 6));
+/** A round corner that is drawn as a row of tiny steps between two long edges becomes the one corner where the two meet. Or the steps change places, and a straight side leans. */
+function crisp(E: Edges): Edges {
+  const n = E.length, tiny = E.map(({ p, line }) => line && hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) < 4), first = tiny.indexOf(false); if (first < 0 || !tiny.includes(true)) return E;
+  const R = [...E.slice(first), ...E.slice(0, first)].map(({ p, line }) => ({ p: [...p] as typeof p, line })), T = [...tiny.slice(first), ...tiny.slice(0, first)], out: Edges = [];
+  for (let i = 0; i < n; i++) {
+    out.push(R[i]); let j = i + 1; while (j < n && T[j]) j++; if (j === i + 1) continue;
+    const e = R[i], f = R[j % n], p = e.p[3], q = f.p[0], a = way(e.p, true), b = way(f.p, false), det = Math.sin(b - a), dx = q[0] - p[0], dy = q[1] - p[1], s = (dx * Math.sin(b) - dy * Math.cos(b)) / det, t = (dx * Math.sin(a) - dy * Math.cos(a)) / det;
+    if (Math.abs(det) < 0.35 || s < -1 || s > 10 || -t > 10 || t > 10 || f === e) continue; // no corner there: the steps stay
+    const x: Point = [p[0] + s * Math.cos(a), p[1] + s * Math.sin(a)];
+    e.p[2] = [e.p[2][0] + x[0] - p[0], e.p[2][1] + x[1] - p[1]]; e.p[3] = x; f.p[1] = [f.p[1][0] + x[0] - q[0], f.p[1][1] + x[1] - q[1]]; f.p[0] = x; i = j - 1;
+  }
+  return out;
+}
+const parted = (E: Edges, long: number) => E.flatMap(e => e.line || hyp(e.p[3][0] - e.p[0][0], e.p[3][1] - e.p[0][1]) < long ? [e] : slices(e.p, 6));
 const lines = (cs: Contour[]) => Float64Array.from(cs.flatMap(c => edges(c).flatMap(({ p, line }) => { const n = line ? 1 : 16, out: number[] = []; let q = p[0]; for (let i = 1; i <= n; i++) { const z = i === n ? p[3] : cut(p, i / n)[0].p[3]; out.push(...q, ...z); q = z; } return out; })));
 const THIN = 0.6;
 /** Each edge goes `d` to the outside; heights stay on their lines. With `stem`, the thickness of the stems: a thin join, under THIN of a stem, gets thinner by less, or its two edges would cross. All other edges go the same way, or straight sides bow. */
 export function thicker(cs: Contour[], d: number, heights: number[], stem = 0): Contour[] {
   if (Math.abs(d) < 1e-6) return cs; let folds = false; // two edges at a sharp inner corner can change places
-  const all = d < 0 && stem ? lines(cs) : null, least = (E: ReturnType<typeof edges>) => Math.min(...inks(E, all!)), own = !!all && cs.some(c => least(parted(tidy(edges(c), 1.5), 40)) < THIN * stem);
+  const all = d < 0 && stem ? lines(cs) : null, least = (E: Edges) => Math.min(...inks(E, all!)), own = !!all && cs.some(c => least(parted(tidy(crisp(edges(c)), 1.5), 40)) < THIN * stem);
   const Y = cs.flatMap(c => edges(c).flatMap(({ p }) => [p[0][1], p[3][1]])), lo = Math.min(...Y), hi = Math.max(...Y);
   const keep = [...new Set([lo, ...heights.filter(l => l > lo + 40 && l < hi - 40 && Y.some(y => Math.abs(y - l) < 6)), hi])].sort((a, b) => a - b);
   const moved = cs.map(c => {
-    let E = tidy(edges(c), 1.5); if (own) E = E.flatMap(e => { const many = parted([e], 40), t = many.length > 1 ? inks([...many, e], all!) : []; return t.slice(0, many.length).some(v => v < THIN * stem) ? many : [e]; }); // the ink can be thin in the middle of a curve
+    let E = tidy(crisp(edges(c)), 1.5); if (own) E = E.flatMap(e => { const many = parted([e], 40), t = many.length > 1 ? inks([...many, e], all!) : []; return t.slice(0, many.length).some(v => v < THIN * stem) ? many : [e]; }); // the ink can be thin in the middle of a curve
     const n = E.length, much = own ? inks(E, all!).map(t => d * Math.min(1, t / stem / THIN) ** 2) : E.map(() => d);
-    return { E, end: E.map(({ p }, i): Point => { const off = (a: number): Point => [Math.sin(a) * much[i], -Math.cos(a) * much[i]], a = way(p, true), b = way(E[(i + 1) % n].p, false), half = Math.cos((b - a) / 2), u = off(a), v = off(b), m = Math.max(half * half, 0.05); return [p[3][0] + (u[0] + v[0]) / 2 / m, p[3][1] + (u[1] + v[1]) / 2 / m]; }) };
+    return { E, end: E.map(({ p, line }, i): Point => { // where the two moved edges meet
+      const next = E[(i + 1) % n], a = way(p, true), b = way(next.p, false), turn = Math.sin(b - a); let g = much[i], h = much[(i + 1) % n]; const [x, y] = p[3];
+      if (g !== h && Math.abs(turn) > 0.35) return [x + (h * Math.cos(a) - g * Math.cos(b)) / turn, y + (h * Math.sin(a) - g * Math.sin(b)) / turn];
+      if (g !== h) g = h = line === next.line ? (g + h) / 2 : line ? g : h; // smooth: a straight edge keeps its own way
+      const half = Math.cos((b - a) / 2), m = Math.max(half * half, 0.05); return [x + g * (Math.sin(a) + Math.sin(b)) / 2 / m, y - g * (Math.cos(a) + Math.cos(b)) / 2 / m]; }) };
   });
   const from = keep.map(l => l + (l < 100 ? -d : d)); // where the lines went to; `at`: and back
   const at = (y: number) => { let i = 0; while (i < keep.length - 2 && y > from[i + 1]) i++; return keep.length < 2 ? y : keep[i] + (y - from[i]) * (keep[i + 1] - keep[i]) / (from[i + 1] - from[i]); };
@@ -98,7 +113,7 @@ export const intensityOf = (s: Setting) => known(s.style) ? s.much ?? 0 : 0;
 export const drawnOf = (s: Setting) => intensityOf(s) && isDrawn(s.style) ? s.style : undefined;
 export const about = (style: StyleName): Rule => isDrawn(style) ? STYLES[style] : RULES[style];
 /** What rests with the style: nothing before 100, and the forms of a and g from JUMP on. */
-export const resting = (s: Setting, k: SliderKey | 'a' | 'g') => !!drawnOf(s) && intensityOf(s) >= (k === 'a' || k === 'g' ? JUMP : 100) && !(LIVE as string[]).includes(k);
+export function resting(s: Setting, k: SliderKey | 'a' | 'g') { const style = drawnOf(s); if (!style || intensityOf(s) < (k === 'a' || k === 'g' ? JUMP : 100)) return false; const { least, most } = STYLES[style]; return k === 'weight' ? least === most : !(LIVE as string[]).includes(k); } // a style with one thickness has no Weight
 /** Under this Intensity nobody sees which style it is. */
 export const LOW = 20;
 /** Another stop. Nobody chooses a style and sees nothing: an Intensity under LOW goes to the first one of the style. */
