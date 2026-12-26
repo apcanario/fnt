@@ -34,6 +34,7 @@ test('the icon is the chosen one, and each file of it is there in its size', () 
     expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([size, size]);
   }
   expect(readFileSync(at('docs/play/icon-512.png')).equals(readFileSync(at('public/icon-512.png')))).toBe(true);
+  expect(readFileSync(at('public/icon-maskable-512.png')).equals(readFileSync(at('public/icon-512.png')))).toBe(false);
   // A launcher that cuts a shape gets the round form, and only that one: no file serves both.
   const { icons } = JSON.parse(read('public/manifest.webmanifest'));
   expect(icons.map(i => [i.src, i.sizes, i.purpose ?? 'any'])).toEqual([
