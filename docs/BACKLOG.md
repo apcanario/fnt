@@ -372,6 +372,8 @@ Slice 1 (FN-22) made the stops Creatrio and Cassiopeia. How it works: `docs/shap
 - The figures of Creatrio.
 - Kerning. The kerning of the base letters goes out with Intensity, and at 100 there is none beside a drawn letter.
 
+The 18 styles of slice 2 have figures and the common punctuation. They miss the letters with accents, the other signs and kerning too; the white before j shows it most ("h j"). The base capitals with accents beside Cassiopeia are 7 % too high at Intensity 100: `rest.cap` in `src/engine/styles.ts` does not count that Round is on there.
+
 ### 36-the-other-forms-of-the-two-styles · The other forms of the two styles (M)
 
 They are in `docs/shape/creatrio.json` and `cassiopeia.json`, and nothing uses them yet:
@@ -382,12 +384,14 @@ The engine has no choice of a form for each letter of a style. `src/engine/deco.
 
 Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105), and Width, which rests with a drawn style.
 
-### 37-the-next-styles-of-shape · The next styles of Shape (M)
+## Done
+
+### 37-the-next-styles-of-shape · The next styles of Shape (M · closed 2026-12-26)
 
 - The old slider Shape, from circles to even widths, comes back as the stop Circles (`docs/shape/engine.md`, "Intensity 0, and what the base is now"). Until then a kept setting keeps its number, and no slider moves it.
 - Then the other styles of `docs/shape/styles.md`, `new-13-20.md` and `new-21-27.md`, one at a time, each with a picture first. 7 to 10 (Deco, Tendril, Flowing, Manuscript) and 24 to 26 are refused: never build them.
 
-## Done
+Done in slice 2 of FN-22: Round (the name Circles was too near to Circle) and 18 drawn styles. `docs/shape/engine.md`, "What slice 2 built".
 
 ### 33-serifs-that-grow-from-a-hint · Serifs that grow from a hint (M · closed 2026-12-26)
 

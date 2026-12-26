@@ -1,7 +1,7 @@
 // The settings on the page: the fixed tests, and the ones that a person makes by moving a slider. Which letters are marked wrong in each.
 import { VERSION } from '../engine/letters.ts';
 import { sayDeco } from '../engine/deco.ts';
-import { sayStyle } from '../engine/shape.ts';
+import { known, rounded, sayStyle } from '../engine/shape.ts';
 import { ALL, aOf, ends, gOf, START, values } from '../engine/sliders.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import { FORMS_AT, lengthAt, serifsAt, slabOf } from '../engine/serifs.ts';
@@ -69,7 +69,7 @@ export class Settings {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
     const same = p.letters === VERSION, units = !!p.letters && !p.letters.startsWith('4'); this.earlier = p.earlier ?? '';
     if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, s: { ...x.s, g: units ? x.s.g : x.s.g ?? 0 }, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
-    this.list = p.store.map((x, i) => { const s = x.test ? { ...TESTS[i] } : same ? { ...START, ...x.s } : since10c(units ? { ...START, ...x.s } : today(x.s)); return { ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }; });
+    this.list = p.store.map((x, i) => { if (x.s.style && !known(x.s.style)) x = { ...x, s: { ...x.s, style: undefined } }; /* a style that is gone */ const s = x.test ? { ...TESTS[i] } : rounded(same ? { ...START, ...x.s } : since10c(units ? { ...START, ...x.s } : today(x.s))); return { ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }; });
     this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }
 }

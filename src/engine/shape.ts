@@ -1,32 +1,24 @@
 // The slider Shape: styles that are drawn letter by letter, and Intensity, how far the base letter goes to them.
-// A style is data (shapes/*.json): for each character one or two drawings, [advance, path], the normal weight first. They are the approved drawings; shape.test.ts holds them.
-import { alike, between, contourOf, edges, match, tidy, way, type Match } from './morph.ts';
+// A style is data (shapes/*.json): for each character one or two drawings, [advance, path], the normal weight first. They are the approved drawings; shape.test.ts holds them. The list of the styles is styles.ts.
+import { alike, between, contourOf, cut, edges, match, slices, tidy, way, type Match } from './morph.ts';
 import { aOf, gOf, START } from './sliders.ts';
 import type { Contour, Point, Seg, Setting, SliderKey } from './types.ts';
-import { area, hyp } from './union.ts';
-import CREATRIO from './shapes/creatrio.json' with { type: 'json' };
-import CASSIOPEIA from './shapes/cassiopeia.json' with { type: 'json' };
+import { area, hyp, union } from './union.ts';
+import { RULES, STYLES, type DrawnName, type Drawings, type Rule, type StyleName } from './styles.ts';
 
-export type StyleName = 'creatrio' | 'cassiopeia';
 type Drawing = { contours: Contour[]; adv: number };
-export interface Style {
-  name: string;
-  data: Record<string, (string | number)[][]>;
-  strokes: number[];  // the thickness of the stems of each drawing
-  least: number;      // the thinnest and the thickest stem that the letters can take
-  most: number;
-  xh: number;         // x-height and capital height, in parts of 1000 of the em
-  cap: number;
-  rest: Partial<Setting>; // where the resting sliders of the base letter go, so that a character with no drawing fits
-  jump: string;       // letters with another skeleton than the base: they change at one place, JUMP
-  first: number;      // the Intensity that a person gets who chooses the style while Intensity stands at 0: 60, or 100 when no letter can grow
-}
 /** The place of Intensity where a letter that cannot grow changes. */
 export const JUMP = 50;
-export const STYLES: Record<StyleName, Style> = {
-  creatrio: { name: 'Creatrio', data: CREATRIO, strokes: [77.8], least: 28, most: 105, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEFMl', first: 60 },
-  cassiopeia: { name: 'Cassiopeia', data: CASSIOPEIA, strokes: [100, 27.8], least: 27.8, most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFKabeklmors03479', first: 60 },
-};
+
+// ---- the drawings come when a style is chosen ----
+const DATA: Partial<Record<DrawnName, Drawings>> = {}, coming: Partial<Record<DrawnName, Promise<void>>> = {};
+export const isDrawn = (style: string | undefined): style is DrawnName => !!style && Object.hasOwn(STYLES, style);
+export const known = (style: string | undefined): style is StyleName => isDrawn(style) || !!style && Object.hasOwn(RULES, style);
+/** Can a letter of this style be drawn now? */
+export const ready = (style: StyleName | undefined) => !isDrawn(style) || !!DATA[style];
+/** Gets the drawings of a style, one time. It fails when they do not come; the next call tries again. */
+export const load = (style: StyleName | undefined): Promise<void> => !isDrawn(style) || DATA[style] ? Promise.resolve() : coming[style] ??= STYLES[style].file().then(m => { DATA[style] = m.default as Drawings; }).finally(() => { delete coming[style]; });
+
 /** These still work with a drawn style; all others rest at Intensity 100. */
 export const LIVE: SliderKey[] = ['weight', 'corners', 'print', 'spacing'];
 
@@ -47,69 +39,109 @@ const turned = (cs: Contour[]) => cs.map((c, i) => { const depth = cs.filter((o,
 
 const seen: Record<string, Drawing[]> = {};
 /** The drawings of a character as they are, in the units of the style. */
-export function drawings(style: StyleName, ch: string): Drawing[] | null {
-  const raw = STYLES[style].data[ch]; if (!raw) return null;
+export function drawings(style: DrawnName, ch: string): Drawing[] | null {
+  const data = DATA[style]; if (!data) throw Error(`the style ${style} is not loaded`); const raw = data[ch]; if (!raw) return null;
   return seen[style + ch] ??= raw.map(([adv, d]) => ({ adv: adv as number, contours: turned(parse(d as string)) }));
 }
 
 // ---- weight by stroke ----
-/** Each edge goes `d` to the outside; heights stay on their lines. */
-export function thicker(cs: Contour[], d: number, lines: number[]): Contour[] {
-  if (Math.abs(d) < 1e-6) return cs;
+const SPECK = 30; // what is left of a fold: less than 6 x 6 units
+type Edges = ReturnType<typeof edges>;
+/** How thick the ink is at each edge of `E`, straight in from its middle, and for a curve from its ends too. L: all outlines of the letter as short lines. A place can lie a little beside the lines of its own curve, so what is nearer than 4 units does not count. */
+function inks(E: Edges, L: Float64Array): number[] {
+  const ray = ([x, y]: Point, a: number) => { const u = -Math.sin(a), v = Math.cos(a); let best = 1e9; for (let k = 0; k < L.length; k += 4) { const ex = L[k + 2] - L[k], ey = L[k + 3] - L[k + 1], det = u * ey - v * ex; if (Math.abs(det) < 1e-9) continue; const X = L[k] - x, Y = L[k + 1] - y, t = (X * ey - Y * ex) / det, q = (X * v - Y * u) / det; if (t > 4 && t < best && q >= 0 && q <= 1) best = t; } return best; };
+  return E.map(({ p, line }) => { const [, z] = cut(p, 0.5), mid = ray(z.p[0], way(z.p, false)); return line ? mid : Math.min(mid, ray(p[0], way(p, false)), ray(p[3], way(p, true))); });
+}
+/** A round corner that is drawn as a row of tiny steps between two long edges becomes the one corner where the two meet. Or the steps change places, and a straight side leans. */
+function crisp(E: Edges): Edges {
+  const n = E.length, tiny = E.map(({ p, line }) => line && hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) < 4), first = tiny.indexOf(false); if (first < 0 || !tiny.includes(true)) return E;
+  const R = [...E.slice(first), ...E.slice(0, first)].map(({ p, line }) => ({ p: [...p] as typeof p, line })), T = [...tiny.slice(first), ...tiny.slice(0, first)], out: Edges = [];
+  for (let i = 0; i < n; i++) {
+    out.push(R[i]); let j = i + 1; while (j < n && T[j]) j++; if (j === i + 1) continue;
+    const e = R[i], f = R[j % n], p = e.p[3], q = f.p[0], a = way(e.p, true), b = way(f.p, false), det = Math.sin(b - a), dx = q[0] - p[0], dy = q[1] - p[1], s = (dx * Math.sin(b) - dy * Math.cos(b)) / det, t = (dx * Math.sin(a) - dy * Math.cos(a)) / det;
+    if (Math.abs(det) < 0.35 || s < -1 || s > 10 || -t > 10 || t > 10 || f === e) continue; // no corner there: the steps stay
+    const x: Point = [p[0] + s * Math.cos(a), p[1] + s * Math.sin(a)];
+    e.p[2] = [e.p[2][0] + x[0] - p[0], e.p[2][1] + x[1] - p[1]]; e.p[3] = x; f.p[1] = [f.p[1][0] + x[0] - q[0], f.p[1][1] + x[1] - q[1]]; f.p[0] = x; i = j - 1;
+  }
+  return out;
+}
+const parted = (E: Edges, long: number) => E.flatMap(e => e.line || hyp(e.p[3][0] - e.p[0][0], e.p[3][1] - e.p[0][1]) < long ? [e] : slices(e.p, 6));
+const lines = (cs: Contour[]) => Float64Array.from(cs.flatMap(c => edges(c).flatMap(({ p, line }) => { const n = line ? 1 : 16, out: number[] = []; let q = p[0]; for (let i = 1; i <= n; i++) { const z = i === n ? p[3] : cut(p, i / n)[0].p[3]; out.push(...q, ...z); q = z; } return out; })));
+const THIN = 0.6;
+/** Each edge goes `d` to the outside; heights stay on their lines. With `stem`, the thickness of the stems: a thin join, under THIN of a stem, gets thinner by less, or its two edges would cross. All other edges go the same way, or straight sides bow. */
+export function thicker(cs: Contour[], d: number, heights: number[], stem = 0): Contour[] {
+  if (Math.abs(d) < 1e-6) return cs; let folds = false; // two edges at a sharp inner corner can change places
+  const all = d < 0 && stem ? lines(cs) : null, least = (E: Edges) => Math.min(...inks(E, all!)), own = !!all && cs.some(c => least(parted(tidy(crisp(edges(c)), 1.5), 40)) < THIN * stem);
   const Y = cs.flatMap(c => edges(c).flatMap(({ p }) => [p[0][1], p[3][1]])), lo = Math.min(...Y), hi = Math.max(...Y);
-  const keep = [...new Set([lo, ...lines.filter(l => l > lo + 40 && l < hi - 40 && Y.some(y => Math.abs(y - l) < 6)), hi])].sort((a, b) => a - b), from = keep.map(l => l + (l < 100 ? -d : d));
-  const at = (y: number) => { let i = 0; while (i < keep.length - 2 && y > from[i + 1]) i++; return keep.length < 2 ? y : keep[i] + (y - from[i]) * (keep[i + 1] - keep[i]) / (from[i + 1] - from[i]); };
-  return cs.map(c => {
-    const E = tidy(edges(c), 1.5), n = E.length, off = (a: number): Point => [Math.sin(a) * d, -Math.cos(a) * d], end = E.map(({ p }, i): Point => {
-      const a = way(p, true), b = way(E[(i + 1) % n].p, false), half = Math.cos((b - a) / 2), u = off(a), v = off(b), m = Math.max(half * half, 0.05); return [p[3][0] + (u[0] + v[0]) / 2 / m, p[3][1] + (u[1] + v[1]) / 2 / m]; });
-    const put = ([x, y]: Point): Point => [x, at(y)];
-    return contourOf(tidy(E.map(({ p, line }, i) => { const a = end[(i + n - 1) % n], z = end[i], l = hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) || 1, u: Point = [(p[3][0] - p[0][0]) / l, (p[3][1] - p[0][1]) / l], k = Math.max(0, ((z[0] - a[0]) * u[0] + (z[1] - a[1]) * u[1]) / l);
+  const keep = [...new Set([lo, ...heights.filter(l => l > lo + 40 && l < hi - 40 && Y.some(y => Math.abs(y - l) < 6)), hi])].sort((a, b) => a - b);
+  const moved = cs.map(c => {
+    let E = tidy(crisp(edges(c)), 1.5); if (own) E = E.flatMap(e => { const many = parted([e], 40), t = many.length > 1 ? inks([...many, e], all!) : []; return t.slice(0, many.length).some(v => v < THIN * stem) ? many : [e]; }); // the ink can be thin in the middle of a curve
+    const n = E.length, much = own ? inks(E, all!).map(t => d * Math.min(1, t / stem / THIN) ** 2) : E.map(() => d);
+    return { E, end: E.map(({ p, line }, i): Point => { // where the two moved edges meet
+      const next = E[(i + 1) % n], a = way(p, true), b = way(next.p, false), turn = Math.sin(b - a); let g = much[i], h = much[(i + 1) % n]; const [x, y] = p[3];
+      if (g !== h && Math.abs(turn) > 0.35) return [x + (h * Math.cos(a) - g * Math.cos(b)) / turn, y + (h * Math.sin(a) - g * Math.sin(b)) / turn];
+      if (g !== h) g = h = line === next.line ? (g + h) / 2 : line ? g : h; // smooth: a straight edge keeps its own way
+      const half = Math.cos((b - a) / 2), m = Math.max(half * half, 0.05); return [x + g * (Math.sin(a) + Math.sin(b)) / 2 / m, y - g * (Math.cos(a) + Math.cos(b)) / 2 / m]; }) };
+  });
+  const from = keep.map(l => l + (l < 100 ? -d : d)); // where the lines went to; `at`: and back
+  const move = hi - lo > 260 ? null : lo > 380 ? -d : lo < 100 ? d : 0; // a dot, a comma, a quote or a dash is all stroke: it gets thicker in its height too. A dot stays on the line, a quote hangs from its top
+  const at = (y: number) => { if (move !== null) return y + move; let i = 0; while (i < keep.length - 2 && y > from[i + 1]) i++; return keep.length < 2 ? y : keep[i] + (y - from[i]) * (keep[i + 1] - keep[i]) / (from[i + 1] - from[i]); };
+  const out = moved.map(({ E, end }) => {
+    const n = E.length, put = ([x, y]: Point): Point => [x, at(y)];
+    return contourOf(tidy(E.map(({ p, line }, i) => { const a = end[(i + n - 1) % n], z = end[i], l = hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) || 1, u: Point = [(p[3][0] - p[0][0]) / l, (p[3][1] - p[0][1]) / l], along = ((z[0] - a[0]) * u[0] + (z[1] - a[1]) * u[1]) / l, k = Math.max(0, along); if (along < 0) folds = true;
       return { line, p: [put(a), put([a[0] + (p[1][0] - p[0][0]) * k, a[1] + (p[1][1] - p[0][1]) * k]), put([z[0] + (p[2][0] - p[3][0]) * k, z[1] + (p[2][1] - p[3][1]) * k]), put(z)] }; }), 1));
   });
+  return folds ? union(out, { folds })?.filter(c => Math.abs(area(c)) > SPECK) ?? out : out;
 }
 const NORMAL = START.weight; // there a style has the weight that it was drawn with
 const pen = (weight: number) => 16 + 1.94 * weight; // the stem of the base letter, before Width and X-height change it
 /** The stem of the style at a place of Weight. */
-export const stemOf = (style: StyleName, weight: number) => { const { strokes, least, most } = STYLES[style]; return Math.max(least, Math.min(most, strokes[0] * pen(weight) / pen(NORMAL))); };
+export const stemOf = (style: DrawnName, weight: number) => { const { strokes, least, most } = STYLES[style]; return Math.max(least, Math.min(most, strokes[0] * pen(weight) / pen(NORMAL))); };
 /** The places of Weight where the style is at its thinnest and at its thickest. */
-export const weightEnds = (style: StyleName) => { const { strokes, least, most } = STYLES[style]; return [least, most].map(v => NORMAL + (v / strokes[0] - 1) * pen(NORMAL) / 1.94); };
-const weights: Record<string, Match> = {};
+export const weightEnds = (style: DrawnName) => { const { strokes, least, most } = STYLES[style]; return [least, most].map(v => NORMAL + (v / strokes[0] - 1) * pen(NORMAL) / 1.94); };
+const weights: Record<string, Match> = {}, last: Record<string, { stem: number; drawing: Drawing }> = {}; // last: while a finger moves Intensity, the stem stays
 /** A letter of the style with this stem. */
-export function styled(style: StyleName, ch: string, stem: number): Drawing | null {
-  const D = drawings(style, ch); if (!D) return null; const { strokes, xh, cap } = STYLES[style], [a, b] = strokes, lines = [0, ch >= 'a' ? xh : cap];
-  if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2; return { contours: thicker(D[0].contours, d, lines), adv: D[0].adv + 2 * d }; }
+export function styled(style: DrawnName, ch: string, stem: number): Drawing | null {
+  const D = drawings(style, ch); if (!D) return null; const { strokes, xh, cap } = STYLES[style], [a, b] = strokes, heights = [0, ch >= 'a' ? xh : cap];
+  if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2, was = last[style + ch]; if (was?.stem === stem) return was.drawing; const drawing = { contours: thicker(D[0].contours, d, heights, a), adv: D[0].adv + 2 * d }; last[style + ch] = { stem, drawing }; return drawing; }
   if (stem <= b + 1e-6) return D[1];
   const t = (a - stem) / (a - b); return { contours: between(weights[style + ch] ??= match(D[0].contours, D[1].contours, true), t), adv: D[0].adv + (D[1].adv - D[0].adv) * t };
 }
 
 // ---- Intensity ----
-export const intensityOf = (s: Setting) => s.style && s.style in STYLES ? s.much ?? 0 : 0;
+export const intensityOf = (s: Setting) => known(s.style) ? s.much ?? 0 : 0;
+/** The style whose drawings the letters go to now; none at Intensity 0, and none for a style without drawings. */
+export const drawnOf = (s: Setting) => intensityOf(s) && isDrawn(s.style) ? s.style : undefined;
+export const about = (style: StyleName): Rule => isDrawn(style) ? STYLES[style] : RULES[style];
 /** What rests with the style: nothing before 100, and the forms of a and g from JUMP on. */
-export const resting = (s: Setting, k: SliderKey | 'a' | 'g') => intensityOf(s) >= (k === 'a' || k === 'g' ? JUMP : 100) && !(LIVE as string[]).includes(k);
-/** The stops of the slider Shape, from 0 to 100 in equal steps. */
-export const SHAPES: (StyleName | undefined)[] = [undefined, 'creatrio', 'cassiopeia'];
-/** Another stop. Nobody chooses a style and sees nothing: an Intensity of 0 goes to the first one of the style. */
-export function choose(s: Setting, style: StyleName | undefined) { if (!style) { delete s.style; return; } s.style = style; if (!s.much) s.much = STYLES[style].first; }
+export function resting(s: Setting, k: SliderKey | 'a' | 'g') { const style = drawnOf(s); if (!style || intensityOf(s) < (k === 'a' || k === 'g' ? JUMP : 100)) return false; const { least, most } = STYLES[style]; return k === 'weight' ? least === most : !(LIVE as string[]).includes(k); } // a style with one thickness has no Weight
+/** Under this Intensity nobody sees which style it is. */
+export const LOW = 20;
+/** Another stop. Nobody chooses a style and sees nothing: an Intensity under LOW goes to the first one of the style. When it shows only late (`first` is 100), an Intensity under JUMP does. */
+export function choose(s: Setting, style: StyleName | undefined) { s.shape = Math.max(50, s.shape); /* the first styles kept a rounder base letter under them; since Round it is a style */ if (!style) { delete s.style; return; } s.style = style; const { first } = about(style); if ((s.much ?? 0) < (first === 100 ? JUMP : LOW)) s.much = first; }
 /** For the line with the result. */
-export const sayStyle = (s: Setting) => s.style ? `, letters of ${STYLES[s.style].name} at intensity ${s.much ?? 0}` : '';
+export const sayStyle = (s: Setting) => known(s.style) ? `, letters of ${about(s.style).name} at intensity ${s.much ?? 0}` : '';
+/** A setting from before Shape had styles: its place between even widths (50) and circles (0) is an Intensity of Round, with the same letters. From 50 to 100 no style does the same, so there the number stays. */
+export const rounded = (s: Setting): Setting => s.style || s.shape >= 50 ? s : { ...s, shape: 50, style: 'round', much: 100 - 2 * s.shape };
 /** The setting that the base letter is drawn with: the resting sliders fade to the place that fits the style. */
 export function faded(s: Setting): Setting {
-  const t = intensityOf(s) / 100; if (!t) return s; const { rest } = STYLES[s.style!], out: Setting = { ...s, g: s.g }, to = (a: number, b: number) => a + (b - a) * t;
+  const t = intensityOf(s) / 100; if (!t) return s; const { rest } = about(s.style!), out: Setting = { ...s, g: s.g }, to = (a: number, b: number) => a + (b - a) * t, style = drawnOf(s);
+  if (!style) { for (const [k, v] of Object.entries(rest) as [SliderKey, number][]) out[k] = Math.round(to(s[k], v) * 1e6) / 1e6; return out; }
   for (const k of Object.keys(START) as (keyof Setting)[]) { const v = s[k], z = { ...START, ...rest }[k]; if ((LIVE as string[]).includes(k)) continue; if (k === 'a' || k === 'g') { if (t >= JUMP / 100) (out[k] as unknown) = z; } else (out[k] as number) = to(v as number, z as number); }
-  const hx = (rest.xh! - 50) / 50, em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx; // the em that `values` and `plan` give for this x-height
-  out.weight = to(s.weight, (stemOf(s.style!, s.weight) * em ** 0.25 - 16) / 1.94); return out; // the base letter gets the stem of the style
+  const hx = (rest.xh! - 50) / 50, em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx, wide = 1 + 0.25 * Math.min(0.3, 0.8 * ((rest.width ?? 50) - 50) / 50); // the em that `values` and `plan` give for this x-height, and what they add to the stem at a Width over 50
+  out.weight = to(s.weight, (stemOf(style, s.weight) * em ** 0.25 / wide - 16) / 1.94); return out; // the base letter gets the stem of the style
 }
 export interface Shaped { contours: Contour[]; adv: number; own: number; stem: number } // adv: the advance of the style, with its own white at the left; own: how far it is the style, 0 to 1
 /** The base letter `base` (outlines without overlaps) on its way to the style. s: the setting that is `faded`; weight: the place of Weight before that; em: the em of the font in parts of 1000. null: the base letter stays. */
 export function shaped(s: Setting, weight: number, ch: string, base: () => Contour[] | null, em: number): Shaped | null {
-  const style = s.style!, t = intensityOf(s) / 100; if (!t || !drawings(style, ch)) return null;
+  const style = drawnOf(s), t = intensityOf(s) / 100; if (!style || !drawings(style, ch)) return null;
   const at = (stem: number): Shaped => { const d = styled(style, ch, stem)!; return { contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1, stem: stem * em }; }, stem = stemOf(style, weight); if (t >= 1) return at(stem);
   const b = STYLES[style].jump.includes(ch) || !formed(s, ch) ? null : base(), to = at(stem);
   if (!b || !alike(b, to.contours)) return t * 100 >= JUMP ? at(stemOnTheWay(s, stem)) : null;
   return { ...to, contours: between(match(b, to.contours), t), own: t };
 }
 /** A letter that changed at one place gets the stem that the growing ones have at this Intensity, so that no letter of a word is darker. */
-export const stemOnTheWay = (s: Setting, stem: number) => { const { least, most } = STYLES[s.style!], t = intensityOf(s) / 100; return Math.max(least, Math.min(most, pen(s.weight) * (1 - t) + stem * t)); };
+export const stemOnTheWay = (s: Setting, stem: number) => { const { least, most } = STYLES[s.style as DrawnName], t = intensityOf(s) / 100; return Math.max(least, Math.min(most, pen(s.weight) * (1 - t) + stem * t)); };
 // a and g have two forms, and only one of them can grow to the style
-const formed = (s: Setting, ch: string) => ch === 'a' ? aOf(s) === (STYLES[s.style!].rest.a ?? 0) : ch !== 'g' || !gOf(s);
+const formed = (s: Setting, ch: string) => ch === 'a' ? aOf(s) === (about(s.style!).rest.a ?? 0) : ch !== 'g' || !gOf(s);
 const sized = (c: Contour, k: number): Contour => k === 1 ? c : { x: c.x * k, y: c.y * k, segs: c.segs.map(([kind, ...n]) => [kind, ...n.map(v => v * k)] as Seg) };

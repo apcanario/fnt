@@ -8,9 +8,23 @@ Two styles that are drawn letter by letter, Creatrio and Cassiopeia. They are ou
 - **Letters that cannot grow** change at Intensity 50 (`JUMP`), at once; only their stem still moves with the growing ones. Creatrio: A E F M l. Cassiopeia: A E F K a b e k l m o r s 0 3 4 7 9. All others grow. a and g grow only from the form that the style has; from 50 on the page gives them that form.
 - **Weight:** the start value gives the drawing itself. Creatrio: each edge moves in or out, the heights stay on their lines, stems from 28 to 105. Cassiopeia: a mix of its Hairline and its Black, 27.8 to 100; the start value is Black, so it gets no thicker.
 - **The other sliders:** Weight, Corners, Old print and Spacing work. All others fade with Intensity to values that fit the style, and rest at 100: not active on the page, and they keep their place. A character with no drawing then has the stem, the x-height and the capitals of the style, or nearly.
-- **The old Shape** (circles to even widths) is still the number `shape` in a setting, and the line with the result says it. A kept setting and the six tests keep their letters. No slider moves it now.
+- **The old Shape** (circles to even widths) is the number `shape` in a setting, and since slice 2 the style Round moves it.
 
-What is missing: `backlog/35` to `backlog/37`.
+What is missing: `backlog/35` and `backlog/36`.
+
+## What slice 2 built (FN-22)
+18 more drawn styles, and Round. No style that was drawn is left out. All 18 have A to Z, a to z, 0 to 9 and . , : ; ! ? ' " - ( ) &.
+
+- **A new style** is a file in `src/engine/shapes/` and an entry in STYLES (`src/engine/styles.ts`); its place there is its place on the slider. The tests take it by themselves: `shape.all.ts` (four files side by side) and `tests/styles.test.mjs`; the page tests save a font of each.
+- **`rest`:** xh and cap must give the base letter the x-height and the capitals of the style. Work them out with `plan(values(faded(...)))`, do not guess: guessed ones were up to 25 units off.
+- **Round** (the old Shape, 50 to 0) is a rule and no drawing: all sliders work with it. A kept setting under 50 becomes Round at 100 - 2 x Shape (`rounded` in `shape.ts`), and Test 2, 3 and 5 say it too. Over 50 no style does the same, so the number stays. The name was to be Circles; it is Round, because Circle is a style.
+- **Choosing:** 22 stops on a phone of 360 px are 13 px apart, too near for a tap. A slide works, and the two buttons of 44 px go one stop at a time. A screen reader hears the name.
+- **Loading:** each style is a file of its own, 13 to 62 kB. The page keeps the last letters and says "loading". When it does not come, the page says "not loaded", the base letter shows and all its sliders work, and choosing the style again tries again. The offline shell takes all files after the first view, as it does with the others.
+- **First Intensity:** a style chosen under 20 goes to its first Intensity. When all its letters change at 50 (Slit, Track, Bell, Misfits, Two halves, Kites, Maze), or when the style looks mild on the way (Gothic, Melted), also one chosen under 50; the first Intensity of these nine is 100.
+- **Another weight** (`thicker`): one distance for each edge. Where the ink is under 0.6 of a stem the edge moves less, so a thin join stays; what turns over at a sharp corner goes away; a corner made of tiny steps becomes one corner. A dot, a comma, a quote and a dash change in their height too.
+- **Limits that differ from the drawings:** Ring notes most 84 (110: the bowls swell), Loud vowels least 16 (12: the arm of K comes off), One stroke gone least 97 (84: m falls in two parts). Three letters more change at 50, because they broke on the way: R of Ring notes, W of Gothic, ? of Loud vowels.
+- **Weak letters,** as their drawer named them: & in Pen, Roman, Road sign, Compass, Gothic, Slit, Bell, Two halves and Kites; 1 in Pen and Roman; K and N in Slit; X in Ring notes and Misfits; B beside 3 in Maze. There is a gap before j in most styles: they have no kerning.
+- **Small sizes:** the gaps of Slit, Track and Two halves close under about 24 to 40 px. This is judged, not measured.
 
 # The study before it (main 74c4cb7, letters 10c)
 The study changed nothing in `src/`. Its trial, a patch that did not fit `main` any more, is not kept. The styles 7 to 10 (Flowing is one of them) and 24 to 26 were refused after it: never build them.

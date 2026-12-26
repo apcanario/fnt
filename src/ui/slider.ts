@@ -31,7 +31,7 @@ export function slider(name: string, on: SliderActions) {
   const end = (ev: PointerEvent) => {
     if (ev.pointerId !== pid) return; const box = e.getBoundingClientRect(); pid = null;
     if (moved) { if (ev.type === 'pointercancel') undo(); on.hold(false); } // cancel: the page scrolls
-    else if (ev.type === 'pointerup' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8 && ev.clientY - box.top > 24) on.to((ev.clientX - box.left - 11) / width() * 100); // a tap on the bar
+    else if (ev.type === 'pointerup' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8 && ev.clientY > e.querySelector('.bar')!.getBoundingClientRect().top - 15) on.to((ev.clientX - box.left - 11) / width() * 100); // a tap on the bar
   };
   noThrow(e, '.s', true); // or a quick slide takes the next tap on the page away. true: only the way across counts, up and down still scroll
   e.addEventListener('pointerup', end); e.addEventListener('pointercancel', end);
