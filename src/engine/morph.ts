@@ -15,6 +15,9 @@ export const contourOf = (E: Edge[]): Contour => ({ x: E[0].p[0][0], y: E[0].p[0
 const split = ([a, b, c, d]: Bend, t: number): [Bend, Bend] => { const p = mix(a, b, t), q = mix(b, c, t), r = mix(c, d, t), u = mix(p, q, t), v = mix(q, r, t), m = mix(u, v, t); return [[a, p, u, m], [m, v, r, d]]; };
 /** The piece of an edge from t0 to t1. */
 const part = (p: Bend, t0: number, t1: number): Bend => { const a = t0 > 0 ? split(p, t0)[1] : p; return t1 < 1 ? split(a, (t1 - t0) / (1 - t0))[0] : a; };
+/** An edge in two pieces, and in n. */
+export const cut = (p: Bend, t: number): [Edge, Edge] => { const [a, b] = split(p, t); return [{ p: a, line: false }, { p: b, line: false }]; };
+export const slices = (p: Bend, n: number): Edge[] => { if (n < 2) return [{ p, line: false }]; const [a, b] = cut(p, 1 / n); return [a, ...slices(b.p, n - 1)]; };
 /** The direction at the start or the end of an edge. A handle with no length has none, so the next one counts. */
 export const way = ([a, b, c, d]: Bend, end: boolean) => { const [from, ...to] = end ? [d, c, b, a] : [a, b, c, d], z = to.find(q => hyp(q[0] - from[0], q[1] - from[1]) > 0.05) ?? to[2]; return end ? Math.atan2(from[1] - z[1], from[0] - z[0]) : Math.atan2(z[1] - from[1], z[0] - from[0]); };
 
@@ -26,10 +29,11 @@ export function ring(c: Contour): Ring {
 }
 /** Can B grow out of A? They have the same number of parts, and B has each hole of A. It can have more: a ring begins as a point. */
 export const alike = (a: Contour[], b: Contour[]) => { const n = (cs: Contour[]) => cs.filter(c => area(c) < 0).length, holes = [n(a), n(b)]; return a.length - holes[0] === b.length - holes[1] && holes[0] <= holes[1]; };
-const far = (a: Ring, b: Ring) => hyp((a.x0 + a.x1 - b.x0 - b.x1) / 2, (a.y0 + a.y1 - b.y0 - b.y1) / 2) + 0.5 * Math.abs(Math.sqrt(a.size) - Math.sqrt(b.size));
+const far = (a: Ring, b: Ring, dx = 0) => hyp((a.x0 + a.x1 - b.x0 - b.x1) / 2 + dx, (a.y0 + a.y1 - b.y0 - b.y1) / 2) + 0.5 * Math.abs(Math.sqrt(a.size) - Math.sqrt(b.size));
 /** The outlines of A and of B in pairs. One that has no partner stands alone: it grows from a point at the same place in the other drawing. */
 function partners(A: Ring[], B: Ring[]): [Ring | null, Ring | null][] {
-  const all = A.flatMap(a => B.filter(b => a.hole === b.hole).map(b => ({ a, b, d: far(a, b) }))).sort((p, q) => p.d - q.d), used = new Set<Ring>(), out: [Ring | null, Ring | null][] = [];
+  const mid = (R: Ring[]) => (Math.min(...R.map(r => r.x0)) + Math.max(...R.map(r => r.x1))) / 2, dx = mid(B) - mid(A); // the two marks of " stand side by side: the middle of one drawing goes on the middle of the other, or left can go to right
+  const all = A.flatMap(a => B.filter(b => a.hole === b.hole).map(b => ({ a, b, d: far(a, b, a.hole ? 0 : dx) }))).sort((p, q) => p.d - q.d), used = new Set<Ring>(), out: [Ring | null, Ring | null][] = [];
   for (const { a, b } of all) if (!used.has(a) && !used.has(b)) { used.add(a); used.add(b); out.push([a, b]); }
   return [...out, ...A.filter(a => !used.has(a)).map((a): [Ring, null] => [a, null]), ...B.filter(b => !used.has(b)).map((b): [null, Ring] => [null, b])];
 }

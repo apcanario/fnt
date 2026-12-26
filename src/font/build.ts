@@ -5,8 +5,9 @@ import { letter } from '../engine/bends.ts';
 import { look } from '../engine/deco.ts';
 import { plan } from '../engine/letters.ts';
 import { ring } from '../engine/morph.ts';
-import { faded, intensityOf, shaped, type Shaped } from '../engine/shape.ts';
+import { drawnOf, faded, intensityOf, load, shaped, type Shaped } from '../engine/shape.ts';
 import { values } from '../engine/sliders.ts';
+import { STYLES } from '../engine/styles.ts';
 import { layout, trackOf } from '../engine/spacing.ts';
 import type { Contour, Letter, Point, Seg, Setting } from '../engine/types.ts';
 import { union, type Info } from '../engine/union.ts';
@@ -45,7 +46,7 @@ function onTheWay(base: { lsb: number; adv: number }, { contours, adv, own }: Sh
 
 /** The outlines of each letter with its place, and the kerning of each pair: [left, right, units]. */
 export function place(set: Setting, o: BuildOptions = {}) {
-  const s = faded(set), style = intensityOf(s) > 0; // with a drawn style some sliders of the base letter rest
+  const s = faded(set), style = drawnOf(s); // with a drawn style some sliders of the base letter rest
   const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01, info: Info = { fast: o.fast };
   const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast, s.deco, ...(style ? [s.style, s.much, set.weight] : [])]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const plain = (c: string) => letter(c, g), raw = Object.fromEntries(list.map(c => [c, s.deco ? look(c, g, s.deco) : { ...plain(c), as: c, own: false, changed: false }])), M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
@@ -53,7 +54,8 @@ export function place(set: Setting, o: BuildOptions = {}) {
   // a letter with another form gets another name for the spacing: n, l and H stay the plain ones, because the rule reads the stem and the white from them
   const name = Object.fromEntries(list.map((c, i) => [c, raw[c].own ? String.fromCharCode(0xE000 + i) : c])), slot = Object.fromEntries(list.map(c => [name[c], c]));
   const { glyphs, pairs, word: space } = layout({ n: plain('n').contours, l: plain('l').contours, H: plain('H').contours, ...Object.fromEntries(list.map(c => [name[c], raw[c].contours])) }, { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, tight: v.tight, tall: Math.max(v.h.a, v.h.c, -v.h.x) > 1, wide: -10 * v.trackW, as: c => slot[c] ? raw[slot[c]].as : c, least: (a, b) => slot[a] && raw[slot[a]].changed || slot[b] && raw[slot[b]].changed ? 0.062 * g.cap + 0.18 * g.V : 0 /* two bars side by side must not look like one line */, only: o.only?.map(([a, b]) => (name[a] ?? a) + (name[b] ?? b)) });
-  const word = Math.max(space, v.tight ? 90 + 40 * v.tight : 0) + 0.4 * Math.max(0, g.so - 1) * g.sL; // long outer serifs reach into the white between two words
+  const wide = style && STYLES[style].word, t = intensityOf(s) / 100, gap = wide ? space + (wide * g.em + trackOf(g) - space) * t : space;
+  const word = Math.max(gap, v.tight ? 90 + 40 * v.tight : 0) + 0.4 * Math.max(0, g.so - 1) * g.sL; // long outer serifs reach into the white between two words
   for (const c of list) {
     const d = drawn[c], own = d?.own ?? 0, contours = d?.contours ?? raw[c].contours, at = beside(raw[c].as, raw[c], glyphs[name[c]]), thick = d && { V: g.V + (d.stem - g.V) * own, U: g.U + (d.stem - g.U) * own };
     M[c] = { ...(d ? onTheWay(at, d, trackOf(g)) : at), contours: clean ? finish(contours, d ? { ...g, ...thick } : g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32, !!d) : contours };
@@ -77,5 +79,5 @@ export function build(s: Setting, o: BuildOptions = {}) {
 
 /** The file that a person saves: no outline in it crosses another one or itself. */
 export async function fontFile(s: Setting, name: string) {
-  const { outlines } = await import('./join.ts'); return build(s, { clean: true, name, outlines });
+  const [{ outlines }] = await Promise.all([import('./join.ts'), load(s.style)]); return build(s, { clean: true, name, outlines });
 }

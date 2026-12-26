@@ -7,6 +7,7 @@ import { serve, verifySite } from 'toolkit/verify';
 import { GLYPHS } from '../src/engine/glyphs.ts';
 import { VERSION } from '../src/engine/letters.ts';
 import { MINE_1, MINE_1_LINE } from '../src/engine/mine.ts';
+import { SHAPES, STYLES } from '../src/engine/styles.ts';
 
 // A cloud container has a browser of its own, and not the build that this Playwright asks for. scripts/release/pwa.mjs does the same.
 const BROWSER = '/opt/pw-browsers/chromium';
@@ -57,9 +58,9 @@ async function phone(browser, width, run, at = '') {
   await page.goto(site.origin + at); await expect.poll(() => made(page)).toMatch(/^made/);
   const cdp = await context.newCDPSession(page), row = i => page.getByRole('slider').nth(i), chip = i => page.locator('#tests button').nth(i);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-  const idle = async () => { let n; do { n = await made(page); await page.waitForTimeout(120); } while (n !== await made(page)); };
+  const idle = async () => { let n; do { n = await made(page); await page.waitForTimeout(120); } while (n !== await made(page) || await page.locator('.pick[data-busy=true]').count()); };
   const values = () => page.getByRole('slider').evaluateAll(l => l.map(e => Number(e.getAttribute('aria-valuenow'))));
-  const knob = async i => { await row(i).evaluate(e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(60); const b = await row(i).boundingBox(); return [b.x + 11 + (b.width - 22) * (await values())[i] / 100, b.y + 40]; };
+  const knob = async i => { await row(i).evaluate(e => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(60); const b = await row(i).locator('.k').boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; };
   const drag = async (i, dx) => { const [x, y] = await knob(i); await touch('touchStart', x, y); for (let k = 1; k <= 12; k++) { await touch('touchMove', x + dx * k / 12, y); await page.waitForTimeout(8); } await touch('touchEnd'); await idle(); };
   try { await run({ page, cdp, row, chip, touch, idle, values, knob, drag }); expect(bad).toEqual([]); } finally { await context.close(); site.close(); }
 }
@@ -78,7 +79,7 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
   }));
 
   test(`${width} px: the fixed tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
-    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 10)).toEqual([36, 44, 82, 40, 0, 0, 0, 0, 0, 51]);
+    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 10)).toEqual([36, 44, 82, 40, Math.round(100 / (SHAPES.length - 1)), 16, 0, 0, 0, 51]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
     await expect(line).toHaveText(/^Letters 10d\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 10d'); await expect(line).not.toHaveText(/Not opened/);
@@ -193,7 +194,7 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
   });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   for (const [name, i] of [['Test 1', 0], ['Test 3, with Old print and ink traps', 2], ['Test 1, on its way to Creatrio', 0]]) {
-    await chip(i).tap(); await idle(); if (i) await wear(page); if (name.includes('Creatrio')) { await page.getByRole('slider', { name: 'Shape' }).press('ArrowRight'); await idle(); } const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
+    await chip(i).tap(); await idle(); if (i) await wear(page); if (name.includes('Creatrio')) { await reach(page.getByRole('slider', { name: 'Shape' }), 'Creatrio'); await idle(); } const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
     for (let k = 0; k < 14; k++) { const n = await page.evaluate(() => window.took.length); await touch('touchMove', x + 20 + (k % 2 ? 24 : 0) + k, y); await expect.poll(() => page.evaluate(() => window.took.length), { intervals: [10] }).toBeGreaterThan(n); }
     await touch('touchEnd'); await idle(); const ms = (await page.evaluate(() => window.took)).sort((a, b) => a - b), half = Math.round(ms[ms.length >> 1]);
     console.log(`one step of ${name}: half under ${half} ms, slowest but one ${Math.round(ms.at(-2))} ms`);
@@ -242,16 +243,49 @@ async function sanitized(file, name) {
   expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
 }
 
-test('Shape stands at three named stops, Intensity goes with it, and at 100 the sliders that do nothing are not active', ({ browser }) => phone(browser, 390, async ({ page, idle, drag, values }) => {
+const nameAt = i => i ? (STYLES[SHAPES[i]]?.name ?? 'Round') : 'None';
+const reach = async (shape, name) => { await shape.press('Home'); for (let i = 0; i < SHAPES.length && await shape.locator('.v').textContent() !== name; i++) await shape.press('ArrowRight'); await expect(shape.locator('.v')).toHaveText(name); }; // with the keys
+
+for (const width of [320, 360]) test(`${width} px: two buttons beside the name of Shape go through all styles, one at a time, and a screen reader hears each name`, ({ browser }) => phone(browser, width, async ({ page, idle }) => {
+  const shape = page.getByRole('slider', { name: 'Shape', exact: true }), next = page.getByRole('button', { name: 'Next shape' }), back = page.getByRole('button', { name: 'Previous shape' }), heard = page.locator('.said'), place = () => next.evaluate(e => { const b = e.getBoundingClientRect(); return [b.x, b.width, b.height]; }), at = await place();
+  await expect(back).toHaveAttribute('aria-disabled', 'true'); expect(at.slice(1)).toEqual([44, 44]); await expect(heard).toHaveText('');
+  for (let i = 1; i < SHAPES.length; i++) {
+    await expect(next).not.toHaveAttribute('aria-disabled'); await next.tap(); await expect(shape.locator('.v')).toHaveText(nameAt(i)); await expect(shape).toHaveAttribute('aria-valuetext', nameAt(i)); await expect(heard).toHaveText(nameAt(i));
+    expect(await place(), 'the button stays under the finger').toEqual(at); expect(await shape.locator('.v').evaluate(e => e.scrollWidth <= e.clientWidth && e.offsetHeight <= 44), `${nameAt(i)} fits`).toBe(true);
+  }
+  await expect(next).toHaveAttribute('aria-disabled', 'true'); await next.tap({ force: true }); /* or it waits until the button is active */ await expect(shape).toHaveAttribute('aria-valuenow', '100'); await back.tap(); await expect(shape.locator('.v')).toHaveText(nameAt(SHAPES.length - 2)); await idle();
+  await shape.tap({ position: { x: 20, y: 30 } }); await expect(shape.locator('.v'), 'a tap on the word Shape moves nothing').toHaveText(nameAt(SHAPES.length - 2));
+}));
+
+test('a style comes when it is chosen: the page says so, keeps the letters until then, and shows the base letter when it does not come', async ({ browser }) => {
+  const site = await serve('dist'), context = await browser.newContext({ viewport: { width: 390, height: 760 }, serviceWorkers: 'block' }), page = await context.newPage(), asked = []; let go = () => {};
+  page.on('request', r => { asked.push(r.url().split('/').at(-1).split('-')[0]); }); const held = new Promise(r => { go = r; });
+  await page.route(/assets\/creatrio-/, async r => { await held; await r.continue(); }); await page.route(/assets\/cassiopeia-/, r => r.abort());
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await page.waitForLoadState('networkidle'); expect(asked.filter(n => Object.hasOwn(STYLES, n)), 'none comes with the first view').toEqual([]);
+    const shape = page.getByRole('slider', { name: 'Shape', exact: true }), note = shape.locator('.w'), first = await made(page);
+    await reach(shape, 'Cassiopeia'); await page.getByRole('button', { name: 'Previous shape' }).click(); await expect(shape.locator('.v')).toHaveText('Creatrio'); await expect(page.locator('.said'), 'a screen reader hears that it loads').toHaveText('Creatrio, loading'); await page.getByLabel('Your text').fill('typed while it loads'); await expect.poll(() => page.evaluate(() => history.state.say), 'and the text is remembered').toBe('typed while it loads'); await expect(note).toHaveText('loading'); await expect(shape).toHaveAttribute('aria-valuetext', 'Creatrio. loading'); await page.waitForTimeout(300); const before = await made(page);
+    await page.waitForTimeout(200); expect(await made(page), 'the last picture stays').toBe(before); go(); await expect(note).toHaveText(''); await expect.poll(() => made(page)).not.toBe(before); expect(first).toMatch(/^made/);
+    await expect(page.locator('.said')).toHaveText('Creatrio'); await reach(shape, 'Cassiopeia'); await expect(note).toHaveText('not loaded'); await expect(page.locator('#lack')).toHaveText('Cassiopeia did not load. Choose it again to try.'); await page.getByRole('slider', { name: 'Intensity' }).press('End'); await expect(page.getByRole('slider', { name: 'Width' }), 'the base letter shows, so its sliders work').not.toHaveAttribute('aria-disabled'); await page.unroute(/assets\/cassiopeia-/); await shape.press('ArrowLeft'); await expect(note).toHaveText(''); await shape.press('ArrowRight'); await expect(shape.locator('.v')).toHaveText('Cassiopeia'); await expect(note, 'choosing it again tries again').toHaveText(''); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
+    await page.route(/assets\/maze-/, r => r.abort()); await reach(shape, 'Maze'); await expect(note).toHaveText('not loaded'); await page.unroute(/assets\/maze-/); await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).click()]); await expect(note, 'the file brought the drawings').toHaveText('');
+  } finally { await context.close(); site.close(); }
+});
+
+test('a style that was never chosen is there with no network', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
+  await page.evaluate(() => navigator.serviceWorker.ready); await page.context().setOffline(true); const shape = page.getByRole('slider', { name: 'Shape', exact: true }), before = await made(page);
+  await shape.press('End'); await idle(); await expect(shape.locator('.w')).toHaveText(''); expect(await made(page)).not.toBe(before);
+}));
+
+test('Shape stands at named stops, Intensity goes with it, and at 100 the sliders that do nothing are not active', ({ browser }) => phone(browser, 390, async ({ page, idle, drag, values }) => {
   const at = name => page.getByRole('slider', { name, exact: true }), shape = at('Shape'), much = at('Intensity'), width = at('Width'), line = page.locator('#line'), look = async () => { await idle(); return (await page.getByLabel('Your text').screenshot({ animations: 'disabled' })).toString('base64'); }, fits = e => e.locator('.w').evaluate(w => w.scrollWidth <= w.clientWidth);
   await expect(shape.locator('.v')).toHaveText('None'); await expect(much).toHaveAttribute('aria-disabled', 'true'); await expect(much.locator('.w')).toHaveText('needs a Shape'); await much.press('End'); await expect(much).toHaveAttribute('aria-valuenow', '0'); await expect(line).not.toContainText('Mine'); await at('Serifs').press('ArrowRight'); await expect(page.locator('#deco')).toContainText('These only work without serifs.'); const none = await look(), pictures = [none];
-  for (const name of ['Creatrio', 'Cassiopeia']) { await shape.press('ArrowRight'); await expect(shape.locator('.v')).toHaveText(name); await expect(shape).toHaveAttribute('aria-valuetext', name); await expect(much).toHaveAttribute('aria-valuenow', '60'); await expect(much).not.toHaveAttribute('aria-disabled'); pictures.push(await look()); await expect(line).toContainText(`letters of ${name} at intensity 60`); }
+  for (const name of ['Creatrio', 'Cassiopeia']) { await reach(shape, name); await expect(shape).toHaveAttribute('aria-valuetext', name); await expect(much).toHaveAttribute('aria-valuenow', '60'); await expect(much).not.toHaveAttribute('aria-disabled'); pictures.push(await look()); await expect(line).toContainText(`letters of ${name} at intensity 60`); }
   await drag(5, 300); await expect(much).toHaveAttribute('aria-valuenow', '100'); pictures.push(await look()); expect(new Set(pictures).size).toBe(4);
   await page.getByText('More sliders').tap(); for (const name of ['Width', 'Contrast', 'Serifs', 'Smooth to square', 'Form of a', 'Form of g', 'X-height', 'Ink traps']) { await expect(at(name), name).toHaveAttribute('aria-disabled', 'true'); await expect(at(name).locator('.w')).toHaveText('rests with Cassiopeia'); expect(await fits(at(name)), `${name}: the message fits`).toBe(true); }
   const before = await values(); await width.press('End'); await drag(1, 80); expect(await values(), 'a resting slider keeps its place').toEqual(before); for (const name of ['Weight', 'Corners', 'Old print', 'Spacing']) { await expect(at(name), name).not.toHaveAttribute('aria-disabled'); }
   await at('Weight').press('End'); await expect(at('Weight').locator('.w')).toHaveText('thickest with Cassiopeia'); expect(await fits(at('Weight'))).toBe(true); const words = await line.textContent(); await page.reload(); await expect(line).toHaveText(words); await expect(shape.locator('.v')).toHaveText('Cassiopeia');
   await expect(page.locator('#deco')).toContainText('The boxes change capitals only.'); // Serifs rests, so the decorative forms work
-  await at('Weight').press('Home'); for (let i = 0; i < before[0]; i++) await at('Weight').press('ArrowRight'); await shape.press('Home'); await expect(much).toHaveAttribute('aria-disabled', 'true'); await expect(width).not.toHaveAttribute('aria-disabled'); await drag(4, 170); await expect(shape.locator('.v')).toHaveText('Creatrio'); await expect(much, 'Intensity stays when it is chosen').toHaveAttribute('aria-valuenow', '100');
+  await at('Weight').press('Home'); for (let i = 0; i < before[0]; i++) await at('Weight').press('ArrowRight'); await shape.press('Home'); await expect(much).toHaveAttribute('aria-disabled', 'true'); await expect(width).not.toHaveAttribute('aria-disabled'); await drag(4, 170); await expect(shape.locator('.v')).not.toHaveText('None'); await expect(much, 'Intensity stays when it is chosen').toHaveAttribute('aria-valuenow', '100');
 }));
 
 // The characters that have a drawing. Some base characters made of parts, as € and 8, are up to 2 % off in a saved file, also without a style (backlog/34)
@@ -259,10 +293,22 @@ test('Save TTF with Creatrio and with Cassiopeia, on the way and in full: the sa
   const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] });
   await phone(exact, 390, async ({ page, idle }) => {
     const shape = page.getByRole('slider', { name: 'Shape' }), much = page.getByRole('slider', { name: 'Intensity' }), text = 'Hamburg age RS 0123456789'; await page.getByLabel('Your text').fill(`${text} ${GLYPHS}`);
-    for (const name of ['Creatrio', 'Cassiopeia']) { await shape.press('ArrowRight'); await much.press('End'); for (const at of [100, 50]) {
+    for (const name of ['Creatrio', 'Cassiopeia']) { await reach(shape, name); await much.press('End'); for (const at of [100, 50]) {
       if (at === 50) for (let i = 0; i < 5; i++) await much.press('PageDown'); await expect(much).toHaveAttribute('aria-valuenow', `${at}`); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
       await sanitized(file, `${name} at ${at}`); const { widths, letters } = await compare(page, file, text), worst = letters.filter(x => (name === 'Creatrio' ? /[A-Za-z]/ : /[A-Za-z0-9]/).test(x.letter)).toSorted((a, b) => b.same - a.same)[0]; expect(worst.same, `${name} at ${at}: ${worst.letter} in the saved file`).toBeLessThan(0.01); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
     } }
+  }).finally(() => exact.close());
+});
+
+const DRAWN = Object.entries(STYLES).filter(([k]) => k !== 'creatrio' && k !== 'cassiopeia');
+for (let part = 0; part < 3; part++) test(`Save TTF with each other style at Intensity 100, part ${part + 1}: the sanitizer takes the file, and its letters look as on the page`, async () => {
+  test.setTimeout(90_000); const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] });
+  await phone(exact, 390, async ({ page, idle }) => {
+    const text = 'Hamburg age RS 0123456789 .,:;!?-()&'; await page.getByLabel('Your text').fill(text);
+    for (const [key, { name }] of DRAWN.filter((_, i) => i % 3 === part)) {
+      await reach(page.getByRole('slider', { name: 'Shape' }), name); await page.getByRole('slider', { name: 'Intensity' }).press('End'); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
+      await sanitized(file, name); const { widths, letters } = await compare(page, file, text), wrong = letters.filter(x => text.includes(x.letter) && x.same > (/[A-Za-z0-9]/.test(x.letter) ? 0.01 : 0.04)); /* a sign is so small that one row of pixels is 3 % of it */ expect(wrong.map(x => `${x.letter} ${x.same}`), `${key}, in the saved file`).toEqual([]); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+    }
   }).finally(() => exact.close());
 });
 
@@ -300,7 +346,7 @@ test('the setting of Pedro: it comes back after a reload, Save TTF gives a file 
   await phone(exact, 390, async ({ page, idle }) => {
     // the page keeps its settings in the memory of the tab: put his there, as the page itself writes it
     await page.evaluate(([s, say]) => { const m = history.state; m.store.push({ name: 'Mine 1', s, marks: [], seen: true, test: false }); history.replaceState({ ...m, mines: 1, at: m.store.length - 1, say }, ''); }, [MINE_1, GLYPHS]);
-    await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); await idle(); await expect(page.locator('#line')).toHaveText(MINE_1_LINE.replace(/^Letters \S+ /, `Letters ${VERSION}. `));
+    await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); await idle(); await expect(page.locator('#line')).toHaveText(MINE_1_LINE.replace(/^Letters \S+ /, `Letters ${VERSION}. `).replace('shape 24', 'shape 50').replace('g with one storey)', 'g with one storey, letters of Round at intensity 52)')); // the same letters: shape.test.ts
     const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
     const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused the file, or it is not there (pip install -r requirements.txt): ${e.stderr}`); }); expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
     const seen = await page.evaluate(async ([bytes, glyphs]) => {

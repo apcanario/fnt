@@ -3,7 +3,7 @@
 export const hyp = (a: number, b: number) => Math.sqrt(a * a + b * b);
 import type { Contour, Point, Seg } from './types.ts';
 
-export interface Info { fast?: boolean; tries?: number; bad?: number } // fast: do not count the ink; bad: no outline came out
+export interface Info { fast?: boolean; tries?: number; bad?: number; folds?: boolean } // folds: the outline of one letter after its edges moved. Where two edges changed places it turns the wrong way, and that is no ink. fast: do not count the ink; bad: no outline came out
 type Piece = number[]; // a line as 4 numbers, a curve as 8
 const at = (s: Piece, t: number): Point => { if (s.length === 4) return [s[0] + (s[2] - s[0]) * t, s[1] + (s[3] - s[1]) * t]; const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * s[0] + b * s[2] + c * s[4] + d * s[6], a * s[1] + b * s[3] + c * s[5] + d * s[7]]; };
 const der = (s: Piece, t: number): Point => { if (s.length === 4) return [s[2] - s[0], s[3] - s[1]]; const u = 1 - t, a = 3 * u * u, b = 6 * u * t, c = 3 * t * t; return [a * (s[2] - s[0]) + b * (s[4] - s[2]) + c * (s[6] - s[4]), a * (s[3] - s[1]) + b * (s[5] - s[3]) + c * (s[7] - s[5])]; };
@@ -15,7 +15,7 @@ const NP = 8;
 // two edges that lie on each other can confuse the test for ink; then each part moves by a hair and it goes again
 export function union(cs: Contour[], info: Info = {}): Contour[] | null {
   if (info.fast) { const r = once(cs, info, 0.3, 5); info.tries = (info.tries ?? 0) + 1; if (r) return r; } // while a finger moves: fewer steps for each curve, and no count of the ink. When no outline comes out, the full way
-  const want = ink(cs); let best: Contour[] | null = null, err = 1e9;
+  const want = ink(cs, info.folds); let best: Contour[] | null = null, err = 1e9;
   for (const [eps, jit] of [[0.3, 0], [0.1, 0], [0.3, 0.45], [0.12, 0.8], [0.3, 1.1], [0.2, -0.6], [0.3, -1], [0.1, 1.5], [0.3, -1.6]]) {
     const r = once(jit ? cs.map((c, i) => shift(c, jit * Math.cos(i * 2.4 + 0.5), jit * Math.sin(i * 2.4 + 0.5))) : cs, info, eps); info.tries = (info.tries ?? 0) + 1; if (!r) continue;
     const e = Math.abs(ink(r) - want) / (want || 1); if (e < err) { err = e; best = r; } if (e < 0.004) break; // the result must hold as much ink as before
@@ -44,10 +44,10 @@ function level(c: Contour, cs: Contour[]): Contour {
     out.push(s); P = e; }
   const [x, y] = tail(last); return { x, y, segs: out };
 }
-function ink(cs: Contour[]) { // length of the ink on 14 level lines
+function ink(cs: Contour[], folds = false) { // length of the ink on 14 level lines
   const E: number[] = []; let y0 = 1e9, y1 = -1e9; const put = (a: number, b: number, c: number, d: number) => { E.push(a, b, c, d); y0 = Math.min(y0, b, d); y1 = Math.max(y1, b, d); };
   for (const c of cs) { let x = c.x, y = c.y; for (const s of c.segs) { if (s[0] === 'L') put(x, y, s[1], s[2]); else { let p = x, q = y; for (let i = 1; i <= 6; i++) { const t = i / 6, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t, X = a * x + b * s[1] + d * s[3] + e * s[5], Y = a * y + b * s[2] + d * s[4] + e * s[6]; put(p, q, X, Y); p = X; q = Y; } } [x, y] = tail(s); } }
-  let sum = 0; for (let k = 0; k < 14; k++) { const y = y0 + (y1 - y0) * (k + 0.5) / 14 + 0.0137, X: Point[] = []; for (let i = 0; i < E.length; i += 4) if (E[i + 1] > y !== E[i + 3] > y) X.push([E[i] + (y - E[i + 1]) * (E[i + 2] - E[i]) / (E[i + 3] - E[i + 1]), E[i + 3] > E[i + 1] ? 1 : -1]); X.sort((a, b) => a[0] - b[0]); let w = 0, s = 0; for (const [x, d] of X) { if (!w) s = x; w += d; if (!w) sum += x - s; } } return sum;
+  let sum = 0; for (let k = 0; k < 14; k++) { const y = y0 + (y1 - y0) * (k + 0.5) / 14 + 0.0137, X: Point[] = []; for (let i = 0; i < E.length; i += 4) if (E[i + 1] > y !== E[i + 3] > y) X.push([E[i] + (y - E[i + 1]) * (E[i + 2] - E[i]) / (E[i + 3] - E[i + 1]), E[i + 3] > E[i + 1] ? 1 : -1]); X.sort((a, b) => a[0] - b[0]); let w = 0, s = 0; for (const [x, d] of X) { const was = folds ? w < 0 : w !== 0; w += d; const is = folds ? w < 0 : w !== 0; if (is && !was) s = x; if (was && !is) sum += x - s; } } return sum;
 }
 const tail = (s: Seg): Point => s[0] === 'L' ? [s[1], s[2]] : [s[5], s[6]];
 const shift = (c: Contour, dx: number, dy: number): Contour => ({ x: c.x + dx, y: c.y + dy, segs: c.segs.map(s => s[0] === 'L' ? ['L', s[1] + dx, s[2] + dy] : ['C', s[1] + dx, s[2] + dy, s[3] + dx, s[4] + dy, s[5] + dx, s[6] + dy]) });
@@ -75,7 +75,7 @@ function once(cs: Contour[], info: Info, EPS: number, np = NP): Contour[] | null
   const K: Kept[] = [];
   for (let i = 0; i < S.length; i++) { const c = cuts[i].sort((a, b) => a - b), f = F[i], n = f.length / 2 - 1;
     for (let k = 1; k < c.length; k++) { if (c[k] - c[k - 1] < 1e-7) continue; const P0 = at(S[i], c[k - 1]), P1 = at(S[i], c[k]); if (hyp(P1[0] - P0[0], P1[1] - P0[1]) < 0.02 && c[k] - c[k - 1] < 0.2) continue;
-      const t = (c[k - 1] + c[k]) / 2 * n, p = Math.min(n - 1, Math.floor(t)), r = t - p, dx = f[2 * p + 2] - f[2 * p], dy = f[2 * p + 3] - f[2 * p + 1], l = hyp(dx, dy) || 1, x = f[2 * p] + dx * r, y = f[2 * p + 1] + dy * r, ox = -dy / l * EPS, oy = dx / l * EPS, L = wind(x + ox, y + oy) !== 0, R = wind(x - ox, y - oy) !== 0;
+      const t = (c[k - 1] + c[k]) / 2 * n, p = Math.min(n - 1, Math.floor(t)), r = t - p, dx = f[2 * p + 2] - f[2 * p], dy = f[2 * p + 3] - f[2 * p + 1], l = hyp(dx, dy) || 1, x = f[2 * p] + dx * r, y = f[2 * p + 1] + dy * r, ox = -dy / l * EPS, oy = dx / l * EPS, l0 = wind(x + ox, y + oy), r0 = wind(x - ox, y - oy), L = info.folds ? l0 > 0 : l0 !== 0, R = info.folds ? r0 > 0 : r0 !== 0;
       if (L !== R) K.push({ i, t0: c[k - 1], t1: c[k], a: L ? P0 : P1, b: L ? P1 : P0, m: [x, y], rev: !L }); } }
   const E: Kept[] = []; for (const s of K) { let twin = false; for (const q of E) if (Math.abs(q.a[0] - s.a[0]) < 0.1 && Math.abs(q.a[1] - s.a[1]) < 0.1 && Math.abs(q.b[0] - s.b[0]) < 0.1 && Math.abs(q.b[1] - s.b[1]) < 0.1 && hyp(q.m[0] - s.m[0], q.m[1] - s.m[1]) < 0.4) { twin = true; break; } if (!twin) E.push(s); }
   const used = new Uint8Array(E.length), out: Kept[][] = []; let bad = 0;
