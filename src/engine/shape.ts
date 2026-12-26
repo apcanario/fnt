@@ -84,7 +84,8 @@ export function thicker(cs: Contour[], d: number, heights: number[], stem = 0): 
       const half = Math.cos((b - a) / 2), m = Math.max(half * half, 0.05); return [x + g * (Math.sin(a) + Math.sin(b)) / 2 / m, y - g * (Math.cos(a) + Math.cos(b)) / 2 / m]; }) };
   });
   const from = keep.map(l => l + (l < 100 ? -d : d)); // where the lines went to; `at`: and back
-  const at = (y: number) => { let i = 0; while (i < keep.length - 2 && y > from[i + 1]) i++; return keep.length < 2 ? y : keep[i] + (y - from[i]) * (keep[i + 1] - keep[i]) / (from[i + 1] - from[i]); };
+  const move = hi - lo > 260 ? null : lo > 380 ? -d : lo < 100 ? d : 0; // a dot, a comma, a quote or a dash is all stroke: it gets thicker in its height too. A dot stays on the line, a quote hangs from its top
+  const at = (y: number) => { if (move !== null) return y + move; let i = 0; while (i < keep.length - 2 && y > from[i + 1]) i++; return keep.length < 2 ? y : keep[i] + (y - from[i]) * (keep[i + 1] - keep[i]) / (from[i + 1] - from[i]); };
   const out = moved.map(({ E, end }) => {
     const n = E.length, put = ([x, y]: Point): Point => [x, at(y)];
     return contourOf(tidy(E.map(({ p, line }, i) => { const a = end[(i + n - 1) % n], z = end[i], l = hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) || 1, u: Point = [(p[3][0] - p[0][0]) / l, (p[3][1] - p[0][1]) / l], along = ((z[0] - a[0]) * u[0] + (z[1] - a[1]) * u[1]) / l, k = Math.max(0, along); if (along < 0) folds = true;
@@ -116,8 +117,8 @@ export const about = (style: StyleName): Rule => isDrawn(style) ? STYLES[style] 
 export function resting(s: Setting, k: SliderKey | 'a' | 'g') { const style = drawnOf(s); if (!style || intensityOf(s) < (k === 'a' || k === 'g' ? JUMP : 100)) return false; const { least, most } = STYLES[style]; return k === 'weight' ? least === most : !(LIVE as string[]).includes(k); } // a style with one thickness has no Weight
 /** Under this Intensity nobody sees which style it is. */
 export const LOW = 20;
-/** Another stop. Nobody chooses a style and sees nothing: an Intensity under LOW goes to the first one of the style. When no letter of it can grow (`first` is 100), an Intensity under JUMP does. */
-export function choose(s: Setting, style: StyleName | undefined) { if (!style) { delete s.style; return; } s.style = style; const { first } = about(style); if ((s.much ?? 0) < (first === 100 ? JUMP : LOW)) s.much = first; }
+/** Another stop. Nobody chooses a style and sees nothing: an Intensity under LOW goes to the first one of the style. When it shows only late (`first` is 100), an Intensity under JUMP does. */
+export function choose(s: Setting, style: StyleName | undefined) { s.shape = Math.max(50, s.shape); /* the first styles kept a rounder base letter under them; since Round it is a style */ if (!style) { delete s.style; return; } s.style = style; const { first } = about(style); if ((s.much ?? 0) < (first === 100 ? JUMP : LOW)) s.much = first; }
 /** For the line with the result. */
 export const sayStyle = (s: Setting) => known(s.style) ? `, letters of ${about(s.style).name} at intensity ${s.much ?? 0}` : '';
 /** A setting from before Shape had styles: its place between even widths (50) and circles (0) is an Intensity of Round, with the same letters. From 50 to 100 no style does the same, so there the number stays. */

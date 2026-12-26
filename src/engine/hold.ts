@@ -5,6 +5,7 @@ import { finish } from './finish.ts';
 import { GLYPHS } from './glyphs.ts';
 import { letter } from './bends.ts';
 import { plan, type Shape } from './letters.ts';
+import { faded } from './shape.ts';
 import { ALL, ends, START, values } from './sliders.ts';
 import type { Found } from './known.ts';
 import { range9 } from './old-range.ts';
@@ -62,7 +63,7 @@ export function look(settings: Iterable<Setting>, chars = GLYPHS, fine = false) 
   return { found, bad: found.flatMap(({ s, bad }) => bad.map(b => `${b.c}: ${b.why} at ${JSON.stringify(s)}`)), sharp: gaveUp / found.length / chars.length };
 }
 function faults(s: Setting, chars: string, fine: boolean) {
-  const g = plan(values(s)), bad: Found['bad'] = []; let gaveUp = 0;
+  const g = plan(values(faded(s))), bad: Found['bad'] = []; let gaveUp = 0;
   for (const c of chars) {
     const [base, mark] = c.normalize('NFD'), parts = mark ? 1 + (mark === '\u0308' ? 2 : mark === '\u0327' ? 0 : 1) : PARTS[c] ?? 1, holes = (base === 'g' && g.gForm ? 2 : HOLES[base] ?? 0) + (mark === '\u030A' ? 1 : 0); // a letter with a mark: the parts and holes of both
     const { why, u } = holds(c, letter(c, g), g, parts, holes, fine); if (!u) gaveUp++;

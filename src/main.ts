@@ -23,13 +23,14 @@ $('#sliders').closest('section')!.after(group.e);
 // ---- the font ----
 // The drawings of a style come when it is chosen. Until they are there the last picture stays; when they do not come, the base letter shows
 let asked: StyleName | undefined, lost: StyleName | undefined, wait = 0;
+const failed = () => !!lost && lost === all.now.s.style && !ready(lost), held = (s: Setting, k: SliderKey | 'a' | 'g') => !failed() && resting(s, k); // with no drawings the base letter shows, and all its sliders work
 function letters(): Setting | null {
-  const { s } = all.now; if (ready(s.style)) { clearTimeout(wait); asked = undefined; return s; } if (s.style === lost) return { ...s, style: undefined }; if (s.style === asked) return null;
+  const { s } = all.now; if (ready(s.style)) { clearTimeout(wait); asked = lost = undefined; return s; } if (s.style === lost) return { ...s, style: undefined }; if (s.style === asked) return null;
   const style = asked = s.style!; clearTimeout(wait);
   wait = window.setTimeout(() => load(style).catch(e => { console.warn(e); if (all.now.s.style === style) lost = style; }).then(() => { if (asked === style) asked = undefined; if (all.now.s.style === style) { show(); font.paint(); } }), sliding ? 120 : 0); return null; // a finger on its way to another stop takes nothing
 }
 const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' }), () => {
-  const top = missing(say.value), page = missing(shown()), hint = top.length ? '' : group.hint();
+  const top = missing(say.value), page = missing(shown()), hint = top.length ? '' : failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint();
   $('#lack').textContent = top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
   $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; remember();
 });
@@ -42,7 +43,7 @@ function fit() { // the box keeps its height, so nothing below jumps; long text 
 const isMore = (k: SliderKey) => MORE.some(m => m[0] === k);
 const gap = (k: SliderKey) => STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; // from one place of a slider to the next, in the numbers inside. seen(): the same place on the page, where each slider goes from 0 to 100
 // Shape: the stops are styles. Intensity: how far the letters go to the style
-const back = () => { const from = all.now, { style, much } = from.s; return () => { all.back(from); from.s = { ...from.s, style, much }; if (!style) delete from.s.style; if (much === undefined) delete from.s.much; lost = undefined; show(); font.paint(); }; };
+const back = () => { const from = all.now, { style, much, shape } = from.s; return () => { all.back(from); from.s = { ...from.s, style, much, shape }; if (!style) delete from.s.style; if (much === undefined) delete from.s.much; lost = undefined; show(); font.paint(); }; };
 const hold = (on: boolean) => { sliding = on; font.fast(on); if (!on) { show(); font.paint(); } }, stop = 100 / (SHAPES.length - 1), stopOf = (s: Setting) => Math.max(0, SHAPES.indexOf(s.style));
 const shape = slider('Shape', { step: stop, page: stop, value: () => stopOf(all.now.s) * stop, hold, start: back, to: v => {
   const style = SHAPES[Math.round(Math.max(0, Math.min(100, v)) / stop)]; if (style === all.now.s.style) return; lost = undefined; all.own(); choose(all.now.s, style); font.paint(); show();
@@ -60,14 +61,14 @@ const rows = ALL.flatMap(([k, name]) => {
   $(isMore(k) ? '#more' : '#sliders').append(row.e); return [{ k, row }];
 });
 function set(k: SliderKey, to: number) {
-  if (resting(all.now.s, k)) return;
+  if (held(all.now.s, k)) return;
   const [lo, hi] = ends(k), v = Math.round(Math.max(lo, Math.min(hi, to)) / gap(k)) * gap(k);
   if (v !== all.now.s[k]) { all.own(); all.now.s[k] = v; font.paint(); } show();
 }
 
 // the form of a and of g: sliders with two places. In an own setting, a touch on the form that follows the serifs keeps it from now on
 const FORMS = ['a', 'g'] as const, STOREYS = { a: ['Two storeys', 'One storey'], g: ['One storey', 'Two storeys'] };
-const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : aOf(s), rest = (k: 'a' | 'g', s: Setting) => s.style && resting(s, k) ? `rests with ${about(s.style).name}` : s.deco?.two ? 'rests with mixed letters' : k === 'a' && aOf({ ...s, a: 100 }) !== 100 ? `two storeys at ${STOPS.bends![Math.round(s.bends / gap('bends'))]}` : ''; // why it does nothing now
+const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : aOf(s), rest = (k: 'a' | 'g', s: Setting) => s.style && held(s, k) ? `rests with ${about(s.style).name}` : s.deco?.two ? 'rests with mixed letters' : k === 'a' && aOf({ ...s, a: 100 }) !== 100 ? `two storeys at ${STOPS.bends![Math.round(s.bends / gap('bends'))]}` : ''; // why it does nothing now
 const forms = FORMS.map(k => {
   const row = slider(`Form of ${k}`, {
     step: 100, page: 100, value: () => form(k, all.now.s), hold: on => { sliding = on; font.fast(on); if (!on) { show(); font.paint(); } },
@@ -81,9 +82,9 @@ const forms = FORMS.map(k => {
 let listed = 0; // how many settings the lists show
 function show() {
   const { s, marks, name, test } = all.now;
-  const style = s.style && about(s.style), drawn = drawnOf(s), n = stopOf(s), note = s.style && lost === s.style ? 'not loaded' : ready(s.style) ? '' : 'loading'; shape.show({ value: n * stop, say: style?.name ?? 'None', note }); pick.show({ first: !n, last: n === SHAPES.length - 1, busy: note === 'loading', say: [style?.name ?? 'None', note].filter(Boolean).join(', ') }); much.show({ value: s.much ?? 0, say: `${s.much ?? 0}`, note: style ? '' : 'needs a Shape', off: !style });
-  for (const { k, row } of rows) { const off = resting(s, k), [thin, thick] = k === 'weight' && drawn && intensityOf(s) === 100 ? weightEnds(drawn) : [-1e9, 1e9], full = s.weight > thick ? 'thickest' : s.weight < thin ? 'thinnest' : '', rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: off ? '' : STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, off, note: off || full ? `${full || 'rests'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
-  for (const { k, row } of forms) row.show({ value: form(k, s), say: rest(k, s) ? '' : STOREYS[k][form(k, s) / 100], note: rest(k, s), off: resting(s, k) });
+  const style = s.style && about(s.style), drawn = drawnOf(s), n = stopOf(s), note = ready(s.style) ? '' : failed() ? 'not loaded' : 'loading'; shape.show({ value: n * stop, say: style?.name ?? 'None', note }); pick.show({ first: !n, last: n === SHAPES.length - 1, busy: note === 'loading', say: [style?.name ?? 'None', note].filter(Boolean).join(', ') }); much.show({ value: s.much ?? 0, say: `${s.much ?? 0}`, note: style ? '' : 'needs a Shape', off: !style });
+  for (const { k, row } of rows) { const off = held(s, k), [thin, thick] = k === 'weight' && drawn && intensityOf(s) === 100 ? weightEnds(drawn) : [-1e9, 1e9], full = s.weight > thick ? 'thickest' : s.weight < thin ? 'thinnest' : '', rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: off ? '' : STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, off, note: off || full ? `${full || 'rests'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
+  for (const { k, row } of forms) row.show({ value: form(k, s), say: rest(k, s) ? '' : STOREYS[k][form(k, s) / 100], note: rest(k, s), off: held(s, k) });
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) group.show();
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
@@ -118,7 +119,7 @@ $('#save').onclick = async () => {
   tell('#saved', 'Making the file.');
   try {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fontFile(now, family)], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', `${a.download} is in your downloads.`);
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', `${a.download} is in your downloads.`); if (lost) { show(); font.paint(); } // its drawings came with the file
   } catch (e) { console.error(e); $('#saved').textContent = 'The file was not made. Tap Save TTF again.'; }
   saving = false;
 };

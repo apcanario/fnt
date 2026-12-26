@@ -22,7 +22,7 @@ test('the setting of Pedro: the page still says the line that he pasted, but for
   const all = new Settings(); all.own(); all.now.s = { ...MINE_1 }; expect(all.line('10c')).toBe(MINE_1_LINE);
   const again = new Settings(); again.unpack(structuredClone(all.pack())); expect(again.now.s).toEqual({ ...MINE_1, shape: 50, style: 'round', much: 52 });
   const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.now.s, 'one time only').toEqual(again.now.s);
-  Object.assign(all.now.s, { style: 'gone', much: 60 }); third.unpack(structuredClone(all.pack())); expect([third.now.s.style, third.now.s.much], 'a style that the page does not have').toEqual(['round', 52]);
+  Object.assign(all.now.s, { style: 'none of ours', much: 60 }); third.unpack(structuredClone(all.pack())); expect([third.now.s.style, third.now.s.much], 'a style that the page does not have').toEqual(['round', 52]);
 });
 
 test('delete opens the neighbour, and a test cannot go', () => {

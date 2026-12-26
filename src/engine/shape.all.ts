@@ -4,7 +4,7 @@ import { place } from '../font/build.ts';
 import { holds } from './hold.ts';
 import { drawings, faded, JUMP, load, stemOf, stemOnTheWay, styled, weightEnds } from './shape.ts';
 import { inside, START } from './sliders.ts';
-import { STYLES, type DrawnName } from './styles.ts';
+import { STYLES, type DrawnName, type Drawings } from './styles.ts';
 import type { Contour, Setting } from './types.ts';
 import { area, union } from './union.ts';
 
@@ -17,8 +17,8 @@ export async function all(part: number, of: number) {
 const NAMES = (Object.keys(STYLES) as DrawnName[]).filter((_, i) => i % of === part), has = (style: DrawnName) => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"-()&'].filter(c => drawings(style, c));
 await Promise.all(NAMES.map(load));
 
-test('at Intensity 100 and the normal weight each character is the drawing, with its advance', () => {
-  for (const style of NAMES) { const { M, g } = place({ ...START, style, much: 100 }); for (const c of has(style)) { const [D] = drawings(style, c)!; expect(places(M[c].contours, g.em), `${style} ${c}`).toEqual(places(D.contours)); expect(M[c].adv / g.em, `${style} ${c}, advance`).toBeCloseTo(D.adv, 6); expect(M[c].lsb).toBeCloseTo(0, 6); } }
+test('at Intensity 100 and the normal weight each character is the drawing, with its advance', async () => {
+  for (const style of NAMES) { const { M, g } = place({ ...START, style, much: 100 }), raw = (await STYLES[style].file()).default as Drawings; for (const c of has(style)) { const [D] = drawings(style, c)!; expect(places(M[c].contours, g.em), `${style} ${c}`).toEqual(written(raw[c][0][1] as string)); expect(M[c].adv / g.em, `${style} ${c}, advance`).toBeCloseTo(D.adv, 6); expect(M[c].lsb).toBeCloseTo(0, 6); } }
 });
 
 // a letter that changes at JUMP is the drawing from there on, only its stem still moves with the ones that grow; before, it is the base letter
@@ -47,6 +47,7 @@ test('each letter holds together: its parts and whites, at each weight and on th
     for (const c of has(style)) {
       if (much < JUMP && STYLES[style].jump.includes(c)) continue; const { contours } = M[c], count = (cs: Contour[], hole: boolean) => cs.filter(q => area(q) < 0 === hole).length, [parts, holes] = [count(contours, false), count(contours, true)], D = drawings(style, c)!.map(d => d.contours), H = D.map(d => count(d, true)); // the dots of Black are rings in Hairline, so the whites are those of one of the two
       if (parts !== count(D[0], false) || holes < Math.min(...H) && much === 100 || holes > Math.max(...H)) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${parts} parts and ${holes} holes`);
+      const one = union(contours); if (one && much === 100 && (count(one, false) !== count(D[0], false) || count(one, true) > Math.max(...H))) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: in one outline ${count(one, false)} parts and ${count(one, true)} holes`); // two parts that hang together in one point fall apart in the file
       const { why } = holds(c, { contours, width: 0 }, { ...g, trapT: 0, round: 0, wear: 0 }, parts, holes, true); if (why.length) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${why.join(', ')}`);
     }
   } }
@@ -69,6 +70,11 @@ test('Weight goes from a hairline to the thickest stem of the style, and the let
     const middle = (P: number[][]) => { const X = P.filter(p => Math.abs(p[1] - STYLES[style].cap / 2) < 12).map(p => p[0]); return X.length ? Math.max(...X) - Math.min(...X) : 0; }, thickest = (cs: Contour[]) => Math.max(...cs.filter(c => area(c) > 0).map(c => middle(edge([c])))), wide = thickest(drawings(style, 'I')![0].contours) - strokes[0]; // in the middle: the ends of I can have a foot. I can be more than one line. A capital can be thicker than a small letter
     for (const w of [0, 20, 50]) { const I = styled(style, 'I', stemOf(style, w))!.contours, Y = edge(I).map(p => p[1] + 0); expect(thickest(I) - wide, `${style}, I at ${w}`).toBeCloseTo(stemOf(style, w), 0); for (const [is, line] of [[Math.min(...Y), 0], [Math.max(...Y), STYLES[style].cap]]) expect(Math.abs(is - line), `${style}, the lines of I at ${w}`).toBeLessThan(2); }
   }
+});
+
+test('a dot keeps its proportions at another Weight', () => {
+  const size = (cs: Contour[]) => { const P = edge(cs), X = P.map(p => p[0]), Y = P.map(p => p[1]); return [Math.max(...X) - Math.min(...X), Math.max(...Y) - Math.min(...Y), Math.min(...Y)]; };
+  for (const style of NAMES) { const { least, most, strokes } = STYLES[style]; if (!has(style).includes('.') || strokes.length > 1) continue; const [w, h, low] = size(drawings(style, '.')![0].contours); for (const stem of [least, most]) { const [W, H, foot] = size(styled(style, '.', stem)!.contours); expect(Math.abs((W - w) - (H - h)), `${style} at ${stem}: ${W} x ${H}`).toBeLessThan(3); expect(Math.abs(foot - low), `${style} at ${stem}: it stands on the line`).toBeLessThan(1); } }
 });
 
 test('another Weight leaves straight sides straight: an upright or level edge of the drawing does not lean', () => {

@@ -11,7 +11,7 @@ const pairs = (text: string) => { const t = [...text]; return [...new Set(t.slic
 export function liveFont(now: () => { s: Setting | null; text: string }, painted: () => void) {
   const kept: Kept = { key: '', unions: {} }; let fast = false, busy = false, again = false, old: FontFace | null = null, count = 0;
   async function paint() {
-    if (busy) { again = true; return; } const { s, text: typed } = now(); if (!s) return; /* its letters are on their way: the page calls again */ busy = true;
+    if (busy) { again = true; return; } const { s, text: typed } = now(); if (!s) { painted(); return; } /* its letters are on their way: the page calls again */ busy = true;
     const text = typed.normalize('NFC'), /* some programs copy a letter and its accent as two characters: the browser joins them when the font has the letter */ name = `made${++count}`, face = new FontFace(name, build(s, { chars: [...new Set(text)].join(''), only: pairs(text), missing: missing(text), fast, kept }));
     try {
       await face.load(); document.fonts.add(face); document.documentElement.style.setProperty('--made', name);
