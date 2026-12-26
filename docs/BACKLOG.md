@@ -172,10 +172,12 @@ No account. The link holds all slider values, one bit for each box, a version an
 
 **The night run:** `.github/workflows/full-nightly.yml`, written by the template. It starts at 03:30 UTC each day, and by hand. When it fails, or takes more than 10 minutes, it opens or updates one issue, "Full run failed".
 
-**What GitHub did, 25 December 2026:**
-- By the clock it works. The run of 10:58 UTC was green in 8 minutes: 42 tests, the page and the release part. It tested `84d7c26`, so without letters 10c and the rest of the keyboard.
+**What GitHub did, 24 to 26 December 2026:**
+- By the clock it works, two days of two. Run 2, 25 December, 10:58 UTC: green in 8 minutes, 42 unit tests, on `84d7c26`, so without letters 10c and the rest of the keyboard.
+- Run 4 (`51934913014`), 26 December, 10:30 UTC: green in 5 minutes and 19 seconds, on `5736ef9`, with letters 10c and all 167 characters. 52 of 52 unit tests in 158 seconds, 30 of 30 page tests, the release part. Random settings inside the old limits: 201, and 4 letters do not hold together, inside the limit of the test.
 - By hand it does not. On 24 December at 19:34 and on 25 December at 21:52 UTC, `workflow_dispatch` on main was taken by GitHub (HTTP 204), and the run ended after 1 and 2 seconds with "startup_failure" and no job. The second one came after Pedro said that he had allowed the event. The API gives no reason; the page of the run can show one. So the cause is not known.
-- The run of 26 December, about 11:00 UTC, takes the main of today by itself.
+- So run 4 does not repair run 3 (`51853376902`): the clock started run 4, and a person started run 3. Since run 3 nobody has tried by hand.
+- GitHub starts the run about 7 hours after the time in the file (03:30 UTC).
 
 **In its place:** the full set ran in a cloud container on that main, `006a59f`: the numbers are in `docs/record.md`, "His setting, and the full set".
 
@@ -334,11 +336,28 @@ The names come from the map and the short list of slice 1b. No name is fixed bef
 
 ### 29-a-finger-on-the-sliders-in-safari-and-firefox · A finger on the sliders in Safari and Firefox (S)
 
-**Not checked:** the slider holds the touch while the finger goes across (`noThrow` in `lib/strokes.js`), so that the next tap counts. In Chromium a finger that starts across and then goes up still scrolls the page. Safari and Firefox can decide the whole touch from its first move: then the page would stay still, and the small slide would be kept.
+**The question:** the slider holds the touch while the finger goes across (`noThrow` in `lib/strokes.js`), so that the next tap counts. In Chromium a finger that starts across and then goes up still scrolls the page. Safari and Firefox can decide the whole touch from its first move: then the page would stay still, and the small slide would be kept.
 
-**From the library, done 26 December 2026:** the slider uses the side form of `noThrow` (`lib/strokes.js`), and the attribute `data-slides` is gone. The test in the two browsers is still open.
+**From the library, done 26 December 2026:** the slider uses the side form of `noThrow` (`lib/strokes.js`), and the attribute `data-slides` is gone.
 
-**Test:** the touch test of `tests/page.spec.mjs` in WebKit and Firefox, or by hand on an iPhone.
+**Tried in WebKit, 26 December 2026.** WebKitGTK 2.52.6 from Ubuntu, with native touch events, at 390 px. It is the engine of Safari, but not Safari: on an iPhone other code decides between a scroll and a slide.
+
+| The finger | Before | Now |
+|---|---|---|
+| goes across, to both ends too | the slider follows, the page stays, no jump at the first touch | the same |
+| goes up or down | the page scrolls, the slider stays | the same |
+| goes 10 to 14 px across, then up | the page stays still, and the small slide was kept (30 to 37) | the page stays still, the slider goes back to 30 |
+| goes 20 px up, then across | the page scrolled and the slider moved too (30 to 60) | the page scrolls, the slider stays at 30 |
+| slides quickly, then taps a button | 6 of 6 taps count | the same |
+
+The cause: WebKitGTK sends no `pointercancel`, and the slider waited for it. Now the first 15 px of a finger decide in `src/ui/slider.ts`, as Chromium does. Chromium gives the same values as before. The test in `tests/page.spec.mjs` sends the events in the order of WebKit, and it is red on the old slider.
+
+**Open:**
+- **The page stays still in WebKit** after a small move across and then up. `noThrow` in `lib/strokes.js` holds the touch from 5 px. In a trial it waited for 15 px, and WebKit scrolled as Chromium does. This is a repair for the library, not for the copy here; the tap after a quick slide must be tested again with it, in Chromium too.
+- **Firefox was not run.** The network settings of the container refuse `cdn.playwright.dev`, and Ubuntu has Firefox only as a snap.
+- **No real phone:** an emulated touch is not a finger.
+
+**Test:** the touch test of `tests/page.spec.mjs` in Firefox, and by hand on an iPhone.
 
 ### 31-other-parts-that-lag-behind-the-stem · Other parts that lag behind the stem (S)
 

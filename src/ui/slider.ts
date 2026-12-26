@@ -17,11 +17,13 @@ export function slider(name: string, on: SliderActions) {
   e.innerHTML = '<div class="t"><span class="n"></span><span class="w"></span><span class="v"></span></div><div class="bar"><div class="fill"></div><div class="k"></div></div>';
   const [n, w, v, fill, knob] = ['.n', '.w', '.v', '.fill', '.k'].map(q => e.querySelector<HTMLElement>(q)!); n.textContent = name;
 
-  let sx = 0, sy = 0, v0 = 0, pid: number | null = null, moved = false, undo = () => {};
+  let x0 = 0, sx = 0, sy = 0, v0 = 0, pid: number | null = null, moved = false, far = false, undo = () => {};
   const width = () => e.clientWidth - 22; // the bar has 11 px on each side, for half a knob
-  e.addEventListener('pointerdown', ev => { if (pid !== null || ev.button) return; pid = ev.pointerId; sx = ev.clientX; sy = ev.clientY; v0 = on.value(); moved = false; undo = on.start(); });
+  e.addEventListener('pointerdown', ev => { if (pid !== null || ev.button) return; pid = ev.pointerId; x0 = sx = ev.clientX; sy = ev.clientY; v0 = on.value(); moved = far = false; undo = on.start(); });
   e.addEventListener('pointermove', ev => {
     if (ev.pointerId !== pid) return; if (!ev.buttons) { pid = null; if (moved) on.hold(false); return; } // the mouse let go outside
+    // The first 15 px of a finger decide, as in Chromium: more up or down than across is a scroll, and takes a small slide back. WebKit can scroll, or stay still, with no pointercancel
+    if (ev.pointerType !== 'mouse' && !(moved && far) && Math.hypot(ev.clientX - x0, ev.clientY - sy) > 15) { far = true; if (Math.abs(ev.clientY - sy) >= Math.abs(ev.clientX - x0)) { pid = null; if (moved) { undo(); on.hold(false); } return; } }
     const dx = ev.clientX - sx;
     if (!moved) { if (Math.abs(dx) < 8 || Math.abs(dx) < 1.5 * Math.abs(ev.clientY - sy)) return; moved = true; e.setPointerCapture(ev.pointerId); on.hold(true); sx = ev.clientX; }
     on.to(v0 + (ev.clientX - sx) / width() * 100);
