@@ -62,10 +62,10 @@ function worn(c: Contour, w: number, seed: number, step: number, amp: number): C
   return back(R.map(p => ({ p, line: false })));
 }
 export type Unions = Record<number, Contour[] | null>; // by seed
-export function finish(contours: Contour[], g: Plan, seed: number, info?: Info, keep?: Unions, step = 32): Contour[] { // keep: the unions of the same geometry, so that Corners and Old print need no new one
+export function finish(contours: Contour[], g: Plan, seed: number, info?: Info, keep?: Unions, step = 32, whole = false): Contour[] { // keep: the unions of the same geometry, so that Corners and Old print need no new one. whole: the outlines have no overlaps, so they can go on when `union` finds nothing
   const amp = Math.max(0.4, Math.min(1, g.U / 62)), small = Math.max(g.round, 20 * g.wear);
   if (info?.fast && small <= 6 && g.trapT <= 0.01 && !g.bends) return contours.map(c => worn(roundCorners(c, small), g.wear, seed, step, amp)); // while a finger moves, with small corners: the parts stay as they are and lie over each other. The last picture joins them
-  const u = keep?.[seed] ?? union(contours, info)?.filter(c => !g.bends || Math.abs(area(c)) > 60) ?? null; if (keep) keep[seed] = u; if (!u) return contours; const r = small;
+  const u = keep?.[seed] ?? union(contours, info)?.filter(c => !g.bends || Math.abs(area(c)) > 60) ?? (whole ? contours : null); if (keep) keep[seed] = u; if (!u) return contours; const r = small;
   // * # + < > ^ get no ink traps: they are nearly all joins, and with round corners the cuts took up to a third of their ink
   // with ink traps the outer corners get round first, then the notches are cut: a notch stays open
   const bent = contours.flatMap(c => c.bends ?? []), t = Math.max(g.V, g.U), lim = cornerLimits(g.round, g.V, g.U), round = (c: Contour, swell?: number) => g.bends ? soften(c, r, Math.min(1, r / 45), bent, t, g.bends, lim) : roundCorners(c, r, swell, lim); if (lim && !g.bends) lim.edges = edgesOf(u);

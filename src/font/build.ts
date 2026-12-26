@@ -4,6 +4,7 @@ import { GLYPHS } from '../engine/glyphs.ts';
 import { letter } from '../engine/bends.ts';
 import { look } from '../engine/deco.ts';
 import { plan } from '../engine/letters.ts';
+import { ring } from '../engine/morph.ts';
 import { faded, intensityOf, shaped, type Shaped } from '../engine/shape.ts';
 import { values } from '../engine/sliders.ts';
 import { layout, trackOf } from '../engine/spacing.ts';
@@ -38,8 +39,8 @@ function beside(c: string, { contours, width }: Letter, { lsb, adv }: { lsb: num
 
 // a letter on its way to a style: from the white of the base letter to the one that the style was drawn with. Spacing (`track`) opens and closes both; two letters never run into each other
 function onTheWay(base: { lsb: number; adv: number }, { contours, adv, own }: Shaped, track: number) {
-  const mix = (a: number, b: number) => a + (b - a) * own, X = contours.flatMap(c => [c.x, ...c.segs.map(s => s[0] === 'L' ? s[1] : s[5])]), x0 = Math.min(...X), x1 = Math.max(...X); let lsb = mix(base.lsb, track / 2), all = mix(base.adv, adv + track);
-  if (track < 0) { lsb = Math.max(lsb, 4 - x0); all = Math.max(all, lsb + x1 + 4); } return { lsb, adv: all };
+  const mix = (a: number, b: number) => a + (b - a) * own, R = contours.map(ring), x0 = Math.min(...R.map(r => r.x0)), x1 = Math.max(...R.map(r => r.x1)); let lsb = mix(base.lsb, track / 2), all = mix(base.adv, adv + track);
+  if (track < 0) { lsb = Math.max(lsb, 4 - x0); all = Math.max(all, lsb + x1 + 4, 14); } return { lsb, adv: all };
 }
 
 /** The outlines of each letter with its place, and the kerning of each pair: [left, right, units]. */
@@ -55,7 +56,7 @@ export function place(set: Setting, o: BuildOptions = {}) {
   const word = Math.max(space, v.tight ? 90 + 40 * v.tight : 0) + 0.4 * Math.max(0, g.so - 1) * g.sL; // long outer serifs reach into the white between two words
   for (const c of list) {
     const d = drawn[c], own = d?.own ?? 0, contours = d?.contours ?? raw[c].contours, at = beside(raw[c].as, raw[c], glyphs[name[c]]), thick = d && { V: g.V + (d.stem - g.V) * own, U: g.U + (d.stem - g.U) * own };
-    M[c] = { ...(d ? onTheWay(at, d, trackOf(g)) : at), contours: clean ? finish(contours, d ? { ...g, ...thick } : g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32) : contours };
+    M[c] = { ...(d ? onTheWay(at, d, trackOf(g)) : at), contours: clean ? finish(contours, d ? { ...g, ...thick } : g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32, !!d) : contours };
   }
   if (v.tight) for (const c of list) M[c].adv = Math.max(M[c].adv, 14);
   // the line: a black comma, g or turned question mark goes lower than short descenders, and the ring or the two dots of a capital go higher than short ascenders

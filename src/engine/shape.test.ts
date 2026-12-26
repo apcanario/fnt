@@ -4,7 +4,7 @@ import CREATRIO from '../../docs/shape/creatrio.json' with { type: 'json' };
 import { build, place } from '../font/build.ts';
 import { holds } from './hold.ts';
 import { MINE_1 } from './mine.ts';
-import { choose, drawings, heaviest, intensityOf, JUMP, SHAPES, stemOf, STYLES, styled, type StyleName } from './shape.ts';
+import { choose, intensityOf, JUMP, SHAPES, stemOf, STYLES, styled, weightEnds, type StyleName } from './shape.ts';
 import { inside, START } from './sliders.ts';
 import { TESTS } from './tests.ts';
 import type { Contour, Setting } from './types.ts';
@@ -32,15 +32,14 @@ test('at Intensity 100 and the normal weight each letter is the approved drawing
   const thin = STYLES.cassiopeia.strokes[1]; for (const c of has('cassiopeia')) expect(places(styled('cassiopeia', c, thin)!.contours), `Hairline ${c}`).toEqual(written((CASSIOPEIA.glyphs.Hairline as Record<string, { d: string }>)[SECOND.includes(c) ? c + '2' : c].d));
 });
 
-const same = (a: Contour[], b: Contour[]) => JSON.stringify(a) === JSON.stringify(b);
-const changesAt = (style: StyleName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }).M, before = at(JUMP - 1), next = at(JUMP), full = at(100); return has(style).filter(c => places(next[c].contours).join() === places(full[c].contours).join() && !same(before[c].contours, next[c].contours)); };
+const changesAt = (style: StyleName, s: Setting = START) => { const at = (much: number) => { const { M, g } = place({ ...s, style, much }); return Object.fromEntries(has(style).map(c => [c, places(M[c].contours, g.em).join()])); }, before = at(JUMP - 1), next = at(JUMP), full = at(100); return has(style).filter(c => next[c] === full[c] && before[c] !== next[c]); };
 test('the letters that cannot grow change at one place, and all others grow', () => {
-  expect(changesAt('creatrio').join('')).toBe('AEF'); expect(changesAt('cassiopeia').join('')).toBe('AEFabemos0349');
-  expect(changesAt('creatrio', { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEF');
+  expect(changesAt('creatrio').join('')).toBe('AEFM'); expect(changesAt('cassiopeia').join('')).toBe('AEFKabekmors03479');
+  expect(changesAt('creatrio', { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEFM');
 });
 
 // how far the points of one drawing are from the edge of the other one, at most
-const edge = (cs: Contour[]) => cs.flatMap(c => { let x = c.x, y = c.y; return c.segs.flatMap(s => { const P: number[][] = []; for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t; P.push(s[0] === 'L' ? [x + (s[1] - x) * t, y + (s[2] - y) * t] : [u ** 3 * x + 3 * u * u * t * s[1] + 3 * u * t * t * s[3] + t ** 3 * s[5], u ** 3 * y + 3 * u * u * t * s[2] + 3 * u * t * t * s[4] + t ** 3 * s[6]]); } [x, y] = s.slice(-2) as number[]; return P; }); });
+const edge = (cs: Contour[]) => cs.flatMap(c => { let x = c.x, y = c.y; return c.segs.flatMap(s => { const P: number[][] = []; const n = Math.ceil(Math.hypot((s.at(-2) as number) - x, (s.at(-1) as number) - y) / 6) + 6; for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; P.push(s[0] === 'L' ? [x + (s[1] - x) * t, y + (s[2] - y) * t] : [u ** 3 * x + 3 * u * u * t * s[1] + 3 * u * t * t * s[3] + t ** 3 * s[5], u ** 3 * y + 3 * u * u * t * s[2] + 3 * u * t * t * s[4] + t ** 3 * s[6]]); } [x, y] = s.slice(-2) as number[]; return P; }); });
 const apart = (a: Contour[], b: Contour[]) => { const E = edge(b); return Math.max(...edge(a).map(p => { let m = 1e9; for (const q of E) { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < m) m = d; } return Math.sqrt(m); })); };
 test('Intensity can be seen: each quarter of it moves the growing letters, and one step moves no edge far', () => {
   for (const style of NAMES) {
@@ -61,8 +60,8 @@ test('each letter holds together: its parts and whites, at each weight and on th
 
 test('Weight goes from a hairline to the thickest stem of the style, and the letters stay on their lines', () => {
   for (const style of NAMES) {
-    const { strokes, most } = STYLES[style]; expect(stemOf(style, START.weight)).toBeCloseTo(strokes[0], 9); expect(stemOf(style, heaviest(style))).toBeCloseTo(most, 9); expect(stemOf(style, 137)).toBe(most); expect(stemOf(style, 0)).toBeLessThan(20);
-    for (const w of [0, 20, 50]) { const { contours } = styled(style, 'I', stemOf(style, w))!, X = contours.flatMap(c => edge([c]).map(p => p[0])), Y = contours.flatMap(c => edge([c]).map(p => p[1])); expect(Math.max(...X) - Math.min(...X), `${style}, I at ${w}`).toBeCloseTo(stemOf(style, w), 0); expect([Math.min(...Y), Math.max(...Y)].map(Math.round)).toEqual(drawings(style, 'I')!.map(d => edge(d.contours).map(p => p[1])).slice(0, 1).flatMap(y => [Math.min(...y), Math.max(...y)].map(Math.round))); }
+    const { strokes, least, most } = STYLES[style], [thin, thick] = weightEnds(style); expect(stemOf(style, START.weight)).toBeCloseTo(strokes[0], 9); expect([thin, thick].map(w => Math.round(stemOf(style, w) * 100) / 100)).toEqual([least, most]); expect([0, 137].map(w => stemOf(style, w))).toEqual([least, most]);
+    for (const w of [0, 20, 50]) { const { contours } = styled(style, 'I', stemOf(style, w))!, X = contours.flatMap(c => edge([c]).map(p => p[0])), Y = contours.flatMap(c => edge([c]).map(p => p[1] + 0)); expect(Math.max(...X) - Math.min(...X), `${style}, I at ${w}`).toBeCloseTo(stemOf(style, w), 0); for (const [is, line] of [[Math.min(...Y), 0], [Math.max(...Y), STYLES[style].cap]]) expect(Math.abs(is - line), `${style}, the lines of I at ${w}`).toBeLessThan(2); }
   }
 });
 

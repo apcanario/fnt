@@ -24,8 +24,8 @@ export function ring(c: Contour): Ring {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const { p } of edges(c)) for (let i = 0; i <= 4; i++) { const [x, y] = split(p, i / 4)[0][3]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const a = area(c); return { c, x0, y0, x1, y1, hole: a < 0, size: Math.abs(a) };
 }
-/** Have the two drawings the same number of parts and of holes? more: the second one may have so many holes more. */
-export const alike = (a: Contour[], b: Contour[], more = 0) => [false, true].every(h => a.filter(c => area(c) < 0 === h).length === b.filter(c => area(c) < 0 === h).length - (h ? more : 0));
+/** Can B grow out of A? They have the same number of parts, and B has each hole of A. It can have more: a ring begins as a point. */
+export const alike = (a: Contour[], b: Contour[]) => { const n = (cs: Contour[]) => cs.filter(c => area(c) < 0).length, holes = [n(a), n(b)]; return a.length - holes[0] === b.length - holes[1] && holes[0] <= holes[1]; };
 const far = (a: Ring, b: Ring) => hyp((a.x0 + a.x1 - b.x0 - b.x1) / 2, (a.y0 + a.y1 - b.y0 - b.y1) / 2) + 0.5 * Math.abs(Math.sqrt(a.size) - Math.sqrt(b.size));
 /** The outlines of A and of B in pairs. One that has no partner stands alone: it grows from a point at the same place in the other drawing. */
 function partners(A: Ring[], B: Ring[]): [Ring | null, Ring | null][] {
@@ -46,7 +46,7 @@ function marks(E: Edge[], box: { x0: number; y0: number; x1: number; y1: number 
   });
   return out;
 }
-const cost = (a: Mark, b: Mark) => { const x = a.x - b.x, y = a.y - b.y, sharp = Math.abs(a.turn - b.turn); return 6 * (x * x + y * y) + 0.12 * (2 - a.ax * b.ax - a.ay * b.ay - a.bx * b.bx - a.by * b.by) + 0.2 * (sharp < 1.5 ? sharp : 1.5); };
+const cost = (a: Mark, b: Mark) => { const x = a.x - b.x, y = a.y - b.y, sharp = Math.abs(a.turn - b.turn); return 6 * (x * x + y * y) + 0.12 * (2 - a.ax * b.ax - a.ay * b.ay - a.bx * b.bx - a.by * b.by) + 0.05 * (sharp < 1.5 ? sharp : 1.5); };
 /** The cheapest way through two rows of places, from their first ones to their last ones: pairs of places, always onwards. null: it costs `most` or more. */
 function walk(A: Mark[], B: Mark[], most: number): { sum: number; path: [number, number][] } | null {
   const n = A.length, m = B.length, D = new Float64Array(n * m), from = new Uint8Array(n * m);
@@ -102,10 +102,13 @@ export type Match = { pairs: Pairs; grow?: 0 | 1 }[]; // grow: only this one of 
 /** How the drawing A goes to the drawing B. */
 export function match(A: Contour[], B: Contour[], weights = false): Match { // weights: two weights of one drawing
   const P = A.map(ring), Q = B.map(ring), box = (R: Ring[]) => [Math.min(...R.map(r => r.x0)), Math.min(...R.map(r => r.y0)), Math.max(...R.map(r => r.x1)), Math.max(...R.map(r => r.y1))];
-  return partners(P, Q).map(([a, b]) => {
-    if (a && b) return { pairs: pieces(a, b, weights) }; const r = (a ?? b)!, f = box(a ? P : Q), t = box(a ? Q : P), on = (v: number, i: 0 | 1) => t[i] + (v - f[i]) * (t[i + 2] - t[i]) / (f[i + 2] - f[i] || 1), z: Point = [on((r.x0 + r.x1) / 2, 0), on((r.y0 + r.y1) / 2, 1)], dot: Edge = { p: [z, z, z, z], line: true };
-    return { pairs: edges(r.c).map((e): [Edge, Edge, boolean] => a ? [e, dot, false] : [dot, e, false]), grow: a ? 0 : 1 };
-  });
+  const all = partners(P, Q), two = all.flatMap(([a, b]) => a && b ? [{ pairs: pieces(a, b, weights) }] : []), ends = two.flatMap(m => m.pairs.map(([p, q]) => [p.p[3], q.p[3]] as const));
+  const lone = all.flatMap(([a, b]) => { const r = a ?? b!; if (a && b) return []; const f = box(a ? P : Q), t = box(a ? Q : P), c: Point = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], on = (i: 0 | 1) => t[i] + (c[i] - f[i]) * (t[i + 2] - t[i]) / (f[i + 2] - f[i] || 1);
+    // a ring stays in the middle of the ink that grows around it: its point moves as the edges near it do
+    const near = ends.map(e => a ? e : [e[1], e[0]] as const).filter(([q]) => hyp(q[0] - c[0], q[1] - c[1]) < 1.1 * (r.x1 - r.x0)), by = (i: 0 | 1) => c[i] + near.reduce((s, [q, z]) => s + z[i] - q[i], 0) / near.length;
+    const z: Point = r.hole && near.length > 3 ? [by(0), by(1)] : [on(0), on(1)], dot: Edge = { p: [z, z, z, z], line: true };
+    return [{ pairs: edges(r.c).map((e): [Edge, Edge, boolean] => a ? [e, dot, false] : [dot, e, false]), grow: a ? 0 as const : 1 as const }]; });
+  return [...two, ...lone];
 }
 /** Where both outlines go on smoothly, the one between them does too: the two handles at that place share one direction. A straight piece keeps its own. */
 function smooth(E: Edge[], on: boolean[]) {
@@ -116,6 +119,11 @@ function smooth(E: Edge[], on: boolean[]) {
   });
   return E;
 }
+/** Without the pieces that are shorter than `short` units: they print nothing, and `union` cannot follow them. */
+export function tidy(E: Edge[], short = 2.5): Edge[] {
+  const out: Edge[] = []; for (const { p, line } of E) { const l = out.at(-1); if (l && hyp(p[3][0] - l.p[3][0], p[3][1] - l.p[3][1]) < short) { const [x, y] = [p[3][0] - l.p[3][0], p[3][1] - l.p[3][1]]; l.p = [l.p[0], l.p[1], [l.p[2][0] + x, l.p[2][1] + y], p[3]]; } else out.push({ p: [l?.p[3] ?? p[0], p[1], p[2], p[3]], line }); }
+  return out.length > 2 ? out : E;
+}
 /** The drawing between A (0) and B (1). */
-export const between = (m: Match, t: number): Contour[] => m.filter(({ grow }) => grow === undefined || (grow ? t : 1 - t) > 0.02).map(({ pairs, grow }) => contourOf(smooth(
-  pairs.map(([a, b]) => ({ line: grow !== undefined ? (grow ? b : a).line : a.line && b.line, p: a.p.map((q, i) => mix(q, b.p[i], t)) as Bend })), pairs.map(p => p[2]))));
+export const between = (m: Match, t: number): Contour[] => m.filter(({ grow }) => grow === undefined || (grow ? t : 1 - t) > 0.02).map(({ pairs, grow }) => contourOf(tidy(smooth(
+  pairs.map(([a, b]) => ({ line: grow !== undefined ? (grow ? b : a).line : a.line && b.line, p: a.p.map((q, i) => mix(q, b.p[i], t)) as Bend })), pairs.map(p => p[2])))));

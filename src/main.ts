@@ -1,6 +1,6 @@
 // The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
 import { VERSION } from './engine/letters.ts';
-import { choose, heaviest, intensityOf, resting, SHAPES, STYLES } from './engine/shape.ts';
+import { choose, intensityOf, resting, SHAPES, STYLES, weightEnds } from './engine/shape.ts';
 import { ALL, aOf, ends, gOf, inside, MORE, NAMES, shown as seen, STOPS } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
@@ -73,7 +73,7 @@ let listed = 0; // how many settings the lists show
 function show() {
   const { s, marks, name, test } = all.now;
   const style = s.style && STYLES[s.style]; shape.show({ value: stopOf(s) * stop, say: style?.name ?? 'None', note: '' }); much.show({ value: s.much ?? 0, say: `${s.much ?? 0}`, note: style ? '' : 'needs a Shape', off: !style });
-  for (const { k, row } of rows) { const off = resting(s, k), full = k === 'weight' && s.style && intensityOf(s) === 100 && s.weight > heaviest(s.style), rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, off, note: off || full ? `${off ? 'rests' : 'thickest'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
+  for (const { k, row } of rows) { const off = resting(s, k), [thin, thick] = k === 'weight' && s.style && intensityOf(s) === 100 ? weightEnds(s.style) : [-1e9, 1e9], full = s.weight > thick ? 'thickest' : s.weight < thin ? 'thinnest' : '', rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, off, note: off || full ? `${full || 'rests'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
   for (const { k, row } of forms) row.show({ value: form(k, s), say: rest(k, s) ? '' : STOREYS[k][form(k, s) / 100], note: rest(k, s), off: resting(s, k) });
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) group.show();
