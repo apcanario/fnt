@@ -3,7 +3,7 @@
 // The slider has five stops: 0 smooth, 1 eight sides, 2 six sides, 3 square with cut corners, 4 square. Inside this file they are the levels 0 2 3 4 5: level 1 (twelve sides) is still here, but a fresh reviewer read it as a badly drawn curve, so it is no stop.
 // Idea: a curve that turns from level to upright has one corner Q, where its two tangents meet. The stop says how much of Q is left.
 // Outer and inner edge follow the same rule, and the inner one is moved so that the stroke is as thick on the slant as beside it.
-import { draw, own, type Shape } from './letters.ts';
+import { drawn as draw, own, type Shape } from './letters.ts';
 import type { Contour, Letter, Plan, Point, Seg } from './types.ts';
 import type { Limits } from './finish.ts';
 import { union } from './union.ts';

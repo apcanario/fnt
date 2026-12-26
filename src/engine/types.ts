@@ -6,7 +6,7 @@ export type Line = ['L', number, number];
 export type Curve = ['C', number, number, number, number, number, number];
 export type Seg = Line | Curve;
 /** A closed outline. Outlines of one letter may overlap (fill: nonzero). Units: 1/1000 of the font size. */
-export interface Contour { x: number; y: number; segs: Seg[]; bends?: Point[] } // bends: the corners that Smooth to square made; Corners rounds them more than the end of a stroke
+export interface Contour { x: number; y: number; segs: Seg[]; bends?: Point[]; serif?: true } // bends: the corners that Smooth to square made; Corners rounds them more than the end of a stroke. serif: it is there for a serif only
 export interface Letter { contours: Contour[]; width: number }
 export type Point = [number, number];
 
@@ -20,7 +20,12 @@ export interface Values {
   U: number;      // thickness of level strokes
   wd: number;     // width: 1 is normal
   form: number;   // 0: circles, 1: squarer
-  sL: number;     // length of the serifs
+  sL: number;     // length of the serifs, and how a small one differs from a full one (serifs.ts):
+  lo: number;     // its length at the corners that come later, as a part of the length at the first ones
+  sm: number;     // how much of its thickness it has
+  sh: number;     // how high above it the stem begins to get wider, in stems
+  z: number;      // how far the serif style of all other parts has grown in: 0 to 1
+  full: number;   // 1: the letters that have another form with serifs take it
   bends: number;  // from smooth to square: 0 to 4, see STOPS in sliders.ts
   cutQ: number;   // the cut of open ends: -1 level, 0 square to the curve, 1 upright
   round: number;  // corners
