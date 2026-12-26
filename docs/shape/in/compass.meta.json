@@ -1,0 +1,11 @@
+{
+ "name": "Compass",
+ "xh": 520,
+ "cap": 700,
+ "stroke": 94,
+ "least": 30,
+ "most": 115,
+ "jump": "AMWal&",
+ "first": 60,
+ "note": "Circles, half circles on posts and ruler lines, one thickness; ends cut on the radius"
+}
