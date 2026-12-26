@@ -54,6 +54,7 @@ jobs:
           if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then echo "on=true" >> "$GITHUB_OUTPUT"
           else echo "on=false" >> "$GITHUB_OUTPUT"; echo "::notice::GitHub Pages is off: nothing is published"; fi
       - run: npm ci
+      - run: pip install -r requirements.txt
       - run: npm test
       - run: npm run build
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
