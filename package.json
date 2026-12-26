@@ -20,7 +20,7 @@
     "@fontsource/space-mono": "5.3.1",
     "@playwright/test": "1.66.1",
     "paper": "0.17.0",
-    "toolkit": "github:apcanario/toolkit#120115c64c73b24225c33cc41faa06f3f215f847",
+    "toolkit": "github:apcanario/toolkit#29442dacda7034709a53872c3c536905cb96f76d",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
