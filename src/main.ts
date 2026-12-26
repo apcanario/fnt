@@ -1,6 +1,6 @@
 // The page of the letter test: a text in the made font, fixed settings, sliders, ten letters to judge, one font file.
 import { VERSION } from './engine/letters.ts';
-import { choose, intensityOf, resting, SHAPES, STYLES, weightEnds } from './engine/shape.ts';
+import { choose, faded, intensityOf, resting, SHAPES, STYLES, weightEnds } from './engine/shape.ts';
 import { ALL, aOf, ends, gOf, inside, MORE, NAMES, shown as seen, STOPS } from './engine/sliders.ts';
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
@@ -15,7 +15,7 @@ const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), sho
 let all = new Settings(), sliding = false;
 
 // ---- the decorative letters ----
-const group = decoGroup({ setting: () => all.now.s, text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; show(); font.paint(); } });
+const group = decoGroup({ setting: () => faded(all.now.s), text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; show(); font.paint(); } });
 $('#sliders').closest('section')!.after(group.e);
 
 // ---- the font ----

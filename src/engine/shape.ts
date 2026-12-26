@@ -24,8 +24,8 @@ export interface Style {
 /** The place of Intensity where a letter that cannot grow changes. */
 export const JUMP = 50;
 export const STYLES: Record<StyleName, Style> = {
-  creatrio: { name: 'Creatrio', data: CREATRIO, strokes: [77.8], least: 28, most: 105, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEFM', first: 60 },
-  cassiopeia: { name: 'Cassiopeia', data: CASSIOPEIA, strokes: [100, 27.8], least: 27.8, most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFKabekmors03479', first: 60 },
+  creatrio: { name: 'Creatrio', data: CREATRIO, strokes: [77.8], least: 28, most: 105, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEFMl', first: 60 },
+  cassiopeia: { name: 'Cassiopeia', data: CASSIOPEIA, strokes: [100, 27.8], least: 27.8, most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFKabeklmors03479', first: 60 },
 };
 /** These still work with a drawn style; all others rest at Intensity 100. */
 export const LIVE: SliderKey[] = ['weight', 'corners', 'print', 'spacing'];
@@ -96,16 +96,20 @@ export const sayStyle = (s: Setting) => s.style ? `, letters of ${STYLES[s.style
 export function faded(s: Setting): Setting {
   const t = intensityOf(s) / 100; if (!t) return s; const { rest } = STYLES[s.style!], out: Setting = { ...s, g: s.g }, to = (a: number, b: number) => a + (b - a) * t;
   for (const k of Object.keys(START) as (keyof Setting)[]) { const v = s[k], z = { ...START, ...rest }[k]; if ((LIVE as string[]).includes(k)) continue; if (k === 'a' || k === 'g') { if (t >= JUMP / 100) (out[k] as unknown) = z; } else (out[k] as number) = to(v as number, z as number); }
-  const [thin, thick] = weightEnds(s.style!); out.weight = to(s.weight, Math.max(thin, Math.min(s.weight, thick))); return out;
+  const hx = (rest.xh! - 50) / 50, em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx; // the em that `values` and `plan` give for this x-height
+  out.weight = to(s.weight, (stemOf(s.style!, s.weight) * em ** 0.25 - 16) / 1.94); return out; // the base letter gets the stem of the style
 }
 export interface Shaped { contours: Contour[]; adv: number; own: number; stem: number } // adv: the advance of the style, with its own white at the left; own: how far it is the style, 0 to 1
-/** The base letter `base` (outlines without overlaps) on its way to the style, at a setting that is `faded`. em: the em of the font in parts of 1000. null: the base letter stays. */
-export function shaped(s: Setting, ch: string, base: () => Contour[] | null, em: number): Shaped | null {
-  const style = s.style!, t = intensityOf(s) / 100, { jump } = STYLES[style], stem = t > 0 ? stemOf(style, s.weight) : 0, d = t > 0 ? styled(style, ch, stem) : null; if (!d) return null;
-  const to: Shaped = { contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1, stem: stem * em }; if (t >= 1) return to;
-  const b = jump.includes(ch) || !formed(s, ch) ? null : base(); if (!b || !alike(b, to.contours)) return t * 100 >= JUMP ? to : null;
+/** The base letter `base` (outlines without overlaps) on its way to the style. s: the setting that is `faded`; weight: the place of Weight before that; em: the em of the font in parts of 1000. null: the base letter stays. */
+export function shaped(s: Setting, weight: number, ch: string, base: () => Contour[] | null, em: number): Shaped | null {
+  const style = s.style!, t = intensityOf(s) / 100; if (!t || !drawings(style, ch)) return null;
+  const at = (stem: number): Shaped => { const d = styled(style, ch, stem)!; return { contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1, stem: stem * em }; }, stem = stemOf(style, weight); if (t >= 1) return at(stem);
+  const b = STYLES[style].jump.includes(ch) || !formed(s, ch) ? null : base(), to = at(stem);
+  if (!b || !alike(b, to.contours)) return t * 100 >= JUMP ? at(stemOnTheWay(s, stem)) : null;
   return { ...to, contours: between(match(b, to.contours), t), own: t };
 }
+/** A letter that changed at one place gets the stem that the growing ones have at this Intensity, so that no letter of a word is darker. */
+export const stemOnTheWay = (s: Setting, stem: number) => { const { least, most } = STYLES[s.style!], t = intensityOf(s) / 100; return Math.max(least, Math.min(most, pen(s.weight) * (1 - t) + stem * t)); };
 // a and g have two forms, and only one of them can grow to the style
 const formed = (s: Setting, ch: string) => ch === 'a' ? aOf(s) === (STYLES[s.style!].rest.a ?? 0) : ch !== 'g' || !gOf(s);
 const sized = (c: Contour, k: number): Contour => k === 1 ? c : { x: c.x * k, y: c.y * k, segs: c.segs.map(([kind, ...n]) => [kind, ...n.map(v => v * k)] as Seg) };

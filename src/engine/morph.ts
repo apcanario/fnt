@@ -98,7 +98,7 @@ function pieces(a: Ring, b: Ring, weights: boolean): Pairs {
   for (let i = 1; i < K.length; i++) { const [a0, b0] = path[K[i - 1]], [a1, b1] = path[K[i]]; if (a0 !== a1 || b0 !== b1) out.push([cut(E, R, a0, a1), cut(F, B, b0, b1), Math.abs(R[a1 % n].turn) < 0.2 && Math.abs(B[b1 % m].turn) < 0.2]); }
   return out;
 }
-export type Match = { pairs: Pairs; grow?: 0 | 1 }[]; // grow: only this one of the two is drawn; the other one is a point
+export type Match = { pairs: Pairs; grow?: 0 | 1; wide?: number }[]; // grow: only this one of the two is drawn; the other one is a point. wide: how wide it is
 /** How the drawing A goes to the drawing B. */
 export function match(A: Contour[], B: Contour[], weights = false): Match { // weights: two weights of one drawing
   const P = A.map(ring), Q = B.map(ring), box = (R: Ring[]) => [Math.min(...R.map(r => r.x0)), Math.min(...R.map(r => r.y0)), Math.max(...R.map(r => r.x1)), Math.max(...R.map(r => r.y1))];
@@ -107,7 +107,7 @@ export function match(A: Contour[], B: Contour[], weights = false): Match { // w
     // a ring stays in the middle of the ink that grows around it: its point moves as the edges near it do
     const near = ends.map(e => a ? e : [e[1], e[0]] as const).filter(([q]) => hyp(q[0] - c[0], q[1] - c[1]) < 1.1 * (r.x1 - r.x0)), by = (i: 0 | 1) => c[i] + near.reduce((s, [q, z]) => s + z[i] - q[i], 0) / near.length;
     const z: Point = r.hole && near.length > 3 ? [by(0), by(1)] : [on(0), on(1)], dot: Edge = { p: [z, z, z, z], line: true };
-    return [{ pairs: edges(r.c).map((e): [Edge, Edge, boolean] => a ? [e, dot, false] : [dot, e, false]), grow: a ? 0 as const : 1 as const }]; });
+    return [{ pairs: edges(r.c).map((e): [Edge, Edge, boolean] => a ? [e, dot, false] : [dot, e, false]), grow: a ? 0 as const : 1 as const, wide: r.x1 - r.x0 }]; });
   return [...two, ...lone];
 }
 /** Where both outlines go on smoothly, the one between them does too: the two handles at that place share one direction. A straight piece keeps its own. */
@@ -124,6 +124,6 @@ export function tidy(E: Edge[], short = 2.5): Edge[] {
   const out: Edge[] = []; for (const { p, line } of E) { const l = out.at(-1); if (l && hyp(p[3][0] - l.p[3][0], p[3][1] - l.p[3][1]) < short) { const [x, y] = [p[3][0] - l.p[3][0], p[3][1] - l.p[3][1]]; l.p = [l.p[0], l.p[1], [l.p[2][0] + x, l.p[2][1] + y], p[3]]; } else out.push({ p: [l?.p[3] ?? p[0], p[1], p[2], p[3]], line }); }
   return out.length > 2 ? out : E;
 }
-/** The drawing between A (0) and B (1). */
-export const between = (m: Match, t: number): Contour[] => m.filter(({ grow }) => grow === undefined || (grow ? t : 1 - t) > 0.02).map(({ pairs, grow }) => contourOf(tidy(smooth(
+/** The drawing between A (0) and B (1). A ring that is under 8 units wide is not there yet. */
+export const between = (m: Match, t: number): Contour[] => m.filter(({ grow, wide }) => grow === undefined || (grow ? t : 1 - t) * wide! > 8).map(({ pairs, grow }) => contourOf(tidy(smooth(
   pairs.map(([a, b]) => ({ line: grow !== undefined ? (grow ? b : a).line : a.line && b.line, p: a.p.map((q, i) => mix(q, b.p[i], t)) as Bend })), pairs.map(p => p[2])))));

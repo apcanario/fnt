@@ -4,11 +4,11 @@ import CREATRIO from '../../docs/shape/creatrio.json' with { type: 'json' };
 import { build, place } from '../font/build.ts';
 import { holds } from './hold.ts';
 import { MINE_1 } from './mine.ts';
-import { choose, intensityOf, JUMP, SHAPES, stemOf, STYLES, styled, weightEnds, type StyleName } from './shape.ts';
+import { choose, drawings, faded, intensityOf, JUMP, SHAPES, stemOf, stemOnTheWay, STYLES, styled, weightEnds, type StyleName } from './shape.ts';
 import { inside, START } from './sliders.ts';
 import { TESTS } from './tests.ts';
 import type { Contour, Setting } from './types.ts';
-import { area } from './union.ts';
+import { area, union } from './union.ts';
 
 const NAMES = ['creatrio', 'cassiopeia'] as const, LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'], has = (style: StyleName) => style === 'cassiopeia' ? [...LETTERS, ...'0123456789'] : LETTERS;
 const hash = async (b: Uint8Array<ArrayBuffer>) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join('');
@@ -32,10 +32,11 @@ test('at Intensity 100 and the normal weight each letter is the approved drawing
   const thin = STYLES.cassiopeia.strokes[1]; for (const c of has('cassiopeia')) expect(places(styled('cassiopeia', c, thin)!.contours), `Hairline ${c}`).toEqual(written((CASSIOPEIA.glyphs.Hairline as Record<string, { d: string }>)[SECOND.includes(c) ? c + '2' : c].d));
 });
 
-const changesAt = (style: StyleName, s: Setting = START) => { const at = (much: number) => { const { M, g } = place({ ...s, style, much }); return Object.fromEntries(has(style).map(c => [c, places(M[c].contours, g.em).join()])); }, before = at(JUMP - 1), next = at(JUMP), full = at(100); return has(style).filter(c => next[c] === full[c] && before[c] !== next[c]); };
+// a letter that changes at JUMP is the drawing from there on, only its stem still moves with the ones that grow; before, it is the base letter
+const changesAt = (style: StyleName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }), before = at(JUMP - 1), next = at(JUMP), f = faded({ ...s, style, much: JUMP }), stem = stemOnTheWay(f, stemOf(style, s.weight)), outline = (p: typeof next, c: string) => places(p.M[c].contours, p.g.em).join(); return has(style).filter(c => outline(next, c) === places(styled(style, c, stem)!.contours).join() && outline(before, c) !== outline(next, c)); };
 test('the letters that cannot grow change at one place, and all others grow', () => {
-  expect(changesAt('creatrio').join('')).toBe('AEFM'); expect(changesAt('cassiopeia').join('')).toBe('AEFKabekmors03479');
-  expect(changesAt('creatrio', { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEFM');
+  expect(changesAt('creatrio').join('')).toBe('AEFMl'); expect(changesAt('cassiopeia').join('')).toBe('AEFKabeklmors03479');
+  expect(changesAt('creatrio', { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEFMl');
 });
 
 // how far the points of one drawing are from the edge of the other one, at most
@@ -53,10 +54,24 @@ test('each letter holds together: its parts and whites, at each weight and on th
   const bad: string[] = [];
   for (const style of NAMES) for (const weight of [0, 12, START.weight, 60, 100].map(v => v === START.weight ? v : inside('weight', v))) for (const much of [30, 60, 100]) {
     const { M, g } = place({ ...START, weight, style, much });
-    for (const c of has(style)) { const { contours } = M[c]; if (contours.length > 6) bad.push(`${c}: ${contours.length} outlines`); if (much < JUMP && STYLES[style].jump.includes(c)) continue; const { why } = holds(c, { contours, width: 0 }, { ...g, trapT: 0, round: 0, wear: 0 }, contours.filter(q => area(q) > 0).length, contours.filter(q => area(q) < 0).length, true); if (why.length) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${why.join(', ')}`); }
+    for (const c of has(style)) {
+      if (much < JUMP && STYLES[style].jump.includes(c)) continue; const { contours } = M[c], count = (cs: Contour[], hole: boolean) => cs.filter(q => area(q) < 0 === hole).length, [parts, holes] = [count(contours, false), count(contours, true)], D = drawings(style, c)!.map(d => d.contours), H = D.map(d => count(d, true)); // the dots of Black are rings in Hairline, so the whites are those of one of the two
+      if (parts !== count(D[0], false) || holes < Math.min(...H) && much === 100 || holes > Math.max(...H)) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${parts} parts and ${holes} holes`);
+      const { why } = holds(c, { contours, width: 0 }, { ...g, trapT: 0, round: 0, wear: 0 }, parts, holes, true); if (why.length) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${why.join(', ')}`);
+    }
   }
   expect(bad).toEqual([]);
 }, 120_000);
+
+test('on the way no letter gets a lump: it has at most a fifth more ink than at its darker end', () => {
+  const bad: string[] = [], ink = (cs: Contour[]) => (union(cs) ?? cs).reduce((t, c) => t + area(c), 0);
+  for (const style of NAMES) for (const weight of [0, 15, START.weight]) { const L = has(style).filter(c => !STYLES[style].jump.includes(c)), I = [1, 30, 60, 80, 100].map(much => { const { M, g } = place({ ...START, weight, style, much }, { chars: L.join('') }); return L.map(c => ink(M[c].contours) / g.em ** 2); }); L.forEach((c, i) => { const more = Math.max(I[1][i], I[2][i], I[3][i]) / Math.max(I[0][i], I[4][i]); if (more > 1.2) bad.push(`${style} ${c} at weight ${weight}: ${more.toFixed(2)}`); }); }
+  expect(bad).toEqual([]);
+}, 60_000);
+
+test('at Intensity 100 a character with no drawing has the stem of the style', () => {
+  for (const style of NAMES) for (const weight of [0, 15, START.weight, 80, 137]) { const { g } = place({ ...START, weight, style, much: 100 }, { chars: 'n' }), stem = stemOf(style, weight) * g.em; expect(Math.abs(g.V / stem - 1), `${style} at ${weight}: ${g.V} and ${stem}`).toBeLessThan(0.02); }
+});
 
 test('Weight goes from a hairline to the thickest stem of the style, and the letters stay on their lines', () => {
   for (const style of NAMES) {

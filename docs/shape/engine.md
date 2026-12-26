@@ -5,15 +5,15 @@ Two styles that are drawn letter by letter, Creatrio and Cassiopeia. They are ou
 
 - **Data:** `src/engine/shapes/*.json`, for each character `[advance, path]`, the normal weight first. The source with all forms is `creatrio.json` and `cassiopeia.json` in this folder; `shape.test.ts` proves that Intensity 100 at the start value of Weight is that source, point for point.
 - **Intensity:** `morph.ts` finds which place of the base outline goes to which place of the drawing, cuts both in the same pieces and mixes them. A corner goes to a corner, and what is smooth in both stays smooth. A ring or a dot grows from a point.
-- **Letters that cannot grow** change at Intensity 50 (`JUMP`), at once and in full. Creatrio: A E F M. Cassiopeia: A E F K a b e k m o r s 0 3 4 7 9. All others grow. a and g grow only from the form that the style has; from 50 on the page gives them that form.
+- **Letters that cannot grow** change at Intensity 50 (`JUMP`), at once; only their stem still moves with the growing ones. Creatrio: A E F M l. Cassiopeia: A E F K a b e k l m o r s 0 3 4 7 9. All others grow. a and g grow only from the form that the style has; from 50 on the page gives them that form.
 - **Weight:** the start value gives the drawing itself. Creatrio: each edge moves in or out, the heights stay on their lines, stems from 28 to 105. Cassiopeia: a mix of its Hairline and its Black, 27.8 to 100; the start value is Black, so it gets no thicker.
-- **The other sliders:** Weight, Corners, Old print and Spacing work. All others fade with Intensity to values that fit the style, and rest at 100: not active on the page, and they keep their place. A character with no drawing then has the stroke, the x-height and the capitals of the style, or nearly.
+- **The other sliders:** Weight, Corners, Old print and Spacing work. All others fade with Intensity to values that fit the style, and rest at 100: not active on the page, and they keep their place. A character with no drawing then has the stem, the x-height and the capitals of the style, or nearly.
 - **The old Shape** (circles to even widths) is still the number `shape` in a setting, and the line with the result says it. A kept setting and the six tests keep their letters. No slider moves it now.
 
 What is missing: `backlog/35` to `backlog/37`.
 
 # The study before it (main 74c4cb7, letters 10c)
-The study changed nothing in `src/`. Its trial, a patch that did not fit `main` any more, is not kept.
+The study changed nothing in `src/`. Its trial, a patch that did not fit `main` any more, is not kept. The styles 7 to 10 (Flowing is one of them) and 24 to 26 were refused after it: never build them.
 Line numbers are those of 74c4cb7, not of the trial.
 
 **Answer: it can be done, and without mixing outlines.** Each letter is drawn from about 60 numbers. A stop is a set of other numbers, Intensity goes from one set to the other, and the letter is drawn anew each time.
