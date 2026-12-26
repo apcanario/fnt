@@ -9,7 +9,7 @@ import { MINE_1 } from './mine.ts';
 import { FORMS_AT, lengthAt } from './serifs.ts';
 import { gOf, START, values } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
-import { union } from './union.ts';
+import { area, union } from './union.ts';
 
 const at = (serifs: number, more: Partial<Setting> = {}) => plan(values({ ...START, ...more, serifs })), PLAIN = [...GLYPHS].filter(c => c.normalize('NFD').length === 1), WAY = Array.from({ length: 101 }, (_, p) => p);
 const points = (cs: Contour[]) => cs.flatMap(c => [[c.x, c.y], ...c.segs.map(s => s.slice(-2))]) as Point[];
@@ -45,9 +45,11 @@ test('a letter has the same number of points at each place of Serifs, from 0 on,
   expect(jumps).toEqual([]); expect([...turns].filter(c => !'gKkRQy,;‘’“”‚'.includes(c))).toEqual([]);
 });
 
+// The larger numbers have a reason: the inner serifs of slanted letters and of w go while the letter gets wider, 1 grows at both sides of its stem, f and j change a cut end into a drop
 test('from 0 to 100 no step makes a jump', () => {
-  for (const c of 'InhlidruG1') { const { units, at } = largest(c); expect(units, `${c} at ${at}`).toBeLessThan('Gu1'.includes(c) ? 7 : 3.4); }
-}, 30_000);
+  for (const c of 'Inhlidr') { const { units, at } = largest(c); expect(units, `${c} at ${at}`).toBeLessThan(3.4); }
+  for (const [more, chars, most] of [[{}, 'abcCDEGHSuvwAKM1', 7], [{ weight: 95, contrast: 35 }, 'hijuvwyE', 9], [{ contrast: 70 }, 'afjryscS6', 7.5]] as [Partial<Setting>, string, number][]) for (const c of chars) { const { units, at } = largest(c, more); expect(units, `${c} at ${at}, ${JSON.stringify(more)}`).toBeLessThan(most); }
+}, 60_000);
 
 test('the first step turns no form, and g gets its second storey at one place, unless a person chose its form', () => {
   for (const c of 'gKkRQy1G&ab') for (const more of [{}, { contrast: 70 }, { shape: 0 }]) { const [A, B] = [0, 1].map(p => { const cs = letter(c, at(p, more)).contours; return rings(union(cs) ?? cs); }); expect(Math.max(far(A, B), far(B, A)), `${c} ${JSON.stringify(more)}`).toBeLessThan(4); }
@@ -61,6 +63,14 @@ test('the setting of Pedro has no serifs, and its font is the one of letters 10c
 test('on the way from a hint to a full serif the darkest letters keep their whites too', () => {
   for (const [i, s] of [...darkest()].filter(s => s.serifs).entries()) expect(look([{ ...s, serifs: [4, 14, 24, 34, 44][i % 5] }], PLAIN.join(''), true).bad.filter(b => !b.startsWith('&: its outlines do not go together'))).toEqual([]); // the & of the blackest letters: its overlaps stay without serifs too, in letters 10c as today
 }, 30_000);
+
+test('at each second place from a hint to a full serif a letter stays in one piece, with no speck at its ends: the lightest, the blackest, the thinnest strokes', () => {
+  const bad: string[] = [];
+  for (const more of [{ weight: 0 }, { weight: 10, contrast: 60 }, { contrast: 100 }, { weight: 20, contrast: 90 }, { contrast: 70 }, { weight: 130 }, { weight: 137 }] as Partial<Setting>[]) for (let p = 9; p < 50; p += 2) {
+    const s = { ...START, ...more, serifs: p }; bad.push(...look([s], 'acsSCGfry1', true).bad); for (const c of 'acsSCG') if ((union(letter(c, plan(values(s))).contours) ?? []).some(k => Math.abs(area(k)) < 60)) bad.push(`${c}: a speck at ${JSON.stringify(s)}`);
+  }
+  expect(bad).toEqual([]);
+}, 60_000);
 
 test('the euro sign of a narrow letter that is nearly closed: its bars stop before the two ends, with and without serifs', () => {
   const s: Setting = { ...START, weight: 60, width: 2, contrast: 12, shape: 73, corners: 66, print: 92, g: 100, thick: 63, curve: 71, ap: 15, xh: 85, asc: 61, desc: 74, cap: 38, capw: 86, trap: 76, point: 100, cut: 41 };

@@ -4,6 +4,7 @@ import type { Setting } from './types.ts';
 
 export const TEN = [...'aefginosvR'];
 const test = (o: Partial<Setting>): Setting => ({ ...START, ...o });
+// Test 3, 5 and 6 have full serif forms, so since letters 10d they stand at Serifs 40: a little longer than before (90 units, not 80), and as thick.
 export const TESTS = [
   test({ weight: 34, contrast: 18, shape: 58 }), // even sans
   test({ weight: 30, contrast: 10, shape: 0, a: 100 }), // circles and lines

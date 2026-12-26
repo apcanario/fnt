@@ -1,10 +1,10 @@
 // The slider Serifs, 0 to 100: from no serif, over a hint at the end of a stem, to a full serif at 50 and a huge one at 100.
-// The numbers are parts of the stem, as serifs grow in published faces: a flared sans, a face with half serifs, book faces, slabs. They are a choice by eye.
+// The numbers follow published faces: a flared sans, a face with half serifs, book faces, slabs. They are a choice by eye.
 
 /** The place where the letters that have another form with serifs take it: g with two storeys, the joint of K and k, the round comma, the tail of y and Q, the leg of R. */
 export const FORMS_AT = 35;
 
-// at: the place of the slider. first: the length at the left of a head and at the right of a foot, other: at the remaining corners.
+// at: the place of the slider. Lengths: 2 is the longest serif, 225 units, as in letters 10c, so 1 is about 1.3 stems of the start setting. first: the length at the left of a head and at the right of a foot, other: at the remaining corners.
 // thick: how much of the full thickness. high: how far above the serif the stem begins to get wider, while the serif is a hint
 const at = [0, 1, 5, 10, 20, 35, 50, 75, 100];
 const TABLE = {
