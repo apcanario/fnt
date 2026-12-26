@@ -1,5 +1,5 @@
 // One slider from 0 to 100, for a finger, a mouse and keys. A finger that goes up or down scrolls the page and moves nothing.
-import { noThrow } from '../../lib/core.js';
+import { noThrow } from '../../lib/strokes.js';
 
 export interface SliderActions {
   step: number;              // from one place to the next. 100 is the whole way; a place can be less than 1 of it
