@@ -69,15 +69,15 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
     const others = (list, i) => list.filter((_, j) => j !== i);
     let before = await values(); await drag(1, 60); let now = await values();
     expect(now[1]).toBeGreaterThan(before[1]); expect(others(now, 1)).toEqual(others(before, 1));
-    for (const i of width === 360 ? [0, 6] : [0]) for (const [dx, end] of [[400, 100], [-400, 0]]) { before = now; await drag(i, dx); now = await values(); expect(now[i]).toBe(end); await expect(row(i).locator('.w')).toHaveText(''); expect(others(now, i)).toEqual(others(before, i)); }
-    before = await values(); const [, y] = await knob(4), top = await page.evaluate(() => scrollY); await touch('touchStart', 220, y);
+    for (const i of width === 360 ? [0, 7] : [0]) for (const [dx, end] of [[400, 100], [-400, 0]]) { before = now; await drag(i, dx); now = await values(); expect(now[i]).toBe(end); await expect(row(i).locator('.w')).toHaveText(''); expect(others(now, i)).toEqual(others(before, i)); }
+    before = await values(); const [, y] = await knob(2), top = await page.evaluate(() => scrollY); await touch('touchStart', 220, y);
     for (const x of [229, 231, 233]) { await touch('touchMove', x, y); await page.waitForTimeout(8); } expect(await values(), 'the slide has begun').not.toEqual(before);
     for (let k = 4; k <= 12; k++) { await touch('touchMove', 230, y - k * 14); await page.waitForTimeout(8); } await touch('touchEnd');
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(top + 50); expect(await values()).toEqual(before);
   }));
 
   test(`${width} px: the fixed tests, the marks, a reload, letters that are not there`, ({ browser }) => phone(browser, width, async ({ page, chip, idle, values, drag }) => {
-    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 9)).toEqual([36, 44, 82, 40, 42, 0, 0, 0, 51]);
+    for (let i = 0; i < 6; i++) { await chip(i).tap(); await idle(); } await chip(4).tap(); expect((await values()).slice(0, 10)).toEqual([36, 44, 82, 40, 0, 0, 0, 0, 0, 51]);
     const g = page.locator('#ten button').nth(3), line = page.locator('#line'), say = page.getByLabel('Your text');
     await g.tap(); await chip(0).tap(); await expect(g).toHaveAttribute('aria-pressed', 'false'); await chip(4).tap(); await expect(g).toHaveAttribute('aria-pressed', 'true');
     await expect(line).toHaveText(/^Letters 10d\. .*Test 5: wrong g\./); await expect(page.locator('#version')).toHaveText('letters 10d'); await expect(line).not.toHaveText(/Not opened/);
@@ -99,7 +99,7 @@ test('g follows the serifs until a person chooses its form', ({ browser }) => ph
 
 test('Form of a and Form of g are sliders with two steps, for a finger, a tap and keys, and each one changes its letter', ({ browser }) => phone(browser, 360, async ({ page, idle, drag, values }) => {
   const say = page.getByLabel('Your text'), look = async () => { await idle(); return (await say.screenshot({ animations: 'disabled' })).toString('base64'); }, line = page.locator('#line');
-  for (const [i, k, names] of [[9, 'a', ['Two storeys', 'One storey']], [10, 'g', ['One storey', 'Two storeys']]]) {
+  for (const [i, k, names] of [[10, 'a', ['Two storeys', 'One storey']], [11, 'g', ['One storey', 'Two storeys']]]) {
     const row = page.getByRole('slider', { name: `Form of ${k}` }), at = async n => { await expect(row.locator('.v')).toHaveText(names[n]); await expect(row).toHaveAttribute('aria-valuenow', `${100 * n}`); }, word = n => new RegExp(`${k} with ${names[n].toLowerCase()}`);
     await say.fill(k === 'a' ? 'banana' : 'eggs'); const before = await look(), rest = (await values()).filter((_, j) => j !== i); await at(0);
     await drag(i, 60); await at(0); await drag(i, 200); await at(1); await expect(line).toHaveText(word(1)); const other = await look(); expect(other, 'another letter').not.toBe(before); expect((await values()).filter((_, j) => j !== i), 'no other slider moved').toEqual(rest);
@@ -157,16 +157,16 @@ test('Smooth to square stands at five places with a name, for keys and for a fin
   for (const [i, name] of names.entries()) { if (i) await square.press('ArrowRight'); await expect(square.locator('.v')).toHaveText(name); await expect(square).toHaveAttribute('aria-valuenow', `${25 * i}`); await idle(); if (i) pictures.push((await say.screenshot({ animations: 'disabled' })).toString('base64')); }
   expect(new Set(pictures).size, 'five pictures').toBe(5); await expect(cut.locator('.w')).toHaveText('rests with Smooth to square'); expect(await cut.locator('.w').evaluate(e => e.scrollWidth <= e.clientWidth), 'the message fits').toBe(true); const before = await say.screenshot({ animations: 'disabled' }); await cut.press('End'); await idle(); expect((await say.screenshot({ animations: 'disabled' })).equals(before), 'End cut changes nothing').toBe(true);
   const a = page.getByRole('slider', { name: 'Form of a' }), why = a.locator('.w'); await expect(why).toHaveText('two storeys at Square'); await a.press('End'); await expect(a).toHaveAttribute('aria-valuenow', '0'); await square.press('ArrowLeft'); await expect(why).toHaveText('two storeys at Cut corners'); expect(await why.evaluate(e => e.scrollWidth <= e.clientWidth), 'the message fits').toBe(true);
-  await square.press('Home'); await expect(square.locator('.v')).toHaveText('Smooth'); await expect(cut.locator('.w')).toHaveText(''); await expect(why).toHaveText(''); await a.press('End'); await expect(a).toHaveAttribute('aria-valuenow', '100'); await drag(5, 90); const now = Number(await row(5).getAttribute('aria-valuenow')); expect(now).toBeGreaterThan(0); expect(now % 25).toBe(0);
+  await square.press('Home'); await expect(square.locator('.v')).toHaveText('Smooth'); await expect(cut.locator('.w')).toHaveText(''); await expect(why).toHaveText(''); await a.press('End'); await expect(a).toHaveAttribute('aria-valuenow', '100'); await drag(6, 90); const now = Number(await row(6).getAttribute('aria-valuenow')); expect(now).toBeGreaterThan(0); expect(now % 25).toBe(0);
 }));
 
 test('the sliders under the fold move, each goes from 0 to 100, and an arrow goes to the next number inside', ({ browser }) => phone(browser, 390, async ({ page, chip, idle, values, drag }) => {
   const fold = page.locator('#fold'); await expect(fold).not.toHaveAttribute('open'); await chip(2).tap(); await idle(); await page.getByText('More sliders').tap();
-  const before = await values(); for (const [i, dx] of [[11, 60], [12, -80], [13, 50]]) await drag(i, dx); const now = await values(); // 9 and 10 are the two forms
-  expect(now[11]).toBeGreaterThan(before[11]); expect(now[12]).toBeLessThan(before[12]); expect(now[13]).toBeGreaterThan(before[13]); expect(now.slice(0, 11)).toEqual(before.slice(0, 11));
+  const before = await values(); for (const [i, dx] of [[12, 60], [13, -80], [14, 50]]) await drag(i, dx); const now = await values(); // 10 and 11 are the two forms
+  expect(now[12]).toBeGreaterThan(before[12]); expect(now[13]).toBeLessThan(before[13]); expect(now[14]).toBeGreaterThan(before[14]); expect(now.slice(0, 12)).toEqual(before.slice(0, 12));
   const high = page.getByRole('slider', { name: 'X-height' }), line = page.locator('#line'); // the line has the numbers inside, so an old line still says the same letters
   for (const [key, seen, inside] of [['Home', '0', '-25'], ['End', '100', '150'], ['ArrowLeft', '99', '149'], ['ArrowLeft', '99', '148']]) { await high.press(key); await expect(high).toHaveAttribute('aria-valuenow', seen); await expect(high.locator('.v')).toHaveText(seen); await expect(line).toContainText(`x-height ${inside},`); }
-  const rows = page.getByRole('slider'), n = await rows.count(); expect(n).toBe(22); for (let i = 0; i < n; i++) { if (i === 9) await page.getByRole('slider', { name: 'Smooth to square' }).press('Home'); /* a has two forms again */ for (const [key, end] of [['Home', '0'], ['End', '100']]) { await rows.nth(i).press(key); await expect(rows.nth(i)).toHaveAttribute('aria-valuenow', end); } } // whatever the others are
+  const rows = page.getByRole('slider'), n = await rows.count(); expect(n).toBe(23); for (let i = 0; i < n; i++) { if (i === 6) await page.getByRole('slider', { name: 'Shape' }).press('Home'); /* with a style at Intensity 100 the others rest */ if (i === 10) await page.getByRole('slider', { name: 'Smooth to square' }).press('Home'); /* a has two forms again */ for (const [key, end] of [['Home', '0'], ['End', '100']]) { await rows.nth(i).press(key); await expect(rows.nth(i)).toHaveAttribute('aria-valuenow', end); } } // whatever the others are
   await page.getByText('More sliders').tap(); await expect(fold).not.toHaveAttribute('open');
 }));
 
@@ -191,8 +191,8 @@ test('the letters follow the finger, with a processor four times slower', ({ bro
     new MutationObserver(() => { const now = style.getPropertyValue('--made'); if (now === name || !t) return; name = now; const t0 = t; t = 0; requestAnimationFrame(() => requestAnimationFrame(() => window.took.push(performance.now() - t0))); }).observe(document.documentElement, { attributeFilter: ['style'] });
   });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  for (const [name, i] of [['Test 1', 0], ['Test 3, with Old print and ink traps', 2]]) {
-    await chip(i).tap(); await idle(); if (i) await wear(page); const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
+  for (const [name, i] of [['Test 1', 0], ['Test 3, with Old print and ink traps', 2], ['Test 1, on its way to Creatrio', 0]]) {
+    await chip(i).tap(); await idle(); if (i) await wear(page); if (name.includes('Creatrio')) { await page.getByRole('slider', { name: 'Shape' }).press('ArrowRight'); await idle(); } const [x, y] = await knob(1); await page.evaluate(() => { window.took.length = 0; }); await touch('touchStart', x, y); await touch('touchMove', x + 12, y);
     for (let k = 0; k < 14; k++) { const n = await page.evaluate(() => window.took.length); await touch('touchMove', x + 20 + (k % 2 ? 24 : 0) + k, y); await expect.poll(() => page.evaluate(() => window.took.length), { intervals: [10] }).toBeGreaterThan(n); }
     await touch('touchEnd'); await idle(); const ms = (await page.evaluate(() => window.took)).sort((a, b) => a - b), half = Math.round(ms[ms.length >> 1]);
     console.log(`one step of ${name}: half under ${half} ms, slowest but one ${Math.round(ms.at(-2))} ms`);
@@ -226,6 +226,44 @@ test('the decorative boxes: tick, combine, undo, and what they need', ({ browser
   await page.getByRole('button', { name: 'All plain' }).press('Enter'); await expect(page.getByRole('button', { name: 'Undo All plain' })).toBeFocused(); await page.keyboard.press('Enter'); await expect(line).toContainText('low bar A');
 }));
 
+// the letters of the saved file against those on the page: which part of the ink is in another place
+async function compare(page, file, text) {
+  return page.evaluate(async ([bytes, text, glyphs]) => {
+    const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const live = getComputedStyle(document.documentElement).getPropertyValue('--made'), c = new OffscreenCanvas(300, 320).getContext('2d', { willReadFrequently: true });
+    const width = font => { c.font = `200px ${font}`; return c.measureText(text).width; };
+    const draw = (font, letter) => { c.clearRect(0, 0, 300, 320); c.font = `160px ${font}`; c.fillText(letter, 40, 220); const d = c.getImageData(0, 0, 300, 320).data, on = new Uint8Array(d.length / 4); for (let i = 0; i < on.length; i++) on[i] = d[4 * i + 3] >> 7; return on; };
+    const off = (a, b) => { let ink = 0, other = 0; for (let i = 0; i < a.length; i++) { ink += a[i]; if (a[i] !== b[i]) other++; } return other / ink; };
+    return { widths: [width(live), width('saved')], letters: [...glyphs].map(letter => { const page = draw(live, letter), base = letter.normalize('NFD')[0]; return { letter, same: off(page, draw('saved', letter)), lost: base === letter ? null : off(page, draw('saved', base)) }; }) };
+  }, [[...readFileSync(await file.path())], text, GLYPHS]);
+}
+async function sanitized(file, name) {
+  const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused ${name}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
+  expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
+}
+
+test('Shape stands at three named stops, Intensity goes with it, and at 100 the sliders that do nothing are not active', ({ browser }) => phone(browser, 390, async ({ page, idle, drag, values }) => {
+  const at = name => page.getByRole('slider', { name, exact: true }), shape = at('Shape'), much = at('Intensity'), width = at('Width'), line = page.locator('#line'), look = async () => { await idle(); return (await page.getByLabel('Your text').screenshot({ animations: 'disabled' })).toString('base64'); }, fits = e => e.locator('.w').evaluate(w => w.scrollWidth <= w.clientWidth);
+  await expect(shape.locator('.v')).toHaveText('None'); await expect(much).toHaveAttribute('aria-disabled', 'true'); await expect(much.locator('.w')).toHaveText('needs a Shape'); await much.press('End'); await expect(much).toHaveAttribute('aria-valuenow', '0'); await expect(line).not.toContainText('Mine'); const none = await look(), pictures = [none];
+  for (const name of ['Creatrio', 'Cassiopeia']) { await shape.press('ArrowRight'); await expect(shape.locator('.v')).toHaveText(name); await expect(shape).toHaveAttribute('aria-valuetext', name); await expect(much).toHaveAttribute('aria-valuenow', '60'); await expect(much).not.toHaveAttribute('aria-disabled'); pictures.push(await look()); await expect(line).toContainText(`letters of ${name} at intensity 60`); }
+  await drag(5, 300); await expect(much).toHaveAttribute('aria-valuenow', '100'); pictures.push(await look()); expect(new Set(pictures).size).toBe(4);
+  await page.getByText('More sliders').tap(); for (const name of ['Width', 'Contrast', 'Serifs', 'Smooth to square', 'Form of a', 'Form of g', 'X-height', 'Ink traps']) { await expect(at(name), name).toHaveAttribute('aria-disabled', 'true'); await expect(at(name).locator('.w')).toHaveText('rests with Cassiopeia'); expect(await fits(at(name)), `${name}: the message fits`).toBe(true); }
+  const before = await values(); await width.press('End'); await drag(1, 80); expect(await values(), 'a resting slider keeps its place').toEqual(before); for (const name of ['Weight', 'Corners', 'Old print', 'Spacing']) { await expect(at(name), name).not.toHaveAttribute('aria-disabled'); }
+  await at('Weight').press('End'); await expect(at('Weight').locator('.w')).toHaveText('thickest with Cassiopeia'); expect(await fits(at('Weight'))).toBe(true); const words = await line.textContent(); await page.reload(); await expect(line).toHaveText(words); await expect(shape.locator('.v')).toHaveText('Cassiopeia');
+  await at('Weight').press('Home'); for (let i = 0; i < before[0]; i++) await at('Weight').press('ArrowRight'); await shape.press('Home'); await expect(much).toHaveAttribute('aria-disabled', 'true'); await expect(width).not.toHaveAttribute('aria-disabled'); await drag(4, 170); await expect(shape.locator('.v')).toHaveText('Creatrio'); await expect(much, 'Intensity stays when it is chosen').toHaveAttribute('aria-valuenow', '100');
+}));
+
+// The letters and figures only: € in the saved file is 2 % off at the setting that the base letters have here, also without a style (backlog/34)
+test('Save TTF with Creatrio and with Cassiopeia, on the way and in full: the sanitizer takes the file, and its letters look as on the page', async () => {
+  const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] });
+  await phone(exact, 390, async ({ page, idle }) => {
+    const shape = page.getByRole('slider', { name: 'Shape' }), much = page.getByRole('slider', { name: 'Intensity' }), text = 'Hamburg age RS 0123456789'; await page.getByLabel('Your text').fill(`${text} ${GLYPHS}`);
+    for (const name of ['Creatrio', 'Cassiopeia']) { await shape.press('ArrowRight'); await much.press('End'); for (const at of [100, 50]) {
+      if (at === 50) for (let i = 0; i < 5; i++) await much.press('PageDown'); await expect(much).toHaveAttribute('aria-valuenow', `${at}`); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
+      await sanitized(file, `${name} at ${at}`); const { widths, letters } = await compare(page, file, text), worst = letters.filter(x => /[A-Za-z0-9]/.test(x.letter)).toSorted((a, b) => b.same - a.same)[0]; expect(worst.same, `${name} at ${at}: ${worst.letter} in the saved file`).toBeLessThan(0.01); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
+    } }
+  }).finally(() => exact.close());
+});
+
 test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed test, and with no network; its letters look as on the page', async () => {
   // A browser can move the edge of a letter to the next pixel, and not in the same way in two fonts: up to 4.5 % of ý. This one does not.
   const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] });
@@ -234,17 +272,10 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
     for (const i of [0, 1, 3, 4, 5, 2]) {
       await chip(i).tap(); await idle(); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save TTF' }).tap()]);
       expect(file.suggestedFilename()).toMatch(new RegExp(`^Letter-Test-${i + 1}-[0-9A-Z]+\\.ttf$`));
-      const { stdout, stderr } = await promisify(execFile)('python3', ['-m', 'ots', await file.path()]).catch(e => { throw Error(`the sanitizer refused Test ${i + 1}, or it is not there (pip install -r requirements.txt): ${e.stderr}`); });
-      expect(stdout + stderr).not.toMatch(/WARNING|ERROR/);
+      await sanitized(file, `Test ${i + 1}`);
       if (i !== 2) continue; // each letter looks the same in the saved file, and a letter that lost its accent would be seen
       const text = 'Ação, pão & avó 5 €', was = await made(page); await page.getByLabel('Your text').fill(`${text} ${GLYPHS}`); await expect.poll(() => made(page)).not.toBe(was); await idle(); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
-      const { widths, letters } = await page.evaluate(async ([bytes, text, glyphs]) => {
-        const face = new FontFace('saved', new Uint8Array(bytes)); await face.load(); document.fonts.add(face); const live = getComputedStyle(document.documentElement).getPropertyValue('--made'), c = new OffscreenCanvas(300, 320).getContext('2d', { willReadFrequently: true });
-        const width = font => { c.font = `200px ${font}`; return c.measureText(text).width; };
-        const draw = (font, letter) => { c.clearRect(0, 0, 300, 320); c.font = `160px ${font}`; c.fillText(letter, 40, 220); const d = c.getImageData(0, 0, 300, 320).data, on = new Uint8Array(d.length / 4); for (let i = 0; i < on.length; i++) on[i] = d[4 * i + 3] >> 7; return on; };
-        const off = (a, b) => { let ink = 0, other = 0; for (let i = 0; i < a.length; i++) { ink += a[i]; if (a[i] !== b[i]) other++; } return other / ink; };
-        return { widths: [width(live), width('saved')], letters: [...glyphs].map(letter => { const page = draw(live, letter), base = letter.normalize('NFD')[0]; return { letter, same: off(page, draw('saved', letter)), lost: base === letter ? null : off(page, draw('saved', base)) }; }) };
-      }, [[...readFileSync(await file.path())], text, GLYPHS]);
+      const { widths, letters } = await compare(page, file, text);
       const worst = letters.toSorted((a, b) => b.same - a.same), most = worst[0], least = letters.filter(x => x.lost !== null).toSorted((a, b) => a.lost - b.lost)[0], say = (x, n) => `${(100 * n).toFixed(1)} % of ${x.letter}`;
       console.log(`the saved file against the page: ${worst.slice(0, 3).map(x => say(x, x.same)).join(', ')} is different; a lost accent is at least ${say(least, least.lost)}; the line is ${widths.map(w => w.toFixed(1)).join(' and ')} wide`);
       expect(most.same, `${most.letter} in the saved file`).toBeLessThan(0.01); expect(least.lost, `the test sees that ${least.letter} lost its accent`).toBeGreaterThan(0.05); expect(Math.abs(widths[0] - widths[1])).toBeLessThan(2);
