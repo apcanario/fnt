@@ -4,13 +4,16 @@ import CREATRIO from '../../docs/shape/creatrio.json' with { type: 'json' };
 import { build, place } from '../font/build.ts';
 import { holds } from './hold.ts';
 import { MINE_1 } from './mine.ts';
-import { choose, drawings, faded, intensityOf, JUMP, SHAPES, stemOf, stemOnTheWay, STYLES, styled, weightEnds, type StyleName } from './shape.ts';
-import { inside, START } from './sliders.ts';
+import { choose, drawings, faded, intensityOf, JUMP, load, rounded, stemOf, stemOnTheWay, styled, weightEnds } from './shape.ts';
+import { SHAPES, STYLES, type DrawnName } from './styles.ts';
+import { plan } from './letters.ts';
+import { inside, START, values } from './sliders.ts';
 import { TESTS } from './tests.ts';
 import type { Contour, Setting } from './types.ts';
 import { area, union } from './union.ts';
 
-const NAMES = ['creatrio', 'cassiopeia'] as const, LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'], has = (style: StyleName) => style === 'cassiopeia' ? [...LETTERS, ...'0123456789'] : LETTERS;
+const NAMES = ['creatrio', 'cassiopeia'] as const, LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'], has = (style: DrawnName) => style === 'cassiopeia' ? [...LETTERS, ...'0123456789'] : LETTERS;
+await Promise.all(NAMES.map(load));
 const hash = async (b: Uint8Array<ArrayBuffer>) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join('');
 
 // The fonts of letters 10d, made on main before Shape had styles: the start, Test 1 to 6, Mine 1. A later version of the letters makes new ones, on its main before the change.
@@ -33,7 +36,7 @@ test('at Intensity 100 and the normal weight each letter is the approved drawing
 });
 
 // a letter that changes at JUMP is the drawing from there on, only its stem still moves with the ones that grow; before, it is the base letter
-const changesAt = (style: StyleName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }), before = at(JUMP - 1), next = at(JUMP), f = faded({ ...s, style, much: JUMP }), stem = stemOnTheWay(f, stemOf(style, s.weight)), outline = (p: typeof next, c: string) => places(p.M[c].contours, p.g.em).join(); return has(style).filter(c => outline(next, c) === places(styled(style, c, stem)!.contours).join() && outline(before, c) !== outline(next, c)); };
+const changesAt = (style: DrawnName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }), before = at(JUMP - 1), next = at(JUMP), f = faded({ ...s, style, much: JUMP }), stem = stemOnTheWay(f, stemOf(style, s.weight)), outline = (p: typeof next, c: string) => places(p.M[c].contours, p.g.em).join(); return has(style).filter(c => outline(next, c) === places(styled(style, c, stem)!.contours).join() && outline(before, c) !== outline(next, c)); };
 test('the letters that cannot grow change at one place, and all others grow', () => {
   expect(changesAt('creatrio').join('')).toBe('AEFMl'); expect(changesAt('cassiopeia').join('')).toBe('AEFKabeklmors03479');
   expect(changesAt('creatrio', { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEFMl');
@@ -97,6 +100,12 @@ test('the lowest Spacing lets no two letters run into each other', () => {
 });
 
 test('who chooses a style at Intensity 0 gets an Intensity that shows it; a chosen one stays', () => {
-  const s: Setting = { ...START }; choose(s, 'creatrio'); expect([s.style, s.much, intensityOf(s)]).toEqual(['creatrio', 60, 60]); s.much = 30; choose(s, 'cassiopeia'); expect(s.much).toBe(30); choose(s, undefined); expect([s.style, intensityOf(s), s.much]).toEqual([undefined, 0, 30]); s.much = 0; choose(s, 'cassiopeia'); expect(s.much).toBe(60);
-  expect(SHAPES).toEqual([undefined, 'creatrio', 'cassiopeia']);
+  const s: Setting = { ...START }; choose(s, 'creatrio'); expect([s.style, s.much, intensityOf(s)]).toEqual(['creatrio', 60, 60]); s.much = 30; choose(s, 'cassiopeia'); expect(s.much).toBe(30); choose(s, undefined); expect([s.style, intensityOf(s), s.much]).toEqual([undefined, 0, 30]); s.much = 0; choose(s, 'cassiopeia'); expect(s.much).toBe(60); s.much = 19; choose(s, 'creatrio'); expect(s.much, 'too low to see a style').toBe(60); choose(s, 'round'); expect([s.style, s.much, s.shape]).toEqual(['round', 60, 50]);
+  expect(SHAPES).toEqual([undefined, 'round', 'creatrio', 'cassiopeia']);
 });
+
+test('Round is the old slider Shape: a kept setting from circles (0) to 50 draws the same font', async () => {
+  for (let shape = 0; shape < 50; shape++) for (const s of [START, MINE_1]) { const old: Setting = { ...s, shape }, now = rounded(old); expect([now.style, now.shape, now.much]).toEqual(['round', 50, 100 - 2 * shape]); expect(plan(values(faded(now))), `shape ${shape}`).toEqual(plan(values(old))); }
+  for (const s of [MINE_1, { ...START, shape: 0 }, { ...START, shape: 49, serifs: 40 }]) expect(await hash(build(rounded(s))), `shape ${s.shape}`).toBe(await hash(build(s)));
+  const even: Setting = { ...START, shape: 80 }; expect(rounded(even), 'over 50 the number stays').toBe(even); const drawn: Setting = { ...START, shape: 24, style: 'creatrio', much: 60 }; expect(rounded(drawn)).toBe(drawn);
+}, 60_000);

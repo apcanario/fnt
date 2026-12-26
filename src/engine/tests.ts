@@ -1,9 +1,10 @@
 // The fixed settings of the letter test (docs/idea.md, heading 7), and the ten letters that a person judges.
+import { rounded } from './shape.ts';
 import { START } from './sliders.ts';
 import type { Setting } from './types.ts';
 
 export const TEN = [...'aefginosvR'];
-const test = (o: Partial<Setting>): Setting => ({ ...START, ...o });
+const test = (o: Partial<Setting>): Setting => rounded({ ...START, ...o }); // a shape under 50 is an Intensity of Round
 // Test 3, 5 and 6 have full serif forms, so since letters 10d they stand at Serifs 40: a little longer than before (90 units, not 80), and as thick.
 export const TESTS = [
   test({ weight: 34, contrast: 18, shape: 58 }), // even sans
