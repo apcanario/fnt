@@ -17,13 +17,13 @@ export const stemOf = (s: Partial<Setting>) => plan(values(setting(s))).V;
 /** The ball at the free end of a letter: from its tip, which hangs down (in y and j it stands up), to the level where it is farthest out. wide, high: its size. */
 export function ball(c: string, more: Partial<Setting> = {}) {
   const g = plan(values(setting(more))), up = 'yj'.includes(c), left = 'ayj'.includes(c), s: Point = [left ? -1 : 1, up ? -1 : 1];
-  const F = letter(c, g).contours.map(k => polygon(k).map(([x, y]): Point => [x * s[0], y * s[1]])), Y = F.flat().map(p => p[1]), top = Math.max(...Y), from = up ? 0 : c === 'f' ? g.xh : g.xh * (c === 'a' ? 0.45 : 0.5), step = 0.5; // turned so that the ball hangs at the right
+  const F = letter(c, g).contours.map(k => polygon(k).map(([x, y]): Point => [x * s[0], y * s[1]])), Y = F.flat().map(p => p[1]), top = Math.max(...Y), from = up ? -0.2 * g.xh : c === 'f' ? g.xh : g.xh * (c === 'a' ? 0.45 : c === 'r' ? 0.36 : 0.5), step = 0.5; // turned so that the ball hangs at the right
   // each tip on the way down is a piece of ink with none below it; the ball has the one farthest to the right
   let tip: { y: number; run: Run } | null = null, below: Run[] = runs(F, from + 0.01);
   for (let y = from + step; y < top; y += step) { const now = runs(F, y + 0.01); for (const r of now) if (!below.some(b => b[0] < r[1] && r[0] < b[1]) && (!tip || r[1] > tip.run[1])) tip = { y, run: r }; below = now; }
   if (!tip) return null;
-  let wide = 0, run = tip.run, y = tip.y; for (; y < top; y += step) { const next = runs(F, y + 0.01).filter(r => r[0] < run[1] && run[0] < r[1]).at(-1); if (!next || next[1] < run[1] - 0.001) break; run = next; wide = Math.max(wide, run[1] - run[0]); }
-  return { wide, high: 2 * (y - tip.y), below: tip.y - (up ? 0 : from) };
+  let run = tip.run, y = tip.y; const mid = (run[0] + run[1]) / 2; for (; y < top; y += step) { const next = runs(F, y + 0.01).filter(r => r[0] < run[1] && run[0] < r[1]).at(-1); if (!next || next[1] < run[1] - 0.001) break; run = next; }
+  return { wide: 2 * (run[1] - mid), high: 2 * (y - tip.y) }; // from the middle of its tip to its outer side, two times: the other side can run into the arch
 }
 /** The ball at the ear of the g with two storeys: how high it is below its highest place, and two times the way from there to its right end. */
 export function ear(more: Partial<Setting> = {}) {

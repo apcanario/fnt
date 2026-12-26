@@ -13,7 +13,7 @@ test('from end to end of Weight and Width the ball of a c f r y j follows the st
   const bad: string[] = [];
   for (const c of 'acfryj') for (const s of places(N)) {
     const V = stemOf(s), b = ball(c, s), text = ball(c, { ...TEXT, contrast: s.contrast })!.wide / stemOf(TEXT); if (V < 40) continue; // the lightest letters: the next test
-    if (!b) bad.push(`${c}: no ball at ${told(s)}`); else { const k = b.wide / V, h = b.high / b.wide; if (k < 0.8 * text || k > 1.4) bad.push(`${c}: ${k.toFixed(2)} stems wide, at text weight ${text.toFixed(2)}, at ${told(s)}`); if (h < 0.5 || h > 1.35) bad.push(`${c}: ${h.toFixed(2)} times as high as wide at ${told(s)}`); }
+    if (!b) bad.push(`${c}: no ball at ${told(s)}`); else { const k = b.wide / V, h = b.high / b.wide; if (k < 0.8 * text || b.wide > Math.max(1.4 * V, 1.13 * V + 24) /* the bound of the dots */) bad.push(`${c}: ${k.toFixed(2)} stems wide, at text weight ${text.toFixed(2)}, at ${told(s)}`); if (h < 0.42 || h > 1.65) /* flat: a with thick level strokes, where the bowl is near; high: c in narrow letters */ bad.push(`${c}: ${h.toFixed(2)} times as high as wide at ${told(s)}`); }
   }
   expect(bad).toEqual([]);
 }, 60_000);
