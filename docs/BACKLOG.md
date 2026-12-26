@@ -374,6 +374,10 @@ The two balls are the same fault as the dots. The rings are a choice between whi
 
 ## Done
 
+### 32-a-link-to-the-privacy-page · A link to the privacy page (S · closed 2026-12-26)
+
+Google Play asks for a link to the privacy page inside the app (PL-8). The page has no settings, so the link is its last line. It opens `privacy.html` of the same build, so it also works with no network. The design stage (`backlog/03`) may give it another place and look.
+
 ### 30-pedro-writes-the-words-of-decorative-letters · Pedro writes the words of Decorative letters (S · closed 2026-12-25)
 
 **Closed for now, 25 December 2026.** Asked if the draft words stay for now, Pedro said: "Keep them for now". So they stay on the page as they are, still as a draft. When he wants other words, open a new item with the list below.
