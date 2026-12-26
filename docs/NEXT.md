@@ -9,7 +9,7 @@ Shape has 22 stops now: None, Round (the old slider Shape) and 20 drawn styles, 
 The balls at the ends of a c f r y j and at the ear of g follow the stem now, and the rings of % and @ where they have the room, letters 10e (`backlog/31`). His setting did not change. His look, before the merge: `docs/pictures/balls-old-new.jpg`.
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
 The installed app is called KS FNT now, and so is the store title; the page and the tab still say fnt (`backlog/38`).
-The deploy to the live page was red since pull request 30, and has its missing line now (`backlog/40`). After the merge: look that "Deploy to GitHub Pages" is green on main.
+The deploy to the live page was red since pull request 30, and has its missing line now (`backlog/40`). After the merge: look that "Deploy to GitHub Pages" is green on main. If it is red, look first at the time limit of 5 seconds in `src/engine/serifs.test.ts`: it was too short in one deploy run of three.
 Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read. A real phone, Safari itself, and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
 
 NEXT: the letter test, part 3 (05-slice-0-the-letter-test).
