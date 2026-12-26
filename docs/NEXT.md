@@ -8,6 +8,7 @@ The slider Serifs starts gradually now, letters 10d (`backlog/33`): nothing to s
 Shape has 22 stops now: None, Round (the old slider Shape) and 20 drawn styles, with a slider Intensity and two buttons to go one style at a time (FN-22, `docs/shape/engine.md`). With None nothing changed. His look, before the merge: `docs/pictures/shape-all-1.jpg` to `shape-all-3.jpg`, and `shape-control.png`. Next there: `backlog/35`, `backlog/36`.
 The balls at the ends of a c f r y j and at the ear of g follow the stem now, and the rings of % and @ where they have the room, letters 10e (`backlog/31`). His setting did not change. His look, before the merge: `docs/pictures/balls-old-new.jpg`.
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
+The installed app is called KS FNT now, and so is the store title; the page and the tab still say fnt (`backlog/38`).
 Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read. A real phone, Safari itself, and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
 
 NEXT: the letter test, part 3 (05-slice-0-the-letter-test).

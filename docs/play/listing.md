@@ -2,10 +2,10 @@
 
 All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console: **Grow users > Store presence > Store listings**.
 
-**App name** (30 at most, 23 used)
+**App name** (30 at most, 26 used)
 
 ```
-fnt: make your own font
+KS FNT: make your own font
 ```
 
 **Short description** (80 at most, 77 used)

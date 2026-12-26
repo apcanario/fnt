@@ -24,7 +24,7 @@ The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures 
 As in `apcanario/rdr`. The files under `.github/` are guarded, so they need a pull request with the label `guard-change`.
 
 1. `@capacitor/android`, `@capacitor/cli` and `@capacitor/core` 8.6.3 in `package.json`, and `"build:android": "npm run build && cap sync android"`.
-2. `capacitor.config.json`: `appId` `com.apcanario.fnt`, `appName`, `webDir` `dist`, the background colour of the page. The base of the build is relative already.
+2. `capacitor.config.json`: `appId` `com.apcanario.fnt`, `appName` `KS FNT`, `webDir` `dist`, the background colour of the page. The base of the build is relative already.
 3. `npx cap add android`. In `android/variables.gradle`: `compileSdkVersion` and `targetSdkVersion` 36, which Play asks of a new app. In `android/app/build.gradle`: `versionName` from `package.json`, and `versionCode` from `VERSION_CODE`, or Play refuses the second bundle.
 4. Launcher icons from the icon: foreground, background, one colour for themed icons.
 5. `[release]` in `.agent/profile.toml`: `android = "android"`, `build = "npm run build:android"`.

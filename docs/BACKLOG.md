@@ -386,6 +386,14 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 
 ## Done
 
+### 38-the-installed-name-is-ks-fnt · The installed name is KS FNT (S · closed 2026-12-26)
+
+KS-NAME. Pedro, 26 December: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite.
+
+The name is in `public/manifest.webmanifest` (`name` and `short_name`) and in the title in `docs/play/listing.md`. The tab, the page, the package name, the address and the kept settings say fnt as before. There is no Android project yet: `docs/play/README.md` names the `appName` for it.
+
+The manifest has no `id`, so the browser takes the start address as the id. `start_url` and `scope` did not change, so an installed app stays the same one.
+
 ### 37-the-next-styles-of-shape · The next styles of Shape (M · closed 2026-12-26)
 
 - The old slider Shape, from circles to even widths, comes back as the stop Circles (`docs/shape/engine.md`, "Intensity 0, and what the base is now"). Until then a kept setting keeps its number, and no slider moves it.
