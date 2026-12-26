@@ -125,6 +125,20 @@ test('after a quick slide the next tap on a button counts', ({ browser }) => pho
   }
 }));
 
+// WebKit sends no pointercancel when the page scrolls, or when it stays still after a turn (measured in WebKitGTK 2.52). Chromium always sends one, so these are the events of WebKit, by hand
+test('with no pointercancel, a finger that turns up or down leaves the slider as it was, and a slide begins with no jump', ({ browser }) => phone(browser, 390, async ({ row }) => {
+  const width = row(1), start = Number(await width.getAttribute('aria-valuenow'));
+  const go = moves => width.evaluate((e, moves) => {
+    e.setPointerCapture = () => {}; const b = e.getBoundingClientRect(), x = b.x + 150, y = b.y + 40, seen = [];
+    const send = (type, [dx, dy]) => { e.dispatchEvent(new PointerEvent(type, { pointerId: 77, pointerType: 'touch', isPrimary: true, bubbles: true, buttons: type === 'pointerup' ? 0 : 1, clientX: x + dx, clientY: y + dy })); seen.push(Number(e.getAttribute('aria-valuenow'))); };
+    send('pointerdown', [0, 0]); for (const m of moves) send('pointermove', m); send('pointerup', moves.at(-1)); return seen;
+  }, moves);
+  const small = await go([[9, 0], [14, 0], [14, -14], [20, -40], [30, -90]]); expect(small[2], 'the small slide had begun').toBeGreaterThan(start); expect(small.at(-1), 'across, then up').toBe(start);
+  for (const way of [-1, 1]) expect(new Set(await go([[0, 10 * way], [0, 20 * way], [30, 20 * way], [60, 20 * way], [120, 20 * way]])), 'up or down, then across').toEqual(new Set([start]));
+  const slide = await go([[4, 0], [9, 0], [12, 0], [30, 4], [60, 30], [60, 90]]); expect(slide.slice(0, 3), 'no jump at the first touch').toEqual([start, start, start]);
+  expect(slide[3] - start, 'and none after it').toBeLessThan(3); expect(slide[5]).toBeGreaterThan(slide[4]); expect(slide.at(-1), 'a longer slide stays, also when the finger drifts').toBe(slide[5]);
+}));
+
 test('a mouse that lets go outside of a slider moves nothing when it comes back', async ({ browser }) => {
   const site = await serve('dist'), page = await browser.newPage({ viewport: SCREENS.desk }), width = page.getByRole('slider', { name: 'Width' });
   try {

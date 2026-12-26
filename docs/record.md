@@ -33,6 +33,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-25 | Letters 10c: the dots | 10:37 | 11:01 | 24 | one rule for all dots: as wide as the stem, a round one a little wider | red on the way: the old test of the square stops two times, for lost ink; the new test for an older fault and for Ö above the line; one time limit. See "Letters 10c" | measured |
 | 2026-12-25 | Letters 10c, larger dots in the light, and slice 1 | 12:01 | 12:28 | 27 | the lightest letters keep larger dots; 17 characters; the two forms are sliders | red on the way: ink traps took too much out of six signs; the parts of $ did not join at some settings. See "Letters 10c" and "Slice 1" | measured |
 | 2026-12-25 | Pedro's setting as a fixed case, and the full set | 21:51 | 22:05 | 14 | parts 1 and 2 of the letter test are passed, part 3 is open; seven tests of his setting; a picture; `backlog/30` closed for now | the night run does not start by hand; see "His setting, and the full set" | measured |
+| 2026-12-26 | The night run is read, and a finger on the sliders in WebKit (`backlog/15`, `backlog/29`) | 17:36 | 17:43 | 7 | run 4 by the clock is green; two faults of the slider in WebKit repaired, with a test | the first touch harness sent mouse events too, so nothing scrolled, until a control on a plain page showed it; Firefox could not be installed | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |

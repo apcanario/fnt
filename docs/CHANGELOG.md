@@ -44,6 +44,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- A finger that turns: in WebKit, the engine of Safari, a finger that went a little across and then up left the slider at another value, and one that went up and then across moved the slider while the page scrolled. Now the first 15 px decide, as in Chromium.
 - The line of the font makes room for the two dots of Ä and Ö in black letters, as it did for the ring of Å.
 - With Smooth to square, the foot of a round dot over i, j or a letter with two dots no longer drops 9 to 15 units when it stands near the height of the ascenders or the capitals.
 - Decorative letters: the keyboard stays on All plain and on a form after Enter, and the hint under the text goes away when another setting is opened.

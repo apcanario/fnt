@@ -3,7 +3,8 @@
 The letter test: parts 1 and 2 are PASSED, part 3 is open. Pedro found one setting that he would really use (Mine 1, letters 10c; the numbers are in `backlog/05`). It is a fixed case of the tests now, `src/engine/mine.ts`, and no letter in it has a fault that the tests know. The gate is Pedro's: slice 2 waits for his word.
 Did: the case, a picture of it (`docs/plans/fnt-night/mine-1.png`), the full set on main in the container: green. `backlog/30` is closed for now: he keeps the draft words of Decorative letters.
 Evidence: `docs/record.md`, "His setting, and the full set".
-Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read; by the clock it was green on 25 December (`backlog/15`). A real phone, Safari and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
+The night run by the clock is green, on 25 and 26 December (`backlog/15`). A finger on the sliders is tried in WebKit, the engine of Safari, and two faults are repaired (`backlog/29`).
+Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read. A real phone, Safari itself, and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
 
 NEXT: the letter test, part 3 (05-slice-0-the-letter-test).
 Where: phone, browser, on 26 December, about 2 minutes: https://github.com/apcanario/fnt/blob/main/docs/plans/fnt-night/mine-1.png
@@ -11,5 +12,5 @@ Do: look at the picture. Say "still right", or name the letters that are wrong.
 Pass: `backlog/05`, "Pass, all three".
 You are done when the answer is in a session on fnt.
 Then, cloud session on fnt, any model: write the answer in `docs/idea.md` heading 12. Only on a pass, close `backlog/05` and `backlog/06`, and slice 2 opens.
-Beside it, cloud session on fnt, any model: read the scheduled run of 26 December, about 11:00 UTC (`backlog/15`); a finger on the sliders in Safari and Firefox (`backlog/29`); the parts that lag behind the stem (`backlog/31`, with a picture). When the letters stream names a head, take its letters and prove the swap equal: it must take over letters 10c and the 17 new characters first (`letters.ts`, `bends.ts`, `finish.ts`, `glyphs.ts`), or a swap brings the old dots back and loses the new characters.
+Beside it, cloud session on fnt, any model: a finger on the sliders in Firefox, when the container can get it, and the wait of 15 px in the library (`backlog/29`); the parts that lag behind the stem (`backlog/31`, with a picture). When the letters stream names a head, take its letters and prove the swap equal: it must take over letters 10c and the 17 new characters first (`letters.ts`, `bends.ts`, `finish.ts`, `glyphs.ts`), or a swap brings the old dots back and loses the new characters.
 Notes:
