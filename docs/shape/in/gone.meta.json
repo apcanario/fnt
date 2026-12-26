@@ -1,0 +1,12 @@
+{
+ "name": "One stroke gone",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 106,
+ "least": 84,
+ "most": 112,
+ "jump": "ABDEFGHKLMNOPQRSTVWXYZabdefghkmnopqrstvwxyz012456789,;&",
+ "first": 60,
+ "note": "A stroke is missing, your eye puts it back.",
+ "word": 215
+}

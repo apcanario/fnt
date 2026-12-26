@@ -1,0 +1,12 @@
+{
+ "name": "Maze",
+ "xh": 445,
+ "cap": 700,
+ "stroke": 64,
+ "least": 64,
+ "most": 64,
+ "jump": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"-()&",
+ "first": 100,
+ "note": "Line and gap are equal, no field is closed.",
+ "word": 215
+}

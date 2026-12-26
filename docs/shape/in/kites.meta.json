@@ -1,0 +1,12 @@
+{
+ "name": "Kites",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 42,
+ "least": 30,
+ "most": 54,
+ "jump": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"-()&",
+ "first": 100,
+ "note": "Straight lines, a dot in every field.",
+ "word": 215
+}
