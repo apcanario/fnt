@@ -1,0 +1,11 @@
+{
+ "name": "Track",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 51.1,
+ "least": 43.1,
+ "most": 55.1,
+ "jump": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"-()&",
+ "first": 100,
+ "note": "One wide, one middle, one thin line; free ends stop one after the other like a stair."
+}

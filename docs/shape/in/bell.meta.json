@@ -1,0 +1,11 @@
+{
+ "name": "Bell",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 20.8,
+ "least": 16.8,
+ "most": 34.8,
+ "jump": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"-()&",
+ "first": 100,
+ "note": "Hairline above, bells and filled bowls on the floor; stroke is the hairline."
+}

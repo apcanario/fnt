@@ -1,0 +1,11 @@
+{
+ "name": "Slit",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 189.2,
+ "least": 175.2,
+ "most": 203.2,
+ "jump": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"-()&",
+ "first": 100,
+ "note": "White is only thin cuts; Weight can only open or close the cuts."
+}
