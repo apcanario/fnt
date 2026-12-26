@@ -19,7 +19,7 @@ Minutes: about 10
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
 
-The page has letters 10c: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
+The page has letters 10d: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
 
 **Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
 
@@ -373,6 +373,21 @@ Found with the dots of letters 10c: a part that keeps its old size while the ste
 The two balls are the same fault as the dots. The rings are a choice between white and stroke: look first.
 
 ## Done
+
+### 33-serifs-that-grow-from-a-hint · Serifs that grow from a hint (M · closed 2026-12-26)
+
+FN-21, part 1. Pedro, 26 December: the slider "goes from no serif in zero to a full serif in 1 and a huge serif in 100. It's supposed to start gradually."
+
+The curves are one table in `src/engine/serifs.ts`: lengths, thickness and the height of a hint at nine places, in parts of the stem. They are a choice by eye. Letters 10d.
+
+- The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys, the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
+- Picture: `docs/pictures/serifs-old-new.png`.
+
+Open: the place where g changes is Pedro's look. The slider Shape is part 2 and waits for his answer.
+
+Known and left:
+- A kept setting with a very small old serif (1 to 5 on the page) opens with the same length, but thinner: today a serif of that length is a hint. Its dots and commas can also be those of a plain letter.
+- At weights over 100 and at the stops of Smooth to square some ends still move by 10 to 50 units in one step.
 
 ### 32-a-link-to-the-privacy-page · A link to the privacy page (S · closed 2026-12-26)
 

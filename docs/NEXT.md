@@ -4,6 +4,7 @@ The letter test: parts 1 and 2 are PASSED, part 3 is open. Pedro found one setti
 Did: the case, a picture of it (`docs/plans/fnt-night/mine-1.png`), the full set on main in the container: green. `backlog/30` is closed for now: he keeps the draft words of Decorative letters.
 Evidence: `docs/record.md`, "His setting, and the full set".
 The night run by the clock is green, on 25 and 26 December (`backlog/15`). A finger on the sliders is tried in WebKit, the engine of Safari, and two faults are repaired (`backlog/29`).
+The slider Serifs starts gradually now, letters 10d (`backlog/33`): nothing to see at 1, a hint at 10, half serifs at 20, full ones at 50. Letters without serifs are as before. His look: is 35 the right place for the second storey of g? Picture: `docs/pictures/serifs-old-new.png`. The slider Shape is part 2 of that row and waits for his answer.
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
 Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read. A real phone, Safari itself, and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
 
@@ -13,5 +14,5 @@ Do: look at the picture. Say "still right", or name the letters that are wrong.
 Pass: `backlog/05`, "Pass, all three".
 You are done when the answer is in a session on fnt.
 Then, cloud session on fnt, any model: write the answer in `docs/idea.md` heading 12. Only on a pass, close `backlog/05` and `backlog/06`, and slice 2 opens.
-Beside it, cloud session on fnt, any model: a finger on the sliders in Firefox, when the container can get it, and the wait of 15 px in the library (`backlog/29`); the parts that lag behind the stem (`backlog/31`, with a picture). When the letters stream names a head, take its letters and prove the swap equal: it must take over letters 10c and the 17 new characters first (`letters.ts`, `bends.ts`, `finish.ts`, `glyphs.ts`), or a swap brings the old dots back and loses the new characters.
+Beside it, cloud session on fnt, any model: a finger on the sliders in Firefox, when the container can get it, and the wait of 15 px in the library (`backlog/29`); the parts that lag behind the stem (`backlog/31`, with a picture). When the letters stream names a head, take its letters and prove the swap equal: it must take over letters 10d, with `serifs.ts`, and the 17 new characters first (`letters.ts`, `bends.ts`, `finish.ts`, `glyphs.ts`), or a swap brings the old dots back and loses the new characters.
 Notes:
