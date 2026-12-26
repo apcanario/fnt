@@ -25,6 +25,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
+- Letters 10d: the slider Serifs starts gradually. At 1 nothing can be seen, at 5 and 10 the stems end in a hint, at 20 there are half serifs (first at the left of a head and at the right of a foot), at 50 full ones, at 100 huge ones as long as before. g gets its second storey at 35, unless a person chose its form. Letters without serifs are the same as in 10c, but for a repaired €. A kept setting gets the places of Serifs and Serif thickness that draw nearly the same serif: 1, 5, 20 and 50 on the page are 11, 21, 42 and 67 now.
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
 - Form of a and Form of g are sliders with two steps. Each one says its form in words, and says why when it can not move.
 - Letters 10c: a dot is as wide as the stem it stands for, at each weight and width. This holds for i, j, the full stop, comma, colon, semicolon, ! ?, the curly quotes and the two dots of ä ë ï ö ü ÿ. A round dot is a little wider, so that it looks the same. In the lightest letters a dot stays larger than the stem, or a full stop nearly disappears. Before, a dot stopped at 200 units, while the stem goes to 303.
@@ -45,6 +46,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- The € of a narrow letter with a small aperture: its bars ran into the two ends and shut the white. They stop before them.
 - A finger that turns: in WebKit, the engine of Safari, a finger that went a little across and then up left the slider at another value, and one that went up and then across moved the slider while the page scrolled. Now the first 15 px decide, as in Chromium.
 - The line of the font makes room for the two dots of Ä and Ö in black letters, as it did for the ring of Å.
 - With Smooth to square, the foot of a round dot over i, j or a letter with two dots no longer drops 9 to 15 units when it stands near the height of the ascenders or the capitals.
