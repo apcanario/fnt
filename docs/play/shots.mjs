@@ -6,7 +6,7 @@ import { serve } from 'toolkit/verify';
 
 const want = process.argv.slice(2), exe = process.env.VERIFY_CHROMIUM, here = new URL('.', import.meta.url).pathname;
 const SIZES = { phone: [432, 768, 2.5], 'tablet-7': [648, 1152, 2], 'tablet-10': [1280, 720, 2] }; // CSS size and scale: 9:16 or 16:9
-const SLAB = { Weight: 82, Width: 42, Contrast: 55, Serifs: 60 }, FINE = { Weight: 30, Contrast: 95, Serifs: 40, Shape: 40 }, BLOCK = { Weight: 95, Width: 30, Contrast: 0, Shape: 85 }, ROUND = { Weight: 70, Width: 60, Contrast: 0, Shape: 30, Corners: 100 };
+const SLAB = { Weight: 82, Width: 42, Contrast: 55, Serifs: 60 }, FINE = { Weight: 30, Contrast: 95, Serifs: 40 }, BLOCK = { Weight: 95, Width: 30, Contrast: 0 }, ROUND = { Weight: 70, Width: 60, Contrast: 0, Corners: 100 };
 // name, size, the text, the sliders, what to do then
 const SHOTS = [
   ['1-slab', 'phone', 'Night garden, six films by the river', SLAB],

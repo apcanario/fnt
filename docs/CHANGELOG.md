@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Shape is a choice of styles now: None, Creatrio and Cassiopeia, after two typefaces by Pedro Canario. Beside it is a slider Intensity, 0 to 100: most letters grow from the base letter to the style, and the others change at 50. Weight, Corners, Old print and Spacing work with a style; at Intensity 100 the other sliders rest, and the page shows it. The saved font has the style. With Shape at None each letter is the same as before, and a kept setting keeps what the old slider Shape did. Accents, punctuation, kerning and the figures of Creatrio are not drawn yet: there the base letter stands. Picture: `docs/pictures/shape-two-styles.jpg`. FN-22 · 2026-12-26 · 20:24 to 20:54 UTC · 30 min
 - Privacy policy, a link at the end of the page. It opens the privacy page, also with no network.
 - The kit for Google Play in `docs/play/`: icon (a placeholder), feature graphic, ten pictures, the listing as a draft, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
 - The setting that Pedro would use, Mine 1, is a fixed case of the tests: its letters, dots, spacing, saved file, and each character in the browser at 17, 36 and 60 px. Picture: `docs/plans/fnt-night/mine-1.png`. The letters did not change.

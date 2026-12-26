@@ -372,6 +372,34 @@ Found with the dots of letters 10c: a part that keeps its old size while the ste
 
 The two balls are the same fault as the dots. The rings are a choice between white and stroke: look first.
 
+### 34-the-euro-in-the-saved-file · Curves of some characters differ a little in the saved file (S)
+
+Found with FN-22, on letters with no style. Pixels that are others in the saved file than on the page, at 160 px: € 2.0 % at Contrast 0, X-height 39 and Capital height 64 (the numbers inside), and 8 1.7 % at the start setting. The edges differ by up to about 2 units, so nobody sees it. n and o do not differ.
+
+What is known: `paper` and our own `union` give the same difference, and the flag for overlaps in the file has no part in it. So it is not the join. Most probable, not proved: `points` in `src/font/ttf.ts` turns a curve that is cut at a crossing into other curves of TrueType than the whole curve on the page. A repair changes the bytes of the base letters.
+
+### 35-the-characters-that-the-two-styles-miss · The characters that the two styles miss (M)
+
+Slice 1 (FN-22) made the stops Creatrio and Cassiopeia. How it works: `docs/shape/engine.md`, "What slice 1 built". A character with no drawing is the base letter:
+- Letters with accents, æ œ ß ø and the other joined ones, punctuation and signs, in both. An accent can sit on the drawn letter.
+- The figures of Creatrio.
+- Kerning. The kerning of the base letters goes out with Intensity, and at 100 there is none beside a drawn letter.
+
+### 36-the-other-forms-of-the-two-styles · The other forms of the two styles (M)
+
+They are in `docs/shape/creatrio.json` and `cassiopeia.json`, and nothing uses them yet:
+- The plain small letters of Cassiopeia (a b e g i m o r s t u), and its three other sets of capitals (A2, A3, A4 and so on).
+- The second forms of Creatrio: m n u o t e.
+
+The engine has no choice of a form for each letter of a style. `src/engine/deco.ts` has one for its own forms and can be the model.
+
+Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105), and Width, which rests with a drawn style.
+
+### 37-the-next-styles-of-shape · The next styles of Shape (M)
+
+- The old slider Shape, from circles to even widths, comes back as the stop Circles (`docs/shape/engine.md`, "Intensity 0, and what the base is now"). Until then a kept setting keeps its number, and no slider moves it.
+- Then the other styles of `docs/shape/styles.md`, `new-13-20.md` and `new-21-27.md`, one at a time, each with a picture first. 7 to 10 (Deco, Tendril, Flowing, Manuscript) and 24 to 26 are refused: never build them.
+
 ## Done
 
 ### 33-serifs-that-grow-from-a-hint · Serifs that grow from a hint (M · closed 2026-12-26)
@@ -383,7 +411,7 @@ The curves are one table in `src/engine/serifs.ts`: lengths, thickness and the h
 - The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys, the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
 - Picture: `docs/pictures/serifs-old-new.png`.
 
-Open: the place where g changes is Pedro's look. The slider Shape is part 2 and waits for his answer.
+Open: the place where g changes is Pedro's look. The slider Shape was part 2: it is FN-22 now, and `backlog/35` to `37`.
 
 Known and left:
 - A kept setting with a very small old serif (1 to 5 on the page) opens with the same length, but thinner: today a serif of that length is a hint. Its dots and commas can also be those of a plain letter.
