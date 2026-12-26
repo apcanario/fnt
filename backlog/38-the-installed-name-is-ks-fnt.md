@@ -15,7 +15,7 @@ closed: 2026-12-26
 
 # The installed name is KS FNT
 
-KS-NAME. Pedro, 26 December: "All app names now carry KS before the name when installed standalone". KS stands for Kuro Suite.
+KS-NAME. Pedro, 26 December: "All app names now carry KS before the name when installed standalone".
 
 The name is in `public/manifest.webmanifest` (`name` and `short_name`) and in the title in `docs/play/listing.md`. The tab, the page, the package name, the address and the kept settings say fnt as before. There is no Android project yet: `docs/play/README.md` names the `appName` for it.
 
