@@ -406,6 +406,8 @@ STORE. Pedro, 26 December: "redo all of the Play Store icon sets and showcase im
 
 `npm run store` makes the icon, the banner and nine pictures in `docs/play/`. The frame has the same numbers in all apps. The 10 inch pictures stand upright now: on its side, the frame leaves only a strip for the page. The pictures leave out the parts of the page that are still the letter test.
 
+The name. Pedro, 26 December: "And it's all lowercase. It's always been lowercase." So the installed app is called ks fnt, and not KS FNT as in `backlog/38`. The name stands in the manifest, in the title of the store and as the `appName` for the Android project, and nowhere else: not in the icon, a picture, a caption or the page. One constant in `tests/shell.test.mjs` holds the places together.
+
 ### 38-the-installed-name-is-ks-fnt · The installed name is KS FNT (S · closed 2026-12-26)
 
 KS-NAME. Pedro, 26 December: "All app names now carry KS before the name when installed standalone".

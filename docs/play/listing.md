@@ -5,7 +5,7 @@ All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console:
 **App name** (30 at most, 26 used)
 
 ```
-KS FNT: make your own font
+ks fnt: make your own font
 ```
 
 **Short description** (80 at most, 77 used)
@@ -14,10 +14,10 @@ KS FNT: make your own font
 Move the sliders until the letters look right, then save them as a font file.
 ```
 
-**Full description** (4,000 at most, 952 used)
+**Full description** (4,000 at most, 949 used)
 
 ```
-KS FNT makes a typeface. Move a slider and every letter changes, from a to z, while you read your own text in it.
+fnt makes a typeface. Move a slider and every letter changes, from a to z, while you read your own text in it.
 
 THE SLIDERS
 Weight, width, contrast, serifs, shape, corners, spacing, and old print if you want the letters to look a bit worn. There are more under a fold: how high the small letters are, how long the ascenders go, how wide the capitals stand.

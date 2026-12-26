@@ -13,16 +13,19 @@ test('the manifest can be installed', () => {
   for (const icon of m.icons) expect(existsSync(at(`public/${icon.src}`)), icon.src).toBe(true);
 });
 
+// The name of the installed app, one time: these tests hold each place that says it to this one. It stands nowhere else: not in the icon, a picture or the page.
+const APP = 'ks fnt';
+
 // KS-NAME. The address parts stay as they were at the first install: with another id a browser sees a new app.
-test('the installed name is KS FNT, and it is still the same app', () => {
+test('the installed name is the one of all places, and it is still the same app', () => {
   const m = JSON.parse(read('public/manifest.webmanifest'));
-  expect([m.name, m.short_name]).toEqual(['KS FNT', 'KS FNT']);
+  expect([m.name, m.short_name]).toEqual([APP, APP]);
   expect('id' in m).toBe(false);
   expect([m.start_url, m.scope]).toEqual(['./', './']);
   const page = read('index.html');
   expect(page).toContain('<title>fnt</title>');
   // These two would win over the manifest on some phones. The page has none: one that comes has to say the same.
-  for (const [tag] of page.matchAll(/<meta[^>]*name="(?:apple-mobile-web-app-title|application-name)"[^>]*>/g)) expect(tag).toContain('content="KS FNT"');
+  for (const [tag] of page.matchAll(/<meta[^>]*name="(?:apple-mobile-web-app-title|application-name)"[^>]*>/g)) expect(tag).toContain(`content="${APP}"`);
 });
 
 // ICON. Pedro chose the drawing: it changes only when he chooses again. The other files come from it with `npm run icons`.
@@ -62,11 +65,13 @@ test('the store pictures keep the limits of Google Play', () => {
   }
 });
 
-test('the title of the store listing starts with KS FNT and fits in 30 characters', () => {
+test('the title of the store listing starts with the installed name and fits in 30 characters', () => {
   const [, used, title] = read('docs/play/listing.md').match(/\*\*App name\*\* \(30 at most, (\d+) used\)\s+```\n(.+)\n```/);
-  expect(title).toMatch(/^KS FNT: /);
+  expect(title.startsWith(`${APP}: `), title).toBe(true);
   expect(title.length).toBeLessThanOrEqual(30);
   expect(Number(used)).toBe(title.length);
+  expect(read('docs/play/README.md'), 'the name for the Android project').toContain(`\`appName\` \`${APP}\``);
+  expect(read('index.html'), 'the page').not.toMatch(/\bks\b/i);
 });
 
 test('the page links the manifest and registers the offline shell', () => {
