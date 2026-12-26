@@ -14,7 +14,7 @@ const SLAB = { Weight: 60, Width: 21, Contrast: 51, Serifs: 45 }, FINE = { Weigh
 
 const top = (page, words) => page.evaluate(w => {
   const e = [...document.querySelectorAll('h2, .s .n')].find(e => e.textContent.trim().startsWith(w)), box = e.closest('.s, section');
-  scrollTo(0, 0); scrollTo(0, box.getBoundingClientRect().top - document.querySelector('header').offsetHeight - 12);
+  scrollTo(0, 0); scrollTo(0, box.getBoundingClientRect().top - document.querySelector('header').offsetHeight - (box.matches('.s') ? 1 : 12)); // over a slider stands the knob of the one before
 }, words);
 const style = (name, much) => async page => {
   const shape = page.getByRole('slider', { name: 'Shape', exact: true }), at = shape.locator('.v'); await shape.focus();
@@ -22,7 +22,7 @@ const style = (name, much) => async page => {
   if (await at.textContent() !== name) throw new Error(`no Shape ${name}`);
   await move(page, { Intensity: much });
 };
-const boxes = async page => { for (const n of ['One cut', 'Arches']) await page.getByRole('checkbox', { name: n }).tap(); };
+const boxes = (...names) => async page => { for (const n of names) await page.getByRole('checkbox', { name: n }).tap(); };
 const paper = async page => {
   const [title, text] = [page.locator('.dark h3'), page.locator('.dark p')];
   await title.fill('Night garden'); await text.fill('Six films by the river, one each Friday in June. Bring a blanket and something warm to drink. We start when the last light leaves the water, and we end before the last boat.');
@@ -32,13 +32,13 @@ const paper = async page => {
 const SHOTS = [
   ['1-move', 'phone', 'Move the sliders', 'Night garden, six films by the river', SLAB, null, 'Sliders'],
   ['2-letters', 'phone', 'Every letter changes', 'Second wind, a run before breakfast', { Weight: 50 }, style('Gothic', 100), 'Shape'],
-  ['3-decorative', 'phone', 'Decorative letters', 'SOFT MACHINE DRAWINGS THAT MOVE', { Weight: 45, Contrast: 0 }, boxes, 'Decorative letters'],
+  ['3-decorative', 'phone', 'Decorative letters', 'SOFT MACHINE DRAWINGS THAT MOVE', { Weight: 45, Contrast: 0 }, boxes('Closed tops', 'A slash through'), 'Decorative letters'],
   ['4-page', 'phone', 'As a page', 'Night garden', FINE, paper, 'As a page'],
   ['5-own', 'phone', 'Make your own font', 'Paper moon, a small book fair', HEAVY, style('Loud vowels', 100), 'Shape'],
   ['1-move', 'tablet-7', 'Move the sliders', 'Night garden, six films by the river', SLAB, null, 'Sliders'],
   ['2-letters', 'tablet-7', 'Every letter changes', 'Second wind, a run before breakfast', { Weight: 50 }, style('Gothic', 100), 'Shape'],
   ['1-move', 'tablet-10', 'Move the sliders', 'Paper moon, a small book fair', { Weight: 70, Contrast: 0, Corners: 100 }, null, 'Sliders'],
-  ['2-decorative', 'tablet-10', 'Decorative letters', 'SOFT MACHINE DRAWINGS THAT MOVE', { Weight: 45, Contrast: 0 }, async p => { await paper(p); await boxes(p); }, 'Decorative letters'], // not lower on the page: there it is still the letter test
+  ['2-decorative', 'tablet-10', 'Decorative letters', 'SOFT MACHINE DRAWINGS THAT MOVE', { Weight: 45, Contrast: 0 }, async p => { await paper(p); await boxes('One cut', 'Arches')(p); }, 'Decorative letters'], // not lower on the page: there it is still the letter test
 ];
 /** Home, then one key press for each step. */
 const move = async (page, sliders) => { for (const [s, v] of Object.entries(sliders)) { await page.getByRole('slider', { name: s, exact: true }).focus(); await page.keyboard.press('Home'); for (let i = 0; i < v; i++) await page.keyboard.press('ArrowRight'); } };

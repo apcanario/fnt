@@ -45,7 +45,7 @@ A tool for letters. The text is typed by the person and stays on the phone. Expe
 | Claim | How it was checked |
 |---|---|
 | No request in the code | A search of `src/`, `lib/`, `engines/` and `index.html` for each way to make one (`fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, an address with http): none. `sw.js` fetches files of the same site only |
-| No request in use | `shots.mjs` says so when the page asks another host for anything. Ten pictures and the graphic: nothing |
+| No request in use | `shots.mjs` says so when the page asks another host for anything. Nine pictures, by `npm run store`: nothing |
 | What is stored | Nothing in `localStorage`, no database, no cookie. `remember()` in `src/main.ts` puts the setting into the memory of the tab (`history.state`), which ends with it |
 
 Look at this again each time a library or a permission is added. It was read from the code and seen in a browser; the Android app was not looked at.
