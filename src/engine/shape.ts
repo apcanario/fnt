@@ -2,7 +2,7 @@
 // A style is data (shapes/*.json): for each character one or two drawings, [advance, path], the normal weight first. They are the approved drawings; shape.test.ts holds them.
 import { alike, between, contourOf, edges, match, way, type Match } from './morph.ts';
 import { START } from './sliders.ts';
-import type { Contour, Letter, Point, Seg, Setting, SliderKey } from './types.ts';
+import type { Contour, Point, Seg, Setting, SliderKey } from './types.ts';
 import { area, hyp } from './union.ts';
 import CREATRIO from './shapes/creatrio.json' with { type: 'json' };
 import CASSIOPEIA from './shapes/cassiopeia.json' with { type: 'json' };
@@ -18,12 +18,13 @@ export interface Style {
   cap: number;
   rest: Partial<Setting>; // where the resting sliders of the base letter go, so that a character with no drawing fits
   jump: string;       // letters with another skeleton than the base: they change at one place, JUMP
+  rings: string;      // letters that grow and get a ring: a white more than the base letter
 }
 /** The place of Intensity where a letter that cannot grow changes. */
 export const JUMP = 50;
 export const STYLES: Record<StyleName, Style> = {
-  creatrio: { name: 'Creatrio', data: CREATRIO, strokes: [77.8], most: 125, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: '' },
-  cassiopeia: { name: 'Cassiopeia', data: CASSIOPEIA, strokes: [100, 27.8], most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: '' },
+  creatrio: { name: 'Creatrio', data: CREATRIO, strokes: [77.8], most: 125, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEF', rings: '' },
+  cassiopeia: { name: 'Cassiopeia', data: CASSIOPEIA, strokes: [100, 27.8], most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFabemos0349', rings: 'gitu' },
 };
 /** These still work with a drawn style; all others rest at Intensity 100. */
 export const LIVE: SliderKey[] = ['weight', 'corners', 'print', 'spacing'];
@@ -85,6 +86,13 @@ export function faded(s: Setting): Setting {
   for (const k of Object.keys(START) as (keyof Setting)[]) { const v = s[k], z = { ...START, ...rest }[k]; if ((LIVE as string[]).includes(k)) continue; if (k === 'a' || k === 'g') { if (t >= JUMP / 100) (out[k] as unknown) = z; } else (out[k] as number) = to(v as number, z as number); }
   const top = START.weight + (most * NORMAL / strokes[0] - NORMAL) / 1.94; out.weight = to(s.weight, Math.min(s.weight, top)); return out;
 }
-/** Does this letter grow, or does it change at one place? */
-export const grows = (style: StyleName, ch: string, base: Contour[], drawn: Contour[]) => !STYLES[style].jump.includes(ch) && alike(base, drawn);
-export type { Letter };
+const paths = new Map<string, { base: string; m: Match | null }>();
+/** The letter of the setting: the base letter `base` (outlines without overlaps) on its way to the style. V: the stem of the base; em: the em of the font in parts of 1000. null: the base letter stays. */
+export function shaped(s: Setting, ch: string, base: () => Contour[] | null, V: number, em: number): { contours: Contour[]; adv: number; own: number } | null {
+  const style = s.style!, t = intensityOf(s) / 100, { jump, rings } = STYLES[style], d = t > 0 ? styled(style, ch, stemOf(style, V / em)) : null; if (!d) return null;
+  const drawn = () => ({ contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1 }); if (t >= 1) return drawn();
+  const b = jump.includes(ch) ? null : base(), to = drawn(); if (!b || !alike(b, to.contours, rings.includes(ch) ? 1 : 0)) return t * 100 >= JUMP ? to : null;
+  const key = JSON.stringify([b, to.contours]), was = paths.get(ch), m = was?.base === key ? was.m! : match(b, to.contours); paths.set(ch, { base: key, m }); // the same pairs as long as only Intensity moves
+  return { contours: between(m, t), adv: to.adv, own: t };
+}
+const sized = (c: Contour, k: number): Contour => k === 1 ? c : { x: c.x * k, y: c.y * k, segs: c.segs.map(([kind, ...n]) => [kind, ...n.map(v => v * k)] as Seg) };

@@ -24,10 +24,10 @@ export function ring(c: Contour): Ring {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const { p } of edges(c)) for (let i = 0; i <= 4; i++) { const [x, y] = split(p, i / 4)[0][3]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
   const a = area(c); return { c, x0, y0, x1, y1, hole: a < 0, size: Math.abs(a) };
 }
-/** Have the two drawings the same number of parts and of holes? */
-export const alike = (a: Contour[], b: Contour[]) => [false, true].every(h => a.filter(c => area(c) < 0 === h).length === b.filter(c => area(c) < 0 === h).length);
+/** Have the two drawings the same number of parts and of holes? more: the second one may have so many holes more. */
+export const alike = (a: Contour[], b: Contour[], more = 0) => [false, true].every(h => a.filter(c => area(c) < 0 === h).length === b.filter(c => area(c) < 0 === h).length - (h ? more : 0));
 const far = (a: Ring, b: Ring) => hyp((a.x0 + a.x1 - b.x0 - b.x1) / 2, (a.y0 + a.y1 - b.y0 - b.y1) / 2) + 0.5 * Math.abs(Math.sqrt(a.size) - Math.sqrt(b.size));
-/** The outlines of A and of B in pairs. One that has no partner stands alone: it grows from its own middle. */
+/** The outlines of A and of B in pairs. One that has no partner stands alone: it grows from a point at the same place in the other drawing. */
 function partners(A: Ring[], B: Ring[]): [Ring | null, Ring | null][] {
   const all = A.flatMap(a => B.filter(b => a.hole === b.hole).map(b => ({ a, b, d: far(a, b) }))).sort((p, q) => p.d - q.d), used = new Set<Ring>(), out: [Ring | null, Ring | null][] = [];
   for (const { a, b } of all) if (!used.has(a) && !used.has(b)) { used.add(a); used.add(b); out.push([a, b]); }
@@ -57,12 +57,16 @@ function walk(A: Mark[], B: Mark[], k: number, most: number): { sum: number; pat
   const path: [number, number][] = []; let i = n, j = m; for (;;) { path.push([i, j + k]); if (!i && !j) break; const f = from[i * W + j]; if (f < 2) i--; if (f !== 1) j--; } return { sum: D[n * W + m], path: path.reverse() };
 }
 /** Two outlines cut in the same number of pieces: piece n of the first goes to piece n of the second. */
-export type Pairs = [Edge, Edge][];
+export type Pairs = [Edge, Edge, boolean][]; // true: both outlines go on smoothly after this piece
 function pieces(a: Ring, b: Ring): Pairs {
-  const E = edges(a.c), F = edges(b.c), A = marks(E, a), B = marks(F, b); let best = null as ReturnType<typeof walk>;
-  // the first place of A is a corner, or the lowest one; it is tried with the places of B that are most like it
-  const s = A.reduce((k, q, i) => q.node && Math.abs(q.turn) - q.y > Math.abs(A[k].turn) - A[k].y ? i : k, 0), R = [...A.slice(s), ...A.slice(0, s)];
-  for (const k of B.map((q, i) => i).sort((i, j) => cost(R[0], B[i]) - cost(R[0], B[j])).slice(0, 7)) best = walk(R, B, k, best?.sum ?? 1e9) ?? best;
+  const E = edges(a.c), F = edges(b.c), A = marks(E, a), B = marks(F, b); let best = null as { sum: number; path: [number, number][]; Q: Mark[] } | null;
+  // a way must begin at two places that belong together: a sharp corner of A is tried with each corner of B that turns nearly as much, and with the places most like it
+  const like = (i: number) => B[i].node && Math.abs(less(B[i].turn - R[0].turn)) < 0.6, starts = [...A.keys()].filter(i => A[i].node).sort((i, j) => Math.abs(A[j].turn) - Math.abs(A[i].turn)).slice(0, 4); let R = A;
+  for (const s of starts.length ? starts : [0]) {
+    const Q = [...A.slice(s), ...A.slice(0, s)]; R = Q; const all = [...B.keys()], near = all.sort((i, j) => cost(Q[0], B[i]) - cost(Q[0], B[j])).slice(0, 5), firm = all.filter(like), step = (i: number, d: number) => (i + d + B.length) % B.length;
+    for (const k of new Set([...firm.slice(0, 8), ...near.map(i => [0, 1, -1, 2, -2].map(d => step(i, d)).find(like) ?? i)])) { const w = walk(Q, B, k, best?.sum ?? 1e9); if (w && w.sum < (best?.sum ?? 1e9)) best = { ...w, Q }; }
+  }
+  R = best!.Q;
   const { path } = best!, n = A.length, m = B.length, keep: number[] = [];
   // a corner of one goes with a corner of the other, when they meet; else with the place that is most like it
   const runs = (side: 0 | 1, M: Mark[]) => { for (let i = 0; i < path.length;) { let j = i; while (j + 1 < path.length && path[j + 1][side] === path[i][side]) j++; if (M[path[i][side] % M.length].node) { let c = i; for (let k = i; k <= j; k++) if (price(k) < price(c)) c = k; keep.push(c); } i = j + 1; } };
@@ -70,13 +74,27 @@ function pieces(a: Ring, b: Ring): Pairs {
   runs(0, R); runs(1, B); const K = [...new Set([0, ...keep, path.length - 1])].sort((i, j) => i - j), out: Pairs = [];
   // the piece of an outline between two places next to each other in K: no edge begins inside it
   const cut = (Q: Edge[], M: Mark[], i: number, j: number): Edge => { const p = M[i % M.length], q = M[j % M.length]; if (i === j) { const z = split(Q[p.e].p, p.t)[0][3]; return { p: [z, z, z, z], line: true }; } return { p: part(Q[p.e].p, p.t, q.e === p.e && q.t > p.t ? q.t : 1), line: Q[p.e].line }; };
-  for (let i = 1; i < K.length; i++) { const [a0, b0] = path[K[i - 1]], [a1, b1] = path[K[i]]; if (a0 !== a1 || b0 !== b1) out.push([cut(E, R, a0, a1), cut(F, B, b0, b1)]); }
+  for (let i = 1; i < K.length; i++) { const [a0, b0] = path[K[i - 1]], [a1, b1] = path[K[i]]; if (a0 !== a1 || b0 !== b1) out.push([cut(E, R, a0, a1), cut(F, B, b0, b1), Math.abs(R[a1 % n].turn) < 0.2 && Math.abs(B[b1 % m].turn) < 0.2]); }
   return out;
 }
 export type Match = { pairs: Pairs; grow?: 0 | 1 }[]; // grow: only this one of the two is drawn; the other one is a point
 /** How the drawing A goes to the drawing B. */
 export function match(A: Contour[], B: Contour[]): Match {
-  const P = A.map(ring), Q = B.map(ring); return partners(P, Q).map(([a, b]) => { if (a && b) return { pairs: pieces(a, b) }; const r = (a ?? b)!, z: Point = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], E = edges(r.c), dot: Edge = { p: [z, z, z, z], line: true }; return { pairs: E.map((e): [Edge, Edge] => a ? [e, dot] : [dot, e]), grow: a ? 0 : 1 }; });
+  const P = A.map(ring), Q = B.map(ring), box = (R: Ring[]) => [Math.min(...R.map(r => r.x0)), Math.min(...R.map(r => r.y0)), Math.max(...R.map(r => r.x1)), Math.max(...R.map(r => r.y1))];
+  return partners(P, Q).map(([a, b]) => {
+    if (a && b) return { pairs: pieces(a, b) }; const r = (a ?? b)!, f = box(a ? P : Q), t = box(a ? Q : P), on = (v: number, i: 0 | 1) => t[i] + (v - f[i]) * (t[i + 2] - t[i]) / (f[i + 2] - f[i] || 1), z: Point = [on((r.x0 + r.x1) / 2, 0), on((r.y0 + r.y1) / 2, 1)], dot: Edge = { p: [z, z, z, z], line: true };
+    return { pairs: edges(r.c).map((e): [Edge, Edge, boolean] => a ? [e, dot, false] : [dot, e, false]), grow: a ? 0 : 1 };
+  });
+}
+/** Where both outlines go on smoothly, the one between them does too: the two handles at that place share one direction. A straight piece keeps its own. */
+function smooth(E: Edge[], on: boolean[]) {
+  E.forEach((e, i) => {
+    const f = E[(i + 1) % E.length]; if (!on[i] || e.line && f.line) return; const q = e.p[3], l = hyp(q[0] - e.p[2][0], q[1] - e.p[2][1]), k = hyp(f.p[1][0] - q[0], f.p[1][1] - q[1]); if (l < 0.5 || k < 0.5) return;
+    const a = way(e.p, true), b = way(f.p, false), d = less(b - a); if (Math.abs(d) > 1) return; const w = e.line ? a : f.line ? b : a + d * k / (l + k);
+    e.p[2] = [q[0] - Math.cos(w) * l, q[1] - Math.sin(w) * l]; f.p[1] = [q[0] + Math.cos(w) * k, q[1] + Math.sin(w) * k];
+  });
+  return E;
 }
 /** The drawing between A (0) and B (1). */
-export const between = (m: Match, t: number): Contour[] => m.filter(({ grow }) => grow === undefined || (grow ? t : 1 - t) > 0.02).map(({ pairs, grow }) => contourOf(pairs.map(([a, b]) => ({ line: grow !== undefined ? (grow ? b : a).line : a.line && b.line, p: a.p.map((q, i) => mix(q, b.p[i], t)) as Bend }))));
+export const between = (m: Match, t: number): Contour[] => m.filter(({ grow }) => grow === undefined || (grow ? t : 1 - t) > 0.02).map(({ pairs, grow }) => contourOf(smooth(
+  pairs.map(([a, b]) => ({ line: grow !== undefined ? (grow ? b : a).line : a.line && b.line, p: a.p.map((q, i) => mix(q, b.p[i], t)) as Bend })), pairs.map(p => p[2]))));
