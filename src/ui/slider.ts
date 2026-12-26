@@ -9,7 +9,7 @@ export interface SliderActions {
   hold(on: boolean): void;   // a finger starts or ends to slide
   start(): () => void;       // called when the finger comes down; gives the way back, for a slide that was a scroll
 }
-export interface SliderView { value: number; say: string; note: string } // say: the value in words; note: why it does nothing now
+export interface SliderView { value: number; say: string; note: string; off?: boolean } // say: the value in words; note: why it does nothing now; off: it is not active
 
 export function slider(name: string, on: SliderActions) {
   const e = document.createElement('div'); e.className = 's'; e.tabIndex = 0;
@@ -39,6 +39,7 @@ export function slider(name: string, on: SliderActions) {
 
   const show = (x: SliderView) => {
     v.textContent = x.say; w.textContent = x.note; knob.style.left = fill.style.width = `${x.value}%`;
+    e.classList.toggle('off', !!x.off); if (x.off) e.setAttribute('aria-disabled', 'true'); else e.removeAttribute('aria-disabled');
     e.setAttribute('aria-valuenow', `${Math.round(x.value)}`); e.setAttribute('aria-valuetext', [x.say, x.note].filter(Boolean).join('. '));
   };
   return { e, show };

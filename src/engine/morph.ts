@@ -35,39 +35,60 @@ function partners(A: Ring[], B: Ring[]): [Ring | null, Ring | null][] {
 }
 
 // ---- which place belongs to which ----
-interface Mark { e: number; t: number; x: number; y: number; in: number; out: number; node: boolean; turn: number } // a place on an outline: edge, part of it, place in the box, direction before and after, does an edge begin here, how sharp is the corner
+interface Mark { e: number; t: number; x: number; y: number; node: boolean; turn: number; ax: number; ay: number; bx: number; by: number } // a place on an outline: edge, part of it, place in the box, direction before and after, does an edge begin here, how sharp is the corner; the two directions as steps of length 1
 const GAP = 1 / 44; // the steps between two places, as a part of the whole way
 const less = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
 function marks(E: Edge[], box: { x0: number; y0: number; x1: number; y1: number }): Mark[] {
   const long = E.map(({ p }) => { let l = 0, q = p[0]; for (let i = 1; i <= 6; i++) { const z = split(p, i / 6)[0][3]; l += hyp(z[0] - q[0], z[1] - q[1]); q = z; } return l; }), all = long.reduce((a, b) => a + b, 0), w = Math.max(1, box.x1 - box.x0), h = Math.max(1, box.y1 - box.y0), out: Mark[] = [];
   E.forEach(({ p }, e) => {
     const n = Math.max(1, Math.round(long[e] / all / GAP)), before = way(E[(e + E.length - 1) % E.length].p, true);
-    for (let i = 0; i < n; i++) { const t = i / n, [, b] = i ? split(p, t) : [p, p], d = way(b, false), a = i ? d : before; out.push({ e, t, x: (b[0][0] - box.x0) / w, y: (b[0][1] - box.y0) / h, in: a, out: d, node: !i, turn: less(d - a) }); }
+    for (let i = 0; i < n; i++) { const t = i / n, [, b] = i ? split(p, t) : [p, p], d = way(b, false), a = i ? d : before; out.push({ e, t, x: (b[0][0] - box.x0) / w, y: (b[0][1] - box.y0) / h, node: !i, turn: less(d - a), ax: Math.cos(a), ay: Math.sin(a), bx: Math.cos(d), by: Math.sin(d) }); }
   });
   return out;
 }
-const cost = (a: Mark, b: Mark) => { const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2, turn = 2 - Math.cos(a.in - b.in) - Math.cos(a.out - b.out), sharp = Math.abs(a.turn - b.turn); return 6 * d + 0.12 * turn + 0.05 * Math.min(sharp, 1.5); };
-/** The cheapest way through both outlines from the places (0, k) once around: pairs of places, always onwards. */
-function walk(A: Mark[], B: Mark[], k: number, most: number): { sum: number; path: [number, number][] } | null {
-  const n = A.length, m = B.length, D = new Float64Array((n + 1) * (m + 1)), from = new Uint8Array((n + 1) * (m + 1)), W = m + 1;
-  for (let i = 0; i <= n; i++) { let low = 1e9; for (let j = 0; j <= m; j++) {
-    const c = cost(A[i % n], B[(j + k) % m]); if (!i && !j) { D[0] = c; low = c; continue; }
-    const a = i && j ? D[(i - 1) * W + j - 1] : 1e9, b = i ? D[(i - 1) * W + j] + 0.02 : 1e9, d = j ? D[i * W + j - 1] + 0.02 : 1e9, v = Math.min(a, b, d); D[i * W + j] = v + c; from[i * W + j] = v === a ? 0 : v === b ? 1 : 2; if (v + c < low) low = v + c;
-  } if (low > most) return null; }
-  const path: [number, number][] = []; let i = n, j = m; for (;;) { path.push([i, j + k]); if (!i && !j) break; const f = from[i * W + j]; if (f < 2) i--; if (f !== 1) j--; } return { sum: D[n * W + m], path: path.reverse() };
+const cost = (a: Mark, b: Mark) => { const x = a.x - b.x, y = a.y - b.y, sharp = Math.abs(a.turn - b.turn); return 6 * (x * x + y * y) + 0.12 * (2 - a.ax * b.ax - a.ay * b.ay - a.bx * b.bx - a.by * b.by) + 0.2 * (sharp < 1.5 ? sharp : 1.5); };
+/** The cheapest way through two rows of places, from their first ones to their last ones: pairs of places, always onwards. null: it costs `most` or more. */
+function walk(A: Mark[], B: Mark[], most: number): { sum: number; path: [number, number][] } | null {
+  const n = A.length, m = B.length, D = new Float64Array(n * m), from = new Uint8Array(n * m);
+  for (let i = 0; i < n; i++) { let low = 1e9; for (let j = 0; j < m; j++) {
+    const c = cost(A[i], B[j]); if (!i && !j) { D[0] = c; low = c; continue; }
+    const a = i && j ? D[(i - 1) * m + j - 1] : 1e9, b = i ? D[(i - 1) * m + j] + 0.02 : 1e9, d = j ? D[i * m + j - 1] + 0.02 : 1e9, v = Math.min(a, b, d); D[i * m + j] = v + c; from[i * m + j] = v === a ? 0 : v === b ? 1 : 2; if (v + c < low) low = v + c;
+  } if (low >= most) return null; }
+  const sum = D[n * m - 1]; if (sum >= most) return null;
+  const path: [number, number][] = []; let i = n - 1, j = m - 1; for (;;) { path.push([i, j]); if (!i && !j) break; const f = from[i * m + j]; if (f < 2) i--; if (f !== 1) j--; } return { sum, path: path.reverse() };
 }
 /** Two outlines cut in the same number of pieces: piece n of the first goes to piece n of the second. */
 export type Pairs = [Edge, Edge, boolean][]; // true: both outlines go on smoothly after this piece
-function pieces(a: Ring, b: Ring): Pairs {
-  const E = edges(a.c), F = edges(b.c), A = marks(E, a), B = marks(F, b); let best = null as { sum: number; path: [number, number][]; Q: Mark[] } | null;
+interface Way { path: [number, number][]; R: Mark[] } // the places of the first outline from its start on, and the pairs of places
+/** The way for two drawings of one skeleton. */
+function search(A: Mark[], B: Mark[]): Way {
+  let best = null as { sum: number; path: [number, number][]; R: Mark[] } | null;
   // a way must begin at two places that belong together: a sharp corner of A is tried with each corner of B that turns nearly as much, and with the places most like it
-  const like = (i: number) => B[i].node && Math.abs(less(B[i].turn - R[0].turn)) < 0.6, starts = [...A.keys()].filter(i => A[i].node).sort((i, j) => Math.abs(A[j].turn) - Math.abs(A[i].turn)).slice(0, 4); let R = A;
+  const starts = [...A.keys()].filter(i => A[i].node).sort((i, j) => Math.abs(A[j].turn) - Math.abs(A[i].turn)).slice(0, 2), all = [...B.keys()], step = (i: number, d: number) => (i + d + B.length) % B.length;
   for (const s of starts.length ? starts : [0]) {
-    const Q = [...A.slice(s), ...A.slice(0, s)]; R = Q; const all = [...B.keys()], near = all.sort((i, j) => cost(Q[0], B[i]) - cost(Q[0], B[j])).slice(0, 5), firm = all.filter(like), step = (i: number, d: number) => (i + d + B.length) % B.length;
-    for (const k of new Set([...firm.slice(0, 8), ...near.map(i => [0, 1, -1, 2, -2].map(d => step(i, d)).find(like) ?? i)])) { const w = walk(Q, B, k, best?.sum ?? 1e9); if (w && w.sum < (best?.sum ?? 1e9)) best = { ...w, Q }; }
+    const R = turnedBy(A, s), like = (i: number) => B[i].node && Math.abs(less(B[i].turn - R[0].turn)) < 0.6, near = all.toSorted((i, j) => cost(R[0], B[i]) - cost(R[0], B[j])).slice(0, 5);
+    for (const k of new Set([...all.filter(like).slice(0, 8), ...near.map(i => [0, 1, -1, 2, -2].map(d => step(i, d)).find(like) ?? i)])) { const w = walk([...R, R[0]], [...turnedBy(B, k), B[k]], best?.sum ?? 1e9); if (w) best = { sum: w.sum, path: w.path.map(([i, j]) => [i, j + k]), R }; }
   }
-  R = best!.Q;
-  const { path } = best!, n = A.length, m = B.length, keep: number[] = [];
+  return best!;
+}
+const turnedBy = <T>(a: T[], k: number) => [...a.slice(k), ...a.slice(0, k)];
+/** The way for two weights of one drawing: they have the same corners in the same order, but for a few, so corner goes to corner. null: they have none. */
+function corners(A: Mark[], B: Mark[]): Way | null {
+  const at = (M: Mark[]) => [...M.keys()].filter(i => M[i].node && Math.abs(M[i].turn) > 0.35), P = at(A), Q = at(B), n = P.length, m = Q.length, SKIP = 0.3; if (!n || !m) return null;
+  const off = (i: number, j: number) => { const p = A[P[i % n]], q = B[Q[j % m]], t = Math.abs(less(p.turn - q.turn)); return t > 0.9 ? 1e9 : 3 * ((p.x - q.x) ** 2 + (p.y - q.y) ** 2) + t * t; };
+  let best = 1e9, pairs: [number, number][] = [];
+  for (let s = 0; s < Math.min(n, 4); s++) for (let k = 0; k < m; k++) { // corner s goes with corner k; the others follow in order, and one that fits to none is left out
+    if (off(s, k) > 1) continue; const W = m + 1, D = new Float64Array((n + 1) * W).fill(1e9); D[0] = 0;
+    for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { if (!i && !j) continue; D[i * W + j] = Math.min(i ? D[(i - 1) * W + j] + SKIP : 1e9, j ? D[i * W + j - 1] + SKIP : 1e9, i && j ? D[(i - 1) * W + j - 1] + off(s + i - 1, k + j - 1) : 1e9); }
+    if (D[n * W + m] >= best) continue; best = D[n * W + m]; pairs = [];
+    for (let i = n, j = m; i || j;) { const v = D[i * W + j]; if (i && j && Math.abs(v - D[(i - 1) * W + j - 1] - off(s + i - 1, k + j - 1)) < 1e-9) pairs.unshift([(s + --i) % n, (k + --j) % m]); else if (i && Math.abs(v - D[(i - 1) * W + j] - SKIP) < 1e-9) i--; else j--; }
+  }
+  if (!pairs.length) return null; const p0 = P[pairs[0][0]], q0 = Q[pairs[0][1]], R = turnedBy(A, p0), S = turnedBy(B, q0), U = [...pairs.map(([i]) => (P[i] - p0 + A.length) % A.length), A.length], V = [...pairs.map(([, j]) => (Q[j] - q0 + B.length) % B.length), B.length], path: [number, number][] = [];
+  for (let i = 0; i < pairs.length; i++) path.push(...walk([...R, R[0]].slice(U[i], U[i + 1] + 1), [...S, S[0]].slice(V[i], V[i + 1] + 1), 1e9)!.path.slice(i ? 1 : 0).map(([p, q]): [number, number] => [p + U[i], q + V[i] + q0]));
+  return { path, R };
+}
+function pieces(a: Ring, b: Ring, weights: boolean): Pairs {
+  const E = edges(a.c), F = edges(b.c), A = marks(E, a), B = marks(F, b), { path, R } = weights && corners(A, B) || search(A, B), n = A.length, m = B.length, keep: number[] = [];
   // a corner of one goes with a corner of the other, when they meet; else with the place that is most like it
   const runs = (side: 0 | 1, M: Mark[]) => { for (let i = 0; i < path.length;) { let j = i; while (j + 1 < path.length && path[j + 1][side] === path[i][side]) j++; if (M[path[i][side] % M.length].node) { let c = i; for (let k = i; k <= j; k++) if (price(k) < price(c)) c = k; keep.push(c); } i = j + 1; } };
   const price = (k: number) => { const p = R[path[k][0] % n], q = B[path[k][1] % m]; return cost(p, q) - (p.node && q.node ? 0.2 : 0); };
@@ -79,10 +100,10 @@ function pieces(a: Ring, b: Ring): Pairs {
 }
 export type Match = { pairs: Pairs; grow?: 0 | 1 }[]; // grow: only this one of the two is drawn; the other one is a point
 /** How the drawing A goes to the drawing B. */
-export function match(A: Contour[], B: Contour[]): Match {
+export function match(A: Contour[], B: Contour[], weights = false): Match { // weights: two weights of one drawing
   const P = A.map(ring), Q = B.map(ring), box = (R: Ring[]) => [Math.min(...R.map(r => r.x0)), Math.min(...R.map(r => r.y0)), Math.max(...R.map(r => r.x1)), Math.max(...R.map(r => r.y1))];
   return partners(P, Q).map(([a, b]) => {
-    if (a && b) return { pairs: pieces(a, b) }; const r = (a ?? b)!, f = box(a ? P : Q), t = box(a ? Q : P), on = (v: number, i: 0 | 1) => t[i] + (v - f[i]) * (t[i + 2] - t[i]) / (f[i + 2] - f[i] || 1), z: Point = [on((r.x0 + r.x1) / 2, 0), on((r.y0 + r.y1) / 2, 1)], dot: Edge = { p: [z, z, z, z], line: true };
+    if (a && b) return { pairs: pieces(a, b, weights) }; const r = (a ?? b)!, f = box(a ? P : Q), t = box(a ? Q : P), on = (v: number, i: 0 | 1) => t[i] + (v - f[i]) * (t[i + 2] - t[i]) / (f[i + 2] - f[i] || 1), z: Point = [on((r.x0 + r.x1) / 2, 0), on((r.y0 + r.y1) / 2, 1)], dot: Edge = { p: [z, z, z, z], line: true };
     return { pairs: edges(r.c).map((e): [Edge, Edge, boolean] => a ? [e, dot, false] : [dot, e, false]), grow: a ? 0 : 1 };
   });
 }

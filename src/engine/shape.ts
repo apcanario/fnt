@@ -18,13 +18,14 @@ export interface Style {
   cap: number;
   rest: Partial<Setting>; // where the resting sliders of the base letter go, so that a character with no drawing fits
   jump: string;       // letters with another skeleton than the base: they change at one place, JUMP
+  first: number;      // the Intensity that a person gets who chooses the style while Intensity stands at 0: 60, or 100 when no letter can grow
   rings: string;      // letters that grow and get a ring: a white more than the base letter
 }
 /** The place of Intensity where a letter that cannot grow changes. */
 export const JUMP = 50;
 export const STYLES: Record<StyleName, Style> = {
-  creatrio: { name: 'Creatrio', data: CREATRIO, strokes: [77.8], most: 125, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEF', rings: '' },
-  cassiopeia: { name: 'Cassiopeia', data: CASSIOPEIA, strokes: [100, 27.8], most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFabemos0349', rings: 'gitu' },
+  creatrio: { name: 'Creatrio', data: CREATRIO, strokes: [77.8], most: 125, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEF', rings: '', first: 60 },
+  cassiopeia: { name: 'Cassiopeia', data: CASSIOPEIA, strokes: [100, 27.8], most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFabemos0349', rings: 'gitu', first: 60 },
 };
 /** These still work with a drawn style; all others rest at Intensity 100. */
 export const LIVE: SliderKey[] = ['weight', 'corners', 'print', 'spacing'];
@@ -60,39 +61,49 @@ export function thicker(cs: Contour[], d: number, lines: number[]): Contour[] {
   const at = (y: number) => { let i = 0; while (i < keep.length - 2 && y > from[i + 1]) i++; return keep.length < 2 ? y : keep[i] + (y - from[i]) * (keep[i + 1] - keep[i]) / (from[i + 1] - from[i]); };
   return cs.map(c => {
     const E = edges(c), n = E.length, off = (a: number): Point => [Math.sin(a) * d, -Math.cos(a) * d], end = E.map(({ p }, i): Point => {
-      const a = way(p, true), b = way(E[(i + 1) % n].p, false), half = Math.cos((b - a) / 2), u = off(a), v = off(b), m = Math.max(half * half, 0.2); return [p[3][0] + (u[0] + v[0]) / 2 / m, p[3][1] + (u[1] + v[1]) / 2 / m]; });
+      const a = way(p, true), b = way(E[(i + 1) % n].p, false), half = Math.cos((b - a) / 2), u = off(a), v = off(b), m = Math.max(half * half, 0.05); return [p[3][0] + (u[0] + v[0]) / 2 / m, p[3][1] + (u[1] + v[1]) / 2 / m]; });
     const put = ([x, y]: Point): Point => [x, at(y)];
     return contourOf(E.map(({ p, line }, i) => { const a = end[(i + n - 1) % n], z = end[i], l = hyp(p[3][0] - p[0][0], p[3][1] - p[0][1]) || 1, u: Point = [(p[3][0] - p[0][0]) / l, (p[3][1] - p[0][1]) / l], k = Math.max(0, ((z[0] - a[0]) * u[0] + (z[1] - a[1]) * u[1]) / l);
       return { line, p: [put(a), put([a[0] + (p[1][0] - p[0][0]) * k, a[1] + (p[1][1] - p[0][1]) * k]), put([z[0] + (p[2][0] - p[3][0]) * k, z[1] + (p[2][1] - p[3][1]) * k]), put(z)] }; }));
   });
 }
-const NORMAL = 83.9; // the stem of the base letter at the start: there a style has the weight that it was drawn with
-/** The stem of the style, for a stem V of the base letter. */
-export const stemOf = (style: StyleName, V: number) => { const { strokes, most } = STYLES[style]; return Math.min(most, V * strokes[0] / NORMAL); };
+const NORMAL = START.weight; // there a style has the weight that it was drawn with
+const pen = (weight: number) => 16 + 1.94 * weight; // the stem of the base letter, before Width and X-height change it
+/** The stem of the style at a place of Weight. */
+export const stemOf = (style: StyleName, weight: number) => { const { strokes, most } = STYLES[style]; return Math.min(most, strokes[0] * pen(weight) / pen(NORMAL)); };
+/** The place of Weight where the style is at its thickest. */
+export const heaviest = (style: StyleName) => { const { strokes, most } = STYLES[style]; return NORMAL + (most / strokes[0] - 1) * pen(NORMAL) / 1.94; };
 const weights: Record<string, Match> = {};
 /** A letter of the style with this stem. */
 export function styled(style: StyleName, ch: string, stem: number): Drawing | null {
   const D = drawings(style, ch); if (!D) return null; const { strokes, xh, cap } = STYLES[style], [a, b] = strokes, lines = [0, ch >= 'a' ? xh : cap];
   if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2; return { contours: thicker(D[0].contours, d, lines), adv: D[0].adv + 2 * d }; }
   if (stem < b) { const d = (stem - b) / 2; return { contours: thicker(D[1].contours, d, lines), adv: D[1].adv + 2 * d }; }
-  const t = (a - stem) / (a - b); return { contours: between(weights[style + ch] ??= match(D[0].contours, D[1].contours), t), adv: D[0].adv + (D[1].adv - D[0].adv) * t };
+  const t = (a - stem) / (a - b); return { contours: between(weights[style + ch] ??= match(D[0].contours, D[1].contours, true), t), adv: D[0].adv + (D[1].adv - D[0].adv) * t };
 }
 
 // ---- Intensity ----
-export const intensityOf = (s: Setting) => s.style ? s.much ?? 0 : 0;
+export const intensityOf = (s: Setting) => s.style && s.style in STYLES ? s.much ?? 0 : 0;
+/** What rests with the style: nothing before 100, and the forms of a and g from JUMP on. */
+export const resting = (s: Setting, k: SliderKey | 'a' | 'g') => intensityOf(s) >= (k === 'a' || k === 'g' ? JUMP : 100) && !(LIVE as string[]).includes(k);
+/** The stops of the slider Shape, from 0 to 100 in equal steps. */
+export const SHAPES: (StyleName | undefined)[] = [undefined, 'creatrio', 'cassiopeia'];
+/** Another stop. Nobody chooses a style and sees nothing: an Intensity of 0 goes to the first one of the style. */
+export function choose(s: Setting, style: StyleName | undefined) { if (!style) { delete s.style; return; } s.style = style; if (!s.much) s.much = STYLES[style].first; }
+/** For the line with the result. */
+export const sayStyle = (s: Setting) => s.style ? `, letters of ${STYLES[s.style].name} at intensity ${s.much ?? 0}` : '';
 /** The setting that the base letter is drawn with: the resting sliders fade to the place that fits the style. */
 export function faded(s: Setting): Setting {
-  const t = intensityOf(s) / 100; if (!t) return s; const { rest, most, strokes } = STYLES[s.style!], out: Setting = { ...s, g: s.g }, to = (a: number, b: number) => a + (b - a) * t;
+  const t = intensityOf(s) / 100; if (!t) return s; const { rest } = STYLES[s.style!], out: Setting = { ...s, g: s.g }, to = (a: number, b: number) => a + (b - a) * t;
   for (const k of Object.keys(START) as (keyof Setting)[]) { const v = s[k], z = { ...START, ...rest }[k]; if ((LIVE as string[]).includes(k)) continue; if (k === 'a' || k === 'g') { if (t >= JUMP / 100) (out[k] as unknown) = z; } else (out[k] as number) = to(v as number, z as number); }
-  const top = START.weight + (most * NORMAL / strokes[0] - NORMAL) / 1.94; out.weight = to(s.weight, Math.min(s.weight, top)); return out;
+  out.weight = to(s.weight, Math.min(s.weight, heaviest(s.style!))); return out;
 }
-const paths = new Map<string, { base: string; m: Match | null }>();
-/** The letter of the setting: the base letter `base` (outlines without overlaps) on its way to the style. V: the stem of the base; em: the em of the font in parts of 1000. null: the base letter stays. */
-export function shaped(s: Setting, ch: string, base: () => Contour[] | null, V: number, em: number): { contours: Contour[]; adv: number; own: number } | null {
-  const style = s.style!, t = intensityOf(s) / 100, { jump, rings } = STYLES[style], d = t > 0 ? styled(style, ch, stemOf(style, V / em)) : null; if (!d) return null;
-  const drawn = () => ({ contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1 }); if (t >= 1) return drawn();
-  const b = jump.includes(ch) ? null : base(), to = drawn(); if (!b || !alike(b, to.contours, rings.includes(ch) ? 1 : 0)) return t * 100 >= JUMP ? to : null;
-  const key = JSON.stringify([b, to.contours]), was = paths.get(ch), m = was?.base === key ? was.m! : match(b, to.contours); paths.set(ch, { base: key, m }); // the same pairs as long as only Intensity moves
-  return { contours: between(m, t), adv: to.adv, own: t };
+export interface Shaped { contours: Contour[]; adv: number; own: number; stem: number } // adv: the advance of the style, with its own white at the left; own: how far it is the style, 0 to 1
+/** The base letter `base` (outlines without overlaps) on its way to the style, at a setting that is `faded`. em: the em of the font in parts of 1000. null: the base letter stays. */
+export function shaped(s: Setting, ch: string, base: () => Contour[] | null, em: number): Shaped | null {
+  const style = s.style!, t = intensityOf(s) / 100, { jump, rings } = STYLES[style], stem = t > 0 ? stemOf(style, s.weight) : 0, d = t > 0 ? styled(style, ch, stem) : null; if (!d) return null;
+  const to: Shaped = { contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1, stem: stem * em }; if (t >= 1) return to;
+  const b = jump.includes(ch) ? null : base(); if (!b || !alike(b, to.contours, rings.includes(ch) ? 1 : 0)) return t * 100 >= JUMP ? to : null; // a two-storey g has another skeleton too
+  return { ...to, contours: between(match(b, to.contours), t), own: t };
 }
 const sized = (c: Contour, k: number): Contour => k === 1 ? c : { x: c.x * k, y: c.y * k, segs: c.segs.map(([kind, ...n]) => [kind, ...n.map(v => v * k)] as Seg) };

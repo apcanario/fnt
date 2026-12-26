@@ -1,0 +1,88 @@
+import { expect, test } from 'vitest';
+import CASSIOPEIA from '../../docs/shape/cassiopeia.json' with { type: 'json' };
+import CREATRIO from '../../docs/shape/creatrio.json' with { type: 'json' };
+import { build, place } from '../font/build.ts';
+import { holds } from './hold.ts';
+import { MINE_1 } from './mine.ts';
+import { choose, drawings, heaviest, intensityOf, JUMP, SHAPES, stemOf, STYLES, styled, type StyleName } from './shape.ts';
+import { inside, START } from './sliders.ts';
+import { TESTS } from './tests.ts';
+import type { Contour, Setting } from './types.ts';
+import { area } from './union.ts';
+
+const NAMES = ['creatrio', 'cassiopeia'] as const, LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'], has = (style: StyleName) => style === 'cassiopeia' ? [...LETTERS, ...'0123456789'] : LETTERS;
+const hash = async (b: Uint8Array<ArrayBuffer>) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join('');
+
+// The fonts of letters 10d, made on main before Shape had styles: the start, Test 1 to 6, Mine 1. A later version of the letters makes new ones, on its main before the change.
+const BEFORE = ['e98dad14735525ef', '7b7ca2e52b5e3c6a', '31ad0959ce72bdea', '86a8c5f07582b2d0', '260762f60b44a1c7', 'ff30aef92352ac71', '2f00c84f7b614320', '5ebb36faf5f2cba3'];
+test('with Shape at None each font is the same as before, byte for byte, and so is a style at Intensity 0', async () => {
+  const all = [START, ...TESTS, MINE_1]; expect(await Promise.all(all.map(s => hash(build(s))))).toEqual(BEFORE);
+  expect(await hash(build({ ...START, much: 60 })), 'an Intensity that waits').toBe(BEFORE[0]); for (const style of NAMES) expect(await hash(build({ ...MINE_1, style, much: 0 })), style).toBe(BEFORE[7]);
+}, 60_000);
+
+// the points of a path, or of outlines, as a sorted list: where an outline begins, which way it turns and how a curve is written do not count
+const places = (cs: Contour[], k = 1) => [...new Set(cs.flatMap(c => [[c.x, c.y], ...c.segs.map(s => s.slice(-2) as number[])]).map(p => p.map(v => (Math.round(v / k * 10) / 10 + 0).toFixed(1)).join()))].sort();
+const written = (d: string) => [...new Set([...d.matchAll(/[MLCQ]([^MLCQZ]*)/g)].map(m => m[1].match(/-?[\d.]+/g)!.slice(-2).map(v => (Number(v) + 0).toFixed(1)).join()))].sort();
+const SECOND = 'abegimorstu'; // the forms of Cassiopeia with dots and rings are its small letters
+test('at Intensity 100 and the normal weight each letter is the approved drawing, with its advance', () => {
+  for (const style of NAMES) {
+    const { M, g } = place({ ...START, style, much: 100 }), approved: Record<string, { d: string; adv: number }> = style === 'creatrio' ? CREATRIO.glyphs.Regular : CASSIOPEIA.glyphs.Black;
+    for (const c of has(style)) { const { d, adv } = approved[style === 'cassiopeia' && SECOND.includes(c) ? c + '2' : c], bridge = style === 'creatrio' && c === 'o' ? ['121.7,176.0', '43.9,176.0'] : []; /* its two outlines were one, over a bridge with no width */ expect(places(M[c].contours, g.em), `${style} ${c}`).toEqual(written(d).filter(p => !bridge.includes(p))); expect(M[c].adv / g.em, `${style} ${c}, advance`).toBeCloseTo(adv, 6); expect(M[c].lsb).toBeCloseTo(0, 6); }
+  }
+  const thin = STYLES.cassiopeia.strokes[1]; for (const c of has('cassiopeia')) expect(places(styled('cassiopeia', c, thin)!.contours), `Hairline ${c}`).toEqual(written((CASSIOPEIA.glyphs.Hairline as Record<string, { d: string }>)[SECOND.includes(c) ? c + '2' : c].d));
+});
+
+const same = (a: Contour[], b: Contour[]) => JSON.stringify(a) === JSON.stringify(b);
+const changesAt = (style: StyleName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }).M, before = at(JUMP - 1), next = at(JUMP), full = at(100); return has(style).filter(c => places(next[c].contours).join() === places(full[c].contours).join() && !same(before[c].contours, next[c].contours)); };
+test('the letters that cannot grow change at one place, and all others grow', () => {
+  expect(changesAt('creatrio').join('')).toBe('AEF'); expect(changesAt('cassiopeia').join('')).toBe('AEFabemos0349');
+  expect(changesAt('creatrio', { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEF');
+});
+
+// how far the points of one drawing are from the edge of the other one, at most
+const edge = (cs: Contour[]) => cs.flatMap(c => { let x = c.x, y = c.y; return c.segs.flatMap(s => { const P: number[][] = []; for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t; P.push(s[0] === 'L' ? [x + (s[1] - x) * t, y + (s[2] - y) * t] : [u ** 3 * x + 3 * u * u * t * s[1] + 3 * u * t * t * s[3] + t ** 3 * s[5], u ** 3 * y + 3 * u * u * t * s[2] + 3 * u * t * t * s[4] + t ** 3 * s[6]]); } [x, y] = s.slice(-2) as number[]; return P; }); });
+const apart = (a: Contour[], b: Contour[]) => { const E = edge(b); return Math.max(...edge(a).map(p => { let m = 1e9; for (const q of E) { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < m) m = d; } return Math.sqrt(m); })); };
+test('Intensity can be seen: each quarter of it moves the growing letters, and one step moves no edge far', () => {
+  for (const style of NAMES) {
+    const Q = [0, 25, 50, 75, 100].map(much => place({ ...START, style, much }).M), grown = has(style).filter(c => !STYLES[style].jump.includes(c));
+    for (let i = 1; i < 5; i++) { const moved = grown.filter(c => apart(Q[i][c].contours, Q[i - 1][c].contours) > 3); expect(moved.length / grown.length, `${style}, quarter ${i}`).toBeGreaterThan(0.9); }
+    for (const from of [30, 70, 99]) { const [a, b] = [from, from + 1].map(much => place({ ...START, style, much }).M), far = grown.map(c => `${c} ${Math.round(apart(b[c].contours, a[c].contours))}`).filter(t => Number(t.slice(2)) > 16); expect(far, `${style}, ${from} to ${from + 1}`).toEqual([]); }
+  }
+}, 60_000);
+
+test('each letter holds together: its parts and whites, at each weight and on the way', () => {
+  const bad: string[] = [];
+  for (const style of NAMES) for (const weight of [0, 12, START.weight, 60, 100].map(v => v === START.weight ? v : inside('weight', v))) for (const much of [30, 60, 100]) {
+    const { M, g } = place({ ...START, weight, style, much });
+    for (const c of has(style)) { const { contours } = M[c]; if (contours.length > 6) bad.push(`${c}: ${contours.length} outlines`); if (much < JUMP && STYLES[style].jump.includes(c)) continue; const { why } = holds(c, { contours, width: 0 }, { ...g, trapT: 0, round: 0, wear: 0 }, contours.filter(q => area(q) > 0).length, contours.filter(q => area(q) < 0).length, true); if (why.length) bad.push(`${style} ${c} at weight ${weight}, intensity ${much}: ${why.join(', ')}`); }
+  }
+  expect(bad).toEqual([]);
+}, 120_000);
+
+test('Weight goes from a hairline to the thickest stem of the style, and the letters stay on their lines', () => {
+  for (const style of NAMES) {
+    const { strokes, most } = STYLES[style]; expect(stemOf(style, START.weight)).toBeCloseTo(strokes[0], 9); expect(stemOf(style, heaviest(style))).toBeCloseTo(most, 9); expect(stemOf(style, 137)).toBe(most); expect(stemOf(style, 0)).toBeLessThan(20);
+    for (const w of [0, 20, 50]) { const { contours } = styled(style, 'I', stemOf(style, w))!, X = contours.flatMap(c => edge([c]).map(p => p[0])), Y = contours.flatMap(c => edge([c]).map(p => p[1])); expect(Math.max(...X) - Math.min(...X), `${style}, I at ${w}`).toBeCloseTo(stemOf(style, w), 0); expect([Math.min(...Y), Math.max(...Y)].map(Math.round)).toEqual(drawings(style, 'I')!.map(d => edge(d.contours).map(p => p[1])).slice(0, 1).flatMap(y => [Math.min(...y), Math.max(...y)].map(Math.round))); }
+  }
+});
+
+test('at Intensity 100 the resting sliders move nothing, and those that stay live do', () => {
+  const chars = 'HamburgRS29é.', of = (s: Setting) => JSON.stringify(place(s, { chars }).M);
+  for (const style of NAMES) { const s: Setting = { ...START, style, much: 100 }, was = of(s);
+    for (const o of [{ width: 80 }, { contrast: 60 }, { serifs: 50 }, { shape: 0 }, { bends: 50 }, { xh: 80 }, { cap: 20 }, { ap: 90 }, { a: 100 }, { g: 100 }, { trap: 80 }, { thick: 90 }, { point: 60 }]) expect(of({ ...s, ...o }), `${style}, ${Object.keys(o)}`).toBe(was);
+    for (const o of [{ weight: 10 }, { corners: 60 }, { print: 80 }, { spacing: 80 }]) expect(of({ ...s, ...o }), `${style}, ${Object.keys(o)}`).not.toBe(was); }
+});
+
+test('a character with no drawing is the base letter, a decorative form stays, and mixed letters take the capitals of the style', () => {
+  const s: Setting = { ...START, style: 'cassiopeia', much: 100 }, { M, pairs } = place(s); for (const c of 'é&?.€') expect(M[c].contours.length, c).toBeGreaterThan(0); expect(pairs.filter(([a, b]) => has('cassiopeia').includes(a) || has('cassiopeia').includes(b))).toEqual([]);
+  const deco = place({ ...s, deco: { forms: { O: 'slash' }, two: true } }, { chars: 'OoHh' }).M; expect(deco.o.contours).toEqual(M.O.contours); expect(deco.h.contours).toEqual(M.H.contours); expect(deco.O.contours).not.toEqual(M.O.contours);
+});
+
+test('the lowest Spacing lets no two letters run into each other', () => {
+  for (const style of NAMES) { const { M } = place({ ...START, style, much: 100, spacing: inside('spacing', 0) }); for (const c of has(style)) { const X = edge(M[c].contours).map(p => p[0] + M[c].lsb); expect(Math.min(...X), `${style} ${c}`).toBeGreaterThan(0); expect(M[c].adv - Math.max(...X), `${style} ${c}`).toBeGreaterThan(0); } }
+});
+
+test('who chooses a style at Intensity 0 gets an Intensity that shows it; a chosen one stays', () => {
+  const s: Setting = { ...START }; choose(s, 'creatrio'); expect([s.style, s.much, intensityOf(s)]).toEqual(['creatrio', 60, 60]); s.much = 30; choose(s, 'cassiopeia'); expect(s.much).toBe(30); choose(s, undefined); expect([s.style, intensityOf(s), s.much]).toEqual([undefined, 0, 30]); s.much = 0; choose(s, 'cassiopeia'); expect(s.much).toBe(60);
+  expect(SHAPES).toEqual([undefined, 'creatrio', 'cassiopeia']);
+});
