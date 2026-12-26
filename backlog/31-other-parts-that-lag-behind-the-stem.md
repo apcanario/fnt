@@ -2,14 +2,15 @@
 id: 31-other-parts-that-lag-behind-the-stem
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
-touches: src/engine/letters.ts, src/engine/known.json
+touches: src/engine/letters.ts, src/engine/known.json, src/engine/parts.ts
 needs_pedro:
 place: C-cloud
 model:
 done_when: each part of the table follows the stem to both ends of Weight and Width, or a line says why it does not, and the gate is green
 claim:
+closed: 2026-12-26
 ---
 
 # Other parts that lag behind the stem
@@ -25,12 +26,12 @@ Found with the dots of letters 10c: a part that keeps its old size while the ste
 
 The two balls are the same fault as the dots. The rings are a choice between white and stroke: look first.
 
-**Stopped on 26 December, before any change of a letter:** the serifs go first, in the same file. What reading `letters.ts` gave, not measured yet. The limits are named by their code, because the lines will move:
-- The size of the ball, `rd`, follows the stem with no limit. The limits stand where it is used: `Math.min(rd, 62)` in `armEnd` (its default) and in f, `Math.min(rd, 60)` in `hook` (j) and in `why` (y), `xh * 0.13` (65 units) and `c * 0.27` in r, `h * 0.135` (67.5 units) in `bowEnd` (a, c).
-- `drop` has one more limit: the room from the top of the arch to the end, divided by 2.1. A larger ball needs a longer arm, or this limit takes over. In f and j the length of the arm already uses `rd` without the limit.
-- In j and y `far` is `92 / Math.min(rd, 60)`: it changes with the limit.
-- The ear of g is in `gee`, two forms: `clamp(V * LB(0.42, 0.34), 14, 62)` with a high contrast, `clamp(V * 0.42, 15, 60)` for the drop.
-- The rings: `case '%'` (`v`, 0.86 to 0.62 stems, less in the blackest) and `case '@'` (`v`, 0.74 to 0.46 stems, at least 14 units).
-- Pedro's setting has no serifs and g with one storey, so by the code the balls are not in it. A change of the rings can change % and @ in it.
+**Repaired in letters 10e (FN-9, 26 December).** Picture: `docs/pictures/balls-old-new.jpg`. Test: `src/engine/parts.test.ts`, on the outlines. The numbers, before and after, and each limit: `docs/record.md`, "Letters 10e".
+- The two balls follow the stem. Past the old stop a ball is an ellipse, as a dot is, and the arm of f r y j gets the room for it. In narrow letters the ball of r y j lagged too, and follows now.
+- The ring of % stays thinner than the stem in dark letters of normal width on purpose: at its full part of the stem its white closes. In the widest letters it is an ellipse now, so it has the room.
+- The ring of @ stays thinner in dark letters on purpose, for the letter inside it. In the widest letters it is thicker now, and in the lightest never thicker than the stem.
 
-**Next step:** merge main with the new serifs, read these places again, and save the outlines of all letters as the base. Then the failing test of the proportions, in the way of `src/engine/dots.test.ts`.
+Seen, not repaired, because they are not in the table:
+- g with one storey and serifs: the ball at the end of its tail still stops at 60 units.
+- The balls of 2 3 5 6 9 J and ? stop at 0.135 of the height of a capital, about 93 units.
+- a at the square stops with thick level strokes keeps its small end: a larger one leaves a spur.

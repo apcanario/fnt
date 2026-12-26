@@ -359,29 +359,6 @@ The cause: WebKitGTK sends no `pointercancel`, and the slider waited for it. Now
 
 **Test:** the touch test of `tests/page.spec.mjs` in Firefox, and by hand on an iPhone.
 
-### 31-other-parts-that-lag-behind-the-stem · Other parts that lag behind the stem (S)
-
-Found with the dots of letters 10c: a part that keeps its old size while the stem goes on. Picture: `docs/pictures/parts-that-lag.jpg`. Only the dots were repaired.
-
-| Part, as a part of the stem | Text weight | Boldest, widest | Lightest, narrowest | Cause in `letters.ts` |
-|---|---|---|---|---|
-| The ball at the end of a c f r y j, with serifs | 1.10 | 0.41 | 1.10 | its radius stops at 60 to 62 units |
-| The ear of g with two storeys, its ball | 0.76 | 0.41 | 1.94 | its radius stays between 14 and 62 units |
-| The rings of % | 0.82 | 0.50 to 0.53 | 0.86 | thinner on purpose, or the white closes; it goes too far in the widest |
-| The ring of @ | 0.73 | 0.56 to 0.60 | 0.97 to 1.27 | the same at the bold end; at least 14 units at the light end |
-
-The two balls are the same fault as the dots. The rings are a choice between white and stroke: look first.
-
-**Stopped on 26 December, before any change of a letter:** the serifs go first, in the same file. What reading `letters.ts` gave, not measured yet. The limits are named by their code, because the lines will move:
-- The size of the ball, `rd`, follows the stem with no limit. The limits stand where it is used: `Math.min(rd, 62)` in `armEnd` (its default) and in f, `Math.min(rd, 60)` in `hook` (j) and in `why` (y), `xh * 0.13` (65 units) and `c * 0.27` in r, `h * 0.135` (67.5 units) in `bowEnd` (a, c).
-- `drop` has one more limit: the room from the top of the arch to the end, divided by 2.1. A larger ball needs a longer arm, or this limit takes over. In f and j the length of the arm already uses `rd` without the limit.
-- In j and y `far` is `92 / Math.min(rd, 60)`: it changes with the limit.
-- The ear of g is in `gee`, two forms: `clamp(V * LB(0.42, 0.34), 14, 62)` with a high contrast, `clamp(V * 0.42, 15, 60)` for the drop.
-- The rings: `case '%'` (`v`, 0.86 to 0.62 stems, less in the blackest) and `case '@'` (`v`, 0.74 to 0.46 stems, at least 14 units).
-- Pedro's setting has no serifs and g with one storey, so by the code the balls are not in it. A change of the rings can change % and @ in it.
-
-**Next step:** merge main with the new serifs, read these places again, and save the outlines of all letters as the base. Then the failing test of the proportions, in the way of `src/engine/dots.test.ts`.
-
 ### 34-the-euro-in-the-saved-file · Curves of some characters differ a little in the saved file (S)
 
 Found with FN-22, on letters with no style. Pixels that are others in the saved file than on the page, at 160 px: € 2.0 % at Contrast 0, X-height 39 and Capital height 64 (the numbers inside), and 8 1.7 % at the start setting. The edges differ by up to about 2 units, so nobody sees it. n and o do not differ.
@@ -430,6 +407,29 @@ Known and left:
 ### 32-a-link-to-the-privacy-page · A link to the privacy page (S · closed 2026-12-26)
 
 Google Play asks for a link to the privacy page inside the app (PL-8). The page has no settings, so the link is its last line. It opens `privacy.html` of the same build, so it also works with no network. The design stage (`backlog/03`) may give it another place and look.
+
+### 31-other-parts-that-lag-behind-the-stem · Other parts that lag behind the stem (S · closed 2026-12-26)
+
+Found with the dots of letters 10c: a part that keeps its old size while the stem goes on. Picture: `docs/pictures/parts-that-lag.jpg`. Only the dots were repaired.
+
+| Part, as a part of the stem | Text weight | Boldest, widest | Lightest, narrowest | Cause in `letters.ts` |
+|---|---|---|---|---|
+| The ball at the end of a c f r y j, with serifs | 1.10 | 0.41 | 1.10 | its radius stops at 60 to 62 units |
+| The ear of g with two storeys, its ball | 0.76 | 0.41 | 1.94 | its radius stays between 14 and 62 units |
+| The rings of % | 0.82 | 0.50 to 0.53 | 0.86 | thinner on purpose, or the white closes; it goes too far in the widest |
+| The ring of @ | 0.73 | 0.56 to 0.60 | 0.97 to 1.27 | the same at the bold end; at least 14 units at the light end |
+
+The two balls are the same fault as the dots. The rings are a choice between white and stroke: look first.
+
+**Repaired in letters 10e (FN-9, 26 December).** Picture: `docs/pictures/balls-old-new.jpg`. Test: `src/engine/parts.test.ts`, on the outlines. The numbers, before and after, and each limit: `docs/record.md`, "Letters 10e".
+- The two balls follow the stem. Past the old stop a ball is an ellipse, as a dot is, and the arm of f r y j gets the room for it. In narrow letters the ball of r y j lagged too, and follows now.
+- The ring of % stays thinner than the stem in dark letters of normal width on purpose: at its full part of the stem its white closes. In the widest letters it is an ellipse now, so it has the room.
+- The ring of @ stays thinner in dark letters on purpose, for the letter inside it. In the widest letters it is thicker now, and in the lightest never thicker than the stem.
+
+Seen, not repaired, because they are not in the table:
+- g with one storey and serifs: the ball at the end of its tail still stops at 60 units.
+- The balls of 2 3 5 6 9 J and ? stop at 0.135 of the height of a capital, about 93 units.
+- a at the square stops with thick level strokes keeps its small end: a larger one leaves a spur.
 
 ### 30-pedro-writes-the-words-of-decorative-letters · Pedro writes the words of Decorative letters (S · closed 2026-12-25)
 
