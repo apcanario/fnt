@@ -50,6 +50,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- The live page can be renewed again. The deploy had stopped at the tests since Shape got its 22 stops, because the workflow did not install the font checker that they need. <!-- FN-DEPLOY · 2026-12-26 · 22:42 to @@ UTC · ## min -->
 - The € of a narrow letter with a small aperture: its bars ran into the two ends and shut the white. They stop before them.
 - A finger that turns: in WebKit, the engine of Safari, a finger that went a little across and then up left the slider at another value, and one that went up and then across moved the slider while the page scrolled. Now the first 15 px decide, as in Chromium. <!-- FN-8, FN-10 · 2026-12-26 · 17:36 to 17:44 UTC · 8 min -->
 - The line of the font makes room for the two dots of Ä and Ö in black letters, as it did for the ring of Å.
