@@ -5,7 +5,7 @@ Everything that the store page needs, and what is missing. State of 26 December 
 | What | Where | State |
 |---|---|---|
 | Name, short and full description, alt texts | `listing.md` | draft |
-| Icon | `icon-512.png` | **placeholder** |
+| Icon | `icon-512.png` | there: Pedro chose it on 26 December 2026. `npm run icons` makes it from `public/icon.svg` |
 | Feature graphic | `feature-graphic-1024x500.png` | there |
 | Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 6 for phones (1080 x 1920), 4 for tablets |
 | Answers for the forms | `forms.md` | there |
@@ -17,7 +17,6 @@ The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures 
 
 ## Missing
 - **This page is still the letter test.** The pictures show "Test 1 to 6" and "Your result". The page of the app comes later (`backlog/03`, `backlog/09`); after it the pictures are made again, and the text is read again. I would not upload fnt before that.
-- **The icon is a placeholder.** `public/icon.svg` came with the template, and suite has the same one. It needs one of its own before the store.
 - Settings are gone when the app is closed: many fonts on the device is `backlog/14`. The listing does not promise it.
 
 ## The Android project: what has to be made

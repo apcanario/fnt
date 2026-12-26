@@ -386,6 +386,14 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 
 ## Done
 
+### 39-the-icon-that-pedro-chose · The icon that Pedro chose (S · closed 2026-12-26)
+
+ICON. Pedro, 26 December: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones."
+
+The drawing is `public/icon.svg`, and `npm run icons` makes the other files. The square form is for the tab, iPhones, the store and "any". The round form, `public/icon-maskable-512.png`, is only for "maskable": there the drawing is at 0.8, inside the circle that each launcher shows. Launcher icons for Android come with its project (`docs/play/README.md`).
+
+The feature graphic does not show the icon, so it did not change. An app that is installed already can keep the old icon until the browser looks at the manifest again.
+
 ### 38-the-installed-name-is-ks-fnt · The installed name is KS FNT (S · closed 2026-12-26)
 
 KS-NAME. Pedro, 26 December: "All app names now carry KS before the name when installed standalone".

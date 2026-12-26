@@ -1,4 +1,5 @@
 // The app installs, and the files from the toolkit are looked at. Yours: add your own tests of logic beside the code, as src/<name>.test.ts.
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
@@ -22,6 +23,23 @@ test('the installed name is KS FNT, and it is still the same app', () => {
   expect(page).toContain('<title>fnt</title>');
   // These two would win over the manifest on some phones. The page has none: one that comes has to say the same.
   for (const [tag] of page.matchAll(/<meta[^>]*name="(?:apple-mobile-web-app-title|application-name)"[^>]*>/g)) expect(tag).toContain('content="KS FNT"');
+});
+
+// ICON. Pedro chose the drawing: it changes only when he chooses again. The other files come from it with `npm run icons`.
+test('the icon is the chosen one, and each file of it is there in its size', () => {
+  expect(createHash('sha256').update(readFileSync(at('public/icon.svg'))).digest('hex')).toBe('7c13c1469145216ce925b3b512ba8adf4ac35fea07e4812e34cc0d0c31b27914');
+  for (const [file, size] of [['public/icon-192.png', 192], ['public/icon-512.png', 512], ['public/icon-maskable-512.png', 512], ['docs/play/icon-512.png', 512]]) {
+    const png = readFileSync(at(file));
+    expect(png.toString('latin1', 1, 4), file).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([size, size]);
+  }
+  expect(readFileSync(at('docs/play/icon-512.png')).equals(readFileSync(at('public/icon-512.png')))).toBe(true);
+  // A launcher that cuts a shape gets the round form, and only that one: no file serves both.
+  const { icons } = JSON.parse(read('public/manifest.webmanifest'));
+  expect(icons.map(i => [i.src, i.sizes, i.purpose ?? 'any'])).toEqual([
+    ['icon-192.png', '192x192', 'any'], ['icon-512.png', '512x512', 'any'], ['icon-maskable-512.png', '512x512', 'maskable'],
+  ]);
+  expect(read('index.html')).toContain('<link rel="apple-touch-icon" href="/icon-192.png">');
 });
 
 test('the title of the store listing starts with KS FNT and fits in 30 characters', () => {
