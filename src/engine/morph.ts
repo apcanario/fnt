@@ -1,0 +1,82 @@
+// From one drawn outline to another one: which place of the first goes to which place of the second, and the letter between them.
+// It knows no style. The two drawings must have the same skeleton; `alike` says if they have.
+import type { Contour, Point, Seg } from './types.ts';
+import { area, hyp } from './union.ts';
+
+type Bend = [Point, Point, Point, Point]; // start, two handles, end
+type Edge = { p: Bend; line: boolean };
+const mix = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+export function edges(c: Contour): Edge[] {
+  const out: Edge[] = []; let q: Point = [c.x, c.y];
+  const add = (s: Seg) => { const e: Point = s[0] === 'L' ? [s[1], s[2]] : [s[5], s[6]]; if (hyp(e[0] - q[0], e[1] - q[1]) < 0.02) return; out.push(s[0] === 'C' ? { p: [q, [s[1], s[2]], [s[3], s[4]], e], line: false } : { p: [q, mix(q, e, 1 / 3), mix(q, e, 2 / 3), e], line: true }); q = e; };
+  for (const s of c.segs) add(s); add(['L', c.x, c.y]); return out;
+}
+export const contourOf = (E: Edge[]): Contour => ({ x: E[0].p[0][0], y: E[0].p[0][1], segs: E.map(({ p, line }) => line ? ['L', ...p[3]] : ['C', ...p[1], ...p[2], ...p[3]]) });
+const split = ([a, b, c, d]: Bend, t: number): [Bend, Bend] => { const p = mix(a, b, t), q = mix(b, c, t), r = mix(c, d, t), u = mix(p, q, t), v = mix(q, r, t), m = mix(u, v, t); return [[a, p, u, m], [m, v, r, d]]; };
+/** The piece of an edge from t0 to t1. */
+const part = (p: Bend, t0: number, t1: number): Bend => { const a = t0 > 0 ? split(p, t0)[1] : p; return t1 < 1 ? split(a, (t1 - t0) / (1 - t0))[0] : a; };
+/** The direction at the start or the end of an edge. A handle with no length has none, so the next one counts. */
+export const way = ([a, b, c, d]: Bend, end: boolean) => { const [from, ...to] = end ? [d, c, b, a] : [a, b, c, d], z = to.find(q => hyp(q[0] - from[0], q[1] - from[1]) > 0.05) ?? to[2]; return end ? Math.atan2(from[1] - z[1], from[0] - z[0]) : Math.atan2(z[1] - from[1], z[0] - from[0]); };
+
+// ---- which outline belongs to which ----
+interface Ring { c: Contour; x0: number; y0: number; x1: number; y1: number; hole: boolean; size: number }
+export function ring(c: Contour): Ring {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const { p } of edges(c)) for (let i = 0; i <= 4; i++) { const [x, y] = split(p, i / 4)[0][3]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const a = area(c); return { c, x0, y0, x1, y1, hole: a < 0, size: Math.abs(a) };
+}
+/** Have the two drawings the same number of parts and of holes? */
+export const alike = (a: Contour[], b: Contour[]) => [false, true].every(h => a.filter(c => area(c) < 0 === h).length === b.filter(c => area(c) < 0 === h).length);
+const far = (a: Ring, b: Ring) => hyp((a.x0 + a.x1 - b.x0 - b.x1) / 2, (a.y0 + a.y1 - b.y0 - b.y1) / 2) + 0.5 * Math.abs(Math.sqrt(a.size) - Math.sqrt(b.size));
+/** The outlines of A and of B in pairs. One that has no partner stands alone: it grows from its own middle. */
+function partners(A: Ring[], B: Ring[]): [Ring | null, Ring | null][] {
+  const all = A.flatMap(a => B.filter(b => a.hole === b.hole).map(b => ({ a, b, d: far(a, b) }))).sort((p, q) => p.d - q.d), used = new Set<Ring>(), out: [Ring | null, Ring | null][] = [];
+  for (const { a, b } of all) if (!used.has(a) && !used.has(b)) { used.add(a); used.add(b); out.push([a, b]); }
+  return [...out, ...A.filter(a => !used.has(a)).map((a): [Ring, null] => [a, null]), ...B.filter(b => !used.has(b)).map((b): [null, Ring] => [null, b])];
+}
+
+// ---- which place belongs to which ----
+interface Mark { e: number; t: number; x: number; y: number; in: number; out: number; node: boolean; turn: number } // a place on an outline: edge, part of it, place in the box, direction before and after, does an edge begin here, how sharp is the corner
+const GAP = 1 / 44; // the steps between two places, as a part of the whole way
+const less = (a: number) => { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; };
+function marks(E: Edge[], box: { x0: number; y0: number; x1: number; y1: number }): Mark[] {
+  const long = E.map(({ p }) => { let l = 0, q = p[0]; for (let i = 1; i <= 6; i++) { const z = split(p, i / 6)[0][3]; l += hyp(z[0] - q[0], z[1] - q[1]); q = z; } return l; }), all = long.reduce((a, b) => a + b, 0), w = Math.max(1, box.x1 - box.x0), h = Math.max(1, box.y1 - box.y0), out: Mark[] = [];
+  E.forEach(({ p }, e) => {
+    const n = Math.max(1, Math.round(long[e] / all / GAP)), before = way(E[(e + E.length - 1) % E.length].p, true);
+    for (let i = 0; i < n; i++) { const t = i / n, [, b] = i ? split(p, t) : [p, p], d = way(b, false), a = i ? d : before; out.push({ e, t, x: (b[0][0] - box.x0) / w, y: (b[0][1] - box.y0) / h, in: a, out: d, node: !i, turn: less(d - a) }); }
+  });
+  return out;
+}
+const cost = (a: Mark, b: Mark) => { const d = (a.x - b.x) ** 2 + (a.y - b.y) ** 2, turn = 2 - Math.cos(a.in - b.in) - Math.cos(a.out - b.out), sharp = Math.abs(a.turn - b.turn); return 6 * d + 0.12 * turn + 0.05 * Math.min(sharp, 1.5); };
+/** The cheapest way through both outlines from the places (0, k) once around: pairs of places, always onwards. */
+function walk(A: Mark[], B: Mark[], k: number, most: number): { sum: number; path: [number, number][] } | null {
+  const n = A.length, m = B.length, D = new Float64Array((n + 1) * (m + 1)), from = new Uint8Array((n + 1) * (m + 1)), W = m + 1;
+  for (let i = 0; i <= n; i++) { let low = 1e9; for (let j = 0; j <= m; j++) {
+    const c = cost(A[i % n], B[(j + k) % m]); if (!i && !j) { D[0] = c; low = c; continue; }
+    const a = i && j ? D[(i - 1) * W + j - 1] : 1e9, b = i ? D[(i - 1) * W + j] + 0.02 : 1e9, d = j ? D[i * W + j - 1] + 0.02 : 1e9, v = Math.min(a, b, d); D[i * W + j] = v + c; from[i * W + j] = v === a ? 0 : v === b ? 1 : 2; if (v + c < low) low = v + c;
+  } if (low > most) return null; }
+  const path: [number, number][] = []; let i = n, j = m; for (;;) { path.push([i, j + k]); if (!i && !j) break; const f = from[i * W + j]; if (f < 2) i--; if (f !== 1) j--; } return { sum: D[n * W + m], path: path.reverse() };
+}
+/** Two outlines cut in the same number of pieces: piece n of the first goes to piece n of the second. */
+export type Pairs = [Edge, Edge][];
+function pieces(a: Ring, b: Ring): Pairs {
+  const E = edges(a.c), F = edges(b.c), A = marks(E, a), B = marks(F, b); let best = null as ReturnType<typeof walk>;
+  // the first place of A is a corner, or the lowest one; it is tried with the places of B that are most like it
+  const s = A.reduce((k, q, i) => q.node && Math.abs(q.turn) - q.y > Math.abs(A[k].turn) - A[k].y ? i : k, 0), R = [...A.slice(s), ...A.slice(0, s)];
+  for (const k of B.map((q, i) => i).sort((i, j) => cost(R[0], B[i]) - cost(R[0], B[j])).slice(0, 7)) best = walk(R, B, k, best?.sum ?? 1e9) ?? best;
+  const { path } = best!, n = A.length, m = B.length, keep: number[] = [];
+  // a corner of one goes with a corner of the other, when they meet; else with the place that is most like it
+  const runs = (side: 0 | 1, M: Mark[]) => { for (let i = 0; i < path.length;) { let j = i; while (j + 1 < path.length && path[j + 1][side] === path[i][side]) j++; if (M[path[i][side] % M.length].node) { let c = i; for (let k = i; k <= j; k++) if (price(k) < price(c)) c = k; keep.push(c); } i = j + 1; } };
+  const price = (k: number) => { const p = R[path[k][0] % n], q = B[path[k][1] % m]; return cost(p, q) - (p.node && q.node ? 0.2 : 0); };
+  runs(0, R); runs(1, B); const K = [...new Set([0, ...keep, path.length - 1])].sort((i, j) => i - j), out: Pairs = [];
+  // the piece of an outline between two places next to each other in K: no edge begins inside it
+  const cut = (Q: Edge[], M: Mark[], i: number, j: number): Edge => { const p = M[i % M.length], q = M[j % M.length]; if (i === j) { const z = split(Q[p.e].p, p.t)[0][3]; return { p: [z, z, z, z], line: true }; } return { p: part(Q[p.e].p, p.t, q.e === p.e && q.t > p.t ? q.t : 1), line: Q[p.e].line }; };
+  for (let i = 1; i < K.length; i++) { const [a0, b0] = path[K[i - 1]], [a1, b1] = path[K[i]]; if (a0 !== a1 || b0 !== b1) out.push([cut(E, R, a0, a1), cut(F, B, b0, b1)]); }
+  return out;
+}
+export type Match = { pairs: Pairs; grow?: 0 | 1 }[]; // grow: only this one of the two is drawn; the other one is a point
+/** How the drawing A goes to the drawing B. */
+export function match(A: Contour[], B: Contour[]): Match {
+  const P = A.map(ring), Q = B.map(ring); return partners(P, Q).map(([a, b]) => { if (a && b) return { pairs: pieces(a, b) }; const r = (a ?? b)!, z: Point = [(r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2], E = edges(r.c), dot: Edge = { p: [z, z, z, z], line: true }; return { pairs: E.map((e): [Edge, Edge] => a ? [e, dot] : [dot, e]), grow: a ? 0 : 1 }; });
+}
+/** The drawing between A (0) and B (1). */
+export const between = (m: Match, t: number): Contour[] => m.filter(({ grow }) => grow === undefined || (grow ? t : 1 - t) > 0.02).map(({ pairs, grow }) => contourOf(pairs.map(([a, b]) => ({ line: grow !== undefined ? (grow ? b : a).line : a.line && b.line, p: a.p.map((q, i) => mix(q, b.p[i], t)) as Bend }))));
