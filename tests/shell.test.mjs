@@ -12,6 +12,25 @@ test('the manifest can be installed', () => {
   for (const icon of m.icons) expect(existsSync(at(`public/${icon.src}`)), icon.src).toBe(true);
 });
 
+// KS-NAME. The address parts stay as they were at the first install: with another id a browser sees a new app.
+test('the installed name is KS FNT, and it is still the same app', () => {
+  const m = JSON.parse(read('public/manifest.webmanifest'));
+  expect([m.name, m.short_name]).toEqual(['KS FNT', 'KS FNT']);
+  expect('id' in m).toBe(false);
+  expect([m.start_url, m.scope]).toEqual(['./', './']);
+  const page = read('index.html');
+  expect(page).toContain('<title>fnt</title>');
+  // These two would win over the manifest on some phones. The page has none: one that comes has to say the same.
+  for (const [tag] of page.matchAll(/<meta[^>]*name="(?:apple-mobile-web-app-title|application-name)"[^>]*>/g)) expect(tag).toContain('content="KS FNT"');
+});
+
+test('the title of the store listing starts with KS FNT and fits in 30 characters', () => {
+  const [, used, title] = read('docs/play/listing.md').match(/\*\*App name\*\* \(30 at most, (\d+) used\)\s+```\n(.+)\n```/);
+  expect(title).toMatch(/^KS FNT: /);
+  expect(title.length).toBeLessThanOrEqual(30);
+  expect(Number(used)).toBe(title.length);
+});
+
 test('the page links the manifest and registers the offline shell', () => {
   expect(read('index.html')).toMatch(/rel="manifest"/);
   expect(read('src/main.ts')).toMatch(/serviceWorker/);

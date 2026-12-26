@@ -1,6 +1,6 @@
 {
-  "name": "fnt",
-  "short_name": "fnt",
+  "name": "KS FNT",
+  "short_name": "KS FNT",
   "description": "Make a whole Latin typeface with sliders, and export it as font files",
   "start_url": "./",
   "scope": "./",
