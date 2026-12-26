@@ -254,7 +254,7 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
 
 test('Privacy policy is the last thing on the page: 44 px high, it opens the page with keys and a finger, and with no network, and Back keeps the setting', ({ browser }) => phone(browser, 390, async ({ page, values, drag }) => {
   const link = page.getByRole('link', { name: 'Privacy policy', exact: true }), title = page.getByRole('heading', { level: 1, name: 'fnt: privacy policy' });
-  await expect(link).toHaveCount(1); await drag(1, 60); const before = await values();
+  await expect(link).toHaveCount(1); expect((await page.locator('body').innerText()).trim(), 'nothing comes after it').toMatch(/\nPrivacy policy$/); await drag(1, 60); const before = await values();
   const back = async () => { await page.goBack(); await expect.poll(() => made(page)).toMatch(/^made/); expect(await values()).toEqual(before); };
   await page.getByRole('button', { name: 'Save TTF' }).focus(); await page.keyboard.press('Tab'); await expect(link, 'the next stop after the last button').toBeFocused();
   expect(await link.evaluate(e => getComputedStyle(e).outlineStyle), 'the focus is seen').toBe('solid'); expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);

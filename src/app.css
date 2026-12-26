@@ -60,7 +60,6 @@ button:focus-visible,.s:focus-visible,[contenteditable]:focus-visible,footer a:f
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .row span { color: var(--soft); font-size: 15px; }
 .main { background: var(--acc); border-color: var(--acc); color: #0a0a0c; }
-footer { margin-top: 16px; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 15px; }
 p.note,.show p { max-width: 34em; }
 @media (min-width: 760px) {
