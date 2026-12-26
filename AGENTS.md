@@ -1,4 +1,4 @@
-## How work runs here (router, from the vault: system/pipeline/router.md)
+## How work runs here (router, from the vault system/pipeline/router.md)
 1. Read `.agent/profile.toml`, then `docs/NEXT.md`. Pedro's `Notes:` line and carried items come first.
 2. Before you start, say in one line where the task should run (`system/pipeline/places.md` in the vault). If it can run cheaper with the same quality, say so and give the line to paste there.
 3. Class the request: type `code`, `text` or `data` (default: the profile's `type`); size `trivial`, `row`, `bundle` or `product`.
@@ -14,7 +14,7 @@ The process is defined in the vault, `system/pipeline/`. This repo holds only wh
 
 Make a whole Latin typeface with sliders, and export it as font files
 
-The text above this heading belongs to the shared process (toolkit `template/`). Write this product's own rules below; an update keeps them.
+The text above this heading belongs to the shared process (toolkit `template/`). The vault is the private repo with that process: a session that needs a stage file has it attached. Write this product's own rules below; an update keeps them.
 
 ## Stack
 TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in `src/`. Types only (`erasableSyntaxOnly`): no `enum`, no `namespace`.

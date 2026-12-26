@@ -1,4 +1,4 @@
-# Repo profile. Format: system/pipeline/profile.md in the vault.
+# Repo profile. Format: the vault, system/pipeline/profile.md.
 # The phase of the product, shown at each session start. Each stage hand-off sets it.
 phase = "build"
 type = "code"

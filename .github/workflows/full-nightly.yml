@@ -29,7 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  TOOLKIT_REF: 120115c64c73b24225c33cc41faa06f3f215f847
+  TOOLKIT_REF: 29442dacda7034709a53872c3c536905cb96f76d
   NODE_VERSION: '22'
   PYTHON_VERSION: '3.12'
   GATE_CONFIG: .agent/gate.toml
