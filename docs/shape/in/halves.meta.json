@@ -1,0 +1,12 @@
+{
+ "name": "Two halves",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 24.6,
+ "least": 24.6,
+ "most": 24.6,
+ "jump": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"-()&",
+ "first": 100,
+ "note": "A cut at half height; seven rules (solid, upright strips, slices, arches, thin line, outline, ball ends) mixed above and below; the weight rests",
+ "word": 220
+}

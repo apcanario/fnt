@@ -1,0 +1,12 @@
+{
+ "name": "Misfits",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 58.6,
+ "least": 58.6,
+ "most": 58.6,
+ "jump": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?'\"-()&",
+ "first": 100,
+ "note": "Each letter has its own construction and switches whole; the weight rests",
+ "word": 220
+}

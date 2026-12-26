@@ -1,0 +1,12 @@
+{
+ "name": "Loud vowels",
+ "xh": 473,
+ "cap": 700,
+ "stroke": 22.7,
+ "least": 12,
+ "most": 32,
+ "jump": "AEIOUaegiouy068923",
+ "first": 60,
+ "note": "Vowels solid with one cut, all else one thin line; y is a consonant; figures: a closed bowl is solid (0 6 8 9), the others thin",
+ "word": 240
+}
