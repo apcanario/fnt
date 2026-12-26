@@ -5,6 +5,7 @@ import { FULL } from './hold.ts';
 import { plan } from './letters.ts';
 import { MINE_1 } from './mine.ts';
 import { ball, ear, rings, stemOf } from './parts.ts';
+import { faded } from './shape.ts';
 import { ends, inside, START, values } from './sliders.ts';
 import { TESTS } from './tests.ts';
 import type { Setting } from './types.ts';
@@ -39,7 +40,7 @@ test('the rings of % and @: never thicker than the stem, in the widest letters a
 }, 60_000);
 
 // The outlines of letters 10d, made on main before the balls and the rings changed. A later version of the letters makes new ones, on its main before the change.
-const sum = async (sets: Partial<Setting>[], chars: string[]) => { const text = sets.flatMap(s => { const g = plan(values({ ...START, ...s })); return chars.map(c => { const { contours, width } = letter(c, g); return c + JSON.stringify([width, contours], (_, v) => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v); }); }).join(''); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join(''); };
+const sum = async (sets: Partial<Setting>[], chars: string[]) => { const text = sets.flatMap(s => { const g = plan(values(faded({ ...START, ...s }))); return chars.map(c => { const { contours, width } = letter(c, g); return c + JSON.stringify([width, contours], (_, v) => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v); }); }).join(''); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join(''); };
 const ALL = [...GLYPHS], ROUND = new Set([...'acfryjæ%@']), REST = ALL.filter(c => !ROUND.has(c.normalize('NFD')[0])), far = [0, 1].flatMap(w => [0, 1].flatMap(d => [40, 58, 88].map(contrast => ({ contrast, serifs: 50, weight: ends('weight')[w], width: ends('width')[d] }))));
 test('no letter without such a part changed: the outlines are the ones of letters 10d, point for point', async () => {
   expect(REST.length).toBe(149); expect(await sum([...far, ...TESTS], REST.filter(c => c !== 'g')), 'at the ends of Weight and Width, and in the six tests').toBe('71e2d0e14f5da58a'); expect(await sum([...far, ...TESTS].map(s => ({ ...s, g: 0 })), ['g']), 'g with one storey').toBe('da5cf33878a3f4be');
