@@ -9,7 +9,7 @@ Everything that the store page needs, and what is missing. State of 26 December 
 | Feature graphic | `feature-graphic-1024x500.png` | there |
 | Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 6 for phones (1080 x 1920), 4 for tablets |
 | Answers for the forms | `forms.md` | there |
-| Privacy page | `public/privacy.html` | https://apcanario.github.io/fnt/privacy.html, live after the merge |
+| Privacy page | `public/privacy.html` | https://apcanario.github.io/fnt/privacy.html, live. The last line of the app links to it |
 | Package name | | `com.apcanario.fnt`, a proposal. It can never change after the first upload, so say yes to it before that |
 | Android project, signed bundle | | **missing**, see below |
 
@@ -19,7 +19,6 @@ The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures 
 - **This page is still the letter test.** The pictures show "Test 1 to 6" and "Your result". The page of the app comes later (`backlog/03`, `backlog/09`); after it the pictures are made again, and the text is read again. I would not upload fnt before that.
 - **The icon is a placeholder.** `public/icon.svg` came with the template, and suite has the same one. It needs one of its own before the store.
 - Settings are gone when the app is closed: many fonts on the device is `backlog/14`. The listing does not promise it.
-- **A way to the privacy page inside the app.** Google asks for it from every app. A line in the settings that opens the page is enough. It is not built: this kit changes nothing in the app.
 
 ## The Android project: what has to be made
 As in `apcanario/rdr`. The files under `.github/` are guarded, so they need a pull request with the label `guard-change`.

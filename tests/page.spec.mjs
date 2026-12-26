@@ -252,6 +252,16 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
   }).finally(() => exact.close());
 });
 
+test('Privacy policy is the last thing on the page: 44 px high, it opens the page with keys and a finger, and with no network, and Back keeps the setting', ({ browser }) => phone(browser, 390, async ({ page, values, drag }) => {
+  const link = page.getByRole('link', { name: 'Privacy policy', exact: true }), title = page.getByRole('heading', { level: 1, name: 'fnt: privacy policy' });
+  await expect(link).toHaveCount(1); await drag(1, 60); const before = await values();
+  const back = async () => { await page.goBack(); await expect.poll(() => made(page)).toMatch(/^made/); expect(await values()).toEqual(before); };
+  await page.getByRole('button', { name: 'Save TTF' }).focus(); await page.keyboard.press('Tab'); await expect(link, 'the next stop after the last button').toBeFocused();
+  expect(await link.evaluate(e => getComputedStyle(e).outlineStyle), 'the focus is seen').toBe('solid'); expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press('Enter'); await expect(title).toBeVisible(); expect(new URL(page.url()).pathname).toBe('/privacy.html'); await back();
+  await page.evaluate(() => navigator.serviceWorker.ready); await page.context().setOffline(true); await link.tap(); await expect(title).toBeVisible(); await back();
+}));
+
 test('the setting of Pedro: it comes back after a reload, Save TTF gives a file that the sanitizer takes, and each letter in it looks as on the page at three sizes', async () => {
   const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] }); // see the test before
   await phone(exact, 390, async ({ page, idle }) => {

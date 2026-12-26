@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Privacy policy, a link at the end of the page. It opens the privacy page, also with no network.
 - The kit for Google Play in `docs/play/`: icon (a placeholder), feature graphic, ten pictures, the listing as a draft, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
 - The setting that Pedro would use, Mine 1, is a fixed case of the tests: its letters, dots, spacing, saved file, and each character in the browser at 17, 36 and 60 px. Picture: `docs/plans/fnt-night/mine-1.png`. The letters did not change.
 - 17 more characters: # $ * + < = > [ \ ] ^ _ { | } ~ and the backtick. All 95 of a basic keyboard are there now, and the font has 167.
