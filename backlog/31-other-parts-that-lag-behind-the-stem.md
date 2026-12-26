@@ -34,4 +34,4 @@ The two balls are the same fault as the dots. The rings are a choice between whi
 Seen, not repaired, because they are not in the table:
 - g with one storey and serifs: the ball at the end of its tail still stops at 60 units.
 - The balls of 2 3 5 6 9 J and ? stop at 0.135 of the height of a capital, about 93 units.
-- a at the square stops with thick level strokes keeps its small end: a larger one leaves a spur.
+- a with straight sides (Smooth to square) is left out on purpose: its roof is near its bowl, and a larger ball leaves a spur or closes the white. In the boldest and widest letters its end goes from 0.24 to 0.43 of the stem at Eight and Six sides, and stays at 0.40 at Cut corners and Square. c f r y j follow the stem there too.

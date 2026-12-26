@@ -1,4 +1,4 @@
-// For the tests: how large the parts are that stand for a stem, measured on the outlines and not read from the rule: the ball at the end of a c f r y j, the ball at the ear of g, the rings of % and @.
+// For the tests: how large the parts are that stand for a stem, measured on the outlines and not read from the rule: the ball at the end of a c f r y j, the ball at the ear of g, the rings of % and @. The measure is good for smooth letters with a drop or a ball, Contrast from about 50 on: with even strokes the end is a cut, and with straight sides it has corners.
 import { letter } from './bends.ts';
 import { plan } from './letters.ts';
 import { START, values } from './sliders.ts';

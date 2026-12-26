@@ -39,10 +39,17 @@ test('the rings of % and @: never thicker than the stem, in the widest letters a
   expect(bad).toEqual([]);
 }, 60_000);
 
+test('with straight sides the upper arm of c keeps its end: it reaches as far to the right as the lower one, or nearly', () => {
+  const bad: string[] = [], n = FULL ? 10 : 6; for (const bends of [25, 50, 75, 100]) for (const c of 'cç') for (const w of way(n)) for (const d of way(n)) for (const contrast of [2, 34, 47, 60, 88]) for (const shape of [10, 60]) {
+    const s = { ...START, serifs: 52, bends, contrast, shape, weight: inside('weight', w), width: inside('width', d) }, P = letter(c, plan(values(s))).contours[0].segs.map(q => q.slice(-2) as number[]), right = (up: boolean) => Math.max(...P.filter(p => p[1] > 250 === up).map(p => p[0])), short = right(false) - right(true);
+    if (short > 60) bad.push(`${c}: ${short.toFixed(0)} short at ${told(s)}`);
+  } expect(bad).toEqual([]);
+}, 60_000);
+
 // The outlines of letters 10d, made on main before the balls and the rings changed. A later version of the letters makes new ones, on its main before the change.
 const sum = async (sets: Partial<Setting>[], chars: string[]) => { const text = sets.flatMap(s => { const g = plan(values(faded({ ...START, ...s }))); return chars.map(c => { const { contours, width } = letter(c, g); return c + JSON.stringify([width, contours], (_, v) => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v); }); }).join(''); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join(''); };
 const ALL = [...GLYPHS], ROUND = new Set([...'acfryjæ%@']), REST = ALL.filter(c => !ROUND.has(c.normalize('NFD')[0])), far = [0, 1].flatMap(w => [0, 1].flatMap(d => [40, 58, 88].map(contrast => ({ contrast, serifs: 50, weight: ends('weight')[w], width: ends('width')[d] }))));
 test('no letter without such a part changed: the outlines are the ones of letters 10d, point for point', async () => {
   expect(REST.length).toBe(149); expect(await sum([...far, ...TESTS], REST.filter(c => c !== 'g')), 'at the ends of Weight and Width, and in the six tests').toBe('71e2d0e14f5da58a'); expect(await sum([...far, ...TESTS].map(s => ({ ...s, g: 0 })), ['g']), 'g with one storey').toBe('da5cf33878a3f4be');
-  expect(await sum([START, ...TESTS.filter((_, i) => i !== 4), MINE_1], ALL), 'the start, the setting of Pedro, and Test 1 to 4 and 6: each letter').toBe('2c00bc15df726cac');
+  expect(await sum([START, ...TESTS.filter((_, i) => i !== 4), MINE_1], ALL), 'the start, the setting of Pedro, and Test 1 to 4 and 6: each letter; in Test 5 the balls of r, f, j and y are larger').toBe('2c00bc15df726cac');
 });
