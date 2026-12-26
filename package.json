@@ -13,6 +13,7 @@
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
     "icons": "node tools/icons.mjs",
+    "store": "npm run icons && npm run build && node docs/play/shots.mjs",
     "serve": "npm run build && python3 -m http.server -d dist 8080"
   },
   "devDependencies": {

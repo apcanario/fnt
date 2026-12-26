@@ -5,7 +5,7 @@ All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console:
 **App name** (30 at most, 26 used)
 
 ```
-KS FNT: make your own font
+ks fnt: make your own font
 ```
 
 **Short description** (80 at most, 77 used)
@@ -38,19 +38,18 @@ There is no account, there are no ads, and it works with no network.
 
 ## Pictures
 
-From the real app, by `shots.mjs`. The words in them are made up.
+From the real app: `npm run store` makes them all, with the icon and the banner. The names and texts in the letters are made up. Each caption stands word for word in the place that is named; only a first letter got large.
 
-| Picture | File | Alt text |
-|---|---|---|
-| Icon, 512 x 512 | `icon-512.png` | |
-| Feature graphic, 1024 x 500 | `feature-graphic-1024x500.png` | |
-| Phone 1 | `phone/1-slab.png` | A line of text in heavy letters with serifs, over the sliders |
-| Phone 2 | `phone/2-fine.png` | The same page with thin letters and much contrast |
-| Phone 3 | `phone/3-block.png` | The same page with narrow, heavy letters |
-| Phone 4 | `phone/4-decorative.png` | Decorative capitals, and the boxes that change them |
-| Phone 5 | `phone/5-text.png` | A title and a text set in the letters |
-| Phone 6 | `phone/6-save.png` | The font as a file: Save TTF |
-| Tablet, 7 inch 1 | `tablet-7/1-slab.png` | Heavy letters with serifs, on a small tablet |
-| Tablet, 7 inch 2 | `tablet-7/2-round.png` | Round, heavy letters, on a small tablet |
-| Tablet, 10 inch 1 | `tablet-10/1-fine.png` | Thin letters with much contrast, on a tablet on its side |
-| Tablet, 10 inch 2 | `tablet-10/2-block.png` | Narrow, heavy letters, on a tablet on its side |
+| Picture | File | Caption | Its place | Alt text |
+|---|---|---|---|---|
+| Icon, 512 x 512 | `icon-512.png` | | | |
+| Feature graphic, 1024 x 500 | `feature-graphic-1024x500.png` | | | |
+| Phone 1 | `phone/1-move.png` | Move the sliders | the short description | A line of text in narrow letters with serifs, over the sliders |
+| Phone 2 | `phone/2-letters.png` | Every letter changes | the full description | The Shape slider at Gothic, and a line of text in it |
+| Phone 3 | `phone/3-decorative.png` | Decorative letters | the full description and the page | Decorative capitals, and the boxes that change them |
+| Phone 4 | `phone/4-page.png` | As a page | the page | A title and a text in thin letters, light on dark and dark on light |
+| Phone 5 | `phone/5-own.png` | Make your own font | the app name | The Shape slider at Loud vowels, and a line of text in it |
+| Tablet, 7 inch 1 | `tablet-7/1-move.png` | Move the sliders | the short description | Narrow letters with serifs over the sliders, on a small tablet |
+| Tablet, 7 inch 2 | `tablet-7/2-letters.png` | Every letter changes | the full description | The Shape slider at Gothic, on a small tablet |
+| Tablet, 10 inch 1 | `tablet-10/1-move.png` | Move the sliders | the short description | Heavy, round letters over the sliders, on a tablet |
+| Tablet, 10 inch 2 | `tablet-10/2-decorative.png` | Decorative letters | the full description and the page | Decorative capitals, the boxes, and the letters as a page, on a tablet |
