@@ -15,8 +15,8 @@ const NAMES = ['creatrio', 'cassiopeia'] as const, LETTERS = [...'ABCDEFGHIJKLMN
 await Promise.all(NAMES.map(load));
 const hash = async (b: Uint8Array<ArrayBuffer>) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join('');
 
-// The fonts of letters 10d, made on main before Shape had styles: the start, Test 1 to 6, Mine 1. A change of the base letters makes this test red, and that is right. Then look at the letters, and put the list that the red test calls Received here, in the same pull request; the version of the letters in the name of this comment goes up too.
-const BEFORE = ['e98dad14735525ef', '7b7ca2e52b5e3c6a', '31ad0959ce72bdea', '86a8c5f07582b2d0', '260762f60b44a1c7', 'ff30aef92352ac71', '2f00c84f7b614320', '5ebb36faf5f2cba3'];
+// The fonts of letters 10e: the start, Test 1 to 6, Mine 1. Only Test 5 is not as in 10d: r, f, j, y. A change of the base letters makes this test red, and that is right. Then look at the letters, and put the list that the red test calls Received here, in the same pull request; the version of the letters in the name of this comment goes up too.
+const BEFORE = ['e98dad14735525ef', '7b7ca2e52b5e3c6a', '31ad0959ce72bdea', '86a8c5f07582b2d0', '260762f60b44a1c7', '2e74f60168f647a7', '2f00c84f7b614320', '5ebb36faf5f2cba3'];
 test('with Shape at None each font is the same as before, byte for byte, and so is a style at Intensity 0', async () => {
   const all = [START, ...TESTS, MINE_1]; expect(await Promise.all(all.map(s => hash(build(s))))).toEqual(BEFORE);
   expect(await hash(build({ ...START, much: 60 })), 'an Intensity that waits').toBe(BEFORE[0]); for (const style of NAMES) expect(await hash(build({ ...MINE_1, style, much: 0 })), style).toBe(BEFORE[7]);

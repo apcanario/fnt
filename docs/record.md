@@ -38,6 +38,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-26 | Serifs that grow from a hint, letters 10d (`backlog/33`) | about 19:15 | 20:15 | about 60 | the slider starts with nothing to see, a hint at 10, half serifs at 20, full ones at 50; forms turn at 35; kept settings are converted; the list of known faults goes from 168 to 123 | red on the way: a sliver at the ends of s C G and € while a serif is half grown; the outline of a short stem ran back over itself; at the stops of Smooth to square the spacing did not see a very thin hint, and the foot of Æ broke. A fresh review found 10 points: the tail of a fell apart in the lightest letters, wedges of s C G stood out as needles in the blackest, inner serifs and head brackets jumped, and the tests looked only at the start setting. All repaired but the two that `backlog/33` names | measured |
 | 2026-12-26 | Shape as named styles, Creatrio and Cassiopeia, with Intensity (`docs/shape/engine.md`) | 20:24 | 20:54 | 30 | two drawn styles; most letters grow from the base letter, 5 and 18 characters change at one place; with None each font is byte-equal; two sliders and a state "not active" on the page | a missing closing line in the drawings made the joins fail; the first way to pair two outlines mixed up corners until it began at a pair of like corners; very short pieces of outline ran back when a stem got thicker. A fresh check found a button that did nothing, a lumpy l and signs that were too thin: all repaired. Waiting: about 2 minutes, a command that waited for input. Left: `backlog/34` to `backlog/37` | measured |
 | 2026-12-26 | All other styles of Shape, and Round (FN-22, `docs/shape/engine.md`, "What slice 2 built") | 21:17 | 22:00 | 43 | 18 drawn styles more, 20 in all, and the old Shape as Round; buttons beside the name; a style loads when it is chosen; tests that run over all styles; with None each font is byte-equal | a lighter weight moved each edge by the same distance, so thin joins crossed. The first repair made sides bow and flat tops lean: the measure of the ink hit its own curve, and one straight edge got two distances. Ring notes has its inner corners as rows of tiny steps, and the step that joins short pieces made long sides lean. The tests for parts and whites did not see the bent sides, only the eye did; there is a test for leaning edges now. A fresh check found nine things, all repaired: m of One stroke gone fell in two parts when it was light, a full stop got thinner but not lower, the note "not loaded" stayed too long, text typed while a style loads was forgotten, and a check had lost its round letters. | measured |
+| 2026-12-26 | The balls and the rings follow the stem, letters 10e (`backlog/31`) | 21:38 | 22:23 | 45, after a first reading that ended at 19:06 and a wait of 152 minutes for the serifs and Shape | the balls of a c f r y j and of the ear of g, the rings of % and @ | the first test was red with 230 lines, as it should be; a shared helper moved the figures; two letters jumped in one step; the full random set found æ and @ at the square stops. See "Letters 10e" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -411,6 +412,55 @@ Pedro saw it on the live page: at the boldest and widest end the dot of i was cl
 **Seen, not repaired:** the balls of a c f r y j and of the ear of g stop at 62 units too, and the rings of % and @ stay thin (`backlog/31`, `docs/pictures/parts-that-lag.jpg`).
 
 Picture, with the old dots, the first new ones and the ones with larger dots in the light: `docs/pictures/dots-old-new.jpg`.
+
+## Letters 10e
+FN-9, `backlog/31`: parts that kept their old size while the stem went on. The dots had the same fault in letters 10c.
+
+**The cause:** each ball had a stop of its own, 60 to 67 units for half its width, and the stem goes to 303. The arms of f r y j had the length for such a small ball.
+
+**The width of the ball in parts of the stem, before and after.** Measured on the outlines (`src/engine/parts.ts`), Serifs 50. The numbers of the sliders are the ones inside. With low contrast the measure takes a little of the arch with it, so there it is a little too large.
+
+| Contrast | Weight, width | Stem | a | c | f | r | y | j | ear of g |
+|---|---|---|---|---|---|---|---|---|---|
+| 88 | 35, 50 | 84 | 1.10 · 1.10 | 1.10 · 1.10 | 1.12 · 1.12 | 0.95 · 0.95 | 1.13 · 1.13 | 1.11 · 1.11 | 0.87 · 0.87 |
+| 88 | 68, 50 | 148 | 0.92 · 1.10 | 0.94 · 1.12 | 0.85 · 1.11 | 0.49 · 1.11 | 0.82 · 1.12 | 0.81 · 1.11 | 0.74 · 0.74 |
+| 88 | 100, 50 | 210 | 0.65 · 1.11 | 0.65 · 1.08 | 0.59 · 1.11 | 0.32 · 0.96 | 0.58 · 1.11 | 0.57 · 1.11 | 0.62 · 0.72 |
+| 88 | 137, 160 | 303 | 0.45 · 0.91 | 0.45 · 1.10 | 0.41 · 1.11 | 0.43 · 1.11 | 0.39 · 1.09 | 0.40 · 1.09 | 0.43 · 0.72 |
+| 88 | 137, -40 | 179 | 0.76 · 1.11 | 0.77 · 1.04 | 0.70 · 1.11 | 0.30 · 0.91 | 0.68 · 1.11 | 0.67 · 1.11 | 0.72 · 0.72 |
+| 58 | 35, 50 | 84 | 1.06 · 1.06 | 1.06 · 1.06 | 0.88 · 0.88 | 0.91 · 0.91 | 0.94 · 0.94 | 1.07 · 1.07 | 0.66 · 0.66 |
+| 58 | 137, 160 | 303 | 0.24 · 1.25 | 0.41 · 1.36 | 0.34 · 1.13 | 0.40 · 1.08 | 0.33 · 0.96 | 0.36 · 1.07 | 0.31 · 0.66 |
+| 58 | 0, 50 | 18 | 1.32 · 1.32 | 1.32 · 1.32 | 1.02 · 1.02 | 1.28 · 1.28 | 1.15 · 1.15 | 1.30 · 1.30 | 1.33 · 1.05 |
+
+**The rings, sides in parts of the stem:** % in the boldest and widest letters 0.53 · 0.62, its white 0.24 · 0.50; @ there 0.56 · 0.68. In all letters up to Width 100 inside, the old place, % is as before. In the lightest letters the ring of @ was up to 1.27 stems thick, and is 1 now.
+
+**The limits, old and new** (units; half of a width or a height):
+
+| Part | Old | New |
+|---|---|---|
+| Ball of a c, half its width | 67.5 | 0.55 of the stem, at most 1.65 times half its height |
+| Ball of f, j y, r | 62, 60, 65 or 0.27 of the arm | the same rule; f and y keep their smaller part of it |
+| Half its height | the same as its width | at most 110, as the dots, and the room between roof and bowl in a |
+| Ear of g, half its width | 14 to 62 and 15 to 60 | 0.34 to 0.42 of the stem, with no stop; in the lightest letters no more than the other balls |
+| Ear of g, half its height | the same | at most 100 |
+| Ring of %, its width | a circle, 0.51 of the capitals | up to 1.35 times that, only past the old Width 100 and in dark letters |
+| Ring of %, its side in the blackest | 0.8 of 0.62 stems | 0.62 stems in the widest letters; as before in normal width |
+| Ring of @, its side | 0.46 stems, 1.3 times that in the blackest, at least 14 | 1.55 times that in the blackest and widest; at least 14 or the stem |
+
+**What changed:** a c f r y j with their accents, æ, g with two storeys, % and @. The other 148 characters and g with one storey are equal, point for point, at both ends of Weight and Width and in the six tests; the hashes in `src/engine/parts.test.ts` come from the letters of main. The start, Mine 1 and Tests 1 to 4 and 6 are equal in each letter. **Test 5** changed: r by 36 units in one point, f j y by 1 to 3.
+
+**Found on the way:**
+- A shared helper moved the figures too. The comparison found it, and it is closed.
+- y and the ear of g jumped 17 to 36 units in one step of Weight. Their arms grow slowly now, and the lower edge of the ear has fixed handles.
+- The full random set found a closed white in æ and in @ at the square stops. Repaired, by keeping the earlier end there.
+- The list of known faults: 123 before, 121 now. Repaired: j, y ý ÿ, %. New: y ý ÿ at one setting, where the letter keeps only sharp corners. Around that setting it was 114 of 1,140 places before, and is 26 now.
+
+**Review, one fresh reader,** with a base of its own. Repaired: at Square and Cut corners c lost the end of its upper arm at some black settings, because a rule in `bends.ts` took the end block for a small step; a test holds it now. Said more clearly: a with straight sides keeps a small end on purpose, and what the measure is good for.
+
+**The merge with all styles of Shape:** the hash of Test 5 in `shape.test.ts` is `2e74f60168f647a7`, before `ff30aef92352ac71`. The other seven are the same.
+
+**Left:** the ear of g changes its form at one place of Contrast, about 70, as before; in black that step is 75 units now and was 51. Other balls that still stop: `backlog/31`.
+
+Picture: `docs/pictures/balls-old-new.jpg`.
 
 ## Slice 1
 `backlog/06`, the rest of the keyboard. It started before parts 2 and 3 of the letter test, on Pedro's yes.
