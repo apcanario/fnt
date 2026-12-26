@@ -378,19 +378,27 @@ Found with FN-22, on letters with no style. At Contrast 0, X-height 39 and Capit
 
 The page draws the parts one over the other, and the file gets one outline from `paper` (`src/font/join.ts`). The cause is not known.
 
-### 35-shape-the-next-slices · Shape: what the first two styles do not have, and the next ones (L)
+### 35-the-characters-that-the-two-styles-miss · The characters that the two styles miss (M)
 
-Slice 1 (FN-22) made the stops Creatrio and Cassiopeia and the slider Intensity. How it works: `docs/shape/engine.md`, "What slice 1 built".
-
-Missing in the two styles. A character with no drawing is the base letter:
+Slice 1 (FN-22) made the stops Creatrio and Cassiopeia. How it works: `docs/shape/engine.md`, "What slice 1 built". A character with no drawing is the base letter:
 - Letters with accents, æ œ ß ø and the other joined ones, punctuation and signs, in both. An accent can sit on the drawn letter.
 - The figures of Creatrio.
 - Kerning. The kerning of the base letters goes out with Intensity, and at 100 there is none beside a drawn letter.
-- The other forms: the plain small letters of Cassiopeia (a b e g i m o r s t u), its three other sets of capitals, and the second forms of Creatrio (m n u o t e). They are in `docs/shape/*.json`. The engine has no choice of a form for each letter yet; `src/engine/deco.ts` has one for its own forms and can be the model.
-- Weight over the thickest drawing: Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105.
-- Width. It rests with a drawn style.
 
-Then the other styles of `docs/shape/styles.md` and `new-*.md`, one at a time, each with a picture first. 7 to 10 (Deco, Tendril, Flowing, Manuscript) and 24 to 26 are refused: never build them. The old slider Shape, from circles to even widths, comes back as the stop Circles.
+### 36-the-other-forms-of-the-two-styles · The other forms of the two styles (M)
+
+They are in `docs/shape/creatrio.json` and `cassiopeia.json`, and nothing uses them yet:
+- The plain small letters of Cassiopeia (a b e g i m o r s t u), and its three other sets of capitals (A2, A3, A4 and so on).
+- The second forms of Creatrio: m n u o t e.
+
+The engine has no choice of a form for each letter of a style. `src/engine/deco.ts` has one for its own forms and can be the model.
+
+Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105), and Width, which rests with a drawn style.
+
+### 37-the-next-styles-of-shape · The next styles of Shape (M)
+
+- The old slider Shape, from circles to even widths, comes back as the stop Circles (`docs/shape/engine.md`, "Intensity 0, and what the base is now"). Until then a kept setting keeps its number, and no slider moves it.
+- Then the other styles of `docs/shape/styles.md`, `new-13-20.md` and `new-21-27.md`, one at a time, each with a picture first. 7 to 10 (Deco, Tendril, Flowing, Manuscript) and 24 to 26 are refused: never build them.
 
 ## Done
 
@@ -403,7 +411,7 @@ The curves are one table in `src/engine/serifs.ts`: lengths, thickness and the h
 - The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys, the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
 - Picture: `docs/pictures/serifs-old-new.png`.
 
-Open: the place where g changes is Pedro's look. The slider Shape was part 2: it is FN-22 now, and `backlog/35`.
+Open: the place where g changes is Pedro's look. The slider Shape was part 2: it is FN-22 now, and `backlog/35` to `37`.
 
 Known and left:
 - A kept setting with a very small old serif (1 to 5 on the page) opens with the same length, but thinner: today a serif of that length is a hint. Its dots and commas can also be those of a plain letter.

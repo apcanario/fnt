@@ -10,7 +10,7 @@ Two styles that are drawn letter by letter, Creatrio and Cassiopeia. They are ou
 - **The other sliders:** Weight, Corners, Old print and Spacing work. All others fade with Intensity to values that fit the style, and rest at 100: not active on the page, and they keep their place. A character with no drawing then has the stroke, the x-height and the capitals of the style, or nearly.
 - **The old Shape** (circles to even widths) is still the number `shape` in a setting, and the line with the result says it. A kept setting and the six tests keep their letters. No slider moves it now.
 
-What is missing: `backlog/35`.
+What is missing: `backlog/35` to `backlog/37`.
 
 # The study before it (main 74c4cb7, letters 10c)
 The study changed nothing in `src/`. Its trial, a patch that did not fit `main` any more, is not kept.
