@@ -116,8 +116,8 @@ export const about = (style: StyleName): Rule => isDrawn(style) ? STYLES[style] 
 export function resting(s: Setting, k: SliderKey | 'a' | 'g') { const style = drawnOf(s); if (!style || intensityOf(s) < (k === 'a' || k === 'g' ? JUMP : 100)) return false; const { least, most } = STYLES[style]; return k === 'weight' ? least === most : !(LIVE as string[]).includes(k); } // a style with one thickness has no Weight
 /** Under this Intensity nobody sees which style it is. */
 export const LOW = 20;
-/** Another stop. Nobody chooses a style and sees nothing: an Intensity under LOW goes to the first one of the style. */
-export function choose(s: Setting, style: StyleName | undefined) { if (!style) { delete s.style; return; } s.style = style; if ((s.much ?? 0) < LOW) s.much = about(style).first; }
+/** Another stop. Nobody chooses a style and sees nothing: an Intensity under LOW goes to the first one of the style. When no letter of it can grow (`first` is 100), an Intensity under JUMP does. */
+export function choose(s: Setting, style: StyleName | undefined) { if (!style) { delete s.style; return; } s.style = style; const { first } = about(style); if ((s.much ?? 0) < (first === 100 ? JUMP : LOW)) s.much = first; }
 /** For the line with the result. */
 export const sayStyle = (s: Setting) => known(s.style) ? `, letters of ${about(s.style).name} at intensity ${s.much ?? 0}` : '';
 /** A setting from before Shape had styles: its place between even widths (50) and circles (0) is an Intensity of Round, with the same letters. From 50 to 100 no style does the same, so there the number stays. */

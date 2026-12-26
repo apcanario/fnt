@@ -37,7 +37,7 @@ test('a character with no drawing is the base letter, a decorative form stays, a
 });
 
 test('who chooses a style at Intensity 0 gets an Intensity that shows it; a chosen one stays', () => {
-  const s: Setting = { ...START }; choose(s, 'creatrio'); expect([s.style, s.much, intensityOf(s)]).toEqual(['creatrio', 60, 60]); s.much = 30; choose(s, 'cassiopeia'); expect(s.much).toBe(30); choose(s, undefined); expect([s.style, intensityOf(s), s.much]).toEqual([undefined, 0, 30]); s.much = 0; choose(s, 'cassiopeia'); expect(s.much).toBe(60); s.much = 19; choose(s, 'creatrio'); expect(s.much, 'too low to see a style').toBe(60); choose(s, 'round'); expect([s.style, s.much, s.shape]).toEqual(['round', 60, 50]);
+  const s: Setting = { ...START }; choose(s, 'creatrio'); expect([s.style, s.much, intensityOf(s)]).toEqual(['creatrio', 60, 60]); s.much = 30; choose(s, 'cassiopeia'); expect(s.much).toBe(30); choose(s, undefined); expect([s.style, intensityOf(s), s.much]).toEqual([undefined, 0, 30]); s.much = 0; choose(s, 'cassiopeia'); expect(s.much).toBe(60); s.much = 19; choose(s, 'creatrio'); expect(s.much, 'too low to see a style').toBe(60); s.much = 30; choose(s, 'maze'); expect(s.much, 'no letter of Maze can grow').toBe(100); s.much = 60; choose(s, 'slit'); expect(s.much).toBe(60); choose(s, 'round'); expect([s.style, s.much, s.shape]).toEqual(['round', 60, 50]);
   expect(SHAPES.slice(0, 2)).toEqual([undefined, 'round']); expect(SHAPES.length).toBe(Object.keys(STYLES).length + 2);
 });
 
