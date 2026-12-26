@@ -37,7 +37,7 @@ button { font: 500 16px/1.2 var(--ui); color: var(--ink); background: #1d1d22; b
 button[aria-pressed=true] { border-color: var(--acc); color: var(--acc); }
 button:focus-visible,.s:focus-visible,[contenteditable]:focus-visible,footer a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 #forms:empty { height: 112px; }
-#sliders:empty { height: 504px; } /* 9 sliders of 56 px, before the script adds them: so a reload finds its place again */
+#sliders:empty { height: 560px; } /* 10 sliders of 56 px, before the script adds them: so a reload finds its place again */
 .s { position: relative; height: 56px; touch-action: pan-y; cursor: pointer; border-radius: 8px; user-select: none; -webkit-user-select: none; }
 .s .t { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; line-height: 22px; padding-top: 4px; }
 .s .n { font-weight: 500; }
@@ -46,6 +46,10 @@ button:focus-visible,.s:focus-visible,[contenteditable]:focus-visible,footer a:f
 .s .bar { position: absolute; left: 11px; right: 11px; top: 39px; height: 4px; border-radius: 2px; background: #6b5560; }
 .s .fill { position: absolute; top: 0; left: 0; height: 4px; border-radius: 2px; background: var(--acc); }
 .s .k { position: absolute; top: -9px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--acc); }
+.s.off { cursor: default; }
+.s.off .n,.s.off .v { color: var(--soft); }
+.s.off .fill { background: none; }
+.s.off .k { background: var(--card); border: 2px solid #8d8791; }
 .show { border-radius: 10px; padding: 18px 16px; margin: 12px -4px 0; font-family: var(--made); font-kerning: normal; overflow-wrap: break-word; }
 .show h3 { font: 400 44px/1.1 var(--made); margin: 0 0 14px; outline-offset: 4px; }
 .show p { font-size: 17px; line-height: 1.5; margin: 0; }

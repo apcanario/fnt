@@ -112,7 +112,7 @@ export function inkTraps(contours: Contour[], p: TrapPlan): Contour[] {
   for (let i = real.length - 1; i >= 0; i--) if (roundAt(real[i])) real.splice(i, 1);
   // 2. how much of a notch each corner gets
   for (const c of real) c.gain = fade((T.whiteEnd - c.white) / (T.whiteEnd - T.white));
-  if (p.sL > 0) for (const c of real) if (c.white > 72 && p.lines.some(y => Math.abs(c.y - y) < p.sT + p.sBy + 16)) c.gain = 0; // the corners of serifs stay whole
+  if (p.sL > 0) for (const c of real) if (c.white > 72 && p.lines.some(y => Math.abs(c.y - y) < p.sT + p.sBy + 16)) c.gain *= 1 - clamp(p.sL / 20, 0, 1); // the corners of serifs stay whole
   // 3. how deep each notch may go: a part of the ink behind its corner, and two notches keep ink between them
   const todo = real.filter(c => c.gain >= 0.03);
   for (const c of todo) { // the ink behind the corner: the shortest of a fan of rays (one ray could run along a stroke and miss a thin place)

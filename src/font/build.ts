@@ -4,10 +4,12 @@ import { GLYPHS } from '../engine/glyphs.ts';
 import { letter } from '../engine/bends.ts';
 import { look } from '../engine/deco.ts';
 import { plan } from '../engine/letters.ts';
+import { ring } from '../engine/morph.ts';
+import { faded, intensityOf, shaped, type Shaped } from '../engine/shape.ts';
 import { values } from '../engine/sliders.ts';
 import { layout, trackOf } from '../engine/spacing.ts';
 import type { Contour, Letter, Point, Seg, Setting } from '../engine/types.ts';
-import type { Info } from '../engine/union.ts';
+import { union, type Info } from '../engine/union.ts';
 import { FINE, points, writeTTF, type Glyph, type Outline } from './ttf.ts';
 
 // a box with a cross: this letter does not exist yet
@@ -35,20 +37,33 @@ function beside(c: string, { contours, width }: Letter, { lsb, adv }: { lsb: num
   const left = Math.max(lsb, 28 - a); return { lsb: left, adv: left + width + Math.max(adv - lsb - width, 28 + b - width) };
 }
 
+// a letter on its way to a style: from the white of the base letter to the one that the style was drawn with. Spacing (`track`) opens and closes both; two letters never run into each other
+function onTheWay(base: { lsb: number; adv: number }, { contours, adv, own }: Shaped, track: number) {
+  const mix = (a: number, b: number) => a + (b - a) * own, R = contours.map(ring), x0 = Math.min(...R.map(r => r.x0)), x1 = Math.max(...R.map(r => r.x1)); let lsb = mix(base.lsb, track / 2), all = mix(base.adv, adv + track);
+  if (track < 0) { lsb = Math.max(lsb, 4 - x0); all = Math.max(all, lsb + x1 + 4, 14); } return { lsb, adv: all };
+}
+
 /** The outlines of each letter with its place, and the kerning of each pair: [left, right, units]. */
-export function place(s: Setting, o: BuildOptions = {}) {
+export function place(set: Setting, o: BuildOptions = {}) {
+  const s = faded(set), style = intensityOf(s) > 0; // with a drawn style some sliders of the base letter rest
   const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01, info: Info = { fast: o.fast };
-  const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast, s.deco]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
+  const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast, s.deco, ...(style ? [s.style, s.much, set.weight] : [])]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const plain = (c: string) => letter(c, g), raw = Object.fromEntries(list.map(c => [c, s.deco ? look(c, g, s.deco) : { ...plain(c), as: c, own: false, changed: false }])), M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
+  const drawn: Record<string, Shaped> = {}; if (style) for (const c of list) if (!raw[c].changed) { const d = shaped(s, set.weight, raw[c].as, () => union(raw[c].contours, { fast: o.fast }), g.em); if (d) drawn[c] = d; } // a decorative form that a person chose stays
   // a letter with another form gets another name for the spacing: n, l and H stay the plain ones, because the rule reads the stem and the white from them
   const name = Object.fromEntries(list.map((c, i) => [c, raw[c].own ? String.fromCharCode(0xE000 + i) : c])), slot = Object.fromEntries(list.map(c => [name[c], c]));
   const { glyphs, pairs, word: space } = layout({ n: plain('n').contours, l: plain('l').contours, H: plain('H').contours, ...Object.fromEntries(list.map(c => [name[c], raw[c].contours])) }, { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, tight: v.tight, tall: Math.max(v.h.a, v.h.c, -v.h.x) > 1, wide: -10 * v.trackW, as: c => slot[c] ? raw[slot[c]].as : c, least: (a, b) => slot[a] && raw[slot[a]].changed || slot[b] && raw[slot[b]].changed ? 0.062 * g.cap + 0.18 * g.V : 0 /* two bars side by side must not look like one line */, only: o.only?.map(([a, b]) => (name[a] ?? a) + (name[b] ?? b)) });
   const word = Math.max(space, v.tight ? 90 + 40 * v.tight : 0) + 0.4 * Math.max(0, g.so - 1) * g.sL; // long outer serifs reach into the white between two words
-  for (const c of list) M[c] = { ...beside(raw[c].as, raw[c], glyphs[name[c]]), contours: clean ? finish(raw[c].contours, g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32) : raw[c].contours };
+  for (const c of list) {
+    const d = drawn[c], own = d?.own ?? 0, contours = d?.contours ?? raw[c].contours, at = beside(raw[c].as, raw[c], glyphs[name[c]]), thick = d && { V: g.V + (d.stem - g.V) * own, U: g.U + (d.stem - g.U) * own };
+    M[c] = { ...(d ? onTheWay(at, d, trackOf(g)) : at), contours: clean ? finish(contours, d ? { ...g, ...thick } : g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32, !!d) : contours };
+  }
   if (v.tight) for (const c of list) M[c].adv = Math.max(M[c].adv, 14);
   // the line: a black comma, g or turned question mark goes lower than short descenders, and the ring or the two dots of a capital go higher than short ascenders
   let [high, low] = g.line; for (const c of 'g,¿ÅÄÖ') for (const y of (raw[c]?.own ? plain(c) : raw[c] ?? plain(c)).contours.flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6]))) { low = Math.min(low, y - (c === '¿' ? 4 : 24)); high = Math.max(high, y + 4); }
-  return { g, list, clean, M, pairs: pairs.flatMap(([a, b, k]): [string, string, number][] => slot[a] && slot[b] ? [[slot[a], slot[b], k]] : []), word, high, low };
+  for (const { contours } of Object.values(drawn)) for (const c of contours) for (const y of [c.y, ...c.segs.map(s => s[0] === 'L' ? s[2] : s[6])]) { low = Math.min(low, y - 24); high = Math.max(high, y + 4); }
+  const kerned = (c: string) => 1 - (drawn[c]?.own ?? 0); // the styles have no kerning yet: the one of the base letters goes out with them
+  return { g, list, clean, M, pairs: pairs.flatMap(([a, b, k]): [string, string, number][] => { if (!slot[a] || !slot[b]) return []; const [l, r] = [slot[a], slot[b]], v = style ? k * kerned(l) * kerned(r) : k; return v ? [[l, r, v]] : []; }), word, high, low };
 }
 
 /** The bytes of a TTF file. */
