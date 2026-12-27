@@ -393,12 +393,12 @@ The page has a new look since FN-2. The pictures for Google Play still show the 
 Picture, 390 px: left as it is, right without the cut: `docs/pictures/edges-cut-or-whole.png`.
 
 #### For Pedro
-1. Device: phone
-2. App: the browser, https://github.com/apcanario/fnt/blob/main/docs/pictures/edges-cut-or-whole.png
-3. Button: none. Look at the picture
-4. Paste: "edge to edge", or "leave it", in a session on fnt
-5. You see: the sample page and the ten letters two times, left as they are now, right from edge to edge
-6. Minutes: about 1
+Device: phone
+App: the browser, https://github.com/apcanario/fnt/blob/main/docs/pictures/edges-cut-or-whole.png
+Button: none. Look at the picture
+Paste: "edge to edge", or "leave it", in a session on fnt
+You see: the sample page and the ten letters two times, left as they are now, right from edge to edge
+Minutes: about 1
 
 ## Done
 
