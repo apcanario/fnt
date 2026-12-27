@@ -60,6 +60,8 @@ Minutes: about 2
 
 ### 07-slice-2-spacing-and-kerning · Slice 2: spacing and kerning for a large font (M · blocked by 06-slice-1-all-letters-figures-punctuation)
 
+**Built on 27 December 2026 (FN-3); nothing is left to build here.** "Done when" is met, and how each part was tested is in `docs/record.md`, "FN-3". Open: Pedro's look at the pictures `docs/pictures/kerning-weights.jpg`, `kerning-styles.jpg` and `kerning-other-styles.jpg`. The item stays open because the board closes nothing behind an open test: close it with `backlog/05` and `backlog/06`.
+
 **After it, a person can** read a paragraph with figures, quotes and brackets in it, and nothing stands apart or touches.
 
 **Why groups:** today each pair stands alone in the file. With 575 characters that is 330,000 pairs. Letters with the same side share one group.
@@ -370,9 +372,10 @@ What is known: `paper` and our own `union` give the same difference, and the fla
 Slice 1 (FN-22) made the stops Creatrio and Cassiopeia. How it works: `docs/shape/engine.md`, "What slice 1 built". A character with no drawing is the base letter:
 - Letters with accents, æ œ ß ø and the other joined ones, punctuation and signs, in both. An accent can sit on the drawn letter.
 - The figures of Creatrio.
-- Kerning. The kerning of the base letters goes out with Intensity, and at 100 there is none beside a drawn letter.
 
-The 18 styles of slice 2 have figures and the common punctuation. They miss the letters with accents, the other signs and kerning too; the white before j shows it most ("h j"). The base capitals with accents beside Cassiopeia are 7 % too high at Intensity 100: `rest.cap` in `src/engine/styles.ts` does not count that Round is on there.
+The kerning is there since FN-3 (`docs/shape/engine.md`, "Kerning in the styles"), and a character with no drawing has the rhythm of the style.
+
+The 18 styles of slice 2 have figures and the common punctuation. They miss the letters with accents and the other signs too. The base capitals with accents beside Cassiopeia are 7 % too high at Intensity 100: `rest.cap` in `src/engine/styles.ts` does not count that Round is on there.
 
 ### 36-the-other-forms-of-the-two-styles · The other forms of the two styles (M)
 

@@ -29,7 +29,7 @@ test('the kerning in the file is in groups: each pair is at most 2 units off the
     const { parts, kern } = read(build(s, { outlines: cs => [cs.length ? [0, 0, 1, 0, 10, 1, 10, 0, 1] : []].filter(q => q.length) })), all = new Map<string, number>(), of = (a: string, b: string) => { let k = all.get(a + b); if (k === undefined) all.set(a + b, k = kern(a, b)); return k; };
     const { list, rule, white } = whites(s, {}, of), bad: string[] = []; expect(parts, 'groups, and not one pair after the other').toEqual(parts.map(() => 2));
     const every = (l: string[], step: number) => l.filter((_, i) => i % step === 0); // to read all 45,000 pairs back takes long: each letter and sign before each third one
-    for (const a of list) for (const b of every(list, 3)) { const k = of(a, b), off = Math.abs(k - (rule.get(a + b) ?? 0)); if (off > OFF / FINE + 0.5 / FINE) bad.push(`${a}${b} off by ${off}`); if (white(a, b) < (a === 'f' && 'bhkl'.includes(b) ? -40 : 14 - OFF / FINE)) bad.push(`${a}${b} ${white(a, b)}`); }
+    for (const a of list) for (const b of every(list, 3)) { const k = of(a, b), off = Math.abs(k - (rule.get(a + b) ?? 0)); if (off > OFF / FINE + 0.5 / FINE) bad.push(`${a}${b} off by ${off}`); if (white(a, b) < (a === 'f' && 'bhkl'.includes(b) ? -40 : 14)) bad.push(`${a}${b} ${white(a, b)}`); }
     expect(bad).toEqual([]); expect(rule.size).toBeGreaterThan(1000);
   }
 }, 30_000);
@@ -42,9 +42,9 @@ test('groups: no pair is lost, for any numbers, and a large table stays readable
 });
 
 test('stems between serifs stand in one rhythm: a u beside a stem is as far as an n', () => {
-  for (const s of [TESTS[2], TESTS[4], TESTS[5], { ...TESTS[5], weight: 80 }]) {
-    const { mean, xh } = (w => ({ mean: (a: string, b: string) => w.mean(a, b, 100, 400), xh: w.g.xh }))(whites(s, { chars: 'nmuhip' })), n = mean('n', 'n');
-    for (const p of ['mu', 'nu', 'hu', 'iu', 'np', 'ni']) expect(Math.abs(mean(p[0], p[1]) - n), `${p} beside nn, at ${JSON.stringify(s)}`).toBeLessThan(0.024 * xh);
+  for (const s of [TESTS[2], TESTS[4], ...[[40, 43], [40, 80], [50, 110], [70, 60], [70, 130], [100, 35]].map(([serifs, weight]) => ({ ...TESTS[5], serifs, weight }))]) {
+    const { mean, rule } = (w => ({ mean: (a: string, b: string) => w.mean(a, b, 220, 300), rule: w.rule }))(whites(s, { chars: 'nmuhip' })), n = mean('n', 'n');
+    for (const p of ['mu', 'nu', 'hu', 'iu', 'np', 'ni']) { expect(Math.abs(mean(p[0], p[1]) / n - 1), `${p} beside nn, at ${JSON.stringify(s)}`).toBeLessThan(0.08); expect(rule.get(p) ?? 0, `${p}: no kerning between two stems`).toBe(0); }
   }
 });
 
@@ -54,6 +54,8 @@ test('random settings: no two characters nearer than 14 units, the hook of f apa
     const s: Setting = { ...START }; for (const [k] of ALL) { const [lo, hi] = ends(k); s[k] = lo + (hi - lo) * r.next(); } s.spacing = START.spacing + (inside('spacing', 100) - START.spacing) * r.next(); s.a = r.next() < 0.5 ? 0 : 100; s.g = r.next() < 0.5 ? 0 : 100;
     const { list, white } = whites(s); for (const a of list) for (const b of list) if (!(a === 'f' && 'bhkl'.includes(b)) && white(a, b) < 14) near.push(`${a}${b} ${white(a, b).toFixed(1)} at ${i}`);
   }
+  // the largest bowls, whose curves go far out of a few straight lines
+  for (const s of [{ ...START, weight: 137, width: 160, cap: 150 }, { ...START, weight: 137, width: 160, cap: 150, xh: -25 }]) { const { list, white } = whites(s); for (const a of list) for (const b of list) if (!(a === 'f' && 'bhkl'.includes(b)) && white(a, b) < 14) near.push(`${a}${b} ${white(a, b).toFixed(1)}, the largest`); }
   expect(near).toEqual([]);
 }, 30_000);
 
@@ -73,6 +75,12 @@ test('no two letters of a style come too near, at each end of Weight and on the 
     const chars = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?()&'].filter(c => least === 14 || style !== 'creatrio' && style !== 'cassiopeia' || /[A-Za-z]/.test(c)).join(''), { list, white } = whites({ ...START, style, weight, much, spacing }, { chars });
     for (const a of list) for (const b of list) if (white(a, b) < least) near.push(`${style} ${a}${b} ${white(a, b).toFixed(1)} at weight ${weight}, intensity ${much}, spacing ${spacing}`);
   } });
+  expect(near).toEqual([]);
+}, 30_000);
+
+test('Old print moves the edge of a letter out: with it too no two letters of a style come nearer than 14 units', () => {
+  const near: string[] = [], extreme: Partial<Setting> = { much: 17, serifs: 100, width: 20 };
+  NAMES.forEach((style, i) => { for (const more of [{ print: 100 }, ...i % 5 ? [] : [{ ...extreme, print: 100 }, { print: 70, spacing: START.spacing, weight: 137 }]]) { const { list, white } = whites(styled(style, more)); for (const a of list) for (const b of list) if (!(a === 'f' && 'bhkl'.includes(b)) && white(a, b) < 14) near.push(`${style} ${a}${b} ${white(a, b).toFixed(1)} at ${JSON.stringify(more)}`); } });
   expect(near).toEqual([]);
 }, 30_000);
 
