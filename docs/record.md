@@ -586,6 +586,49 @@ The end of the switch: g had two storeys from Serifs 35 on when nobody had chose
 | his setting | 0.91 | 0.94 | 1.01 | 1.00 | 1.01 | 1.01 | 1.00 |
 | the start | 0.80 | 0.87 | 0.97 | 0.98 | 1.00 | 1.00 | 1.00 |
 
+## FN-29b, letters 10f
+The g with two storeys gets the strokes of the word. Units: 500 is the x-height; places are the numbers inside.
+
+**The cause:** `gee()` held its strokes under fixed parts of the letter, and the stem of the other letters has no such limit.
+
+| Limit in `gee()` | Before | Now |
+|---|---|---|
+| Side of the bowl | 0.3 of the width | what leaves a white of 0.27 of the bowl, or of 0.9 of the white in n when that is less |
+| Level strokes | 0.14 of the x-height (70) | the same up to a level stroke of 70, then up to 0.165 of the whole height of the letter (about 123) |
+| Top of the loop | 0.18 of the x-height (90) | the same, or 1.1 of the level strokes when that is more |
+| Sides of the loop, parts of the side of the bowl | 0.56 to 0.68, and 0.70 to 0.78 | the same in text; 0.8 and 0.9 in black letters, and in narrow ones with a thick stem |
+| Link | 0.5 of the stem | 0.5 in text and with the most contrast; 0.72 in black |
+| Width of the letter, of n | 1.06 to 1.10 | up to 0.06 more in black, and its bowl 0.90 of that, not 0.87 |
+
+When the level strokes get thicker, the three whites (bowl, gap, loop) each give the same part of themselves. The loop of a wide letter bends as an ellipse does, so the wedge at its upper left is gone.
+
+**Ink over the ink of o, before · after:**
+
+| Weight, Width | one storey | two storeys, no serifs | two storeys, Serifs 50 |
+|---|---|---|---|
+| 0, 160 | 1.62 | 1.85 · 1.61 | 2.03 · 1.73 |
+| 35, 50 (the start) | 1.42 | 1.37 · 1.37 | 1.45 · 1.45 |
+| 90, 50 | 1.45 | 1.13 · 1.45 | 1.15 · 1.47 |
+| 137, -40 | 1.36 | 1.05 · 1.35 | 1.07 · 1.37 |
+| 137, 50 | 1.45 | 1.06 · 1.41 | 1.16 · 1.49 |
+| 137, 160 | 1.44 | 1.08 · 1.42 | 1.14 · 1.46 |
+
+In the setting of the picture: 1.15 · 1.44, and the g with one storey has 1.44.
+
+**The test** is `src/engine/weight.test.ts`: ink and strokes of both forms of g and of a, 90 places of Weight, Width, Contrast and Serifs, his setting, and the way to each style. Four of its five tests are red on the letters of `main`. The measure for the ink was given with the row: the part of the o that the letter has at the start. The limits round it came after the first drawing, from the letters that stand beside g: not lighter than the lighter one of e and s by more than 0.06, not darker than the darkest of e, s, p and the g with one storey by more than 0.1. The reason for each is in the test.
+
+**Where there is no room for the full stroke:** the level strokes in black letters. They are 0.74 of the level stroke of o there (0.95 at the start), and the whites stay at least 100 units high in the bowl, 40 in the gap and 75 in the loop. The narrowest letters with the most contrast stay lighter (0.66 of their part at the start), as e, s and a do there (0.60 to 0.74).
+
+**The a does not have the fault, so it is as before.** With two storeys it has 0.87 of its part of the o at the blackest weight; e has 0.90 there and s 0.86, which also have three level strokes. The g had 0.77. Its stem is the stem of n, 0.85 at least.
+
+**No other letter changed:** 269 settings, plain and in all styles, about 45,000 outlines against `main`: only the g with two storeys is another one. Creatrio and Cassiopeia at Intensity 100 are equal. The hashes of Test 3, 5 and 6 changed in `src/engine/shape.test.ts`, because these three have that g, and with it the kerning of Test 6, in pairs with g only. The hash of `parts.test.ts` that held that g is split: all letters but g, and the g with one storey, both taken from `main`.
+
+**The full tier** (`GATE_TIER=full`, 402 random settings and more): no new fault. Two entries of `known.json` were faults of the old g: one is repaired and is out of the list. In the other the smooth letter is whole now, so the count to compare with is another one; at Cut corners a small loose piece at the ear is left, as on `main`.
+
+**Seen, not changed:**
+- At Cut corners and Square a always has two storeys. With one it is an o there: `docs/pictures/a-square.jpg`.
+- On the way to Gothic and Ring notes, just under Intensity 50, a g with two storeys and an a with one storey stand as wide base letters beside letters that are on their way to a narrow style. Both have about 1.37 times their part of the ink of o there at Weight 90. That is how letters that cannot grow work, not the drawing of g.
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|

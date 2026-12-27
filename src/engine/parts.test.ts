@@ -51,5 +51,6 @@ const sum = async (sets: Partial<Setting>[], chars: string[]) => { const text = 
 const ALL = [...GLYPHS], ROUND = new Set([...'acfryjæ%@']), REST = ALL.filter(c => !ROUND.has(c.normalize('NFD')[0])), far = [0, 1].flatMap(w => [0, 1].flatMap(d => [40, 58, 88].map(contrast => ({ contrast, serifs: 50, weight: ends('weight')[w], width: ends('width')[d] }))));
 test('no letter without such a part changed: the outlines are the ones of letters 10d, point for point', async () => {
   expect(REST.length).toBe(149); expect(await sum([...far, ...TESTS], REST.filter(c => c !== 'g')), 'at the ends of Weight and Width, and in the six tests').toBe('71e2d0e14f5da58a'); expect(await sum([...far, ...TESTS].map(s => ({ ...s, g: 0 })), ['g']), 'g with one storey').toBe('da5cf33878a3f4be');
-  expect(await sum([START, ...TESTS.filter((_, i) => i !== 4), MINE_1], ALL), 'the start, the setting of Pedro, and Test 1 to 4 and 6: each letter; in Test 5 the balls of r, f, j and y are larger').toBe('2c00bc15df726cac');
+  const near = [START, ...TESTS.filter((_, i) => i !== 4), MINE_1]; // the g with two storeys is another one since 10f (weight.test.ts); these two are of main before that
+  expect(await sum(near, ALL.filter(c => c !== 'g')), 'the start, the setting of Pedro, and Test 1 to 4 and 6: each letter but g; in Test 5 the balls of r, f, j and y are larger').toBe('0e9d099348b7022d'); expect(await sum(near.map(s => ({ ...s, g: 0 })), ['g']), 'and g with one storey').toBe('8935cc6cb8196f44');
 });
