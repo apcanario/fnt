@@ -1,0 +1,7 @@
+{
+  "appId": "com.apcanario.fnt",
+  "appName": "ks fnt",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#0a0a0c" },
+  "plugins": { "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" } }
+}

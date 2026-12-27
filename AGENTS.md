@@ -26,6 +26,7 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - `src/engine/shape.ts`: the styles of the slider Shape and Intensity, `morph.ts` the way from one outline to another, `shapes/` the drawings. How: `docs/shape/engine.md`.
 - `src/font/`: from a setting to a TTF: `build` for the live page, `fontFile` for a file that a person saves (it loads `paper`). `src/ui/` and `src/main.ts`: the page.
 - `src/engine/traps.ts`: the ink traps. The letters come from a stream outside of this repo: take them as a swap, and prove it with equal font files (`docs/record.md`).
+- `android/`, `capacitor.config.json`, `src/native.ts`: the Android app and its Save. How, and what is open: `docs/play/README.md`. After a change of `public/icon.svg`: `node tools/launcher.mjs`. In a browser nothing may change: `docs/plans/pl-20/same.mjs` compares two builds.
 - After a change of a letter or a limit: `src/engine/hold.ts` tries random settings and counts parts, holes and ink. It cannot see an ugly letter: look at the page too. `GATE_TIER=full npx vitest run --reporter=default src/engine` tries 402 settings, in about 170 seconds.
 
 ## Commands
@@ -35,6 +36,7 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - `npm test`: the unit tests, and the locks of the copies.
 - `npm run build`: writes `dist/`.
 - `npm run check`: types, tests, build, and the rule pack on the built page (both themes, five widths), then a reload with no network.
+- `npm run build:android`: `dist/`, and it into `android/`; then Gradle makes the APK.
 - `sh scripts/guard/verify.sh`: what the check `gate` runs on a pull request.
 
 ## Product rules
