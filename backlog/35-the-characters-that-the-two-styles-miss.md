@@ -14,7 +14,7 @@ claim:
 
 # The signs that 18 styles miss
 
-FN-35 built the first parts: the accents in all 20 drawn styles, and all signs in Creatrio and Cassiopeia, with the figures of Creatrio. What is made of what: `docs/shape/signs.md`.
+FN-35 built the first parts: the accents in all 20 drawn styles, and all signs in Creatrio and Cassiopeia. The figures of Creatrio are a commit of their own, so they can be refused alone. What is made of what: `docs/shape/signs.md`.
 
 **Left:**
 - **40 characters in each of the 18 styles of slice 2,** the same in all: `/ – — ‘ ’ “ ” æ œ ß ø Æ Œ Ø % @ € ¿ ¡ « » ‹ › # $ * + < = > [ \ ] ^ _ { | } ~` and the backtick. There the base character stands, with the stem and the heights of the style. A first step that needs no new idea: ¿ ¡ from ? !, the curly quotes from the comma, æ œ Æ Œ from two letters.

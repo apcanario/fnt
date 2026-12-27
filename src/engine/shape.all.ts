@@ -121,6 +121,11 @@ test('a capital with an accent is as high as the same capital without one, and t
   }
 });
 
+test('the accent ~ turns back at both ends, or it reads as a grave', () => {
+  for (const style of NAMES) { const P = edge(drawings(style, '\u0303')![0].contours), X = P.map(p => p[0]), Y = P.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), near = 0.05 * (x1 - x0);
+    const left = Math.max(...P.filter(p => p[0] < x0 + near).map(p => p[1])), right = Math.min(...P.filter(p => p[0] > x1 - near).map(p => p[1])); expect(Math.max(...Y) - left, `${style}: the left end goes under the hump`).toBeGreaterThan(8); expect(right - Math.min(...Y), `${style}: the right end goes over the hollow`).toBeGreaterThan(8); }
+});
+
 test('the pairs that a reader knows are kerned with an accent too', () => {
   for (const style of NAMES) { const { pairs } = place({ ...START, style, much: 100 }), K = new Map(pairs.map(([a, b, k]) => [a + b, k])), k = (p: string) => K.get(p) ?? 0;
     for (const p of ['To', 'Tó', 'Té']) expect(k(p), `${style} ${p}`).toBeLessThan(0);

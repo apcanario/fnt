@@ -53,10 +53,10 @@ test('Round is the old slider Shape: a kept setting from circles (0) to 50 draws
   const even: Setting = { ...START, shape: 80 }; expect(rounded(even), 'over 50 the number stays').toBe(even); const drawn: Setting = { ...START, shape: 24, style: 'creatrio', much: 60 }; expect(rounded(drawn)).toBe(drawn);
 }, 60_000);
 
-// The letters that the styles had before FN-35 brought accents, signs and the figures of Creatrio: outline, width and white, at Intensity 100, at 60, and at 100 with a light weight. The numbers were taken from the code before it.
-const HAD = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', MORE = '0123456789.,:;!?\'"-()&', DRAWN = ['64c698e78167a79f', '8daea27cd61b0ce4', 'e90f9f08732608c2'];
+// The letters that the styles had before FN-35 brought accents, signs and the figures of Creatrio: outline, width, white and the kerning between them, at Intensity 100, at 60, and at 100 with a light weight. The numbers were taken from the code before it.
+const HAD = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', MORE = '0123456789.,:;!?\'"-()&', DRAWN = ['0ef3e6280affac8d', 'f971eca43557b2dd', 'dd8ac257e58dcd83'];
 test('no letter that a style had before its accents changed: outline for outline, in all 20 styles', async () => {
-  await Promise.all((Object.keys(STYLES) as DrawnName[]).map(load)); const of = async (more: Partial<Setting>) => hash(new TextEncoder().encode((Object.keys(STYLES) as DrawnName[]).map(style => { const { M } = place({ ...START, style, ...more }); return [...HAD, ...style === 'creatrio' ? '' : style === 'cassiopeia' ? MORE.slice(0, 10) : MORE].map(c => c + JSON.stringify(M[c], (_, v) => typeof v === 'number' ? Math.round(v * 100) / 100 + 0 : v)).join(); }).join()));
+  await Promise.all((Object.keys(STYLES) as DrawnName[]).map(load)); const of = async (more: Partial<Setting>) => hash(new TextEncoder().encode((Object.keys(STYLES) as DrawnName[]).map(style => { const { M, pairs } = place({ ...START, style, ...more }), had = [...HAD, ...style === 'creatrio' ? '' : style === 'cassiopeia' ? MORE.slice(0, 10) : MORE]; return pairs.filter(([a, b]) => had.includes(a) && had.includes(b)).join() + had.map(c => c + JSON.stringify(M[c], (_, v) => typeof v === 'number' ? Math.round(v * 100) / 100 + 0 : v)).join(); }).join()));
   expect(await Promise.all([{ much: 100 }, { much: 60 }, { much: 100, weight: 10 }].map(of))).toEqual(DRAWN);
 }, 30_000);
 

@@ -35,8 +35,8 @@ function pen(t, round) {
   return { t, h, line, arc, ring, slant, fork, round };
 }
 
-/** The accent ~ for a pen with flat ends: one hump and one hollow, both of one circle with the radius r. Its ends are cut upright, before the stroke gets too steep for it. */
-const WAVE = (k, r) => { const a = 52, X = r * Math.sin(a * rad), Y = r * Math.cos(a * rad), c = X + 0.55 * (r - k.h); return both(one(k.arc(-X, -Y, r, 90 - a, 90 + a), k.arc(X, Y, r, 270 - a, 270 + a)), box(-c, -400, c, 400)); };
+/** The accent ~ for Cassiopeia and the 18 others: one hump and one hollow, both of one circle with the radius r. Both go far enough to turn back, or it reads as a grave. The ends are cut square to the curve, as on his 3. */
+const WAVE = (k, r) => { const a = 52, X = r * Math.sin(a * rad), Y = r * Math.cos(a * rad), e = k.round ? 'fr' : 'ff'; return one(k.arc(-X, -Y, r, 90 - a, 90 + a, e), k.arc(X, Y, r, 270 - a, 270 + a, e)); };
 // ---- Creatrio ----
 function creatrio() {
   const L = HIS.creatrio.Regular, k = pen(77.8, true), { h, line, arc, ring } = k, his = c => path(L[c].d), TOP = 700 - h, FOOT = h, R = 155.5, r = 97.2, D = 48.6, dot = (x, y) => disc(x, y, D), mid = 233.3, V = 0.281, Y = 0.562;
@@ -113,7 +113,7 @@ function cassiopeia(face, t) {
   o['<'] = side(60, 320, 400, 210); o['>'] = flipX(o['<'], 260);
   { const v = h * Math.hypot(0.5, 1) * 2, H = 290, dx = 0.55 * H; o['^'] = move(poly([-dx - 0, 0], [-dx + v, 0], [0, H - v / 0.55], [dx - v, 0], [dx, 0], [0, H]), 230, 410); }
   { const dy = 170, dx = 135, v = k.t * Math.hypot(dx, dy) / dy, x = 60; const a = poly([x, mid], [x + dx, mid + dy], [x + dx + v, mid + dy], [x + v, mid], [x + dx + v, mid - dy], [x + dx, mid - dy]); o['‹'] = a; o['›'] = flipX(a, a.bounds.center.x); o['«'] = one(a, move(a, 105 + v * 0.75, 0)); o['»'] = flipX(o['«'], o['«'].bounds.center.x); }
-  o['~'] = move(WAVE(k, 160), 250, 320);
+  o['~'] = move(WAVE(k, 125), 250, 320);
   o['*'] = one([90, 30, -30].map(a => { const c = 185 * Math.cos(a * rad), s = 185 * Math.sin(a * rad); return line(240 - c, 515 - s, 240 + c, 515 + s); }));
   o['#'] = one(up(210, 0, 700), up(430, 0, 700), line(50, 220, 590, 220), line(50, 480, 590, 480));
   { const S = his('S'), x = L.S.adv / 2 + (thin ? 0 : 4.7); void x; const cx = (S.bounds.left + S.bounds.right) / 2; o['$'] = one(S, up(cx, 700 - h, 790), up(cx, -90, h)); }
@@ -129,21 +129,21 @@ function cassiopeia(face, t) {
   { const q = (TOP - 350) / 2, x = 76 + h, c = x + q, w = c - 22; o['ß'] = one(up(x, 0, TOP - q), arc(c, TOP - q, q, -90, 180), box(w, 350 - h, c + 1, 350 + h), arc(c, 350 - (350 - h) / 2, (350 - h) / 2, -90, 90), box(w, 0, c + 1, t)); }
   const m = {};
   m['\u0301'] = slant(-40, 0, 40, 180); m['\u0300'] = flipX(m['\u0301'], 0); { const v = t * Math.SQRT2, H = 190; m['\u0302'] = poly([-H, 0], [v - H, 0], [0, H - v], [H - v, 0], [H, 0], [0, H]); }
-  { const w = WAVE(k, 128); m['\u0303'] = move(w, 0, -w.bounds.top); } m['\u0308'] = one(dot(-105, D), dot(105, D)); { const q = thin ? 90 : 107; m['\u030A'] = less(disc(0, q, q), disc(0, q, thin ? q - t : 32)); } m['\u0327'] = box(-h, -130, h, 0); // the post under his other C
+  { const w = WAVE(k, 88); m['\u0303'] = move(w, 0, -w.bounds.top); } m['\u0308'] = one(dot(-105, D), dot(105, D)); { const q = thin ? 90 : 107; m['\u030A'] = less(disc(0, q, q), disc(0, q, thin ? q - t : 32)); } m['\u0327'] = box(-h, -130, h, 0); // the post under his other C
   o['`'] = move(m['\u0300'], 100, 700 - m['\u0300'].bounds.bottom); return { o, m };
 }
 
 // ---- the accents of the other 18 styles ----
-// t: the stroke of an accent, from the stem or the dash of the style. e: its ends, flat or round. bend: the tilde is a wave or has corners. ring: the ring of å.
+// size: a smaller ~ for narrow letters. t: the stroke of an accent, from the stem or the dash of the style. e: its ends, flat or round. bend: the tilde is a wave or has corners. ring: the ring of å.
 const OTHERS = {
   pen: { t: 62 }, roman: { t: 58 }, circle: { t: 66 }, roadsign: { t: 78, bend: 'zig', ring: 'square' }, screen: { t: 78, bend: 'zig', ring: 'square' }, compass: { t: 84 }, gothic: { t: 58, thin: 34, bend: 'zig', ring: 'kite' }, melted: { t: 96, e: 'round' }, slit: { t: 100, bend: 'zig', ring: 'square' },
-  track: { t: 51.1 }, bell: { t: 20.8 }, vowels: { t: 22.7 }, misfits: { t: 58.6 }, halves: { t: 58 }, rings: { t: 62 }, gone: { t: 88 }, kites: { t: 42, bend: 'zig', ring: 'kite' }, maze: { t: 64, bend: 'zig', ring: 'square' },
+  track: { t: 51.1 }, bell: { t: 20.8 }, vowels: { t: 22.7 }, misfits: { t: 58.6 }, halves: { t: 58 }, rings: { t: 62, size: 0.72 }, gone: { t: 88 }, kites: { t: 42, bend: 'zig', ring: 'kite' }, maze: { t: 64, bend: 'zig', ring: 'square' },
 };
-function others({ t, e = 'flat', bend = 'wave', ring = 'round' }, dot) {
+function others({ t, e = 'flat', bend = 'wave', ring = 'round', size = 1 }, dot) {
   const round = e === 'round', k = pen(t, round), { h, line, slant } = k, m = {}, H = Math.max(140, 1.65 * t + 20), v = t * Math.SQRT2;
   m['\u0301'] = round ? line(-32, h, 32, H - h) : slant(-0.24 * H, 0, 0.24 * H, H); m['\u0300'] = flipX(m['\u0301'], 0);
   m['\u0302'] = round ? one(line(-92, h, 0, H - h + 8), line(92, h, 0, H - h + 8)) : poly([-H, 0], [v - H, 0], [0, H - v], [H - v, 0], [H, 0], [0, H]);
-  if (bend === 'zig') { const X = 72 + 0.55 * t, Y = 26 + 0.12 * t, z = 38 + 0.2 * t, w = 0.62 * t; m['\u0303'] = poly([-X, -Y - w + 20], [-z, Y - w + 20], [z, -Y - w], [X, Y - w], [X, Y + w - 20], [z, -Y + w - 20], [-z, Y + w], [-X, -Y + w]); } else m['\u0303'] = WAVE(k, 84 + 0.42 * t);
+  if (bend === 'zig') { const X = 72 + 0.55 * t, Y = 26 + 0.12 * t, z = 38 + 0.2 * t, w = 0.62 * t; m['\u0303'] = poly([-X, -Y - w + 20], [-z, Y - w + 20], [z, -Y - w], [X, Y - w], [X, Y + w - 20], [z, -Y + w - 20], [-z, Y + w], [-X, -Y + w]); } else m['\u0303'] = WAVE(k, size * (62 + 0.32 * t));
   const b = m['\u0303'].bounds; m['\u0303'] = move(m['\u0303'], 0, -b.top);
   const point = path(dot), w = point.bounds, at = Math.max(w.width / 2 + 0.17 * w.width + 8, 62); m['\u0308'] = one(...[-at, at].map(x => move(point, x - w.center.x, -w.top)));
   const u = ring === 'round' ? t : 0.8 * t, q = Math.max(66, 32 + u), i = q - u; m['\u030A'] = ring === 'round' ? less(disc(0, q, q), disc(0, q, i)) : ring === 'square' ? less(box(-q, 0, q, 2 * q), box(-i, q - i, i, q + i)) : less(poly([-q * 1.15, q * 1.15], [0, 0], [q * 1.15, q * 1.15], [0, 2.3 * q]), poly([-(q * 1.15 - 0.8 * v), q * 1.15], [0, 0.8 * v], [q * 1.15 - 0.8 * v, q * 1.15], [0, 2.3 * q - 0.8 * v]));
