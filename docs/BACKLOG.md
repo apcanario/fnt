@@ -376,14 +376,6 @@ The engine has no choice of a form for each letter of a style. `src/engine/deco.
 
 Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105), and Width, which rests with a drawn style.
 
-### 43-the-speed-test-near-its-limit · The speed test is near its limit (S)
-
-"The letters follow the finger, with a processor four times slower" in `tests/page.spec.mjs` is red on a slow container, also on `main` with no change. Seen in FN-2, 27 December 2026, on a container with nothing else to do: half of the steps from Test 1 to Creatrio took 263 ms, and 257 ms on `6c3ac9d`; the limit is 250. The two other parts of the test took 65 to 68 ms and 143 to 144 ms.
-
-Later on the same day the container was slower: 349 and 368 ms on the page before the new look, 336 ms with it, one after the other.
-
-The limit stays. Find what the step on its way to a drawn style does two times, or make it do less while a finger moves.
-
 ### 44-the-store-pictures-in-the-new-look · The store pictures in the new look (S · blocked by 03-design)
 
 The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
@@ -396,7 +388,51 @@ Found in FN-7. The app copies a link to the public page, https://apcanario.githu
 
 Rule 5 of docs/decisions/0002-the-link.md. A link opens as it is today, also past an end. The page does not say so: no limit is narrower than a link yet. Build it with the first limit that gets narrower.
 
+### 48-two-blocks-are-cut-at-the-margins · Two blocks are cut at the margins (S · needs Pedro)
+
+"As a page" and "Which letters are wrong?" are cut 16 px at the left and at the right, since the look of FN-2: the words of the light half touch its edge, and the first and the last of the ten boxes are narrower, so their letters stand off the middle. All other bars go from edge to edge, as `design/README.md` says. It came from `content-visibility`, which also cuts what stands out of a section. FN-47 took that out and kept the cut with `contain: paint`, because its pictures had to stay the same.
+
+Picture, 390 px: left as it is, right without the cut: `docs/pictures/edges-cut-or-whole.png`.
+
+#### For Pedro
+Device: phone
+App: the browser, https://github.com/apcanario/fnt/blob/main/docs/pictures/edges-cut-or-whole.png
+Button: none. Look at the picture
+Paste: "edge to edge", or "leave it", in a session on fnt
+You see: the sample page and the ten letters two times, left as they are now, right from edge to edge
+Minutes: about 1
+
 ## Done
+
+### 47-the-contrast-check-under-the-sample-page · The contrast check under the sample page is red now and then (S)
+
+The rule pack test "/ dark" is red now and then, on `main` too: "contrast [320 scheme]", the heading "Which letters are wrong?" is #f2f1ee on #f5f4f0. Seen in FN-43, 27 December 2026: red 4 of 12 times on `4eb70db` and 3 of 12 on the branch in a container, and in both gate runs of pull request 44. It stops the gate for every row.
+
+**What is known.** The mode does not change in this test. #f5f4f0 is also the ground of `.light`, the light half of "As a page", which stands over that heading. `section.far` has `content-visibility: auto` and a guessed height of 560 px; at 320 px the real one is 703. With `content-visibility: auto` taken out, in a copy, the test was green 24 times of 24.
+
+**Likely, not proved:** while the section is not drawn, the check reads its light half at the real height, over the heading that stands at the guessed one.
+
+**To do:** a height for narrow screens that is the real one, or no `content-visibility` there. Then measure what the first view costs, and see that a tap at the end of the page still hits.
+
+To repeat it: `npx playwright test --trace off --workers=2 --repeat-each=12 -g "/ dark"`.
+
+**Done (FN-47, pull request 45).** The page has no guessed heights any more: `docs/record.md`.
+
+### 43-the-speed-test-near-its-limit · The speed test is near its limit (S)
+
+"The letters follow the finger, with a processor four times slower" in `tests/page.spec.mjs` is red on a slow container, also on `main` with no change. Seen in FN-2, 27 December 2026, on a container with nothing else to do: half of the steps from Test 1 to Creatrio took 263 ms, and 257 ms on `6c3ac9d`; the limit is 250. The two other parts of the test took 65 to 68 ms and 143 to 144 ms.
+
+Later on the same day the container was slower: 349 and 368 ms on the page before the new look, 336 ms with it, one after the other.
+
+The limit stays. Find what the step on its way to a drawn style does two times, or make it do less while a finger moves.
+
+**Done (FN-43).** In each step with only Width moving, the way to a drawn style did four things again:
+- It drew letters of the style heavier or lighter again: the memory held one stem for each letter, and a letter can ask for more than one in a step.
+- It priced the same pair of places of two outlines about 8 times, for each start that it tried.
+- It measured the kerning in the first of the two spacings, where nobody reads it, and drew some base letters more than one time.
+- It measured the outlines of the style again, which had not changed.
+
+Numbers and proof: `docs/record.md`, "The step on its way to a style". The limit and the test are as they were.
 
 ### 42-the-android-project · The Android project (M · closed 2026-12-27)
 

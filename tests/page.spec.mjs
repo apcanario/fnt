@@ -340,6 +340,17 @@ test('Save TTF gives a file that the OpenType Sanitizer takes, for each fixed te
   }).finally(() => exact.close());
 });
 
+for (const width of [320, 360, 390]) test(`${width} px: a section that was never drawn has its real height, so nothing stands over the next one, and a tap at the end of the page hits`, ({ browser }) => phone(browser, width, async ({ page, touch }) => {
+  // a new copy of each section: the browser has no height of it from before, as on the first view
+  const over = await page.evaluate(() => { const all = [...document.querySelectorAll('main > section')], copies = all.map(s => s.cloneNode(true)); all.forEach((s, i) => s.replaceWith(copies[i]));
+    const say = copies.flatMap(s => { const end = Math.round(s.getBoundingClientRect().bottom), low = Math.round(Math.max(...[...s.children].map(c => c.getBoundingClientRect().bottom))); return low > end + 1 ? [`"${s.querySelector('h2').textContent}" ends at ${end}, and what is in it at ${low}`] : []; });
+    copies.forEach((c, i) => c.replaceWith(all[i])); return say; });
+  expect(over).toEqual([]);
+  await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); // at once to the end, with the finger where the link stands in that moment
+  const [x, y] = await page.evaluate(() => { scrollTo(0, 1e6); const b = document.querySelector('footer a').getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+  await touch('touchStart', x, y); await page.waitForTimeout(80); await touch('touchEnd'); await expect(page).toHaveURL(/privacy/);
+}));
+
 test('Privacy policy is the last thing on the page: 44 px high, it opens the page with keys and a finger, and with no network, and Back keeps the setting', ({ browser }) => phone(browser, 390, async ({ page, values, drag }) => {
   const link = page.getByRole('link', { name: 'Privacy policy', exact: true }), title = page.getByRole('heading', { level: 1, name: 'fnt: privacy policy' });
   await expect(link).toHaveCount(1); expect((await page.locator('body').innerText()).trim(), 'nothing comes after it').toMatch(/\nPrivacy policy$/); await drag(1, 60); const before = await values();

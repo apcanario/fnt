@@ -49,7 +49,29 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-27 | The test that ran out of its 5 seconds in a deploy (FN-27) | 10:59 | 11:06 | 7 | one test is six, one for each setting. It drew 69,084 letters, and none of them is slow. In seven green deploys it took 2.2 to 3.8 s, in the red one 5.1 s: that runner needed 26.2 s for the whole file, the others 11.8 to 19.6 (six of them read). Here it took 1.2 s, and each part takes 0.2 s now, so the slowest part would have taken about 1 s on that runner. The limit is still 5 s. A step moved to another place of Serifs turns all six red | the next slowest test with the same limit took 3.1 s in the newest deploy: "at Intensity 100 and the normal weight each character is the drawing", in `src/engine/shape.all.ts`. It grew with the accents. Not repaired here | measured |
 | 2026-12-27 | The Android project and its workflow (PL-20, `backlog/42`) | 14:04 | 14:34 | 30 | a debug APK, built and read in the container; Save TTF through a plugin; the page in a browser is the same | the first tool that compared pictures found a difference between the base and itself (sections that hold their place with a guess, and the header after a scroll); it is still now. The speed test of the slider is red in this container, on the base too. The review found a line that could be false in an app with no plugin; repaired. See "PL-20" | measured |
 | 2026-12-27 | The look of the page (FN-2, `backlog/03`) | 14:55 | 15:44 | 49 | three drawings made as style sheets over the real page; Pedro picked B, after A for one minute; B is the page now, with a light mode, `design/approved/` and tests for touch, keys and both modes | the first review found that the point of drawing A stood off its value at words. In the page a tap on the last link missed it: a guessed height of 420 px for parts that were not drawn yet; a test of the Android app found it. The second review found that the focus of the keys could not be seen on two buttons and on a full bar; there is a test now. The speed test is red in this container, on the page before too (`backlog/43`) | measured |
-| 2026-12-27 | Many fonts on the device, and a link (FN-7, `backlog/14`) | 15:58 | 16:18 | 20 | each font is a record of its own on the device; Rename, Copy link, Delete with Undo; a link of 47 characters, checked at its end; 20,000 random links open the same setting | the plan for the link had 7 bits for a slider and no check: the sliders go farther since letters 10, and a cut link opened another font. A name with an emoji broke the name table of the saved file: a test showed it, repaired in `src/font/ttf.ts`. The open one of thirty fonts was out of sight, because the names get narrower when the font of the page loads. The review found no error and six smaller points, all repaired; two of them: a narrower limit would have closed old links, and the message of a cut link stayed when a good one opened. The first repair of the limit let a link by hand stop the page for ever; a test found it. Two old tests changed: one empties the storage of the device too, one scrolls to a slider that stands 50 px lower now. No limit changed. The speed test, alone and in turns: the base 250 and 247 ms, this row 239 and 281, limit 250, so the machine decides (`backlog/43`) | measured |
+| 2026-12-27 | Many fonts on the device, and a link (FN-7, `backlog/14`) | 15:58 | 19:26 | 40, and 2 h 48 min parked for FN-43 | each font is a record of its own on the device; Rename, Copy link, Delete with Undo; a link of 47 characters, checked at its end; 20,000 random links open the same setting | the plan for the link had 7 bits for a slider and no check: the sliders go farther since letters 10, and a cut link opened another font. A name with an emoji broke the name table of the saved file: a test showed it, repaired in `src/font/ttf.ts`. The open one of thirty fonts was out of sight, because the names get narrower when the font of the page loads. The review found no error and six smaller points, all repaired; two of them: a narrower limit would have closed old links, and the message of a cut link stayed when a good one opened. The first repair of the limit let a link by hand stop the page for ever; a test found it. Two old tests changed: one empties the storage of the device too, one scrolls to a slider that stands 50 px lower now. No limit changed. The speed test, alone and in turns: the base 250 and 247 ms, this row 239 and 281, limit 250. `gate` was red on it two times, 261 and 259, so the row waited for FN-43; with that merged it is 125. The new test of the heights of the sections was red then: the line for screen readers stood 17 px under its section, repaired | measured |
+| 2026-12-27 | The step on its way to a style (FN-43, `backlog/43`) | 16:42 | 18:57 | 49, and 1 h 26 min parked for FN-47 | the step to Creatrio at 172 ms and not 249, with the same letters | the container got slower and faster between runs, so only runs in turns say something. One more idea, a better first bound for the search, gave nothing that can be told from the noise, and went out again. The gate was red three times, one time in the container and two on GitHub, by a check of the contrast that is red now and then on `main` too (`backlog/47`, repaired in FN-47) | measured |
+| 2026-12-27 | The contrast check that was red now and then (FN-47) | 18:04 | 18:31 | 27 | no `content-visibility` on the page any more; a test that is red each time on the page before, at 320 and 360 px | with the property gone, two blocks went from edge to edge: it had cut them at the margins. A comparison of whole pictures found it; the cut is kept, and is a question for Pedro (`backlog/48`). See "FN-47" | measured |
+
+## The step on its way to a style (FN-43)
+What a step did again, counted on `4eb70db` with only Width moving, 40 steps from Test 1 to Creatrio at Intensity 60:
+
+| What | On the base | Needed |
+|---|---|---|
+| Letters of the style drawn heavier or lighter | 6 in each step | 0, the stem did not change |
+| Prices of two places in the search for the way from one outline to the other | 891,000 in each step | 105,000 different ones |
+| The first spacing, which only gives the places | 4.4 ms of 40 | without the kerning, that nobody reads there |
+
+**The time**, the test of the page, base and branch in turns, five times each, in one container. Half of the steps to Creatrio were under:
+
+| | 1 | 2 | 3 | 4 | 5 | Middle |
+|---|---|---|---|---|---|---|
+| Base | 257 | 231 | 287 | 249 | 247 | 249 ms, two runs red |
+| Branch | 192 | 134 | 157 | 172 | 190 | 172 ms, none red |
+
+The two other parts of the test are as before: 59 to 76 and 60 to 79 ms, 116 to 133 and 116 to 134 ms.
+
+**The letters are the same.** `docs/plans/fn-43/same.mjs` takes the same steps with both copies and compares the outlines, places, kerning and the bytes of the font, on the page and as a saved file: 2,134 settings over all 22 stops of Shape, 101,906 characters, all the same. As a control, one number of the search changed by 0.001: 16 of 58 settings differ. The review found no error; its three small points are in.
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -625,6 +647,25 @@ Not proved: a real phone.
 **The speed test of the slider** ("the letters follow the finger") is red in this container: half of the steps under 315 ms in the whole run, and alone 265 and 287, with a limit of 250. The base, alone and in turns with it: 252 and 288, red too. So it is this machine and not the row. The limit did not change.
 
 **The service worker** asks the network first, so in a web view it would mostly show the new page. But it keeps a second copy of all files, and gives the old one when a request fails. In an app it has no use, so it does not run there.
+
+## FN-47
+**The cause, read inside the check in two red runs of 12, at 320 px.** In one and the same reading the section "As a page" ends at 2749 (560 high, the guess), its light half ends at 2892, and the next heading stands at 2773. In the green readings the section is 703 high and the heading stands at 2916. The ground of the page is dark in all of them, so no mode changed. At 360 px the guess was wrong too: 606, not 560. The height goes with the width and with the words that a person types, so no number is right for long.
+
+| Measured, base against branch, processor four times slower, 10 openings each | 320 px | 390 px |
+|---|---|---|
+| First view (first contentful paint), median | 76 and 76 ms | 76 and 76 ms |
+| The made letters are there, median | 456 and 462 ms | 455 and 453 ms |
+| One step of a slide, median of 50 | 56 and 59 ms | 55 and 58 ms |
+
+The reviewer measured the first view again, 30 openings in each of two rounds: medians of 76 to 80 ms on the base and 72 to 76 ms on the branch. About one opening in five paints late, at 390 to 485 ms, on both (27 and 24 of 120), so a median of only 10 can be off.
+
+| Check | Base | Branch |
+|---|---|---|
+| "/ dark", `--repeat-each=12` | 5 of 12 red | 12 of 12 green, two times |
+| The new test, 4 times at 320, 360 and 390 px | 8 of 12 red: all at 320 and 360 | 12 of 12 green |
+| The whole page, 320, 390 and 1440 px, dark and light | | six pictures equal, byte for byte |
+
+A picture of the whole page leaves out what was never drawn, on the base. The pictures were taken in a window of 4000 px, so all of it is drawn.
 
 ## FN-29b, letters 10f
 The g with two storeys gets the strokes of the word. Units: 500 is the x-height; places are the numbers inside.
