@@ -3,6 +3,9 @@ import { MINE_1, MINE_1_LINE } from '../engine/mine.ts';
 import { plan } from '../engine/letters.ts';
 import { gOf, START, values } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
+import { choose, load } from '../engine/shape.ts';
+import { STYLES, type DrawnName } from '../engine/styles.ts';
+import { place } from '../font/build.ts';
 import type { Setting } from '../engine/types.ts';
 import { Settings, since10c } from './settings.ts';
 
@@ -15,7 +18,7 @@ test('a change never touches a test: it goes in a setting of the person, with it
 
 test('the line names the marks, the sliders of an own setting, and the tests that nobody opened', () => {
   const all = new Settings(); all.mark('s'); all.mark('a'); all.mark('v'); all.mark('v'); all.open(all.list[1]); all.own();
-  expect(all.line()).toBe('Letters 10f. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 50, smooth to square 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, end cut 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey, letters of Round at intensity 100): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
+  expect(all.line()).toBe('Letters 10g. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 50, smooth to square 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, end cut 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey, letters of Round at intensity 100): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
 });
 
 test('the setting of Pedro: the page still says the line that he pasted, but for the version, and after a reload its shape is the style Round (shape.test.ts: the same letters)', () => {
@@ -45,11 +48,11 @@ test('marks for older letters go from the buttons and stay in the line under the
   const all = new Settings(); all.mark('s'); all.open(all.list[1]); all.own(); Object.assign(all.now.s, { width: 70, serifs: 30 }); all.mark('g'); const old = { ...structuredClone(all.pack()), letters: '5' }; for (const k of ['point', 'bends', 'cut'] as const) delete (old.store[6].s as Partial<Setting>)[k];
   const again = new Settings(); again.unpack(old);
   expect(again.list.flatMap(x => [...x.marks])).toEqual([]); expect(again.list[0].seen).toBe(false); expect([again.now.name, again.now.s.width, again.now.s.point]).toEqual(['Mine 1', 70, 0]); expect(again.now.s.serifs).toBe(since10c({ ...START, ...old.store[6].s }).serifs);
-  expect(again.line()).toMatch(/^Letters 10f\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
+  expect(again.line()).toMatch(/^Letters 10g\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
   const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.line()).toBe(again.line());
   expect(again.line().split('Letters 5.')[1]).not.toMatch(/sharp points|end cut|smooth to square/); expect([again.now.s.bends, again.now.s.cut]).toEqual([0, 50]);
   const oldest = structuredClone(old); delete (oldest as { letters?: string }).letters; for (const x of oldest.store) for (const k of ['trap', 'xh', 'asc', 'desc', 'cap', 'capw', 'g'] as const) delete (x.s as Partial<Setting>)[k];
-  const fourth = new Settings(); fourth.unpack(oldest); expect(fourth.line()).toMatch(/^Letters 10f\. .*g with one storey.* Letters 3\. Test 1: wrong s\..*g with one storey, letters of Round at intensity 100\): wrong g\./); expect(fourth.line()).not.toContain('g with two');
+  const fourth = new Settings(); fourth.unpack(oldest); expect(fourth.line()).toMatch(/^Letters 10g\. .*g with one storey.* Letters 3\. Test 1: wrong s\..*g with one storey, letters of Round at intensity 100\): wrong g\./); expect(fourth.line()).not.toContain('g with two');
   const none = new Settings(); none.unpack({ ...structuredClone(new Settings().pack()), letters: '5' }); expect(none.line()).toBe(new Settings().line());
 });
 
@@ -79,7 +82,7 @@ test('without a choice g has one storey, also with serifs; a choice stays, and t
 // a kept setting with g not chosen, as a page with those letters kept it
 const kept = (letters: string, more: Partial<Setting>) => { const old = new Settings(); old.own(); Object.assign(old.now.s, { g: null }, more); old.mark('g'); const all = new Settings(); all.unpack({ ...structuredClone(old.pack()), letters }); return all; };
 
-test('a kept g that nobody chose keeps the form that was drawn: up to the first 10f the serifs gave it two storeys', () => {
+test('a kept g that nobody chose keeps the form that was drawn: up to 10f the serifs gave it two storeys', () => {
   for (const letters of ['10d', '10e', '10f']) for (const [more, g] of [
     [{ serifs: 0 }, 0], [{ serifs: 34 }, 0], [{ serifs: 35 }, 100], [{ serifs: 100 }, 100], [{ serifs: 100, g: 0 }, 0], [{ serifs: 0, g: 100 }, 100],
     [{ serifs: 40, style: 'round', much: 100 }, 100], [{ serifs: 40, shape: 0 }, 100], // Round moves no serifs
@@ -87,12 +90,24 @@ test('a kept g that nobody chose keeps the form that was drawn: up to the first 
     [{ serifs: 100, style: 'creatrio', much: 50 }, 0], [{ serifs: 0, style: 'pen', much: 50 }, 100], [{ serifs: 0, style: 'pen', much: 49 }, 0], [{ serifs: 40, style: 'gone long ago' as 'pen', much: 90 }, 100], // from 50 on the form is the one of the style
   ] as [Partial<Setting>, number][]) {
     const all = kept(letters, more), say = `${letters} ${JSON.stringify(more)}`; expect(all.now.s.g, say).toBe(g); expect(all.now.s.serifs, say).toBe(more.serifs);
-    if (letters !== '10f') expect(all.line().split(`Letters ${letters}.`)[1], say).toContain(g ? 'g with two storeys' : 'g with one storey');
+    expect(all.line().split(`Letters ${letters}.`)[1], say).toContain(g ? 'g with two storeys' : 'g with one storey');
     const again = new Settings(); again.unpack(structuredClone(all.pack())); expect(again.now.s, `only one time, ${say}`).toEqual(all.now.s);
   }
   for (const letters of ['5', '10', '10b', '10c']) for (const [serifs, g] of [[0, 0], [1, 100], [20, 100], [180, 100]]) { const all = kept(letters, { serifs }); expect(gOf(all.now.s), `${letters}, Serifs ${serifs}`).toBe(g); expect(all.line().split(`Letters ${letters}.`)[1]).toContain(g ? 'g with two storeys' : 'g with one storey'); }
   expect([1, 40].map(serifs => since10c({ ...START, serifs, g: null }).g)).toEqual([100, 100]);
 });
+
+// The g of a kept setting with a drawn style, its width and its kerning, as main drew them before the switch of g ended (0b245b4): Intensity 50 to 65 with long serifs is where the switch had put the whole drawing of the style
+const PLACES = [[50, 70], [55, 78], [60, 88], [65, 100], [50, 69], [49, 100], [66, 100], [60, 40]] /* the first four are in it, at its edge, and the others just out of it */, KEPT = [['10d', 0], ['10e', 100], ['10f', 0], ['10f', 100]] as const, DREW: Record<string, string> = { bell: 'f82b6fb3', cassiopeia: '0e5b5cc4', circle: 'e767c3f4', compass: '429f7b7b', creatrio: 'c47d3887', gone: '3dba6e48', gothic: '2d000a05', halves: '08f0309e', kites: '4cc6553a', maze: '7f6db371', melted: 'a455e71f', misfits: 'e000c258', pen: 'd861d009', rings: '89d08ed3', roadsign: '68d3fba5', roman: 'bf6ab301', screen: 'd49db49e', slit: 'ddcb9795', track: '6e5f1dd2', vowels: 'f257ec7d' };
+test('a kept setting of each drawn style shows the g that it showed, whole where it was whole, and a new setting gets the new one', async () => {
+  const names = Object.keys(STYLES) as DrawnName[], is: Record<string, string> = {}, moved: string[] = []; await Promise.all(names.map(load)); const look = (s: Setting) => { const { M, pairs } = place(s, { chars: 'gn' }); return JSON.stringify([M.g, pairs], (_, v) => typeof v === 'number' ? Math.round(v * 1e4) / 1e4 + 0 : v); };
+  for (const style of names) { let all = ''; for (const [i, [much, serifs]] of PLACES.entries()) {
+    const weight = i % 2 ? 20 : 90, [letters, g] = KEPT[(i + names.indexOf(style)) % 4], old = look(kept('10f', { style, much, serifs, weight }).now.s); all += old; if (much >= 50) expect(look(kept(letters, { style, much, serifs, weight, g }).now.s) === old, `${style}, ${much}, ${serifs}, letters ${letters}, g ${g}`).toBe(true);
+    if (much >= 50 && look({ ...START, style, much, serifs, weight }) !== old) moved.push(style);
+  } is[style] = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(all)))].slice(0, 4).map(v => v.toString(16).padStart(2, '0')).join(''); }
+  const { s } = kept('10e', { style: 'rings', much: 60, serifs: 90 }).now; expect(s.whole).toBe(true); const all = new Settings(); all.own(); all.now.s = { ...s }; const again = new Settings(); again.unpack(structuredClone(all.pack())); expect(again.now.s, 'it stays after the next reload').toEqual(s); choose(s, 'creatrio'); expect('whole' in s, 'another style is a new choice').toBe(false); expect(kept('10g', { style: 'rings', much: 60, serifs: 90, g: 0 }).now.s.whole, 'a setting of today').toBeUndefined();
+  expect(is).toEqual(DREW); expect([...new Set(moved)].toSorted(), 'the styles where a new setting has another g now').toEqual(['cassiopeia', 'circle', 'compass', 'creatrio', 'gothic', 'melted', 'rings', 'roadsign', 'roman', 'screen']);
+}, 60_000);
 
 test('FN-28: letters 10d have the numbers of today, so nothing is converted a second time', () => {
   const { s } = kept('10d', { serifs: 20, thick: 50 }).now; expect([s.serifs, s.thick, gOf(s)]).toEqual([20, 50, 0]);

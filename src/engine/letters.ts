@@ -6,7 +6,7 @@ import { slabOf } from './serifs.ts';
 import type { Contour, Curve, Letter, Plan, Point, Seg, Values } from './types.ts';
 
 /** Which letters these are. The page and the copied result name it, so that marks are never read against other letters. Each swap sets it. */
-export const VERSION = '10f';
+export const VERSION = '10g';
 
 const rad = (d: number) => d * Math.PI / 180, lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const mix = (a: Point, b: Point, t: number): Point => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];

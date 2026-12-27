@@ -43,7 +43,7 @@ function fit() { // the box keeps its height, so nothing below jumps; long text 
 const isMore = (k: SliderKey) => MORE.some(m => m[0] === k);
 const gap = (k: SliderKey) => STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; // from one place of a slider to the next, in the numbers inside. seen(): the same place on the page, where each slider goes from 0 to 100
 // Shape: the stops are styles. Intensity: how far the letters go to the style
-const back = () => { const from = all.now, { style, much, shape } = from.s; return () => { all.back(from); from.s = { ...from.s, style, much, shape }; if (!style) delete from.s.style; if (much === undefined) delete from.s.much; lost = undefined; show(); font.paint(); }; };
+const back = () => { const from = all.now, { style, much, shape, whole } = from.s; return () => { all.back(from); from.s = { ...from.s, style, much, shape }; if (whole) from.s.whole = whole; if (!style) delete from.s.style; if (much === undefined) delete from.s.much; lost = undefined; show(); font.paint(); }; };
 const hold = (on: boolean) => { sliding = on; font.fast(on); if (!on) { show(); font.paint(); } }, stop = 100 / (SHAPES.length - 1), stopOf = (s: Setting) => Math.max(0, SHAPES.indexOf(s.style));
 const shape = slider('Shape', { step: stop, page: stop, value: () => stopOf(all.now.s) * stop, hold, start: back, to: v => {
   const style = SHAPES[Math.round(Math.max(0, Math.min(100, v)) / stop)]; if (style === all.now.s.style) return; lost = undefined; all.own(); choose(all.now.s, style); font.paint(); show();
@@ -115,7 +115,7 @@ $('#copy').onclick = async () => {
 let saving = false;
 $('#save').onclick = async () => {
   if (saving) return; saving = true; // a second tap makes no second file
-  const now = structuredClone(all.now.s), { deco, style, much, ...s } = now, { name } = all.now, code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? style + much : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
+  const now = structuredClone(all.now.s), { deco, style, much, whole, ...s } = now, { name } = all.now, code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? `${style}${much}${whole ? 'g' : ''}` : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
   tell('#saved', 'Making the file.');
   try {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fontFile(now, family)], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
