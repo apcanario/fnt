@@ -6,7 +6,7 @@ idea = "The row is the slider: flat bars from edge to edge, closed up to one blo
 ground = "#f5f4f0"
 surface = "#e6e4dd"
 text = "#141413"
-accent = "#8f5c00"
+accent = "#7f5100"
 
 [type]
 base = 17

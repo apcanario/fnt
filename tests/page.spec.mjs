@@ -457,3 +457,29 @@ test('in the app the light signs of Android stand on a dark frame in light mode 
   await page.emulateMedia({ colorScheme: 'light' }); const frame = () => page.evaluate(() => { const c = getComputedStyle(document.body, '::after'); return [c.borderTopWidth, c.borderBottomWidth, c.borderTopColor, c.pointerEvents]; });
   expect(await frame()).toEqual(['0px', '0px', 'rgb(10, 10, 12)', 'none']); await page.evaluate(() => { for (const [k, v] of [['top', 40], ['bottom', 48]]) document.documentElement.style.setProperty(`--safe-area-inset-${k}`, `${v}px`); }); expect(await frame()).toEqual(['40px', '48px', 'rgb(10, 10, 12)', 'none']);
 }));
+
+test('with keys the focus is seen on a slider at both ends, on the buttons in ink and on a cell, in both modes, and it never stands under the header', async ({ browser }) => {
+  const site = await serve('dist');
+  for (const colorScheme of ['dark', 'light']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme });
+    try {
+      await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await page.keyboard.press('Tab');
+      const ring = async (e, name) => { // each of the four sides, in the middle and near both ends: the pixels change with the focus
+        await e.focus(); await page.waitForTimeout(80); const b = await e.boundingBox(), clip = { x: Math.max(0, b.x - 4), y: b.y - 4, width: Math.min(390, b.width + 8), height: b.height + 8 }, on = await page.screenshot({ clip }); await e.evaluate(x => x.blur()); await page.waitForTimeout(40); const off = await page.screenshot({ clip });
+        const parts = await page.evaluate(async ([a, b]) => { const px = async s => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); }, [p, q] = [await px(a), await px(b)], w = p.width, h = p.height, other = (x, y) => { const k = 4 * (y * w + x); return Math.abs(p.data[k] - q.data[k]) > 60; }; return [0.1, 0.5, 0.9].flatMap(f => [[0, h / 2 | 0], [h / 2 | 0, h]].map(([from, to]) => { for (let y = from; y < to; y++) if (other(w * f | 0, y)) return true; return false; })); }, [on.toString('base64'), off.toString('base64')]);
+        expect(parts, `${colorScheme}, ${name}: over and under it, at three places`).toEqual(Array(6).fill(true));
+      };
+      const weight = page.getByRole('slider', { name: 'Weight' }); for (const key of ['Home', 'End']) { await weight.press(key); await page.waitForTimeout(200); await ring(weight, `Weight, ${key}`); }
+      for (const name of ['Copy', 'Save TTF', 'All plain', 'Delete']) { const b = page.getByRole('button', { name, exact: true }); if (await b.isVisible()) await ring(b, name); } await ring(page.locator('#tests button').nth(1), 'Test 2');
+      await page.getByRole('link', { name: 'Privacy policy' }).focus(); const under = []; for (let i = 0; i < 60; i++) { await page.keyboard.press('Shift+Tab'); const at = await page.evaluate(() => { const e = document.activeElement; return e.closest('header') || e === document.body ? null : [e.ariaLabel || e.textContent.slice(0, 20), e.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom]; }); if (!at) break; if (at[1] < -1) under.push(at); } expect(under).toEqual([]);
+    } finally { await page.close(); }
+  } site.close();
+});
+
+test('with text two times as large no word of a slider is cut, and the words stay over the bar', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await page.evaluate(() => { for (const e of document.querySelectorAll('.s .n, .s .v, .s .w')) e.style.fontSize = `${2 * parseFloat(getComputedStyle(e).fontSize)}px`; for (const e of document.querySelectorAll('.s .n, .s .v')) e.style.lineHeight = '1.25'; });
+    const bad = await page.locator('#sliders > .s, #forms .s').evaluateAll(l => l.filter(e => { const r = document.createRange(), box = e.getBoundingClientRect(), bar = e.querySelector('.bar').getBoundingClientRect(); return ['.n', '.v'].some(q => { r.selectNodeContents(e.querySelector(q)); const b = r.getBoundingClientRect(); return b.width && (b.right > box.right + 1 || b.top < box.top - 1 || b.bottom > bar.top + 1); }); }).map(e => e.ariaLabel)); expect(bad).toEqual([]);
+  } finally { await page.close(); site.close(); }
+});

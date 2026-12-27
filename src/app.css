@@ -4,8 +4,9 @@
 /* --made: the font that the page makes, set by src/ui/live-font.ts. --cell: a row. --fill: the part of it that is taken, and --calm: the same behind words, so quiet that its edge cuts no letter. --edge: the frame of a box that can be ticked */
 :root { color-scheme: dark; --bg: #0a0a0c; --cell: #19191b; --fill: #4a4a4f; --calm: #29292c; --line: #2c2c2e; --edge: #85858a; --ink: #f2f1ee; --soft: #a9a8a6; --acc: #f2c14e; --ui: 'DM Sans',system-ui,sans-serif; --mono: 'Space Mono',ui-monospace,monospace; --made: system-ui;
   --left: max(16px,var(--safe-area-inset-left,0px)); --right: max(16px,var(--safe-area-inset-right,0px)); } /* --safe-area-inset-*: only the Android app sets them (Capacitor), for its bars and a camera hole. In a browser they are not there, and nothing moves */
-@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #f5f4f0; --cell: #e6e4dd; --fill: #bab7ac; --calm: #d8d5cc; --line: #d3d1ca; --edge: #6f6d67; --ink: #141413; --soft: #484743; --acc: #8f5c00; } }
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #f5f4f0; --cell: #e6e4dd; --fill: #bab7ac; --calm: #d8d5cc; --line: #d3d1ca; --edge: #6f6d67; --ink: #141413; --soft: #484743; --acc: #7f5100; } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { --head: calc(min(262px,34svh) + 29px + var(--safe-area-inset-top,0px)); scroll-padding-top: var(--head); } /* the header stays, so a focus that comes from below stops under it */
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--ui); padding: 0 0 48px; }
 body::after { content: ''; position: fixed; inset: 0; z-index: 9; pointer-events: none; border: 0 solid #0a0a0c; border-width: var(--safe-area-inset-top,0px) var(--safe-area-inset-right,0px) var(--safe-area-inset-bottom,0px) var(--safe-area-inset-left,0px); } /* the signs of Android are light in light mode too (capacitor.config.json), so they stand on a dark frame. In a browser it has no width */
 .wrap { max-width: 720px; margin: 0 auto; padding: 0 var(--right) 0 var(--left); }
@@ -40,8 +41,10 @@ button { font: 500 16px/1.2 var(--ui); color: var(--ink); background: var(--cell
 /* what is chosen: filled, with the mark that a slider has too */
 button[aria-pressed=true] { position: relative; background: var(--fill); }
 button[aria-pressed=true]::before { content: ''; position: absolute; right: 0; bottom: 0; width: 4px; height: 16px; background: var(--acc); }
-:is(button,summary,.s,[contenteditable],footer a,#line):focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
-footer a:focus-visible { outline-offset: 2px; }
+:is(button,summary,[contenteditable],footer a,#line):focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+:is(footer a,.main,#save):focus-visible { outline-offset: 2px; } /* these two buttons have the colour of the outline */
+.s:focus-visible { outline: 0; }
+.s:focus-visible::after { content: ''; position: absolute; inset: 0; z-index: 2; border: 2px solid var(--ink); pointer-events: none; } /* over the bar */
 /* small buttons in rows: one ground for the block, and lines between them */
 .chips,.ten,#deco .strip,#deco .forms { background: var(--cell); }
 :is(.chips,.ten,.strip,.forms) button { box-shadow: 0 0 0 1px var(--bg); }
@@ -59,26 +62,26 @@ footer a:focus-visible { outline-offset: 2px; }
 #forms:empty { height: 98px; }
 #sliders:empty { height: 510px; } /* 9 sliders of 48 px and Shape with 60, with 2 px between them, before the script adds them: so a reload finds its place again */
 /* A row is filled up to its value: strong under the words, and calm behind them */
-.s { position: relative; isolation: isolate; overflow: hidden; height: 48px; background: var(--cell); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
-.s .t { position: relative; z-index: 1; display: flex; gap: 8px; align-items: center; justify-content: space-between; height: 32px; line-height: 20px; padding: 2px 16px 0; }
-.s .n { font-weight: 500; white-space: nowrap; }
+.s { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 48px; padding-bottom: 16px; background: var(--cell); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.s .t { position: relative; z-index: 1; display: flex; gap: 8px; align-items: center; justify-content: space-between; flex: 1; min-height: 32px; line-height: 1.25; padding: 2px 16px 0; } /* a row grows with larger text, and its words stay over the bar */
+.s .n { font-weight: 500; }
 .s .v { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .s .v:empty { display: none; } /* or its gap moves the message off the margin */
 .s .w { flex: 1; text-align: right; font-size: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s .bar { z-index: 0; position: absolute; left: 16px; right: 16px; bottom: 0; height: 16px; } /* 16 px on each side: at 0 and at 100 the mark stands under the first and the last letter, and is seen. src/ui/slider.ts counts with it */
-.s .bar::before { content: ''; position: absolute; left: -16px; width: 16px; height: 16px; background: var(--fill); }
 .s .fill { position: absolute; top: 0; left: 0; height: 16px; background: var(--fill); }
-.s .bar::before,.s .fill { box-shadow: 0 -16px var(--calm),0 -32px var(--calm),0 -44px var(--calm); } /* up to the top of the row, also of a higher one */
+.s .fill::before { content: ''; position: absolute; left: -16px; right: 0; bottom: 16px; height: 300px; background: var(--calm); } /* up to the top of the row */
+.s .fill::after { content: ''; position: absolute; left: -16px; width: 16px; height: 16px; background: var(--fill); }
 .s .k { position: absolute; top: 0; width: 4px; height: 16px; margin-left: -2px; background: var(--acc); }
 .glide .fill { transition: width .3s ease-out; } .glide .k { transition: left .3s ease-out; } /* another setting: the bars go to their new places. Under a finger they are there at once */
 .s.off { cursor: default; }
 .s.off .n,.s.off .v { color: var(--soft); }
-.s.off .fill,.s.off .bar::before { background: none; box-shadow: none; }
+.s.off .fill,.s.off .fill::before,.s.off .fill::after { background: none; }
 .s.off .k { background: var(--edge); }
 /* a slider with a button on each side of its name (src/ui/steps.ts): the name has one place, so the buttons do not move under the finger */
 .pick { position: relative; --name: min(132px,100% - 164px); }
-.pick .s { height: 60px; }
-.pick .t { height: 44px; padding: 0 0 0 16px; display: grid; grid-template-columns: 1fr var(--name) 44px; column-gap: 0; align-content: center; line-height: 18px; }
+.pick .s { min-height: 60px; }
+.pick .t { min-height: 44px; padding: 0 0 0 16px; display: grid; grid-template-columns: 1fr var(--name) 44px; column-gap: 0; align-content: center; line-height: 18px; }
 .pick .n { grid-row: 1 / 3; }
 .pick .v,.pick .w { grid-column: 2; text-align: center; line-height: 18px; }
 .pick .v { grid-row: 1; }
@@ -107,11 +110,11 @@ footer { margin-top: 24px!important; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 15px; }
 p.note,.show p { max-width: 34em; }
 @media (min-width: 760px) {
+  html { --head: calc(min(170px,34svh) + 29px); }
   #say { height: min(170px,34svh); }
   #sliders:empty { height: 260px; }
   #forms:empty { height: 48px; }
   .sl { grid-template-columns: 1fr 1fr; }
-  .sl > .s { height: auto; min-height: 48px; } /* as high as Shape beside it */
   section.far { contain-intrinsic-size: auto 489px; }
   section.far:has(.ten) { contain-intrinsic-size: auto 166px; }
   .show h3 { font-size: 60px; }
@@ -119,5 +122,12 @@ p.note,.show p { max-width: 34em; }
 }
 @media (max-width: 359px) {
   .chips { grid-template-columns: repeat(3,1fr); }
+}
+/* a person who chose their own colours: frames in place of grounds */
+@media (forced-colors: active) {
+  button,.s { border: 1px solid ButtonText; }
+  .s .fill,.s .fill::after,.s .k,button[aria-pressed=true]::before { forced-color-adjust: none; background: Highlight; }
+  .s.off .fill,.s.off .fill::after { background: none; }
+  .s.off .k { background: GrayText; }
 }
 @media (prefers-reduced-motion: reduce) { .glide .fill,.glide .k { transition: none; } }
