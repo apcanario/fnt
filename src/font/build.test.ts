@@ -3,8 +3,9 @@ import { GLYPHS } from '../engine/glyphs.ts';
 import { MINE_1 } from '../engine/mine.ts';
 import { ALL, inside, START } from '../engine/sliders.ts';
 import { TESTS } from '../engine/tests.ts';
-import type { Contour, Setting, SliderKey } from '../engine/types.ts';
+import type { Setting, SliderKey } from '../engine/types.ts';
 import { build, place } from './build.ts';
+import { edges, whites } from './near.ts';
 
 const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -16,26 +17,12 @@ test('each slider and each form changes the letters on the live page', () => {
 // an accent on a tall capital, a cedilla and the two turned signs may reach into the next line
 const inLine = (c: string) => c.normalize('NFD').length === 1 && !'¿¡'.includes(c), underTop = (c: string) => c.normalize('NFD')[0] >= 'a' || inLine(c);
 
-// the edges of the ink every 5 units of height, counted here and not with the code of the spacing
-function edges(cs: Contour[]) {
-  const L = new Float64Array(600).fill(1e9), R = new Float64Array(600).fill(-1e9); // row i is the height (i - 200) * 5
-  const line = (x0: number, y0: number, x1: number, y1: number) => { for (let i = Math.ceil(Math.min(y0, y1) / 5); i * 5 < Math.max(y0, y1); i++) { const x = x0 + (i * 5 - y0) * (x1 - x0) / (y1 - y0), k = i + 200; if (x < L[k]) L[k] = x; if (x > R[k]) R[k] = x; } };
-  for (const c of cs) {
-    let { x, y } = c;
-    for (const s of c.segs) {
-      if (s[0] === 'L') { line(x, y, s[1], s[2]); [, x, y] = s; continue; }
-      const [, a, b, d, e, X, Y] = s, x0 = x, y0 = y; for (let i = 1; i <= 12; i++) { const t = i / 12, u = 1 - t, nx = u ** 3 * x0 + 3 * u * u * t * a + 3 * u * t * t * d + t ** 3 * X, ny = u ** 3 * y0 + 3 * u * u * t * b + 3 * u * t * t * e + t ** 3 * Y; line(x, y, nx, ny); x = nx; y = ny; }
-    }
-  }
-  const lo = L.findIndex(x => x < 1e9), hi = L.findLastIndex(x => x < 1e9); return { L, R, lo, hi, foot: (lo - 200) * 5, head: (hi - 200) * 5 };
-}
-
 /** The pairs that come too near; and no ink may leave the line. */
 function tooNear(s: Setting) {
-  const chars = GLYPHS, near: string[] = [], { M, pairs, g, low } = place(s, { chars }), kern = new Map(pairs.map(([a, b, k]) => [a + b, k])), E = Object.fromEntries([...chars].map(c => [c, edges(M[c].contours)]));
-  for (const a of chars) {
+  const near: string[] = [], { g, low, E, white } = whites(s);
+  for (const a of GLYPHS) {
     const A = E[a]; if (underTop(a)) expect(A.head, a).toBeLessThan(g.line[0]); if (inLine(a)) expect(A.foot, a).toBeGreaterThanOrEqual(low);
-    for (const b of chars) { const B = E[b]; let gap = 1e9; for (let i = Math.max(A.lo, B.lo); i <= Math.min(A.hi, B.hi); i++) if (B.L[i] - A.R[i] < gap) gap = B.L[i] - A.R[i]; gap += M[a].adv - M[a].lsb + M[b].lsb + (kern.get(a + b) ?? 0); if (gap < (a === 'f' && 'bhkl'.includes(b) ? -0.7 * g.V : 8)) near.push(`${a}${b} ${Math.round(gap)}`); }
+    for (const b of GLYPHS) { const gap = white(a, b); if (gap < (a === 'f' && 'bhkl'.includes(b) ? -0.7 * g.V : 8)) near.push(`${a}${b} ${Math.round(gap)}`); }
   }
   return near;
 }

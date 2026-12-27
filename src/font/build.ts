@@ -8,7 +8,7 @@ import { ring } from '../engine/morph.ts';
 import { drawnOf, faded, intensityOf, load, shaped, type Shaped } from '../engine/shape.ts';
 import { values } from '../engine/sliders.ts';
 import { STYLES } from '../engine/styles.ts';
-import { layout, trackOf } from '../engine/spacing.ts';
+import { layout, trackOf, type LayoutOptions } from '../engine/spacing.ts';
 import type { Contour, Letter, Point, Seg, Setting } from '../engine/types.ts';
 import { union, type Info } from '../engine/union.ts';
 import { FINE, points, writeTTF, type Glyph, type Outline } from './ttf.ts';
@@ -53,19 +53,26 @@ export function place(set: Setting, o: BuildOptions = {}) {
   const drawn: Record<string, Shaped> = {}; if (style) for (const c of list) if (!raw[c].changed) { const d = shaped(s, set.weight, raw[c].as, () => union(raw[c].contours, { fast: o.fast }), g.em); if (d) drawn[c] = d; } // a decorative form that a person chose stays
   // a letter with another form gets another name for the spacing: n, l and H stay the plain ones, because the rule reads the stem and the white from them
   const name = Object.fromEntries(list.map((c, i) => [c, raw[c].own ? String.fromCharCode(0xE000 + i) : c])), slot = Object.fromEntries(list.map(c => [name[c], c]));
-  const { glyphs, pairs, word: space } = layout({ n: plain('n').contours, l: plain('l').contours, H: plain('H').contours, ...Object.fromEntries(list.map(c => [name[c], raw[c].contours])) }, { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, tight: v.tight, tall: Math.max(v.h.a, v.h.c, -v.h.x) > 1, wide: -10 * v.trackW, as: c => slot[c] ? raw[slot[c]].as : c, least: (a, b) => slot[a] && raw[slot[a]].changed || slot[b] && raw[slot[b]].changed ? 0.062 * g.cap + 0.18 * g.V : 0 /* two bars side by side must not look like one line */, only: o.only?.map(([a, b]) => (name[a] ?? a) + (name[b] ?? b)) });
+  const only = o.only?.map(([a, b]) => (name[a] ?? a) + (name[b] ?? b)), rule: LayoutOptions = { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, tight: v.tight, tall: Math.max(v.h.a, v.h.c, -v.h.x) > 1, wide: -10 * v.trackW, as: c => slot[c] ? raw[slot[c]].as : c, least: (a, b) => slot[a] && raw[slot[a]].changed || slot[b] && raw[slot[b]].changed ? 0.062 * g.cap + 0.18 * g.V : 0 /* two bars side by side must not look like one line */ };
+  const first = Object.fromEntries([...style ? 'nlHoO0.' : 'nlH'].map(c => [c, plain(c)])), outlines = (own: Record<string, Letter | Shaped>) => ({ ...Object.fromEntries(Object.entries(first).map(([c, l]) => [c, (own[c] ?? l).contours])), ...Object.fromEntries(list.map(c => [name[c], (own[name[c]] ?? raw[c]).contours])) }); // first: the letters that the rule reads its measures from, and the level of a style
+  const base = layout(outlines({}), { ...rule, only: style ? [] : only }), { word: space } = base; let { glyphs, pairs } = base;
+  if (style) { // once more, on the outlines on their way to the style: there a letter keeps its place, and only the pairs are measured
+    const own: Record<string, Shaped> = {}, given: NonNullable<LayoutOptions['given']> = {}; for (const c of list) if (drawn[c]) own[name[c]] = drawn[c];
+    for (const [c, l] of Object.entries(first)) if (slot[c] === undefined) { const d = shaped(s, set.weight, c, () => union(l.contours, { fast: o.fast }), g.em); if (d) own[c] = d; }
+    for (const [n, d] of Object.entries(own)) { const r = slot[n] ? raw[slot[n]] : { ...first[n], as: n }; given[n] = { ...onTheWay(beside(r.as, r, glyphs[n]), d, trackOf(g)), own: d.own }; }
+    ({ glyphs, pairs } = layout(outlines(own), { ...rule, given, only })); glyphs = { ...glyphs, ...given };
+  }
   const wide = style && STYLES[style].word, t = intensityOf(s) / 100, gap = wide ? space + (wide * g.em + trackOf(g) - space) * t : space;
   const word = Math.max(gap, v.tight ? 90 + 40 * v.tight : 0) + 0.4 * Math.max(0, g.so - 1) * g.sL; // long outer serifs reach into the white between two words
   for (const c of list) {
-    const d = drawn[c], own = d?.own ?? 0, contours = d?.contours ?? raw[c].contours, at = beside(raw[c].as, raw[c], glyphs[name[c]]), thick = d && { V: g.V + (d.stem - g.V) * own, U: g.U + (d.stem - g.U) * own };
-    M[c] = { ...(d ? onTheWay(at, d, trackOf(g)) : at), contours: clean ? finish(contours, d ? { ...g, ...thick } : g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32, !!d) : contours };
+    const d = drawn[c], own = d?.own ?? 0, contours = d?.contours ?? raw[c].contours, at = glyphs[name[c]], thick = d && { V: g.V + (d.stem - g.V) * own, U: g.U + (d.stem - g.U) * own };
+    const { lsb, adv } = d ? at : beside(raw[c].as, raw[c], at); M[c] = { lsb, adv, contours: clean ? finish(contours, d ? { ...g, ...thick } : g, c.charCodeAt(0), info, kept.unions, o.fast ? 150 : 32, !!d) : contours };
   }
   if (v.tight) for (const c of list) M[c].adv = Math.max(M[c].adv, 14);
   // the line: a black comma, g or turned question mark goes lower than short descenders, and the ring or the two dots of a capital go higher than short ascenders
   let [high, low] = g.line; for (const c of 'g,¿ÅÄÖ') for (const y of (raw[c]?.own ? plain(c) : raw[c] ?? plain(c)).contours.flatMap(c => c.segs.map(s => s[0] === 'L' ? s[2] : s[6]))) { low = Math.min(low, y - (c === '¿' ? 4 : 24)); high = Math.max(high, y + 4); }
   for (const { contours } of Object.values(drawn)) for (const c of contours) for (const y of [c.y, ...c.segs.map(s => s[0] === 'L' ? s[2] : s[6])]) { low = Math.min(low, y - 24); high = Math.max(high, y + 4); }
-  const kerned = (c: string) => 1 - (drawn[c]?.own ?? 0); // the styles have no kerning yet: the one of the base letters goes out with them
-  return { g, list, clean, M, pairs: pairs.flatMap(([a, b, k]): [string, string, number][] => { if (!slot[a] || !slot[b]) return []; const [l, r] = [slot[a], slot[b]], v = style ? k * kerned(l) * kerned(r) : k; return v ? [[l, r, v]] : []; }), word, high, low };
+  return { g, list, clean, M, pairs: pairs.flatMap(([a, b, k]): [string, string, number][] => slot[a] && slot[b] ? [[slot[a], slot[b], k]] : []), word, high, low };
 }
 
 /** The bytes of a TTF file. */
@@ -73,7 +80,7 @@ export function build(s: Setting, o: BuildOptions = {}) {
   const { g, list, clean, M, pairs, word, high, low } = place(s, o), outline = o.outlines ?? points;
   const glyphs: Glyph[] = [{ adv: NONE.adv, q: outline(NONE.contours, 0), cps: (o.missing ?? []).map(c => c.codePointAt(0)!) }, { adv: word, q: [], cps: [32, 160] }], id: Record<string, number> = {};
   for (const c of list) { id[c] = glyphs.length; glyphs.push({ adv: M[c].adv, q: outline(M[c].contours, M[c].lsb), cps: [c.charCodeAt(0)] }); }
-  return writeTTF({ family: o.name ?? 'Test', glyphs: glyphs.map(q => ({ ...q, adv: q.adv * FINE })), kern: pairs.map(([a, b, k]) => [id[a], id[b], Math.round(k * FINE)]), overlap: !clean || !!o.fast,
+  return writeTTF({ family: o.name ?? 'Test', glyphs: glyphs.map(q => ({ ...q, adv: q.adv * FINE })), kern: pairs.map(([a, b, k]) => [id[a], id[b], Math.round(k * FINE)]), grouped: !o.only, overlap: !clean || !!o.fast,
     upm: Math.round(1000 * g.em * FINE), asc: Math.round(high * FINE), desc: Math.round(low * FINE), cap: Math.round(g.cap * FINE), xh: g.xh * FINE });
 }
 

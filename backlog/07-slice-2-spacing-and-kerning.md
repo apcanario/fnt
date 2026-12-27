@@ -14,6 +14,8 @@ claim:
 
 # Slice 2: spacing and kerning for a large font
 
+**Built on 27 December 2026 (FN-3); nothing is left to build here.** "Done when" is met, and how each part was tested is in `docs/record.md`, "FN-3". Open: Pedro's look at the pictures `docs/pictures/kerning-weights.jpg`, `kerning-styles.jpg` and `kerning-other-styles.jpg`. The item stays open because the board closes nothing behind an open test: close it with `backlog/05` and `backlog/06`.
+
 **After it, a person can** read a paragraph with figures, quotes and brackets in it, and nothing stands apart or touches.
 
 **Why groups:** today each pair stands alone in the file. With 575 characters that is 330,000 pairs. Letters with the same side share one group.

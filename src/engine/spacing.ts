@@ -16,7 +16,7 @@ const P = {
   slope: 1.4,                      // ink reaches this far up and down: depth per unit of height
   plat: 60,                        // a part that is thinner than this from top to bottom counts as if it were this thick
   edge: 0.8,                       // rows at the two ends of the zone count more than rows in the middle: 1 + edge * u^2, u = -1..1
-  stem: { on: 0.4, tol: 0.03, f0: 0.65, f1: 1, d0: 1.5, d1: 2.2 }, // rhythm of stems, see stemLike()
+  stem: { on: 0.4, tol: 0.03, f0: 0.65, f1: 1, d0: 1.5, d1: 2.2, foot: [0.7, 0.9, 0.15, 0.35, 40] }, // rhythm of stems, see stemLike(). foot: a stem between serifs, for the kerning, see footOf(): the share of its middle rows from the first to the second number, its depth beside the one of n by the third to the fourth at most, for serifs of that length
   level: { k: 0.4219, a: 0.6, b: 0.301, s: -0.512 }, cap: { a: 1.124, s: 0.118 }, // level K = k counter^a xheight^b exp(s serif / xheight); a from inside the families (weight, width), k, b, s between them
   // kerning. slope, markSlope: its own reach up and down (ink at another height counts less for a pair than for a side: a v goes under
   // the arm of T; a punctuation mark keeps the reach of the sides). The pair measure gives a raw value: what the two sides do not explain.
@@ -39,11 +39,12 @@ const P = {
     '(': [1.27, 0.99], ')': [0.99, 1.27], '[': [1.16, 1.07], ']': [1.07, 1.16], '/': 1.2, '&': [1.21, 1.09], '@': 1.31, '*': 1, '\u00ab': [1.2, 1.02], '\u00bb': [1.02, 1.2], '-': 0.79, '\u2013': 0.67, '\u2014': 0.67 },
   mark: { low: 0.9, tall: 1.2, dash: 0.72, fig: 1.19, serif: 0.17 }, figK: [0.67, 0.055], // marks do not lose space with serifs: their level is a part of K + 0.17 serif length. The level of figures: 0.67 K + 0.055 cap height stands for 1.19 K at the regular weight
   serif: 0.15,                     // from this serif length (a part of the x-height) a font counts as one with serifs
-  gap: { sans: 22, serif: 25, fine: 17, slab: 5, cap: 1.25, j: 1.8 }, // slab: added in heavy slabs; cap: two capitals; j: a letter with a tail before j. Two letters never come nearer than this on any height: without serifs, with serifs, with hairline serifs (units at x-height 500). Designers for v y, middle and upper quarter: 36 and 55, 16 and 32, 4 and 19. At the middle, readers saw one dark bar over v w x y; at 40 to 50 they saw holes
+  gap: { sans: 22, serif: 25, fine: 17, slab: 5, cap: 1.25, j: 1.8, ink: 17, worn: 22 }, // ink: the thinnest needle counts here (units; worn: and so much more at the end of Old print, which moves the edge out. the groups of the file may take 2 of them); slab: added in heavy slabs; cap: two capitals; j: a letter with a tail before j. Two letters never come nearer than this on any height: without serifs, with serifs, with hairline serifs (units at x-height 500). Designers for v y, middle and upper quarter: 36 and 55, 16 and 32, 4 and 19. At the middle, readers saw one dark bar over v w x y; at 40 to 50 they saw holes
   slab: { from: 0.15, to: 0.26, less: 7 }, // heavy slabs stand tighter, from this stem to that one (a part of the x-height)
   close: { at: 40, part: 0.45 },  // see above: below this distance between two n, serif to serif
   join: { from: 25, to: 55, part: 0.25 }, // f before b h k l, see guard()
   accent: 1.2,                     // ink that stands apart from its letter (the dot of i, an accent) stays this far from the next letter when a pair is kerned: 1.2 K, as designers keep the dot of i from the arm of T
+  drawn: { from: 8, part: 0.85, near: 0.9, least: 17 }, // the letters of a style, see OWN SIDES: from this excess on (units at x-height 500), this part of it goes. near: two of them come no nearer than this part of the white between two n, or two H, and never nearer than `least`
   word: [0.49, 0.49, 0.145],       // word space = a counter + b stem + c x-height: it follows the width of the letters and not the weight, as in designers' fonts
 };
 // HABITS. What designers do beyond the measure, as a mean over 88 open families (not a table of any font): for a side of a letter and for a pair of groups
@@ -62,25 +63,28 @@ const flat = (cs: Contour[], n: number) => cs.map(c => { const Q: Point[] = [[c.
 // Each row of `step` units is read on SUB lines, so a thin serif or a thin arm counts by its true thickness and a small
 // move of a height never makes it appear or go at once. L, R: the outermost ink of the row. Lf, Rf: the edge on each line.
 // Ink that is thinner than THIN units (along the line; the thinnest stroke of the app has 10) fades: its edge moves back to the next ink of the line, or FAR back
-// if there is none. So a part that grows from nothing (a beak, a serif) never makes the spacing jump.
-interface Profile { L: number[]; R: number[]; Lf: Float64Array; Rf: Float64Array; min: number; max: number; bot: number; top: number }
+// if there is none. inkL, inkR: L and R with the corners between the lines too, and nothing fades: what is really there.
+// So a part that grows from nothing (a beak, a serif) never makes the spacing jump.
+interface Profile { L: number[]; R: number[]; inkL: number[]; inkR: number[]; Lf: Float64Array; Rf: Float64Array; min: number; max: number; bot: number; top: number }
 const Y0 = -524, STEP = 20, SUB = 4, THIN = 10, FAR = 300, MAXX = 48;
 let XB = new Float64Array(0), DB = new Int8Array(0), XC = new Uint8Array(0); // the crossings of each line, kept between calls
-function profile(polys: Point[][], y0: number, n: number, step: number): Profile {
+function profile(polys: Point[][], fine: Point[][], y0: number, n: number, step: number): Profile { // fine: the same outline with more points, for what is really there: a large bowl lies units outside of its short lines
   const nf = n * SUB, ds = step / SUB; if (XC.length < nf) { XB = new Float64Array(nf * MAXX); DB = new Int8Array(nf * MAXX); XC = new Uint8Array(nf); } XC.fill(0, 0, nf);
   let min = Infinity, max = -Infinity, bot = Infinity, top = -Infinity;
   for (const Q of polys) { const len = Q.length; let ax = Q[0][0], ay = Q[0][1]; for (let i = 0; i < len; i++) { const b = Q[i + 1 < len ? i + 1 : 0], bx = b[0], by = b[1]; if (ax < min) min = ax; if (ax > max) max = ax; if (ay < bot) bot = ay; if (ay > top) top = ay;
     if (ay !== by) { const up = by > ay, lo = up ? ay : by, hi = up ? by : ay, dir = up ? 1 : -1, m = (bx - ax) / (by - ay);
       for (let f = Math.max(0, Math.ceil((lo - y0) / ds - 0.5)), e = Math.min(nf - 1, Math.ceil((hi - y0) / ds - 0.5) - 1); f <= e; f++) { const c = XC[f]; if (c >= MAXX) continue; const x = ax + (y0 + (f + 0.5) * ds - ay) * m; let j = f * MAXX + c; const j0 = f * MAXX; while (j > j0 && XB[j - 1] > x) { XB[j] = XB[j - 1]; DB[j] = DB[j - 1]; j--; } XB[j] = x; DB[j] = dir; XC[f] = c + 1; } }
     ax = bx; ay = by; } }
+  const inkL = Array<number>(n).fill(Infinity), inkR = Array<number>(n).fill(-Infinity), ink = (i: number, x: number) => { i = Math.max(0, Math.min(n - 1, i)); if (x < inkL[i]) inkL[i] = x; if (x > inkR[i]) inkR[i] = x; };
+  for (const Q of fine) { let [x0, y1] = Q[Q.length - 1]; for (const [x, y] of Q) { const i = Math.floor((y1 - y0) / step), j = Math.floor((y - y0) / step); ink(j, x); for (let k = Math.min(i, j) + 1; k <= Math.max(i, j); k++) { const at = x0 + (x - x0) * (y0 + k * step - y1) / (y - y1); ink(k - 1, at); ink(k, at); } x0 = x; y1 = y; } } // each corner, and each place where an edge goes into the next row
   const fade = (len: number) => len >= THIN ? 0 : 1 - ease(len / THIN), Lf = new Float64Array(nf).fill(Infinity), Rf = new Float64Array(nf).fill(-Infinity), L: number[] = [], R: number[] = [];
   for (let i = 0; i < n; i++) { let l = Infinity, r = -Infinity;
     for (let f = i * SUB; f < (i + 1) * SUB; f++) { const c = XC[f]; if (!c) continue; const j0 = f * MAXX; let w = 0, st = 0, m = 0, a0 = 0, b0 = 0, a1 = 0, ay = 0, by = 0, bz = 0; // the first run a0-b0 and the start a1 of the second; the last run ay-by and the end bz of the one before
       for (let j = j0; j < j0 + c; j++) { const v = XB[j]; if (w === 0) st = v; w += DB[j]; if (w === 0 && v > st) { if (m === 0) { a0 = st; b0 = v; } else if (m === 1) a1 = st; bz = by; ay = st; by = v; m++; } }
       if (XB[j0] < l) l = XB[j0]; if (XB[j0 + c - 1] > r) r = XB[j0 + c - 1]; if (!m) continue;
       Lf[f] = a0 + fade(b0 - a0) * Math.min(FAR, m > 1 ? a1 - a0 : FAR); Rf[f] = by - fade(by - ay) * Math.min(FAR, m > 1 ? by - bz : FAR); }
-    L.push(l); R.push(r); }
-  return { L, R, Lf, Rf, min, max, bot, top };
+    L.push(l); R.push(r); if (l < inkL[i]) inkL[i] = l; if (r > inkR[i]) inkR[i] = r; }
+  return { L, R, inkL, inkR, Lf, Rf, min, max, bot, top };
 }
 
 type Kind = 'low' | 'cap' | 'fig' | 'other'; // small letter, capital, figure, punctuation
@@ -130,6 +134,7 @@ interface Known {
   apart: number[] | null; // the heights of the ink that stands apart
   Kl: Float64Array[]; Kr: Float64Array[]; kl: number; kr: number; // the two sides with the reach of the kerning
   left: number; right: number; width: number;
+  stem: { left: number; right: number }; // how much each side is a stem between two serifs, 0 to 1
 }
 export interface LayoutOptions {
   xh: number; cap: number; track: number;
@@ -140,6 +145,7 @@ export interface LayoutOptions {
   tall?: boolean;  // heights past 1300 units count too
   as?: (c: string) => string; // the letter that a glyph looks like, when its name is another one: a decorative form, a plain capital in the place of a small letter
   least?: (a: string, b: string) => number; // a pair comes never nearer than this, when it is more than the rule says
+  given?: Record<string, { lsb: number; adv: number; own: number }>; // letters that keep the place they were drawn with: see OWN SIDES. own: how far each is a letter of the style, 0 to 1. n, o, H, O, 0 and the period show the level of their kind
   only?: string[]; // kerning for these pairs only, as 'wy', 'To': the pairs of a text. Much faster while a finger moves
 }
 /**
@@ -150,7 +156,7 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   const as = o.as ?? ((c: string) => c), kindOf = (c: string) => kindOfLetter(as(c)), baseOf = (c: string) => baseOfLetter(as(c));
   const p = P, names = Object.keys(raw), { xh, cap } = o, step = STEP, sc = xh / 500, prof: Profiles = {}; let high = cap, deep = Y0;
   for (const c of names) for (const q of raw[c]) { high = Math.max(high, q.y); deep = Math.min(deep, q.y); for (const s of q.segs) { const y = s[0] === 'L' ? s[2] : s[6]; high = Math.max(high, y); deep = Math.min(deep, y); } }
-  const under = Math.ceil((Y0 - deep) / step), y0 = Y0 - under * step, n = under + Math.min(o.tall ? 121 : 92, Math.ceil((high + 60 - Y0) / step)); /* under: rows for long descenders, so that two tails never cross */ for (const c of names) prof[c] = profile(flat(raw[c], 6), y0, n, step);
+  const under = Math.ceil((Y0 - deep) / step), y0 = Y0 - under * step, n = under + Math.min(o.tall ? 121 : 92, Math.ceil((high + 60 - Y0) / step)); /* under: rows for long descenders, so that two tails never cross */ for (const c of names) prof[c] = profile(flat(raw[c], 6), flat(raw[c], 18), y0, n, step);
   const g = p.g.map(v => v * sc), slope = p.slope * step, ng = g.length, G = {} as Record<string, Known>;
   const soft = (sum: number, k: number) => p.w[k] * g[k] * Math.log(Math.max(sum, 1e-5)); // the soft minimum at one scale
   const zone = (c: string, k: Kind): [number, number] => k === 'low' ? [0, xh] : k === 'cap' ? [0, cap] : [prof[c].bot, prof[c].top]; // a figure or a mark: its own height
@@ -181,7 +187,7 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
     // a side against a wall. The wall is full in the zone; most neighbours have no ink outside of it
     const wall = (E: Float64Array[]) => { let v = 0; for (let k = 0; k < ng; k++) { let t = 0; for (let i = 0; i < n; i++) t += sw[i] * E[k][i]; v += soft(t / nz, k); } return v; };
     const El = g.map(gk => ex(s.lf, gk)), Er = g.map(gk => ex(s.rf, gk)), Kl = sk === s ? El : g.map(gk => ex(sk.lf, gk)), Kr = sk === s ? Er : g.map(gk => ex(sk.rf, gk)), pt = part(c, kind, s);
-    G[c] = { kind, s, z, z0: Math.max(0, Math.floor((z[0] - y0) / step)), z1: Math.min(n - 1, Math.ceil((z[1] - y0) / step)), rho, sw, on, nz, apart, Kl, Kr, kl: wall(Kl), kr: wall(Kr), left: lv[kind] * pt[0] + track / 2 + wall(El), right: lv[kind] * pt[1] + track / 2 + wall(Er), width: s.max - s.min };
+    G[c] = { kind, s, z, z0: Math.max(0, Math.floor((z[0] - y0) / step)), z1: Math.min(n - 1, Math.ceil((z[1] - y0) / step)), rho, sw, on, nz, apart, Kl, Kr, kl: wall(Kl), kr: wall(Kr), left: lv[kind] * pt[0] + track / 2 + wall(El), right: lv[kind] * pt[1] + track / 2 + wall(Er), width: s.max - s.min, stem: { left: 0, right: 0 } };
   }
   // rhythm of stems. Designers put each straight stem at the same distance from the edge of its letter space, also a stem
   // that has no serif where n has one (the left of b, the right of q). A side that is a straight stem a little behind its
@@ -189,9 +195,12 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   // ds: the depth of the side at the middle of its zone (median of the rows from 0.3 to 0.6 of the zone); flat: the share of rows at that depth
   const stemLike = ({ s, z, rho }: Known, sd: 'l' | 'r') => { const d = s[sd], i0 = Math.round((z[0] + 0.3 * (z[1] - z[0]) - y0) / step), i1 = Math.round((z[0] + 0.6 * (z[1] - z[0]) - y0) / step), mid: number[] = []; for (let i = Math.max(0, i0); i <= Math.min(n - 1, i1); i++) if (d[i] < Infinity) mid.push(d[i]); if (!mid.length) return null;
     mid.sort((a, b) => a - b); const ds = mid[mid.length >> 1], tol = p.stem.tol * xh; let f = 0, tw = 0; for (let i = 0; i < n; i++) if (rho[i] > 0) { tw += rho[i]; const t = Math.abs(d[i] - ds) / tol; f += rho[i] * (t < 1 ? 1 : t < 2 ? 2 - t : 0); } return { ds, flat: f / tw }; };
+  // The same for a stem between two serifs, on the ink of the middle rows only: there no serif reaches, however long or thick it is
+  const footOf = (c: string, sd: 'l' | 'r') => { const { z } = G[c], q = prof[c], d: number[] = []; for (let i = Math.round((z[0] + 0.35 * (z[1] - z[0]) - y0) / step); i <= Math.round((z[0] + 0.65 * (z[1] - z[0]) - y0) / step); i++) d.push(sd === 'l' ? q.L[i] - q.min : q.max - q.R[i]); const ds = d.toSorted((a, b) => a - b)[d.length >> 1]; return { ds, flat: d.filter(v => Math.abs(v - ds) < p.stem.tol * xh).length / d.length }; };
   for (const [kind, ref] of [['low', 'n'], ['cap', 'H']]) {
-    const rl = stemLike(G[ref], 'l'), rr = stemLike(G[ref], 'r'); if (!rl || !rr) continue; const at = { l: G[ref].left + rl.ds, r: G[ref].right + rr.ds }, ser = Math.max(rl.ds, rr.ds, 1);
-    for (const c of names) if (G[c].kind === kind && c !== ref) for (const sd of ['l', 'r'] as const) { const q = stemLike(G[c], sd), side = sd === 'l' ? 'left' : 'right'; if (q) G[c][side] += p.stem.on * ease((q.flat - p.stem.f0) / (p.stem.f1 - p.stem.f0)) * (1 - ease((q.ds / ser - p.stem.d0) / (p.stem.d1 - p.stem.d0))) * (at[sd] - q.ds - G[c][side]); }
+    const fl = footOf(ref, 'l').ds, fr = footOf(ref, 'r').ds, foot = Math.max(fl, fr, 1), rl = stemLike(G[ref], 'l'), rr = stemLike(G[ref], 'r'); if (!rl || !rr) continue; const at = { l: G[ref].left + rl.ds, r: G[ref].right + rr.ds }, ser = Math.max(rl.ds, rr.ds, 1);
+    for (const c of names) if (G[c].kind === kind) for (const sd of ['l', 'r'] as const) { const q = stemLike(G[c], sd), side = sd === 'l' ? 'left' : 'right'; if (!q) continue; const [a, b, d, e, long] = p.stem.foot, m = footOf(c, sd); G[c].stem[side] = ease((m.flat - a) / (b - a)) * (1 - ease((Math.abs(m.ds / foot - 1) - d) / (e - d))) * ease(foot / (long * sc));
+      if (c !== ref) G[c][side] += p.stem.on * ease((q.flat - p.stem.f0) / (p.stem.f1 - p.stem.f0)) * (1 - ease((q.ds / ser - p.stem.d0) / (p.stem.d1 - p.stem.d0))) * (at[sd] - q.ds - G[c][side]); }
   }
   const ct = Math.max(0, Math.min(1, o.ct)), fx = [1, serifs, ct * serifs, ct * (1 - serifs), Math.max(-0.7, Math.min(0.9, (m.stem / xh - 0.18) * 5)), serifs * Math.max(0, Math.min(1, (0.45 - ct) / 0.25))], habit = (t?: number[]) => t ? sc * (t[0] + t[1] * fx[1] + t[2] * fx[2] + t[3] * fx[3] + t[4] * fx[4] + t[5] * fx[5]) : 0;
   for (const c of names) { const b = baseOf(c); G[c].left += habit(HAB.side.get(b + '<')); G[c].right += habit(HAB.side.get(b + '>')); }
@@ -200,20 +209,36 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   // long serifs in a heavy face: the feet of two n would nearly touch. Then all letters get a part of what is missing.
   const lack = (p.close.at * sc - (G.n.left + G.n.right - track)) / (6 * sc), add = p.close.part * 3 * sc * (lack > 20 ? lack : Math.log(1 + Math.exp(lack))); for (const c of names) if (G[c].kind === 'low' || G[c].kind === 'cap') { G[c].left += add; G[c].right += add; }
 
+  // OWN SIDES. A letter of a style (Shape) has the white that it was drawn with, and it keeps it. How far a style is from the rule is taken for each kind from
+  // its first letters: that is its level, and a character with no drawing gets it too. A side that has much more white than the level says (the left of a j,
+  // whose tail made the box wide; the right of f, r and T) gives a part of the rest back in each pair.
+  const more = new Map<string, { l: number; r: number }>(), given = o.given;
+  if (given) {
+    const own = (c: string) => { const { lsb, adv } = given[c], { min, max } = prof[c]; return { l: lsb + min, r: adv - lsb - max }; };
+    const levelOf = (cs: string[]) => { const D = cs.filter(c => given[c] && G[c]).flatMap(c => { const q = own(c); return [q.l - G[c].left, q.r - G[c].right]; }); return D.length ? D.reduce((a, b) => a + b) / D.length : null; };
+    const L = levelOf(['n', 'o']) ?? 0, level: Record<Kind, number> = { low: L, cap: levelOf(['H', 'O']) ?? L, fig: levelOf(['0']) ?? L, other: levelOf(['.']) ?? L }, back = (v: number) => -p.drawn.part * Math.max(0, v - p.drawn.from * sc);
+    for (const c of names) { const q = G[c], d = level[q.kind]; if (!given[c]) { q.left += d; q.right += d; continue; } const w = own(c); more.set(c, { l: back(w.l - q.left - d), r: back(w.r - q.right - d) }); q.left = w.l; q.right = w.r; }
+  }
+
   // kerning: the same measure for the pair, on the rows where the two glyphs face each other.
   // It takes a part of what the two sides do not explain (the parts are in P.kern), and never lets the glyphs come nearer than minGap.
   const PH = new Map<string, Map<string, number>>(); for (const [k, t] of HAB.pair) { const [x, y] = k.split(' '); let q = PH.get(x); if (!q) PH.set(x, q = new Map()); q.set(y, habit(t)); }
   const kp = p.kern, minGap = (1 - o.tight) * (16 * sc * o.wear + sc * (p.gap.sans + (p.gap.serif - p.gap.sans) * fx[1] + (p.gap.fine - p.gap.serif) * fx[2] + p.gap.slab * heavySlab)), accGap = p.accent * lv.low;
   const near = ({ s: { r, lo, hi } }: Known, { s: { l, lo: lo2, hi: hi2 } }: Known) => { let m = Infinity; for (let i = Math.max(0, Math.min(lo, lo2) - 2), e = Math.min(n - 1, Math.max(hi, hi2) + 2); i <= e; i++) if (r[i] + l[i] < m) m = r[i] + l[i]; return m; }; // the nearest that the two shapes come, with the sidebearings at zero
+  // the same on the ink itself, with the needles that `profile` lets fade
+  const nearInk = (a: string, b: string) => { const { inkR: R, max } = prof[a], { inkL: L, min } = prof[b]; let m = Infinity; for (let i = 0; i < n; i++) if (R[i] > -Infinity) for (let j = Math.max(0, i - 1); j <= Math.min(n - 1, i + 1); j++) if (max - R[i] + L[j] - min < m) m = max - R[i] + L[j] - min; return m; };
+  const out = Object.fromEntries(names.map(c => { const q = prof[c]; return [c, { l: q.min - Math.min(...q.inkL), r: Math.max(...q.inkR) - q.max }]; })); // how far the ink goes out of the box
   // the same on the heights where one of the two has ink that stands apart (a dot, an accent)
   const nearApart = (A: Known, B: Known) => { let m = Infinity; for (const rows of [A.apart, B.apart]) if (rows) for (const i of rows) m = Math.min(m, A.s.r[i] + B.s.l[i]); return m; };
   // the two limits of a pair: never nearer than minGap; and kerning never brings a dot or an accent nearer than accGap (it does not open a pair for it).
   // f with a long hook before b h k l: to keep the two apart opens a hole in the word. Most book faces let the hook run into the stem. So up to
   // `from` units the pair opens; above that it opens less and less (at `to` only `part`), and the hook joins the stem, but never goes through it.
-  const gapOf = (a: string, b: string) => Math.max(o.least?.(a, b) ?? 0, G[a].kind === 'cap' && G[b].kind === 'cap' ? minGap * p.gap.cap : baseOf(b) === 'j' && 'gjyqç'.includes(as(a)) ? minGap * p.gap.j : minGap);
-  const guard = (a: string, b: string, k: number) => { const A = G[a], B = G[b], base = A.right + B.left, minGap = gapOf(a, b), joins = baseOf(a) === 'f' && 'bhkl'.includes(baseOf(b)), nr = base + k >= minGap && !joins ? 0 : near(A, B);
+  const nn = p.drawn.near * (G.n.left + G.n.right), HH = p.drawn.near * (G.H.left + G.H.right);
+  const gapOf = (a: string, b: string) => { const caps = G[a].kind === 'cap' && G[b].kind === 'cap', least = caps ? minGap * p.gap.cap : baseOf(b) === 'j' && 'gjyqç'.includes(as(a)) ? minGap * p.gap.j : minGap; return Math.max(o.least?.(a, b) ?? 0, more.has(a) || more.has(b) ? Math.min(Math.max(least, 8), Math.max(caps ? HH : nn, (p.drawn.least + p.gap.worn * o.wear) * (1 - o.tight))) : least); };
+  const guard = (a: string, b: string, k: number) => { const A = G[a], B = G[b], base = A.right + B.left, minGap = gapOf(a, b), joins = baseOf(a) === 'f' && 'bhkl'.includes(baseOf(b)) && !more.has(a) && !more.has(b), nr = base + k >= minGap && !joins ? 0 : near(A, B);
     if (base + k + nr < minGap) { const k0 = Math.min(k, 0), open = minGap - nr - base; k = open; if (joins) { const need = open - k0; k = k0 + Math.max(need * (1 - ease((need - p.join.from * sc) / ((p.join.to - p.join.from) * sc)) * (1 - p.join.part)), need - minGap - 0.7 * m.stem); } }
-    if (k < 0 && (A.apart || B.apart)) { const na = nearApart(A, B); if (base + k + na < accGap) k = Math.min(0, accGap - na - base); } return k; };
+    if (k < 0 && (A.apart || B.apart)) { const na = nearApart(A, B); if (base + k + na < accGap) k = Math.min(0, accGap - na - base); }
+    const ink = more.has(a) || more.has(b) ? minGap : (p.gap.ink + p.gap.worn * o.wear) * (1 - o.tight); return joins || base + k - out[a].r - out[b].l >= ink ? k : Math.max(k, ink - base - nearInk(a, b)); };
   // A letter and a punctuation mark: the pair is judged only on the heights of the band of the letter (baseline to x-height, or to cap
   // height; a figure: its own height). So a comma kerns as a period (its tail below the line does not count), and a quote above a small letter almost not.
   // cut(): the side of the mark on those heights only. phi: the part of the mark's height that is inside the band.
@@ -222,22 +247,24 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
     if (cnt > 0.01) for (let j = 0; j < ng; j++) { let t = 0; for (let i = 0; i < n; i++) t += L.rho[i] * sw[i] * e[j][i]; v += soft(t / nw, j); }
     return memo[key] = { v, cnt, phi: Math.min(1, cnt / Math.max(0.5, nz)) }; };
   // a letter with an accent that stands apart has the pair measure of its base letter: it is taken once for all of them
-  const root: Record<string, string> = {}, seen = new Map<string, number>(); for (const c of names) { const q = baseOf(c), A = G[c], B = G[q]; root[c] = A.apart && q !== c && B && B.kind === A.kind && B.nz === A.nz && Math.abs(B.kl - A.kl) < 0.05 && Math.abs(B.kr - A.kr) < 0.05 ? q : c; }
+  const root: Record<string, string> = {}, seen = new Map<string, number>(); for (const c of names) { const q = baseOf(c), A = G[c], B = G[q]; root[c] = A.apart && q !== c && B && !more.has(c) && !more.has(q) && B.kind === A.kind && B.nz === A.nz && Math.abs(B.kl - A.kl) < 0.05 && Math.abs(B.kr - A.kr) < 0.05 ? q : c; }
   const pair = (a: string, b: string) => { const key = root[a] + root[b]; let k = seen.get(key); if (k === undefined) seen.set(key, k = measured(root[a], root[b])); return limit(a, b, k); };
   const measured = (a: string, b: string) => {
-    const A = G[a], B = G[b], ma = A.kind === 'other', mb = B.kind === 'other', lm = ma !== mb; let k = 0, phi = 1;
+    const A = G[a], B = G[b], ma = A.kind === 'other', mb = B.kind === 'other', lm = ma !== mb; let k = 0, phi = 1, seenBy = 1; // seenBy: a letter of a style can have another form, so a habit counts only where the measure sees the white too
     if (lm) { const L = ma ? B : A, c = cut(ma ? a : b, L, ma ? 'r' : 'l'), nz = Math.min(L.nz, Math.max(c.cnt, p.plat * sc / step)); phi = c.phi;
       // The reach of the mark above and below its ink counts here (not in its side): a small mark next to a letter is seen larger than its ink, so it
       // is kerned less. A mark that is lower than `plat` counts as that high, so a hairline period is kerned as the period of a light font.
       if (c.cnt > 0.01) { k = ma ? -c.v - B.kl : -A.kr - c.v; for (let j = 0; j < ng; j++) { const x = A.Kr[j], y = B.Kl[j]; let t = 0; for (let i = L.z0; i <= L.z1; i++) t += L.rho[i] * x[i] * y[i]; k += soft(t / nz, j); } } }
     else { const ra = A.rho, rb = B.rho, nz = Math.min(A.nz, B.nz), [x0, x1] = A.Kr, [y0, y1] = B.Kl; let t = 0, u = 0;
-      for (let i = Math.min(A.z0, B.z0), e = Math.max(A.z1, B.z1); i <= e; i++) { const w = ra[i] > rb[i] ? ra[i] : rb[i]; t += w * x0[i] * y0[i]; u += w * x1[i] * y1[i]; } k = -A.kr - B.kl; k += soft(t / nz, 0) + soft(u / nz, 1); }
+      for (let i = Math.min(A.z0, B.z0), e = Math.max(A.z1, B.z1); i <= e; i++) { const w = ra[i] > rb[i] ? ra[i] : rb[i]; t += w * x0[i] * y0[i]; u += w * x1[i] * y1[i]; } k = -A.kr - B.kl; k += soft(t / nz, 0) + soft(u / nz, 1);
+      k *= 1 - A.stem.right * B.stem.left; } // two stems between serifs: the white between them is the rhythm of the font, so a foot under a head (n u) does not close it
+    const own = Math.max(given?.[a]?.own ?? 0, given?.[b]?.own ?? 0); if (own) seenBy = 1 - own + own * ease((-k / sc - kp.from) / (kp.full - kp.from));
     if (k > 0) { k *= kp.pos; k *= ease((k - kp.posFrom * sc) / ((kp.posFull - kp.posFrom) * sc)); }
     else { let [far, knee, lim] = A.kind === 'fig' || B.kind === 'fig' ? kp.fig : ma && mb ? kp.marks : ma ? kp.markFirst : mb ? kp.mark : A.kind === 'cap' ? kp.strong : B.kind === 'low' ? kp.low : kp.lowCap; if (lm && A.kind !== 'fig' && B.kind !== 'fig') far *= ease(phi / kp.markIn);
       const r = -k / sc; let h = Math.max(0, far * r - knee * (1 - Math.exp(-r / kp.rho))); h *= ease((h - kp.from) / (kp.full - kp.from));
       // the limit of a kind of pair: the kerning stays below `lim` units (at x-height 500; designers use the same kern values in light and heavy weights)
       if (h > 0.6 * lim) h = 0.6 * lim + 0.4 * lim * Math.tanh((h - 0.6 * lim) / (0.4 * lim)); k = -h * sc; }
-    k += PH.get(HAB.g1.get(baseOf(a)) ?? '')?.get(HAB.g2.get(baseOf(b)) ?? '') ?? 0; return Math.abs(k) < 3 * sc ? 0 : k; };
+    k += seenBy * (PH.get(HAB.g1.get(baseOf(a)) ?? '')?.get(HAB.g2.get(baseOf(b)) ?? '') ?? 0) + (more.get(a)?.r ?? 0) + (more.get(b)?.l ?? 0); return Math.abs(k) < 3 * sc ? 0 : k; };
   const limit = (a: string, b: string, k: number) => {
     // a second limit for a pair that has much room (a comma under a quote): the boxes of the two glyphs overlap by `ov` of the narrower one at most
     const A = G[a], B = G[b], base = A.right + B.left, ovl = -kp.ov * Math.min(A.width, B.width); if (base + k < ovl) k = Math.min(0, ovl - base);

@@ -23,8 +23,16 @@ What is missing: `backlog/35` and `backlog/36`.
 - **First Intensity:** a style chosen under 20 goes to its first Intensity. When all its letters change at 50 (Slit, Track, Bell, Misfits, Two halves, Kites, Maze), or when the style looks mild on the way (Gothic, Melted), also one chosen under 50; the first Intensity of these nine is 100.
 - **Another weight** (`thicker`): one distance for each edge. Where the ink is under 0.6 of a stem the edge moves less, so a thin join stays; what turns over at a sharp corner goes away; a corner made of tiny steps becomes one corner. A dot, a comma, a quote and a dash change in their height too.
 - **Limits that differ from the drawings:** Ring notes most 84 (110: the bowls swell), Loud vowels least 16 (12: the arm of K comes off), One stroke gone least 97 (84: m falls in two parts). Three letters more change at 50, because they broke on the way: R of Ring notes, W of Gothic, ? of Loud vowels.
-- **Weak letters,** as their drawer named them: & in Pen, Roman, Road sign, Compass, Gothic, Slit, Bell, Two halves and Kites; 1 in Pen and Roman; K and N in Slit; X in Ring notes and Misfits; B beside 3 in Maze. There is a gap before j in most styles: they have no kerning.
+- **Weak letters,** as their drawer named them: & in Pen, Roman, Road sign, Compass, Gothic, Slit, Bell, Two halves and Kites; 1 in Pen and Roman; K and N in Slit; X in Ring notes and Misfits; B beside 3 in Maze.
 - **Small sizes:** the gaps of Slit, Track and Two halves close under about 24 to 40 px. This is judged, not measured.
+
+## Kerning in the styles (FN-3)
+`place` in `src/font/build.ts` runs the rule of `src/engine/spacing.ts` two times when a style is on: first on the base letters, then on the outlines on their way to the style. In the second run (`given`, "OWN SIDES"):
+- **A drawn letter keeps the width and the white that it was drawn with.** Only pairs change.
+- **The level of a style** is how far n and o, H and O, 0 and the period stand from the rule. A character with no drawing gets the level of its kind, so é stands beside n as e does.
+- **A side with much more white than the level says** gives 0.85 of what is over 8 units back in each pair: the left of j (its tail makes the box wide), the right of f, r and T, V and A.
+- **A habit of designers** (the table PAIR) counts only where the measure sees the white too: the A of Compass has a round top, so it needs no habit of a pointed A.
+- **The nearest two letters** of a style come: 0.9 of the white between two n (or two H), and never under 17 units, with up to 22 more for Old print; at the lowest Spacing about 7. The ink itself is measured, needles and large bowls too.
 
 # The study before it (main 74c4cb7, letters 10c)
 The study changed nothing in `src/`. Its trial, a patch that did not fit `main` any more, is not kept. The styles 7 to 10 (Flowing is one of them) and 24 to 26 were refused after it: never build them.

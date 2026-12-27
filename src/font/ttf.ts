@@ -1,11 +1,12 @@
 // Own writer for one static TrueType file: outlines, widths, cmap, kerning (GPOS), names.
 import type { Contour, Seg } from '../engine/types.ts';
 import { hyp } from '../engine/union.ts';
+import { groups, type Groups, type Kern } from './groups.ts';
 
 /** One outline in points of TrueType: x, y and 1 (on the line) or 0 (a handle), again and again. */
 export type Outline = number[];
 export interface Glyph { cps?: number[]; adv: number; q: Outline[] }
-export interface FontFile { family: string; glyphs: Glyph[]; kern?: [number, number, number][]; overlap?: boolean; upm: number; asc: number; desc: number; xh: number; cap: number } // upm: units of the em. asc and desc: how far a line reaches up and down
+export interface FontFile { family: string; glyphs: Glyph[]; kern?: Kern[]; grouped?: boolean; overlap?: boolean; upm: number; asc: number; desc: number; xh: number; cap: number } // grouped: the kerning in groups, for a font with all its pairs. upm: units of the em. asc and desc: how far a line reaches up and down
 
 // The grid of the font file is 2 times finer than the drawing, so that a curve keeps its direction after rounding. `points` uses it; widths and heights must be given on it.
 export const FINE = 2;
@@ -21,7 +22,20 @@ export function points(cs: Contour[], dx = 0): Outline[] { // cubic curves -> qu
         if (Math.abs(g) > 0.02 * hyp(v[0], v[1]) * hyp(w[0], w[1]) && f > 0 && r > 0 && f < m && r < m) put(p[0] + v[0] * f, p[1] + v[1] * f, 0); else put((p[0] + q[0]) / 2 + (v[0] - w[0]) * h, (p[1] + q[1]) / 2 + (v[1] - w[1]) * h, 0); put(q[0], q[1], 1); p = q; v = w; } x = X; y = Y; }
     let l = P.length; if (l > 3 && P[l - 1] === 1 && P[l - 3] === P[0] && P[l - 2] === P[1]) l -= 3; const R: Outline = []; for (let i = l - 3; i >= 0; i -= 3) R.push(P[i], P[i + 1], P[i + 2]); return R; }).filter(R => R.length >= 9);
 }
-export function writeTTF({ family, glyphs, kern = [], overlap = false, upm, asc, desc, xh, cap }: FontFile) { const weight = 400, em = (v: number) => Math.round(v * upm / 1000); // glyphs: [{cps: [..], adv, q: points()}], the first one is .notdef
+// kerning pair by pair: for the few pairs of a text on the page
+function list(kern: Kern[]): B {
+  const L = new Map<number, [number, number][]>(); for (const [a, b, v] of kern) { let r = L.get(a); if (!r) L.set(a, r = []); r.push([b, v]); }
+  const ls = [...L.keys()].sort((a, b) => a - b), sets = new B(4096), off: number[] = [], head = 10 + 2 * ls.length; for (const l of ls) { off.push(head + sets.n); const r = L.get(l)!.sort((a, b) => a[0] - b[0]); sets.u16(r.length); for (const [b, v] of r) sets.u16(b, v); }
+  return new B(4096).u16(1, head + sets.n, 4, 0, ls.length, ...off).add(sets).u16(1, ls.length, ...ls);
+}
+// kerning in groups. The offsets in one part have 16 bits, so a large table has more than one part, each with some of the rows
+function table({ first, second, value }: Groups): B[] {
+  const classes = (of: number[][], from: number) => { const g = of.flatMap((l, i) => l.map(id => [id, i + from])).sort((a, b) => a[0] - b[0]); return new B(4 + 6 * g.length).u16(2, g.length, ...g.flatMap(([id, c]) => [id, id, c])); }, seconds = classes(second, 1), out: B[] = [], most = Math.max(1, Math.floor(40000 / 2 / (second.length + 1)));
+  for (let i = 0; i < first.length; i += most) { const rows = first.slice(i, i + most), ids = rows.flat().sort((a, b) => a - b), cover = new B().u16(1, ids.length, ...ids), firsts = classes(rows, 0), end = 16 + 2 * rows.length * (second.length + 1);
+    out.push(new B(4096).u16(2, end, 4, 0, end + cover.n, end + cover.n + firsts.n, rows.length, second.length + 1).u16(...rows.flatMap((_, k) => [0, ...value[i + k]])).add(cover).add(firsts).add(seconds)); }
+  return out;
+}
+export function writeTTF({ family, glyphs, kern = [], grouped = false, overlap = false, upm, asc, desc, xh, cap }: FontFile) { const weight = 400, em = (v: number) => Math.round(v * upm / 1000); // glyphs: [{cps: [..], adv, q: points()}], the first one is .notdef
   const G = glyphs, glyf = new B(65536), loca = new B(G.length * 4 + 8), hm = new B(G.length * 4); let bx = [1e4, 1e4, -1e4, -1e4], mp = 0, mc = 0, minL = 1e4, minR = 1e4, ext = -1e4, mxA = 0;
   for (const g of G) { loca.u32(glyf.n); const adv = Math.round(g.adv); mxA = Math.max(mxA, adv); let a = 1e4, b = 1e4, c = -1e4, d = -1e4, n = 0; for (const p of g.q) { n += p.length / 3; for (let i = 0; i < p.length; i += 3) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); b = Math.min(b, p[i + 1]); d = Math.max(d, p[i + 1]); } }
     if (!n) { hm.u16(adv, 0); continue; } mp = Math.max(mp, n); mc = Math.max(mc, g.q.length); bx = [Math.min(bx[0], a), Math.min(bx[1], b), Math.max(bx[2], c), Math.max(bx[3], d)]; minL = Math.min(minL, a); minR = Math.min(minR, adv - c); ext = Math.max(ext, c); hm.u16(adv, a);
@@ -38,9 +52,10 @@ export function writeTTF({ family, glyphs, kern = [], overlap = false, upm, asc,
   T.cmap = new B().u16(0, 2, 0, 3).u32(20).u16(3, 1).u32(20).u16(4, 16 + 8 * sc, 0, sc * 2, sr, es, sc * 2 - sr, ...seg.map(s => s[1]), 0, ...seg.map(s => s[0]), ...seg.map(s => s[2]), ...seg.map(() => 0));
   const names: [number, string][] = [[1, family], [2, 'Regular'], [3, family + ' 1.000'], [4, family], [5, 'Version 1.000'], [6, family.replace(/[^A-Za-z0-9]/g, '')]], st = new B(), nr = new B(); for (const [i, s] of names) { nr.u16(3, 1, 0x409, i, s.length * 2, st.n); for (const c of s) st.u16(c.charCodeAt(0)); } T.name = new B().u16(0, names.length, 6 + nr.n).add(nr).add(st);
   T.post = new B().u32(0x30000, 0).u16(em(-100), em(50)).u32(0, 0, 0, 0, 0);
-  if (kern.length) { const L = new Map<number, [number, number][]>(); for (const [a, b, v] of kern) { let r = L.get(a); if (!r) L.set(a, r = []); r.push([b, v]); } const ls = [...L.keys()].sort((a, b) => a - b), sets = new B(4096), off: number[] = [], head = 10 + 2 * ls.length; for (const l of ls) { off.push(head + sets.n); const r = L.get(l)!.sort((a, b) => a[0] - b[0]); sets.u16(r.length); for (const [b, v] of r) sets.u16(b, v); }
-    const sub = new B(4096).u16(1, head + sets.n, 4, 0, ls.length, ...off).add(sets).u16(1, ls.length, ...ls), scr = new B(); for (const t of ['DFLT', 'latn']) scr.tag(t).u16(14); const script = new B().u16(2).add(scr).u16(4, 0).u16(0, 65535, 1, 0), feat = new B().u16(1).tag('kern').u16(8).u16(0, 1, 0), look = new B().u16(1, 4).u16(9, 0, 1, 8).u16(1, 2).u32(8); // type 9: a long offset, so the table may be large
-    T.GPOS = new B().u16(1, 0, 10, 10 + script.n, 10 + script.n + feat.n).add(script).add(feat).add(look).add(sub); }
+  if (kern.length) { const subs = grouped ? table(groups(kern)) : [list(kern)], off: number[] = [], ext = new B(), tail = new B(4096); // type 9: a long offset for each part, so the table may be large
+    subs.forEach((q, i) => { off.push(6 + 2 * subs.length + 8 * i); ext.u16(1, 2).u32(8 * (subs.length - i) + tail.n); tail.add(q); });
+    const scr = new B(); for (const t of ['DFLT', 'latn']) scr.tag(t).u16(14); const script = new B().u16(2).add(scr).u16(4, 0).u16(0, 65535, 1, 0), feat = new B().u16(1).tag('kern').u16(8).u16(0, 1, 0), look = new B().u16(1, 4).u16(9, 0, subs.length, ...off).add(ext).add(tail);
+    T.GPOS = new B().u16(1, 0, 10, 10 + script.n, 10 + script.n + feat.n).add(script).add(feat).add(look); }
   const tags = Object.keys(T).sort(), n = tags.length, k = Math.floor(Math.log2(n)), h = new B().u32(0x10000).u16(n, 16 * 2 ** k, k, 16 * n - 16 * 2 ** k), body = new B(131072), base = 12 + 16 * n, sum = (a: Uint8Array, m: number) => { let s = 0; for (let i = 0; i < m; i += 4) s = s + ((a[i] << 24 | a[i + 1] << 16 | a[i + 2] << 8 | a[i + 3]) >>> 0) >>> 0; return s; }; let ho = 0;
   for (const t of tags) { const L = T[t].n; T[t].pad(); h.tag(t).u32(sum(T[t].a, T[t].n), base + body.n, L); if (t === 'head') ho = base + body.n; body.add(T[t]); }
   const f = new Uint8Array(base + body.n); f.set(h.a.subarray(0, h.n)); f.set(body.a.subarray(0, body.n), h.n); new DataView(f.buffer).setUint32(ho + 8, 0xB1B0AFBA - sum(f, f.length) >>> 0); return f;
