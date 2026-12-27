@@ -43,7 +43,6 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-26 | The icon that Pedro chose, and the pictures for the store (ICON, STORE, `backlog/39`) | 22:42 | 23:00 | 18 | one drawing, five files from one script, a round form for launchers that cut a shape; banner and nine pictures from `npm run store`; tests for the drawing, the sizes, the manifest and the limits of Google | the new test of the icon was red first, as it should be; the second part came after the first was ready, so the checks ran two times; the store icon had 24 bit and Google asks for 32; the first 10 inch picture showed the letter test, so another place of the page is in it; the scripts need `VERIFY_CHROMIUM` in the container; the name of the installed app went to small letters while the row was open, and main moved | measured |
 | 2026-12-26 | The deploy installs the font checker (FN-DEPLOY, `backlog/40`) | 22:42 | 22:49 | 7 | one line in `.github/workflows/pages.yml`: `npm test` without the module `ots`, 20 of 179 red as on GitHub; with it, 179 green | the gate and the deploy each have their own list of installs, so a green gate did not show a red deploy; the deploy itself is proved only after the merge. The review found a second fault, not repaired: a test in `serifs.test.ts` ran out of its 5 seconds in one of the three red runs | measured |
 | 2026-12-27 | Slice 2: spacing and kerning (FN-3, `backlog/07`) | 06:04 | 06:34 | 30 | kerning in the 20 drawn styles, one rhythm for stems between serifs, the kerning in groups in the file | the first review found two groups of settings where letters came nearer than 14 units (Old print with a style; the largest bowls) and a rhythm that ended at long serifs; all repaired, with tests. See "FN-3" | measured |
-| 2026-12-27 | g has one storey until a person chooses (FN-29a, FN-28, `backlog/41`) | 09:43 | 09:59 | 16 | the switch at Serifs 35 is out, kept settings keep their form, letters 10d are not converted twice | the review found that some tests had drawn the g with two storeys only because of the switch; they ask for it by name now. See "FN-29a" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -570,22 +569,6 @@ Slice 2, spacing and kerning. Units: 500 is the x-height.
 
 **One step on the live page, here:** the start 5.4 · 6.0 ms, Creatrio at 60 34 · 40 ms, Loud vowels at 100 7 · 11 ms: the rule runs two times with a style.
 
-## FN-29a
-The end of the switch: g had two storeys from Serifs 35 on when nobody had chosen its form. Units: the numbers inside.
-
-**The fault, measured on `main` at 60ee708,** in the setting that was fitted to the picture (Weight 136, Width 51, Contrast 19): the ink of g against o is 1.44 at Serifs 33 and 34, and 1.15 at 35. Against p it is 1.08 and 0.86. Now it is 1.44 at all three.
-
-**What did not change:** each character of 269 settings, in the plain letters and in all styles, has the outline of `main` when the form of g is the same (about 45,000 outlines), but for the g of the group below. The tests that drew the g with two storeys only because of the serifs ask for it by name now (`darkest` in `src/engine/hold.ts`, and two more). The font hashes are the ones of letters 10e, so the version stays 10e.
-
-**Kept settings:** `gThen` in `src/ui/settings.ts` says which g was drawn when nobody had chosen, and `unpack` writes it down before all else. Up to 10c any serif gave two storeys; in 10d and 10e Serifs from 35 on, after a drawn style on its way had made them smaller. A new save has always a number there, so only an old one has null. 4,563 kept settings (22 stops of Shape, eight Intensities, nine Serifs) were drawn by both versions and compared. They are equal, but for one group: with ten of the drawn styles, Serifs from 70 on and Intensity 50 to 65 (at 60 only from Serifs 88 on), g was already the whole drawing of the style while the other letters were on their way. It is on its way too now. The switch made that jump, also when a person had chosen the form, and no value in a setting can bring it back. A kept setting of a drawn style, with serifs, can get another code in the name of its saved file; the font in it is the same.
-
-**The other forms that turn at 35,** ink at 35 over the ink at 34, not repaired:
-
-| | , | ; | K | k | y | Q | R |
-|---|---|---|---|---|---|---|---|
-| his setting | 0.91 | 0.94 | 1.01 | 1.00 | 1.01 | 1.01 | 1.00 |
-| the start | 0.80 | 0.87 | 0.97 | 0.98 | 1.00 | 1.00 | 1.00 |
-
 ## FN-29b, letters 10f
 The g with two storeys gets the strokes of the word. Units: 500 is the x-height; places are the numbers inside.
 
@@ -600,28 +583,32 @@ The g with two storeys gets the strokes of the word. Units: 500 is the x-height;
 | Link | 0.5 of the stem | 0.5 in text and with the most contrast; 0.72 in black |
 | Width of the letter, of n | 1.06 to 1.10 | up to 0.06 more in black, and its bowl 0.90 of that, not 0.87 |
 
-When the level strokes get thicker, the three whites (bowl, gap, loop) each give the same part of themselves. The loop of a wide letter bends as an ellipse does, so the wedge at its upper left is gone.
+When the level strokes get thicker, the three whites (bowl, gap, loop) each give the same part of themselves. A low loop, over short descenders, keeps at least 40 units or what it had. At the stops of Smooth to square a cut corner of the loop was 0.49 of its height; it is 0.49 of its width now where that is less (`src/engine/bends.ts`), because a narrow loop with long descenders crossed itself. The loop of a wide letter bends as an ellipse does, so the wedge at its upper left is gone.
 
 **Ink over the ink of o, before · after:**
 
 | Weight, Width | one storey | two storeys, no serifs | two storeys, Serifs 50 |
 |---|---|---|---|
-| 0, 160 | 1.62 | 1.85 · 1.61 | 2.03 · 1.73 |
+| 0, 159 | 1.62 | 1.85 · 1.61 | 2.03 · 1.69 |
 | 35, 50 (the start) | 1.42 | 1.37 · 1.37 | 1.45 · 1.45 |
 | 90, 50 | 1.45 | 1.13 · 1.45 | 1.15 · 1.47 |
 | 137, -40 | 1.36 | 1.05 · 1.35 | 1.07 · 1.37 |
 | 137, 50 | 1.45 | 1.06 · 1.41 | 1.16 · 1.49 |
 | 137, 160 | 1.44 | 1.08 · 1.42 | 1.14 · 1.46 |
 
-In the setting of the picture: 1.15 · 1.44, and the g with one storey has 1.44.
+In the setting of the picture, at Serifs 35: 1.15 · 1.49, and the g with one storey has 1.44. At Width 160 with Weight 0 and Serifs 50 `union` gives up on this g, so the first row is of 159.
 
-**The test** is `src/engine/weight.test.ts`: ink and strokes of both forms of g and of a, 90 places of Weight, Width, Contrast and Serifs, his setting, and the way to each style. Four of its five tests are red on the letters of `main`. The measure for the ink was given with the row: the part of the o that the letter has at the start. The limits round it came after the first drawing, from the letters that stand beside g: not lighter than the lighter one of e and s by more than 0.06, not darker than the darkest of e, s, p and the g with one storey by more than 0.1. The reason for each is in the test.
+**The test** is `src/engine/weight.test.ts`: ink and strokes of both forms of g and of a, 90 places of Weight, Width, Contrast and Serifs, his setting, and the way to each style. Five of its six tests are red on the letters of `main`. The measure for the ink was given with the row: the part of the o that the letter has at the start. The limits round it came after the first drawing, from the letters that stand beside g: not lighter than the lighter one of e and s by more than 0.06, not darker than the darkest of e, s, p and the g with one storey by more than 0.1. The reason for each is in the test.
 
-**Where there is no room for the full stroke:** the level strokes in black letters. They are 0.74 of the level stroke of o there (0.95 at the start), and the whites stay at least 100 units high in the bowl, 40 in the gap and 75 in the loop. The narrowest letters with the most contrast stay lighter (0.66 of their part at the start), as e, s and a do there (0.60 to 0.74).
+**Where there is no room for the full stroke:** the level strokes in black letters. They are 0.74 of the level stroke of o there (0.95 at the start), and the whites stay at least 100 units high in the bowl, 40 in the gap and 75 in the loop. With the shortest descenders the loop is low, and its white is 34 at least. The narrowest letters with the most contrast stay lighter (0.66 of their part at the start), as e, s and a do there (0.60 to 0.74).
 
 **The a does not have the fault, so it is as before.** With two storeys it has 0.87 of its part of the o at the blackest weight; e has 0.90 there and s 0.86, which also have three level strokes. The g had 0.77. Its stem is the stem of n, 0.85 at least.
 
 **No other letter changed:** 269 settings, plain and in all styles, about 45,000 outlines against `main`: only the g with two storeys is another one. Creatrio and Cassiopeia at Intensity 100 are equal. The hashes of Test 3, 5 and 6 changed in `src/engine/shape.test.ts`, because these three have that g, and with it the kerning of Test 6, in pairs with g only. The hash of `parts.test.ts` that held that g is split: all letters but g, and the g with one storey, both taken from `main`.
+
+**Random settings, 22,508 at each of the five stops of Smooth to square:** a g with two storeys that is not one part with two whites, before · after: Smooth 106 · 2, Eight sides 457 · 6, Six sides 442 · 194, Cut corners 830 · 455, Square 0 · 0. What is left are specks in hairlines and closed notches; 77 of these places were right before.
+
+**The review** found that the white of the loop tore at short descenders with a large x-height (Weight 69 to 72 at X-height 100 and Descenders 0). Repaired, with a test that was red first.
 
 **The full tier** (`GATE_TIER=full`, 402 random settings and more): no new fault. Two entries of `known.json` were faults of the old g: one is repaired and is out of the list. In the other the smooth letter is whole now, so the count to compare with is another one; at Cut corners a small loose piece at the ear is left, as on `main`.
 

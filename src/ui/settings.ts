@@ -1,7 +1,7 @@
 // The settings on the page: the fixed tests, and the ones that a person makes by moving a slider. Which letters are marked wrong in each.
 import { VERSION } from '../engine/letters.ts';
 import { sayDeco } from '../engine/deco.ts';
-import { about, faded, known, resting, rounded, sayStyle } from '../engine/shape.ts';
+import { known, rounded, sayStyle } from '../engine/shape.ts';
 import { ALL, aOf, ends, gOf, START, values } from '../engine/sliders.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import { FORMS_AT, lengthAt, serifsAt, slabOf } from '../engine/serifs.ts';
@@ -9,23 +9,17 @@ import type { Setting } from '../engine/types.ts';
 
 /** Which numbers the letters of a kept setting had: those of letters 3 and 4, those up to 10c, or those of today, which began with 10d. A page before 4b did not say which letters it had. */
 const unitsOf = (letters?: string) => !letters || letters.startsWith('4') ? 'first' : /^([5-9]|10[bc]?)$/.test(letters) ? '10c' : 'today';
-/** The form of g that a kept setting was drawn with. Up to letters 10e the serifs gave g a second storey when nobody chose its form (null): any serif up to 10c, and from FORMS_AT on in 10d and 10e, after a drawn style on its way had made them smaller. Since then nobody writes null. */
-export function gThen(s: Partial<Setting>, letters?: string): number {
-  if (typeof s.g === 'number') return s.g; const all: Setting = { ...START, ...s, g: null }, units = unitsOf(letters);
-  if (units !== 'today') return units === '10c' && all.serifs > 0 ? 100 : 0;
-  return resting(all, 'g') ? about(all.style!).rest.g ?? 0 : faded(all).serifs >= FORMS_AT ? 100 : 0;
-}
 
 // Up to letters 10c a serif had its full thickness and half of its length at once, and Serifs went from 0 to 180. `long`: the length in units that it gave.
 const long10 = (v: number) => v <= 100 ? 152 * (v / 100) ** 0.5 : 152 + 73 * (v - 100) / 80;
 // of the places from a to b, the one that comes nearest
 const nearest = (a: number, b: number, off: (v: number) => number) => { let best = a; for (let v = a; v <= b; v++) if (off(v) < off(best) - 1e-6) best = v; return best; };
-/** A setting for letters up to 10c: the places of Serifs and Serif thickness that draw nearly the same serif today. A g that nobody chose followed the serifs, so it has two storeys. */
+/** A setting for letters up to 10c: the places of Serifs and Serif thickness that draw nearly the same serif today. A g that followed the serifs keeps the form that it had. */
 export function since10c(s: Setting): Setting {
   if (!(s.serifs > 0)) return s;
   const { V, U } = values({ ...s, serifs: 0 }), long = long10(s.serifs), thick = slabOf(s.thick / 100, U).full * Math.min(1, long / 22);
   const serifs = nearest(1, 100, v => Math.abs(lengthAt(v, V) - long)), { sm } = serifsAt(serifs, V);
-  return { ...s, serifs, thick: nearest(ends('thick')[0], ends('thick')[1], v => Math.abs(slabOf(v / 100, U).full * sm - thick) + 0.001 * Math.abs(v - s.thick)), g: s.g ?? 100 };
+  return { ...s, serifs, thick: nearest(ends('thick')[0], ends('thick')[1], v => Math.abs(slabOf(v / 100, U).full * sm - thick) + 0.001 * Math.abs(v - s.thick)), g: s.g ?? (serifs < FORMS_AT ? 100 : null) };
 }
 
 // A setting for letters 3 or 4, where Serifs and Serif thickness meant other units: the values of letters 10c that draw the same serif, as near as
@@ -76,8 +70,8 @@ export class Settings {
   /** Marks for older letters say nothing about these ones: they go from the buttons and stay in the line. The settings stay. Throws when it is the memory of a page with other tests. */
   unpack(p: Packed) {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
-    const same = p.letters === VERSION, units = unitsOf(p.letters); p = { ...p, store: p.store.map(x => ({ ...x, s: { ...x.s, g: gThen(x.s, p.letters) } })) }; /* first of all, so that the line for older letters says what was drawn too */ this.earlier = p.earlier ?? '';
-    if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
+    const same = p.letters === VERSION, units = unitsOf(p.letters); this.earlier = p.earlier ?? '';
+    if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, s: { ...x.s, g: units === 'first' ? x.s.g ?? 0 : x.s.g }, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
     this.list = p.store.map((x, i) => { if (x.s.style && !known(x.s.style)) x = { ...x, s: { ...x.s, style: undefined } }; /* a style that is gone */ const s = x.test ? { ...TESTS[i] } : rounded(units === 'today' ? { ...START, ...x.s } : since10c(units === '10c' ? { ...START, ...x.s } : today(x.s))); return { ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }; });
     this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }

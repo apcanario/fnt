@@ -66,13 +66,13 @@ function set(k: SliderKey, to: number) {
   if (v !== all.now.s[k]) { all.own(); all.now.s[k] = v; font.paint(); } show();
 }
 
-// the form of a and of g: sliders with two places. Only a touch here changes the form
+// the form of a and of g: sliders with two places. In an own setting, a touch on the form that follows the serifs keeps it from now on
 const FORMS = ['a', 'g'] as const, STOREYS = { a: ['Two storeys', 'One storey'], g: ['One storey', 'Two storeys'] };
 const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : aOf(s), rest = (k: 'a' | 'g', s: Setting) => s.style && held(s, k) ? `rests with ${about(s.style).name}` : s.deco?.two ? 'rests with mixed letters' : k === 'a' && aOf({ ...s, a: 100 }) !== 100 ? `two storeys at ${STOPS.bends![Math.round(s.bends / gap('bends'))]}` : ''; // why it does nothing now
 const forms = FORMS.map(k => {
   const row = slider(`Form of ${k}`, {
     step: 100, page: 100, value: () => form(k, all.now.s), hold: on => { sliding = on; font.fast(on); if (!on) { show(); font.paint(); } },
-    to: v => { const to = v < 50 ? 0 : 100; if (rest(k, all.now.s) || to === all.now.s[k]) return; all.own(); all.now.s[k] = to; show(); font.paint(); },
+    to: v => { const to = v < 50 ? 0 : 100; if (rest(k, all.now.s) || to === (all.now.test ? form(k, all.now.s) : all.now.s[k])) return; all.own(); all.now.s[k] = to; show(); font.paint(); },
     start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s = { ...from.s, [k]: v }; show(); font.paint(); }; },
   });
   $('#forms').append(row.e); return { k, row };

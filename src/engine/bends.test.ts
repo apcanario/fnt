@@ -60,7 +60,7 @@ const alike = (a: Uint8Array, b: Uint8Array) => { let both = 0, one = 0; for (le
 test('at no stop two letters look the same', () => {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&?', near: string[] = []; // each letter that is as high and as wide as another one
   const same = new Set(['cC', 'oO', 'sS', 'uU', 'vV', 'wW', 'xX', 'zZ', 'O0', 'o0', 'Il', 'lI', 'pP', 'kK', 'I1', 'l1']); // the same shape in the smooth letters too
-  for (const look of [{ weight: 38 }, { weight: 78 }, { weight: 42, contrast: 80, serifs: 60, g: 100 }, { weight: 40, a: 100 }]) for (let stop = 1; stop < 5; stop++) {
+  for (const look of [{ weight: 38 }, { weight: 78 }, { weight: 42, contrast: 80, serifs: 60 }, { weight: 40, a: 100 }]) for (let stop = 1; stop < 5; stop++) {
     const M = squared({ ...START, ...look }, stop, chars), P = [...chars].map(c => ({ c, ...raster(M[c].contours) }));
     for (const [i, a] of P.entries()) for (const b of P.slice(i + 1)) { const w = [a, b].map(({ b }) => b[2] - b[0]), high = Math.abs(a.b[3] - b.b[3]) + Math.abs(a.b[1] - b.b[1]); if (high > 60 || Math.min(...w) / Math.max(...w) < 0.7 || same.has(a.c + b.c)) continue; const v = alike(a.grid, b.grid); if (v > 0.93) near.push(`${a.c} ${b.c} ${v.toFixed(2)} at ${STOPS.bends![stop]} ${JSON.stringify(look)}`); }
   }

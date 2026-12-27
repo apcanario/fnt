@@ -25,6 +25,14 @@ function strokes(s: S) {
   return { sides: [long(bowl[0]) / side, long(bowl[1]) / side], loop: [long(loop[0]) / side, long(loop[1]) / side], levels: [V[0], V[1], V[3]].map(r => long(r) / level), link: long(runs(F, 1, gap)[0]) / side, ear: long(ear) / level, whites: [V[0][0] - V[1][1], bowl[1][0] - bowl[0][1], V[1][0] - V[2][1], V[2][0] - V[3][1]] };
 }
 
+test('with short descenders the loop is low: its white stays whole and open, and no step of Weight tears it', () => {
+  const bad: string[] = []; for (const more of [{ xh: 100, desc: 0 }, { xh: 150, desc: -35 }, { xh: 50, desc: -35 }, { xh: 91, desc: -4, contrast: 5, width: 141 }] as S[]) for (const serifs of [0, 50]) { let was: Contour | null = null; for (let weight = 0; weight <= 137; weight++) {
+    const s = { serifs, weight, ...more, g: 100 }, c = letter('g', plan(values({ ...START, ...s }))).contours[3], P = [[c.x, c.y], ...c.segs.map(q => q.slice(-2))] as Point[], [x0, x1, y0, y1] = box(P), H = c.segs.flatMap(q => q[0] === 'C' ? [[q[1], q[2]], [q[3], q[4]]] : []) as Point[];
+    if (y1 - y0 < 34 || H.some(([x, y]) => x < x0 - 1 || x > x1 + 1 || y < y0 - 1 || y > y1 + 1)) bad.push(`the white of the loop, ${(y1 - y0).toFixed(0)} high, at ${say(s)}`);
+    if (was) { const step = Math.max(...c.segs.map((q, i) => Math.max(...q.slice(1).map((v, k) => Math.abs((v as number) - (was!.segs[i][k + 1] as number)))))); if (step > 16) bad.push(`a jump of ${step.toFixed(0)} at ${say(s)}`); } was = c; } }
+  expect(bad).toEqual([]);
+}, 60_000);
+
 // ---- the ink ----
 // Each letter has its own amount of ink at the start setting, and that is its measure: 1 is the same part of the o as there.
 // The limits come from the letters beside it. Letters with three level strokes, e and s, cannot keep all their ink in a black or a narrow letter, and nobody calls them light.

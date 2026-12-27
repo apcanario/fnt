@@ -67,36 +67,17 @@ test('a setting for older letters keeps its serifs, and a slider that is new get
   }
 });
 
+test('FN-28: letters 10d and later have the numbers of today, so nothing is converted a second time', () => {
+  for (const letters of ['10d', '10e', '10c']) { const old = new Settings(); old.own(); Object.assign(old.now.s, { serifs: 20, thick: 50 }); const all = new Settings(); all.unpack({ ...structuredClone(old.pack()), letters }); const { s } = all.now; expect([s.serifs, s.thick], letters).toEqual(letters === '10c' ? [32, 118] : [20, 50]); expect(gOf(s), letters).toBe(letters === '10c' ? 100 : 0); }
+});
+
 test('a memory with other tests is refused', () => {
   const all = new Settings(); all.own(); const old = structuredClone(all.pack()), again = new Settings(); old.store.splice(5, 1); expect(() => again.unpack(old)).toThrow('other tests');
 });
 
-test('without a choice g has one storey, also with serifs; a choice stays, and the line says what the page shows', () => {
-  const all = new Settings(); all.own(); for (const serifs of [0, 20, 35, 40, 100]) { all.now.s.serifs = serifs; expect(all.line(), `Serifs ${serifs}`).toContain('g with one storey'); } all.now.s.g = 100; expect(all.line()).toContain('g with two storeys'); all.now.s.serifs = 0; expect(all.line()).toContain('g with two storeys');
-  for (const serifs of [20, 40, 100]) { const again = new Settings(); again.own(); again.now.s.serifs = serifs; const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(gOf(third.now.s), `a new save is no old one, Serifs ${serifs}`).toBe(0); expect(third.now.s).toEqual(again.now.s); }
-});
-
-// a kept setting with g not chosen, as a page with those letters kept it
-const kept = (letters: string, more: Partial<Setting>) => { const old = new Settings(); old.own(); Object.assign(old.now.s, { g: null }, more); old.mark('g'); const all = new Settings(); all.unpack({ ...structuredClone(old.pack()), letters }); return all; };
-
-test('a kept g that nobody chose keeps the form that was drawn: up to 10e the serifs gave it two storeys', () => {
-  for (const letters of ['10d', '10e']) for (const [more, g] of [
-    [{ serifs: 0 }, 0], [{ serifs: 34 }, 0], [{ serifs: 35 }, 100], [{ serifs: 100 }, 100], [{ serifs: 100, g: 0 }, 0], [{ serifs: 0, g: 100 }, 100],
-    [{ serifs: 40, style: 'round', much: 100 }, 100], [{ serifs: 40, shape: 0 }, 100], // Round moves no serifs
-    [{ serifs: 40, style: 'creatrio', much: 0 }, 100], [{ serifs: 40, style: 'creatrio', much: 12 }, 100], [{ serifs: 40, style: 'creatrio', much: 13 }, 0], [{ serifs: 69, style: 'creatrio', much: 49 }, 100], [{ serifs: 68, style: 'creatrio', much: 49 }, 0], // on its way to a drawn style the serifs get smaller first
-    [{ serifs: 100, style: 'creatrio', much: 50 }, 0], [{ serifs: 0, style: 'pen', much: 50 }, 100], [{ serifs: 0, style: 'pen', much: 49 }, 0], [{ serifs: 40, style: 'gone long ago' as 'pen', much: 90 }, 100], // from 50 on the form is the one of the style
-  ] as [Partial<Setting>, number][]) {
-    const all = kept(letters, more), say = `${letters} ${JSON.stringify(more)}`; expect(all.now.s.g, say).toBe(g); expect(all.now.s.serifs, say).toBe(more.serifs);
-    expect(all.line().split(`Letters ${letters}.`)[1], say).toContain(g ? 'g with two storeys' : 'g with one storey');
-    const again = new Settings(); again.unpack(structuredClone(all.pack())); expect(again.now.s, `only one time, ${say}`).toEqual(all.now.s);
-  }
-  for (const letters of ['5', '10', '10b', '10c']) for (const [serifs, g] of [[0, 0], [1, 100], [20, 100], [180, 100]]) { const all = kept(letters, { serifs }); expect(gOf(all.now.s), `${letters}, Serifs ${serifs}`).toBe(g); expect(all.line().split(`Letters ${letters}.`)[1]).toContain(g ? 'g with two storeys' : 'g with one storey'); }
-  expect([1, 40].map(serifs => since10c({ ...START, serifs, g: null }).g)).toEqual([100, 100]);
-});
-
-test('FN-28: letters 10d have the numbers of today, so nothing is converted a second time', () => {
-  const { s } = kept('10d', { serifs: 20, thick: 50 }).now; expect([s.serifs, s.thick, gOf(s)]).toEqual([20, 50, 0]);
-  const c = kept('10c', { serifs: 20, thick: 50 }).now.s; expect([c.serifs, c.thick, gOf(c)]).toEqual([32, 118, 100]);
+test('without a choice by hand g follows the serifs; a choice stays, and the line says what the page shows', () => {
+  const all = new Settings(); all.own(); expect(all.line()).toContain('g with one storey'); all.now.s.serifs = 20; expect(all.line()).toContain('g with one storey'); all.now.s.serifs = 40; expect(all.line()).toContain('g with two storeys'); all.now.s.g = 0; expect(all.line()).toContain('g with one storey');
+  const again = new Settings(); again.own(); again.now.s.serifs = 20; const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.now.s.g).toBeNull();
 });
 
 test('at Cut corners and Square a has two storeys, also when one was chosen, and the line says it', () => {

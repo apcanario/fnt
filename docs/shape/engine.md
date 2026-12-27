@@ -60,7 +60,7 @@ Way: setting -> `values` (`sliders.ts:19`) -> `plan` (`letters.ts:94`) -> `draw`
 | Waist and leg of R | :419 | none | waist .42; the leg is straight without serifs |
 | Stem | `stem` :175 | Weight, Serifs | always straight, no flare, no bend |
 | Heights | :101-109 | X-height, Ascenders, Descenders, Capital height | |
-| Forms of a and g | `aOf`, `gOf` | buttons | one or two storeys, nothing between; no slider changes them (FN-29) |
+| Forms of a and g | `aOf`, `gOf` | buttons | one or two storeys, nothing between |
 
 So Shape moves only the first two rows, and little of them. The things that make a style (axis, flare, waist, ends, leg, bend) are constants.
 
