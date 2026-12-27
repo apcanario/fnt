@@ -71,7 +71,7 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
     const others = (list, i) => list.filter((_, j) => j !== i);
     let before = await values(); await drag(1, 60); let now = await values();
     expect(now[1]).toBeGreaterThan(before[1]); expect(others(now, 1)).toEqual(others(before, 1));
-    for (const i of width === 360 ? [0, 7] : [0]) for (const [dx, end] of [[400, 100], [-400, 0]]) { before = now; await drag(i, dx); now = await values(); expect(now[i]).toBe(end); await expect(row(i).locator('.w')).toHaveText(''); expect(others(now, i)).toEqual(others(before, i)); }
+    for (const i of width === 360 ? [0, 7] : [0]) for (const [dx, end] of [[width + 40, 100], [-width - 40, 0]]) { before = now; await drag(i, dx); now = await values(); expect(now[i]).toBe(end); await expect(row(i).locator('.w')).toHaveText(''); expect(others(now, i)).toEqual(others(before, i)); }
     for (const i of [2, 5]) { if (i === 5) await page.getByRole('slider', { name: 'Shape' }).press('ArrowRight'); // Intensity too, with a style
     before = await values(); const [, y] = await knob(i), top = await page.evaluate(() => scrollY); await touch('touchStart', 220, y);
     for (const x of [229, 231, 233]) { await touch('touchMove', x, y); await page.waitForTimeout(8); } expect(await values(), 'the slide has begun').not.toEqual(before);
@@ -423,3 +423,63 @@ test('the bars of Android stand over the page: its header begins under them, on 
   expect(await at()).toEqual([0, 0, 16, 16]); await bars(0, 0); expect(await at()).toEqual([0, 0, 16, 16]); await bars(40, 0); expect(await at()).toEqual([0, 40, 16, 16]);
   await page.evaluate(() => scrollTo(0, 500)); expect(await at(), 'after a scroll too').toEqual([0, 40, 16, 16]); await bars(24, 48); expect(await at()).toEqual([0, 24, 48, 48]);
 }));
+
+// ---- the look: the row is the slider (design/README.md) ----
+for (const colorScheme of ['dark', 'light']) for (const [width, height] of [[320, 640], [390, 844], [1280, 800]]) test(`${width} px, ${colorScheme}: each slider goes from edge to edge, its mark is seen at 0 and at 100, and neither the mark nor the strong bar touches a word`, async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width, height }, colorScheme }), rows = page.getByRole('slider');
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await page.getByText('More sliders').click(); await page.getByRole('slider', { name: 'Shape' }).press('ArrowRight');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(colorScheme === 'dark' ? 'rgb(10, 10, 12)' : 'rgb(245, 244, 240)'); expect(await rows.count()).toBe(23);
+    for (const key of ['Home', 'End']) for (let i = 0; i < 23; i++) {
+      if (key === 'Home' && (await rows.nth(i).getAttribute('aria-label')) === 'Shape') continue; // at None Intensity rests: the test of Shape has it
+      await rows.nth(i).press(key); if (await rows.nth(i).getAttribute('aria-label') === 'Smooth to square' && key === 'End') await rows.nth(i).press('Home'); // or the form of a rests
+      const { name, row, mark, bar, words, sides } = await rows.nth(i).evaluate(e => {
+        const box = q => { const b = (q ? e.querySelector(q) : e).getBoundingClientRect(); return { x: b.x, r: b.right, y: b.y, b: b.bottom }; }, r = document.createRange(), wrap = document.querySelector('main').getBoundingClientRect();
+        return { name: e.ariaLabel, row: box(), mark: box('.k'), bar: box('.fill'), sides: [wrap.x, wrap.right], words: ['.n', '.w', '.v'].map(q => { r.selectNodeContents(e.querySelector(q)); const b = r.getBoundingClientRect(); return { x: b.x, r: b.right, b: b.bottom, any: b.width > 0 }; }).filter(w => w.any) };
+      });
+      expect([mark.r - mark.x, mark.b - mark.y], `${name}: the mark`).toEqual([4, 16]); expect(mark.x - row.x, `${name}, ${key}: white before the mark`).toBeGreaterThanOrEqual(13.9); expect(row.r - mark.r, `${name}, ${key}: white after it`).toBeGreaterThanOrEqual(13.9);
+      expect(words.length).toBeGreaterThan(0); for (const w of words) expect(w.b, `${name}: its words end over the bar`).toBeLessThanOrEqual(Math.min(mark.y, bar.y) + 0.5);
+      if (width < 760) expect([row.x, row.r], `${name}: from edge to edge`).toEqual(sides);
+    }
+  } finally { await page.close(); site.close(); }
+});
+
+test('another setting moves the bars to their places in one calm step, under a finger they are there at once, and with less motion nothing glides', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), time = () => page.locator('.s .k').first().evaluate(e => getComputedStyle(e).transitionDuration);
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); expect(await time()).toBe('0s');
+    await page.locator('#tests button').nth(4).click(); expect(await time()).toBe('0.3s'); await expect.poll(time).toBe('0s');
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await page.locator('#tests button').nth(1).click(); expect(await time()).toBe('0s');
+  } finally { await page.close(); site.close(); }
+});
+
+test('in the app the light signs of Android stand on a dark frame in light mode too, and a browser has no frame', ({ browser }) => inApp(browser, 'new', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' }); const frame = () => page.evaluate(() => { const c = getComputedStyle(document.body, '::after'); return [c.borderTopWidth, c.borderBottomWidth, c.borderTopColor, c.pointerEvents]; });
+  expect(await frame()).toEqual(['0px', '0px', 'rgb(10, 10, 12)', 'none']); await page.evaluate(() => { for (const [k, v] of [['top', 40], ['bottom', 48]]) document.documentElement.style.setProperty(`--safe-area-inset-${k}`, `${v}px`); }); expect(await frame()).toEqual(['40px', '48px', 'rgb(10, 10, 12)', 'none']);
+}));
+
+test('with keys the focus is seen on a slider at both ends, on the buttons in ink and on a cell, in both modes, and it never stands under the header', async ({ browser }) => {
+  const site = await serve('dist');
+  for (const colorScheme of ['dark', 'light']) {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme });
+    try {
+      await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await page.keyboard.press('Tab');
+      const ring = async (e, name) => { // each of the four sides, in the middle and near both ends: the pixels change with the focus
+        await e.focus(); await page.waitForTimeout(80); const b = await e.boundingBox(), clip = { x: Math.max(0, b.x - 4), y: b.y - 4, width: Math.min(390, b.width + 8), height: b.height + 8 }, on = await page.screenshot({ clip }); await e.evaluate(x => x.blur()); await page.waitForTimeout(40); const off = await page.screenshot({ clip });
+        const parts = await page.evaluate(async ([a, b]) => { const px = async s => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); }, [p, q] = [await px(a), await px(b)], w = p.width, h = p.height, other = (x, y) => { const k = 4 * (y * w + x); return Math.abs(p.data[k] - q.data[k]) > 60; }; return [0.1, 0.5, 0.9].flatMap(f => [[0, h / 2 | 0], [h / 2 | 0, h]].map(([from, to]) => { for (let y = from; y < to; y++) if (other(w * f | 0, y)) return true; return false; })); }, [on.toString('base64'), off.toString('base64')]);
+        expect(parts, `${colorScheme}, ${name}: over and under it, at three places`).toEqual(Array(6).fill(true));
+      };
+      const weight = page.getByRole('slider', { name: 'Weight' }); for (const key of ['Home', 'End']) { await weight.press(key); await page.waitForTimeout(200); await ring(weight, `Weight, ${key}`); }
+      for (const name of ['Copy', 'Save TTF', 'All plain', 'Delete']) { const b = page.getByRole('button', { name, exact: true }); if (await b.isVisible()) await ring(b, name); } await ring(page.locator('#tests button').nth(1), 'Test 2');
+      await page.getByRole('link', { name: 'Privacy policy' }).focus(); const under = []; for (let i = 0; i < 60; i++) { await page.keyboard.press('Shift+Tab'); const at = await page.evaluate(() => { const e = document.activeElement; return e.closest('header') || e === document.body ? null : [e.ariaLabel || e.textContent.slice(0, 20), e.getBoundingClientRect().top - document.querySelector('header').getBoundingClientRect().bottom]; }); if (!at) break; if (at[1] < -1) under.push(at); } expect(under).toEqual([]);
+    } finally { await page.close(); }
+  } site.close();
+});
+
+test('with text two times as large no word of a slider is cut, and the words stay over the bar', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await reach(page.getByRole('slider', { name: 'Shape' }), 'One stroke gone'); await page.waitForTimeout(300); await page.evaluate(() => { for (const e of document.querySelectorAll('.s .n, .s .v, .s .w')) e.style.fontSize = `${2 * parseFloat(getComputedStyle(e).fontSize)}px`; for (const e of document.querySelectorAll('.s .n, .s .v')) e.style.lineHeight = '1.25'; });
+    const bad = await page.locator('#sliders .s, #forms .s').evaluateAll(l => l.filter(e => { const r = document.createRange(), box = e.getBoundingClientRect(), bar = e.querySelector('.bar').getBoundingClientRect(); return ['.n', '.v'].some(q => { r.selectNodeContents(e.querySelector(q)); const b = r.getBoundingClientRect(); const less = e.parentElement.querySelector('.less'), plus = e.parentElement.querySelector('.plus'), beside = e.parentElement.matches('.pick') && (q === '.n' ? b.right > less.getBoundingClientRect().left + 1 : b.left < less.getBoundingClientRect().right - 1 || b.right > plus.getBoundingClientRect().left + 1); return b.width && (beside || b.right > box.right + 1 || b.top < box.top - 1 || b.bottom > bar.top + 1); }); }).map(e => e.ariaLabel)); expect(bad).toEqual([]);
+  } finally { await page.close(); site.close(); }
+});
