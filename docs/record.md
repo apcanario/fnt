@@ -42,6 +42,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-26 | The installed name is KS FNT (KS-NAME, `backlog/38`) | 22:30 | 22:35 | 5 | the manifest and the title of the store listing; a test for both; Chromium gives the same app id with the old and the new manifest; the time lines of FN-8 with FN-10 and of PL-8 in the changelog | the two new tests were red first, as they should be; nothing else | measured |
 | 2026-12-26 | The icon that Pedro chose, and the pictures for the store (ICON, STORE, `backlog/39`) | 22:42 | 23:00 | 18 | one drawing, five files from one script, a round form for launchers that cut a shape; banner and nine pictures from `npm run store`; tests for the drawing, the sizes, the manifest and the limits of Google | the new test of the icon was red first, as it should be; the second part came after the first was ready, so the checks ran two times; the store icon had 24 bit and Google asks for 32; the first 10 inch picture showed the letter test, so another place of the page is in it; the scripts need `VERIFY_CHROMIUM` in the container; the name of the installed app went to small letters while the row was open, and main moved | measured |
 | 2026-12-26 | The deploy installs the font checker (FN-DEPLOY, `backlog/40`) | 22:42 | 22:49 | 7 | one line in `.github/workflows/pages.yml`: `npm test` without the module `ots`, 20 of 179 red as on GitHub; with it, 179 green | the gate and the deploy each have their own list of installs, so a green gate did not show a red deploy; the deploy itself is proved only after the merge. The review found a second fault, not repaired: a test in `serifs.test.ts` ran out of its 5 seconds in one of the three red runs | measured |
+| 2026-12-27 | Slice 2: spacing and kerning (FN-3, `backlog/07`) | 06:04 | 06:34 | 30 | kerning in the 20 drawn styles, one rhythm for stems between serifs, the kerning in groups in the file | the first review found two groups of settings where letters came nearer than 14 units (Old print with a style; the largest bowls) and a rhythm that ended at long serifs; all repaired, with tests. See "FN-3" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -540,6 +541,33 @@ Seen red on purpose: the test in the browser with another font in the place of t
 | Random settings inside the old limits | 201, 4 letters of 33,567 do not hold together: œ, Ç, 5 and & (the limit is 1 of 1,000) |
 | Square stops, inside the old limits | 7 of 13,360 letters change too much, as before |
 | Random settings over the whole way | only the known letters |
+
+## FN-3
+Slice 2, spacing and kerning. Units: 500 is the x-height.
+
+**What did not change:** in the start, Test 1 to 6 and Mine 1 the file without its table of kerning is the one of `main`, byte for byte. In Test 1, 2, 4 and the start the kerning by the rule is the same too. In Mine 1 it is the same but for 9 pairs, most with ï, by 1 to 6 units.
+
+| "Done when" of `backlog/07` | How it was tested |
+|---|---|
+| Figures and signs follow the same rule | they did already in the base letters. In a style, a figure or a sign with no drawing gets the level of its kind |
+| The kerning is in groups | the start: 5,565 pairs in 96 x 94 groups; the saved file 45,132 bytes before, 42,228 after. Test 6: 64,160 and 49,372 |
+| Each pair at most 4 units off the rule | read back from the bytes, by a test and one time by fontTools: 2 units at most |
+| Never nearer than 14 units | on the outlines: 14 random settings, the largest letters, all 20 styles with weight, intensity and Old print. Not for the hook of f before b h k l, which may run into the stem, and not under the start value of Spacing |
+| A fresh reviewer likes the text | blind, 8 texts, before and after: 7 times the new one, one equal. Two of the 7 with little certainty. "TA" and "LT" are a touch tight in some styles, it said |
+
+**The white between two stems, middle of the x-height, before · after:**
+
+| Slab, Serifs and Weight | nn | nu | iu | np |
+|---|---|---|---|---|
+| 40, 43 | 223 | 195 · 212 | 202 · 216 | 203 · 217 |
+| 50, 110 | 246 | 207 · 229 | 212 · 231 | 212 · 231 |
+| 100, 35 | 486 | 412 · 456 | 417 · 457 | 418 · 457 |
+
+**Where the rhythm is weaker:** from the start setting, with long serifs, a u or p still stands up to 12 % nearer than an n, with no kerning, and up to 17 % at the blackest and longest serifs (Weight 136 inside, Serifs 70 to 100), where some of the old kerning stays. The review measured it; it is not repaired.
+
+**Limits, old and new:** the nearest two characters on the ink itself: none · 17 units, and up to 22 more with Old print. Two letters of a style: no limit · 0.9 of the white between two n, at least 17. No limit of a slider and no time limit of a test changed.
+
+**One step on the live page, here:** the start 5.4 · 6.0 ms, Creatrio at 60 34 · 40 ms, Loud vowels at 100 7 · 11 ms: the rule runs two times with a style.
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |

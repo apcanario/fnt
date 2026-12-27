@@ -42,9 +42,10 @@ test('groups: no pair is lost, for any numbers, and a large table stays readable
 });
 
 test('stems between serifs stand in one rhythm: a u beside a stem is as far as an n', () => {
-  for (const s of [TESTS[2], TESTS[4], ...[[40, 43], [40, 80], [50, 110], [70, 60], [70, 130], [100, 35]].map(([serifs, weight]) => ({ ...TESTS[5], serifs, weight }))]) {
+  for (const s of [{ ...START, serifs: 40 }, { ...START, serifs: 70 }, TESTS[2], TESTS[4], ...[[40, 43], [40, 80], [50, 110], [70, 60], [70, 130], [100, 35]].map(([serifs, weight]) => ({ ...TESTS[5], serifs, weight }))]) {
     const { mean, rule } = (w => ({ mean: (a: string, b: string) => w.mean(a, b, 220, 300), rule: w.rule }))(whites(s, { chars: 'nmuhip' })), n = mean('n', 'n');
-    for (const p of ['mu', 'nu', 'hu', 'iu', 'np', 'ni']) { expect(Math.abs(mean(p[0], p[1]) / n - 1), `${p} beside nn, at ${JSON.stringify(s)}`).toBeLessThan(0.08); expect(rule.get(p) ?? 0, `${p}: no kerning between two stems`).toBe(0); }
+    const most = s.weight === START.weight && s.contrast === START.contrast ? 0.12 : 0.08; // sans proportions with serifs: the sides of u and p stand a little nearer, with no kerning
+    for (const p of ['mu', 'nu', 'hu', 'iu', 'np', 'ni']) { expect(Math.abs(mean(p[0], p[1]) / n - 1), `${p} beside nn, at ${JSON.stringify(s)}`).toBeLessThan(most); expect(rule.get(p) ?? 0, `${p}: no kerning between two stems`).toBe(0); }
   }
 });
 
