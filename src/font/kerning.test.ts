@@ -73,7 +73,7 @@ test('each style has kerning: the white of the hard pairs closes, and straight s
 test('no two letters of a style come too near, at each end of Weight and on the way; at the lowest Spacing they do not touch', () => {
   const near: string[] = [], [low, high] = ends('weight');
   NAMES.forEach((style, i) => { for (const [weight, much, spacing, least] of [[START.weight, 100, START.spacing, 14], [i % 2 ? low : high, 60, START.spacing, 14], [i % 2 ? high : low, 100, inside('spacing', 0), 4]]) {
-    const chars = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?()&'].filter(c => least === 14 || style !== 'creatrio' && style !== 'cassiopeia' || /[A-Za-z]/.test(c)).join(''), { list, white } = whites({ ...START, style, weight, much, spacing }, { chars });
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.,:;!?()&éãîïçÁÕ' + (style === 'creatrio' && least < 14 ? '' : '0123456789'), /* Creatrio has the base figures */ { list, white } = whites({ ...START, style, weight, much, spacing }, { chars });
     for (const a of list) for (const b of list) if (white(a, b) < least) near.push(`${style} ${a}${b} ${white(a, b).toFixed(1)} at weight ${weight}, intensity ${much}, spacing ${spacing}`);
   } });
   expect(near).toEqual([]);

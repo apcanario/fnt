@@ -5,7 +5,7 @@ import { letter } from '../engine/bends.ts';
 import { look } from '../engine/deco.ts';
 import { plan } from '../engine/letters.ts';
 import { ring } from '../engine/morph.ts';
-import { drawnOf, faded, intensityOf, load, shaped, type Shaped } from '../engine/shape.ts';
+import { drawings, drawnOf, faded, intensityOf, load, marked, shaped, shapedMark, type Shaped } from '../engine/shape.ts';
 import { values } from '../engine/sliders.ts';
 import { STYLES } from '../engine/styles.ts';
 import { layout, trackOf, type LayoutOptions } from '../engine/spacing.ts';
@@ -44,13 +44,21 @@ function onTheWay(base: { lsb: number; adv: number }, { contours, adv, own }: Sh
   if (track < 0) { lsb = Math.max(lsb, 4 - x0); all = Math.max(all, lsb + x1 + 4, 14); } return { lsb, adv: all };
 }
 
+// an accent that is wider than its letter in the style (ï) keeps a white to its neighbours too
+function roomy(c: string, { contours, own }: Shaped, { lsb, adv }: { lsb: number; adv: number }) {
+  if (!marked(c)) return { lsb, adv }; const R = contours.map(ring), x0 = Math.min(...R.map(r => r.x0)), x1 = Math.max(...R.map(r => r.x1)), more = [Math.max(0, 14 - lsb - x0) * own, Math.max(0, 14 + lsb + x1 - adv) * own]; return { lsb: lsb + more[0], adv: adv + more[0] + more[1] };
+}
+
 /** The outlines of each letter with its place, and the kerning of each pair: [left, right, units]. */
 export function place(set: Setting, o: BuildOptions = {}) {
   const s = faded(set), style = drawnOf(s); // with a drawn style some sliders of the base letter rest
   const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01, info: Info = { fast: o.fast };
   const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast, s.deco, ...(style ? [s.style, s.much, set.weight] : [])]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const plain = (c: string) => letter(c, g), raw = Object.fromEntries(list.map(c => [c, s.deco ? look(c, g, s.deco) : { ...plain(c), as: c, own: false, changed: false }])), M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
-  const drawn: Record<string, Shaped> = {}; if (style) for (const c of list) if (!raw[c].changed) { const d = shaped(s, set.weight, raw[c].as, () => union(raw[c].contours, { fast: o.fast }), g.em); if (d) drawn[c] = d; } // a decorative form that a person chose stays
+  // the letters on their way to the style. é, è, ê and ë take the e that is there
+  const ways = new Map<string, Shaped | null>(), way = (as: string, from: () => Contour[]) => { let d = ways.get(as); if (d === undefined) ways.set(as, d = shaped(s, set.weight, as, () => union(from(), { fast: o.fast }), g.em)); return d; };
+  const accent = (as: string): Shaped | null => { const [b] = marked(as)!; if (!style || !drawings(style, as)) return null; const l = way(b, () => plain(b).contours); return l && shapedMark(s, as, l, () => { const n = plain(b === 'i' ? '\u0131' : b).contours; return [n, plain(as).contours.slice(n.length)]; }, g.em); };
+  const drawn: Record<string, Shaped> = {}; if (style) for (const c of list) if (!raw[c].changed) { const { as } = raw[c], d = marked(as) ? accent(as) : way(as, () => raw[c].contours); if (d) drawn[c] = d; } // a decorative form that a person chose stays
   // a letter with another form gets another name for the spacing: n, l and H stay the plain ones, because the rule reads the stem and the white from them
   const name = Object.fromEntries(list.map((c, i) => [c, raw[c].own ? String.fromCharCode(0xE000 + i) : c])), slot = Object.fromEntries(list.map(c => [name[c], c]));
   const only = o.only?.map(([a, b]) => (name[a] ?? a) + (name[b] ?? b)), rule: LayoutOptions = { xh: g.xh, cap: g.cap, ct: 1 - g.U / g.Vo, track: trackOf(g), wear: g.wear, tight: v.tight, tall: Math.max(v.h.a, v.h.c, -v.h.x) > 1, wide: -10 * v.trackW, as: c => slot[c] ? raw[slot[c]].as : c, least: (a, b) => slot[a] && raw[slot[a]].changed || slot[b] && raw[slot[b]].changed ? 0.062 * g.cap + 0.18 * g.V : 0 /* two bars side by side must not look like one line */ };
@@ -59,7 +67,7 @@ export function place(set: Setting, o: BuildOptions = {}) {
   if (style) { // once more, on the outlines on their way to the style: there a letter keeps its place, and only the pairs are measured
     const own: Record<string, Shaped> = {}, given: NonNullable<LayoutOptions['given']> = {}; for (const c of list) if (drawn[c]) own[name[c]] = drawn[c];
     for (const [c, l] of Object.entries(first)) if (slot[c] === undefined) { const d = shaped(s, set.weight, c, () => union(l.contours, { fast: o.fast }), g.em); if (d) own[c] = d; }
-    for (const [n, d] of Object.entries(own)) { const r = slot[n] ? raw[slot[n]] : { ...first[n], as: n }; given[n] = { ...onTheWay(beside(r.as, r, glyphs[n]), d, trackOf(g)), own: d.own }; }
+    for (const [n, d] of Object.entries(own)) { const r = slot[n] ? raw[slot[n]] : { ...first[n], as: n }; given[n] = { ...roomy(r.as, d, onTheWay(beside(r.as, r, glyphs[n]), d, trackOf(g))), own: d.own }; }
     ({ glyphs, pairs } = layout(outlines(own), { ...rule, given, only })); glyphs = { ...glyphs, ...given };
   }
   const wide = style && STYLES[style].word, t = intensityOf(s) / 100, gap = wide ? space + (wide * g.em + trackOf(g) - space) * t : space;

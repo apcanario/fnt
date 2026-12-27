@@ -4,20 +4,19 @@ type: code
 size: M
 state: ready
 blocked_by: []
-touches: src/engine/shape.ts, src/engine/shapes/, src/font/build.ts
+touches: docs/shape/signs.mjs, src/engine/shapes/, src/engine/styles.ts
 needs_pedro:
 place: C-cloud
 model:
-done_when: a text with accents, punctuation and figures looks like one typeface in Creatrio and in Cassiopeia, with a picture, and the pairs that a reader knows (To, AV, Va) are kerned
+done_when: each of the 18 styles draws the 40 signs and joined letters that it misses, or it is written which do not and why, with a picture
 claim:
 ---
 
-# The characters that the two styles miss
+# The signs that 18 styles miss
 
-Slice 1 (FN-22) made the stops Creatrio and Cassiopeia. How it works: `docs/shape/engine.md`, "What slice 1 built". A character with no drawing is the base letter:
-- Letters with accents, æ œ ß ø and the other joined ones, punctuation and signs, in both. An accent can sit on the drawn letter.
-- The figures of Creatrio.
+FN-35 built the first parts: the accents in all 20 drawn styles, and all signs in Creatrio and Cassiopeia, with the figures of Creatrio. What is made of what: `docs/shape/signs.md`.
 
-The kerning is there since FN-3 (`docs/shape/engine.md`, "Kerning in the styles"), and a character with no drawing has the rhythm of the style.
-
-The 18 styles of slice 2 have figures and the common punctuation. They miss the letters with accents and the other signs too. The base capitals with accents beside Cassiopeia are 7 % too high at Intensity 100: `rest.cap` in `src/engine/styles.ts` does not count that Round is on there.
+**Left:**
+- **40 characters in each of the 18 styles of slice 2,** the same in all: `/ – — ‘ ’ “ ” æ œ ß ø Æ Œ Ø % @ € ¿ ¡ « » ‹ › # $ * + < = > [ \ ] ^ _ { | } ~` and the backtick. There the base character stands, with the stem and the heights of the style. A first step that needs no new idea: ¿ ¡ from ? !, the curly quotes from the comma, æ œ Æ Œ from two letters.
+- **A capital with a decorative form beside Cassiopeia is 7 % too high** at Intensity 100. `rest.cap` in `src/engine/styles.ts` does not count that Round is on there. The right number is no small repair: it moves all capitals of Cassiopeia on their way, at each Intensity between 0 and 100, and no letter may change without Pedro.
+- **Tõ and Vã have no kerning in Creatrio.** Its accent ~ is as wide as the letter and meets the arm of T and V.
