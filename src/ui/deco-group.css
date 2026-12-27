@@ -27,3 +27,12 @@
 #deco .forms button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 8px; font-size: 14px; }
 #deco .row { margin-top: 12px; }
 @media (min-width: 760px) { #deco .boxes { grid-template-columns: repeat(4,1fr); } #deco .forms { grid-template-columns: repeat(7,1fr); } }
+/* The condition of src/app.css. Beside the letters: the column of a phone. The ground of the fold is that of its whole block, and the lines between its parts are drawn round them: the same picture, and the rule `rhythm` reads the words, not a box */
+@media screen and (min-width: 900px) and (min-height: 560px) {
+  #deco .boxes { grid-template-columns: 1fr 1fr; }
+  #deco .forms { grid-template-columns: repeat(3,1fr); }
+  #deco details { background: var(--cell); margin-left: calc(-1*var(--left)); margin-right: calc(-1*var(--right)); }
+  #deco details > :is(summary,.strip,.forms) { margin-left: 0; margin-right: 0; }
+  #deco summary { background: none; }
+  #deco :is(.strip,.forms) { box-shadow: 0 0 0 2px var(--bg); }
+}

@@ -17,6 +17,7 @@ import { steps } from './ui/steps.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
 const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
+const DESK = matchMedia('screen and (min-width: 900px) and (min-height: 560px)'); // the letters beside the sliders: the same condition is in app.css and in ui/deco-group.css
 let all = new Settings(), sliding = false, odd = ''; // odd: what is wrong with the link that a person opened
 const device = new Device(() => localStorage);
 
@@ -36,11 +37,13 @@ function letters(): Setting | null {
 const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' }), () => { words(); remember(); });
 function words() {
   const top = missing(say.value), page = missing(shown()), hint = odd || (top.length ? '' : failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint() || (device.ok || all.list.every(x => x.test) ? '' : 'Your fonts are not kept: the storage of this device is full or off. Copy their links.'));
-  $('#lack').textContent = !odd && top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
-  $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : '';
+  $('#lack').textContent = !odd && top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint);
+  $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; fit();
 }
 function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
-  for (let z = innerWidth < 760 ? 52 : 64; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
+  for (let z = DESK.matches ? Math.min(120, innerWidth >> 4) : innerWidth < 760 ? 52 : 64; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
+  const shows = $$('.show'), box = shows[0].parentElement!.style; box.removeProperty('--less');
+  if (DESK.matches) for (let k = 0.94; k > 0.39 && shows.some(e => e.scrollHeight > e.clientHeight); k -= 0.06) box.setProperty('--less', `${k}`); // the sample beside the sliders is whole too
   $('header').style.marginBottom = `${29 - $('#lack').offsetHeight}px`; // a hint with a second line lies over the page, so nothing below jumps
 }
 
@@ -108,6 +111,13 @@ function chips(box: HTMLElement, list: Entry[]) {
   list.forEach((x, i) => box.children[i].setAttribute('aria-pressed', `${x === all.now}`));
 }
 function near() { const box = $('#mine'), b = box.querySelector('[aria-pressed=true]')?.getBoundingClientRect(), { left, right } = box.getBoundingClientRect(); if (b && (b.left < left || b.right > right)) box.scrollLeft += b.left - left - Math.max(0, right - left - b.width) / 2; } // the open font is in sight among many
+{ // a finger moves the row of fonts to the side; on a desktop the mouse holds it too. A click without a move opens a font
+  const box = $('#mine'); let x0 = 0, from = 0, held = false, moved = false;
+  box.addEventListener('pointerdown', e => { moved = false; held = DESK.matches && e.pointerType === 'mouse' && !e.button; x0 = e.clientX; from = box.scrollLeft; });
+  box.addEventListener('pointermove', e => { if (!held) return; if (!e.buttons) { held = false; return; } if (!moved) { if (Math.abs(e.clientX - x0) < 8) return; moved = true; box.setPointerCapture(e.pointerId); } box.scrollLeft = from + x0 - e.clientX; });
+  for (const end of ['pointerup', 'pointercancel']) box.addEventListener(end, () => { held = false; });
+  box.addEventListener('click', e => { if (moved && e.detail) { e.stopPropagation(); e.preventDefault(); } moved = false; }, true);
+}
 function button(text: string, tap: () => void) { const b = document.createElement('button'); b.textContent = text; b.onclick = tap; return b; }
 let glides = 0; // the bars go to the places of another setting, and do not jump
 function go(x: Entry) { lost = undefined; document.body.classList.add('glide'); clearTimeout(glides); glides = window.setTimeout(() => document.body.classList.remove('glide'), 350); all.open(x); show(); font.paint(); }
@@ -188,7 +198,7 @@ say.addEventListener('input', font.paint);
 for (const e of $$('[data-t]')) e.addEventListener('input', () => { write(e.dataset.t!, e.textContent); font.paint(); });
 for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
 $('#version').textContent = `letters ${VERSION}`; 
-recall(); arrive(); addEventListener('resize', fit); show(); font.paint(); document.fonts.ready.then(near); // the names get another width when the font of the page is there
+recall(); arrive(); addEventListener('resize', fit); DESK.addEventListener('change', near); show(); font.paint(); document.fonts.ready.then(near); // the names get another width when the font of the page is there
 
 // Not in the Android app: all files are in it, and a copy of them in the web view could show the page of an older app
 if (import.meta.env.PROD && 'serviceWorker' in navigator && !inApp()) navigator.serviceWorker.register('./sw.js').catch(() => {});
