@@ -44,6 +44,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-26 | The deploy installs the font checker (FN-DEPLOY, `backlog/40`) | 22:42 | 22:49 | 7 | one line in `.github/workflows/pages.yml`: `npm test` without the module `ots`, 20 of 179 red as on GitHub; with it, 179 green | the gate and the deploy each have their own list of installs, so a green gate did not show a red deploy; the deploy itself is proved only after the merge. The review found a second fault, not repaired: a test in `serifs.test.ts` ran out of its 5 seconds in one of the three red runs | measured |
 | 2026-12-27 | Slice 2: spacing and kerning (FN-3, `backlog/07`) | 06:04 | 06:34 | 30 | kerning in the 20 drawn styles, one rhythm for stems between serifs, the kerning in groups in the file | the first review found two groups of settings where letters came nearer than 14 units (Old print with a style; the largest bowls) and a rhythm that ended at long serifs; all repaired, with tests. See "FN-3" | measured |
 | 2026-12-27 | g has one storey until a person chooses (FN-29a, `backlog/41`) | 09:43 | 10:40 | 57 | the switch at Serifs 35 is out, kept settings keep their form | the review found that some tests had drawn the g with two storeys only because of the switch; they ask for it by name now. See "FN-29a" | measured |
+| 2026-12-27 | Accents, signs and the figures of Creatrio in the styles (FN-35, `backlog/35`) | 09:10 | 10:51 | 101 | accents on the drawn letter in 20 styles; 52 signs and joined letters in two styles, 10 figures in one; one script draws them all | the first ~ read as a grave in the round styles; the review saw it, no test did. There is one now. See "FN-35" | measured |
 | 2026-12-27 | The g with two storeys has the weight of the word (FN-29b, FN-28, `backlog/41`) | 09:43 | 10:35 | 52 | letters 10f, a test of ink and strokes for both forms of g and a, pages of letters 10d and 10e are not converted twice | the review found a torn loop at short descenders, and its second look one at Six sides that the repair had made; both repaired, with tests. It was built on FN-29a first and then taken off it, because the order changed. See "FN-29b" | measured |
 
 ## Commands (FNT-0, in the container)
@@ -586,6 +587,29 @@ The end of the switch: g had two storeys from Serifs 35 on when nobody had chose
 |---|---|---|---|---|---|---|---|
 | his setting | 0.91 | 0.94 | 1.01 | 1.00 | 1.01 | 1.01 | 1.00 |
 | the start | 0.80 | 0.87 | 0.97 | 0.98 | 1.00 | 1.00 | 1.00 |
+## FN-35
+27 December 2026, on main `60ee708`. The proof that no letter changed: each character that had a drawing, and all 167 with None and Round, against the base, at ten settings (Intensity 15 to 100, Weight 0 to 100, Corners, Spacing, Width, decorative forms). 17,800 characters: 0 differ in outline, width or white. 1,608,940 pairs between them: 0 differ. A test keeps a part of it, with numbers taken from the base.
+
+Red on the way:
+- **A letter differed in its last decimal** under its accent: the stem went to another unit and back. The accent takes the outlines that are there now.
+- **A cedilla under a slanted or round foot** (Gothic, the C of Creatrio) hung on the rising stroke. It goes towards the lowest place now.
+- **A cedilla that `union` could not join** at one Intensity of Road sign. As with $, the first depth where the outlines join counts.
+- **The light accents of Compass** nearly went: they lost as much as the stem and began thinner. They change in the same parts now.
+- **Gothic has two weights,** so its accents need two drawings.
+- **: and ; of Cassiopeia** broke on the way in a light weight. They change at 50 now. The first ? did too, and was replaced by the one that Pedro drew.
+
+The time for a whole font went up, one run each on the same machine: Creatrio at 60 from 204 to 341 ms, Pen from 187 to 245. The text on the page, which is what a finger waits for: Creatrio 15 to 32 ms, Cassiopeia 11 to 18.
+
+**The review:** no error, one should-fix, four minor; all applied. The should-fix: the accent ~ of the round styles was cut right after its hump, so não read as nào, most of all in Cassiopeia. Both ends turn back now, and a test asks for it. The new wave was then too wide for Ring notes, whose Vã lost its kerning: that style has a smaller one. The old kerning is in the test of the old letters too.
+
+**Limits, old and new:** no limit of a slider and no time limit of a test changed. The least width of a row in the data: 60 for a character as before, 16 for an accent by itself, which is new. The test of the lowest Spacing takes the figures and signs of Creatrio and Cassiopeia too; before, it left them out.
+
+**After the first report** (10:05 UTC on): Pedro had drawn signs for Cassiopeia himself, and `cassiopeia.json` had never taken them over. So the first signs there were an agent's, and the text said wrongly that he had none. His stand now in both weights, and the accents, the cedilla, the quotes and the turned signs follow from them. The cause: the source of his letters was taken for all that he drew, and nobody asked. In the same round: & looked like a sign for money in both styles, the accents of É Ê in Creatrio stood too near the loose bar, and its 0 was an O.
+A second fresh agent read the new part: no error, no should-fix, three minor, all applied. The flat ´ is wide, so Tó in Cassiopeia closes by 43 units, To by 74.
+
+**With main `340b228`** (letters 10f): Pedro had said yes to the pictures. Against that main, at the same ten settings, 0 of 17,800 characters and 0 pairs differ. Against this branch before it, 44,088 characters: only g differs, in two settings with two storeys, None and Round, and no pair without g. Of the hashes, those of Test 3, 5 and 6 and the kerning of Test 6 are the ones of letters 10f; the one of Creatrio is as before.
+
+Not proved: a real phone.
 
 ## FN-29b, letters 10f
 The g with two storeys gets the strokes of the word. Units: 500 is the x-height; places are the numbers inside.

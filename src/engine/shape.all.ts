@@ -1,8 +1,10 @@
 // The tests of the drawn styles that run over all styles by themselves. shape.1.test.ts to shape.4.test.ts take a part of the list each, so they run side by side.
 import { expect, test } from 'vitest';
 import { place } from '../font/build.ts';
+import { GLYPHS } from './glyphs.ts';
 import { holds } from './hold.ts';
-import { drawings, faded, JUMP, load, stemOf, stemOnTheWay, styled, weightEnds } from './shape.ts';
+import { ring } from './morph.ts';
+import { drawings, faded, JUMP, load, marked, stemOf, stemOnTheWay, styled, weightEnds } from './shape.ts';
 import { inside, START } from './sliders.ts';
 import { STYLES, type DrawnName, type Drawings } from './styles.ts';
 import type { Contour, Setting } from './types.ts';
@@ -14,7 +16,7 @@ export const written = (d: string) => [...new Set([...d.matchAll(/[MLCQ]([^MLCQZ
 
 /** Part `part` (0, 1, 2 ...) of `of` parts of the styles. */
 export async function all(part: number, of: number) {
-const NAMES = (Object.keys(STYLES) as DrawnName[]).filter((_, i) => i % of === part), has = (style: DrawnName) => [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"-()&'].filter(c => drawings(style, c));
+const NAMES = (Object.keys(STYLES) as DrawnName[]).filter((_, i) => i % of === part), has = (style: DrawnName) => [...GLYPHS].filter(c => !marked(c) && drawings(style, c)), ACCENTED = [...GLYPHS].filter(c => marked(c)); // all that a style has a drawing of, and the letters with an accent, which have none
 await Promise.all(NAMES.map(load));
 
 test('at Intensity 100 and the normal weight each character is the drawing, with its advance', async () => {
@@ -24,7 +26,7 @@ test('at Intensity 100 and the normal weight each character is the drawing, with
 // a letter that changes at JUMP is the drawing from there on, only its stem still moves with the ones that grow; before, it is the base letter
 const changesAt = (style: DrawnName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }, { chars: has(style).join('') }), before = at(JUMP - 1), next = at(JUMP), f = faded({ ...s, style, much: JUMP }), stem = stemOnTheWay(f, stemOf(style, s.weight)), outline = (p: typeof next, c: string) => places(p.M[c].contours, p.g.em).join(); return has(style).filter(c => outline(next, c) === places(styled(style, c, stem)!.contours).join() && outline(before, c) !== outline(next, c)); };
 test('the letters that cannot grow change at one place, and all others grow', () => {
-  for (const style of NAMES) { expect(changesAt(style).toSorted().join(''), style).toBe([...STYLES[style].jump].filter(c => has(style).includes(c)).toSorted().join('')); if (style === 'creatrio') expect(changesAt(style, { ...START, g: 100 }).join(''), 'g has one storey from there on, so it grows').toBe('AEFMl'); }
+  for (const style of NAMES) { expect(changesAt(style).toSorted().join(''), style).toBe([...STYLES[style].jump].filter(c => has(style).includes(c)).toSorted().join('')); if (style === 'creatrio') expect(changesAt(style, { ...START, g: 100 }).toSorted().join(''), 'g has one storey from there on, so it grows').toBe('&*04AEFMlÆ'); }
 });
 
 // how far the points of one drawing are from the edge of the other one, at most
@@ -84,7 +86,7 @@ test('another Weight leaves straight sides straight: an upright or level edge of
 });
 
 test('at Intensity 100 the resting sliders move nothing, and those that stay live do', () => {
-  const chars = 'HamburgRS29é.', of = (s: Setting) => JSON.stringify(place(s, { chars }).M);
+  const chars = 'HamburgRS29é.@', /* @ has no drawing in most styles: Melted has no corner that is sharp */ of = (s: Setting) => JSON.stringify(place(s, { chars }).M);
   for (const style of NAMES) { const s: Setting = { ...START, style, much: 100 }, was = of(s);
     for (const o of [{ width: 80 }, { contrast: 60 }, { serifs: 50 }, { shape: 0 }, { bends: 50 }, { xh: 80 }, { cap: 20 }, { ap: 90 }, { a: 100 }, { g: 100 }, { trap: 80 }, { thick: 90 }, { point: 60 }]) expect(of({ ...s, ...o }), `${style}, ${Object.keys(o)}`).toBe(was);
     for (const o of [...(STYLES[style].least < STYLES[style].most ? [{ weight: 10 }] : []), { corners: 60 }, { print: 80 }, { spacing: 80 }]) expect(of({ ...s, ...o }), `${style}, ${Object.keys(o)}`).not.toBe(was); }
@@ -92,5 +94,41 @@ test('at Intensity 100 the resting sliders move nothing, and those that stay liv
 
 test('the lowest Spacing lets no two letters run into each other', () => {
   for (const style of NAMES) { const { M } = place({ ...START, style, much: 100, spacing: inside('spacing', 0) }); for (const c of has(style)) { const X = edge(M[c].contours).map(p => p[0] + M[c].lsb); expect(Math.min(...X), `${style} ${c}`).toBeGreaterThan(0); expect(M[c].adv - Math.max(...X), `${style} ${c}`).toBeGreaterThan(0); } }
+});
+// ---- letters with an accent ----
+const parted = (style: DrawnName, c: string, M: Record<string, { contours: Contour[]; lsb: number }>, em: number) => { const [base, mark] = marked(c)!, all = M[c].contours, letter = M[base].contours.filter(q => base !== 'i' || ring(q).y0 < 0.9 * STYLES[style].xh * em); return { base, mark, letter, own: all.slice(0, letter.length), accent: all.slice(letter.length) }; };
+test('an accent stands on the drawn letter, and changes nothing of it: at each Weight and Intensity', () => {
+  const bad: string[] = [];
+  for (const style of NAMES) for (const [weight, much] of [[START.weight, 100], [0, 100], [137, 100], [START.weight, 30], [START.weight, 60], [80, 85]]) {
+    const { M, g } = place({ ...START, style, weight, much }), at = `${style} at weight ${weight}, intensity ${much}`;
+    for (const c of ACCENTED) {
+      const { base, mark, letter, own, accent } = parted(style, c, M, g.em); if (much < JUMP && STYLES[style].jump.includes(base)) continue; // both are the base letter still
+      expect(own, `${at}: the letter in ${c}`).toEqual(letter); if (!accent.length) { bad.push(`${at}: ${c} has no accent`); continue; }
+      const A = accent.map(ring), top = Math.max(...letter.map(q => ring(q).y1)), foot = Math.min(...A.map(r => r.y0)), white = foot - top; // over the letter, with a white between them
+      if (mark !== '\u0327' && (white < 20 || white > 130)) bad.push(`${at}: ${c}, ${white.toFixed(1)} between the letter and its accent`);
+      if (mark === '\u0327') { const one = union([...own, ...accent]) ?? [], parts = (cs: Contour[]) => cs.filter(q => area(q) > 0).length; if (parts(one) !== parts(letter)) bad.push(`${at}: the cedilla of ${c} is not a part of it`); if (Math.min(...A.map(r => r.y0)) > -60) bad.push(`${at}: the cedilla of ${c} is short`); }
+      if (!(accent.reduce((t, q) => t + area(q), 0) > 700)) bad.push(`${at}: the accent of ${c} has no ink`);
+    }
+  }
+  expect(bad).toEqual([]);
+}, 60_000);
+
+test('a capital with an accent is as high as the same capital without one, and the accents of a word stand on one level', () => {
+  for (const style of NAMES) for (const much of [60, 100]) {
+    const { M, g } = place({ ...START, style, much }), feet = (list: string) => [...list].map(c => Math.min(...parted(style, c, M, g.em).accent.map(q => ring(q).y0))), tops = (list: string) => [...list].map(c => Math.max(...parted(style, c, M, g.em).own.map(q => ring(q).y1)));
+    expect(tops('ÁÉÍÓÚÑÝÇ'), `${style} at ${much}`).toEqual([...'AEIOUNYC'].map(c => Math.max(...M[c].contours.map(q => ring(q).y1)))); if (much < 100) continue;
+    for (const list of ['áéíóúý', 'âêîôû', 'ÁÉÍÓÚÝ', 'ÂÊÎÔÛ']) { const F = feet(list); expect(Math.max(...F) - Math.min(...F), `${style}, ${list}: ${F.map(Math.round)}`).toBeLessThan(26); }
+  }
+});
+
+test('the accent ~ turns back at both ends, or it reads as a grave', () => {
+  for (const style of NAMES) { const P = edge(drawings(style, '\u0303')![0].contours), X = P.map(p => p[0]), Y = P.map(p => p[1]), x0 = Math.min(...X), x1 = Math.max(...X), near = 0.05 * (x1 - x0);
+    const left = Math.max(...P.filter(p => p[0] < x0 + near).map(p => p[1])), right = Math.min(...P.filter(p => p[0] > x1 - near).map(p => p[1])); expect(Math.max(...Y) - left, `${style}: the left end goes under the hump`).toBeGreaterThan(8); expect(right - Math.min(...Y), `${style}: the right end goes over the hollow`).toBeGreaterThan(8); }
+});
+
+test('the pairs that a reader knows are kerned with an accent too', () => {
+  for (const style of NAMES) { const { pairs } = place({ ...START, style, much: 100 }), K = new Map(pairs.map(([a, b, k]) => [a + b, k])), k = (p: string) => K.get(p) ?? 0;
+    for (const p of ['To', 'Tó', 'Té']) expect(k(p), `${style} ${p}`).toBeLessThan(0);
+    for (const [with_, plain] of [['ÁV', 'AV'], ['VÁ', 'VA'], ['ÂV', 'AV'], ['Vá', 'Va'], ...style === 'creatrio' ? [] : [['Vã', 'Va']]]) /* the accent ~ of Creatrio, the wave of its E, is as wide as the letter, so nothing goes under the arm of V */ expect(k(with_), `${style}: ${with_} beside ${plain}`).toBeLessThanOrEqual(Math.min(0, k(plain) / 3)); }
 });
 }

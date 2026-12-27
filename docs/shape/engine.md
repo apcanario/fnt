@@ -5,12 +5,12 @@ Two styles that are drawn letter by letter, Creatrio and Cassiopeia. They are ou
 
 - **Data:** `src/engine/shapes/*.json`, for each character `[advance, path]`, the normal weight first. The source with all forms is `creatrio.json` and `cassiopeia.json` in this folder; `shape.test.ts` proves that Intensity 100 at the start value of Weight is that source, point for point.
 - **Intensity:** `morph.ts` finds which place of the base outline goes to which place of the drawing, cuts both in the same pieces and mixes them. A corner goes to a corner, and what is smooth in both stays smooth. A ring or a dot grows from a point.
-- **Letters that cannot grow** change at Intensity 50 (`JUMP`), at once; only their stem still moves with the growing ones. Creatrio: A E F M l. Cassiopeia: A E F K a b e k l m o r s 0 3 4 7 9. All others grow. a and g grow only from the form that the style has; from 50 on the page gives them that form.
+- **Letters that cannot grow** change at Intensity 50 (`JUMP`), at once; only their stem still moves with the growing ones. Creatrio: A E F M l, and since FN-35 0 4 & * Æ. Cassiopeia: A E F K a b e k l m o r s 0 3 4 7 9, and since FN-35 & * : ; æ œ ø Æ Œ Ø. All others grow. a and g grow only from the form that the style has; from 50 on the page gives them that form.
 - **Weight:** the start value gives the drawing itself. Creatrio: each edge moves in or out, the heights stay on their lines, stems from 28 to 105. Cassiopeia: a mix of its Hairline and its Black, 27.8 to 100; the start value is Black, so it gets no thicker.
 - **The other sliders:** Weight, Corners, Old print and Spacing work. All others fade with Intensity to values that fit the style, and rest at 100: not active on the page, and they keep their place. A character with no drawing then has the stem, the x-height and the capitals of the style, or nearly.
 - **The old Shape** (circles to even widths) is the number `shape` in a setting, and since slice 2 the style Round moves it.
 
-What is missing: `backlog/35` and `backlog/36`.
+What is missing: `backlog/36`.
 
 ## What slice 2 built (FN-22)
 18 more drawn styles, and Round. No style that was drawn is left out. All 18 have A to Z, a to z, 0 to 9 and . , : ; ! ? ' " - ( ) &.
@@ -19,17 +19,26 @@ What is missing: `backlog/35` and `backlog/36`.
 - **`rest`:** xh and cap must give the base letter the x-height and the capitals of the style. Work them out with `plan(values(faded(...)))`, do not guess: guessed ones were up to 25 units off.
 - **Round** (the old Shape, 50 to 0) is a rule and no drawing: all sliders work with it. A kept setting under 50 becomes Round at 100 - 2 x Shape (`rounded` in `shape.ts`), and Test 2, 3 and 5 say it too. Over 50 no style does the same, so the number stays. The name was to be Circles; it is Round, because Circle is a style.
 - **Choosing:** 22 stops on a phone of 360 px are 13 px apart, too near for a tap. A slide works, and the two buttons of 44 px go one stop at a time. A screen reader hears the name.
-- **Loading:** each style is a file of its own, 13 to 62 kB. The page keeps the last letters and says "loading". When it does not come, the page says "not loaded", the base letter shows and all its sliders work, and choosing the style again tries again. The offline shell takes all files after the first view, as it does with the others.
+- **Loading:** each style is a file of its own, 14 to 80 kB since FN-35. The page keeps the last letters and says "loading". When it does not come, the page says "not loaded", the base letter shows and all its sliders work, and choosing the style again tries again. The offline shell takes all files after the first view, as it does with the others.
 - **First Intensity:** a style chosen under 20 goes to its first Intensity. When all its letters change at 50 (Slit, Track, Bell, Misfits, Two halves, Kites, Maze), or when the style looks mild on the way (Gothic, Melted), also one chosen under 50; the first Intensity of these nine is 100.
 - **Another weight** (`thicker`): one distance for each edge. Where the ink is under 0.6 of a stem the edge moves less, so a thin join stays; what turns over at a sharp corner goes away; a corner made of tiny steps becomes one corner. A dot, a comma, a quote and a dash change in their height too.
 - **Limits that differ from the drawings:** Ring notes most 84 (110: the bowls swell), Loud vowels least 16 (12: the arm of K comes off), One stroke gone least 97 (84: m falls in two parts). Three letters more change at 50, because they broke on the way: R of Ring notes, W of Gothic, ? of Loud vowels.
 - **Weak letters,** as their drawer named them: & in Pen, Roman, Road sign, Compass, Gothic, Slit, Bell, Two halves and Kites; 1 in Pen and Roman; K and N in Slit; X in Ring notes and Misfits; B beside 3 in Maze.
 - **Small sizes:** the gaps of Slit, Track and Two halves close under about 24 to 40 px. This is judged, not measured.
 
+## Letters with an accent, and the signs (FN-35)
+Which form is made of what, and the list of what is still missing: `docs/shape/signs.md`.
+- **No style has a drawing of é.** Its data has the accents by themselves, under `\u0300` `\u0301` `\u0302` `\u0303` `\u0308` `\u030A` `\u0327`. `accented` in `shape.ts` sets one on the letter that is there. So é is always the e of its style, at each Weight and Intensity, and the letter does not change. í takes i without its dot.
+- **The place** is measured on the letter (`spot`): over the middle of its upper half. The white is the one under the dot of j; in Creatrio there is more over a capital (`over` in `styles.ts`). All accents of a word stand on one level. A cedilla goes a little into the lowest stroke.
+- **On the way** the accent of the base letter grows to the one of the style (`shapedMark`), together with its letter. A letter that changes at 50 changes with its accent.
+- **Weight** changes an accent in the same parts as its stem.
+- **An accent wider than its letter** (ï) keeps 14 units to each side (`roomy` in `src/font/build.ts`).
+- **The capitals beside Cassiopeia** have the right height with an accent, because É is E now. `rest.cap` in `src/engine/styles.ts` stays as it was: another number moves all capitals on their way between 0 and 100. So a capital with a decorative form beside Cassiopeia is still 7 % too high (`backlog/35`).
+
 ## Kerning in the styles (FN-3)
 `place` in `src/font/build.ts` runs the rule of `src/engine/spacing.ts` two times when a style is on: first on the base letters, then on the outlines on their way to the style. In the second run (`given`, "OWN SIDES"):
 - **A drawn letter keeps the width and the white that it was drawn with.** Only pairs change.
-- **The level of a style** is how far n and o, H and O, 0 and the period stand from the rule. A character with no drawing gets the level of its kind, so é stands beside n as e does.
+- **The level of a style** is how far n and o, H and O, 0 and the period stand from the rule. A character with no drawing gets the level of its kind.
 - **A side with much more white than the level says** gives 0.85 of what is over 8 units back in each pair: the left of j (its tail makes the box wide), the right of f, r and T, V and A.
 - **A habit of designers** (the table PAIR) counts only where the measure sees the white too: the A of Compass has a round top, so it needs no habit of a pointed A.
 - **The nearest two letters** of a style come: 0.9 of the white between two n (or two H), and never under 17 units, with up to 22 more for Old print; at the lowest Spacing about 7. The ink itself is measured, needles and large bowls too.
