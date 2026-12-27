@@ -100,6 +100,13 @@ test('no slider changes the form of g: one storey without a choice, a chosen for
   await page.evaluate(() => { const m = structuredClone(history.state); m.store.at(-1).s.g = null; history.replaceState(m, ''); }); await page.reload(); await two(); await serifs.press('Home'); await two(); await idle(); await page.reload(); await two(); // kept before December 27, when nobody had chosen: with serifs it was drawn with two storeys
 }));
 
+test('a font kept with letters 10f keeps the whole g of its style; a slide to another style and back too, another style ends it', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
+  const line = page.locator('#line'), shape = page.getByRole('slider', { name: 'Shape' }), mark = /g with one storey, whole as in letters 10f, letters of Ring notes at intensity 60/; await page.getByRole('slider', { name: 'Width' }).press('ArrowRight'); await idle();
+  await page.evaluate(() => { const m = structuredClone(history.state); m.letters = '10f'; Object.assign(m.store.at(-1).s, { style: 'rings', much: 60, serifs: 90, g: null }); history.replaceState(m, ''); }); await page.reload(); await expect(line).toHaveText(mark); await idle(); await page.reload(); await expect(line).toHaveText(mark);
+  const bar = await shape.boundingBox(), at = Number(await shape.getAttribute('aria-valuenow')), x = v => bar.x + 11 + (bar.width - 22) * v / 100, y = bar.y + bar.height - 14; await page.mouse.move(x(at), y); await page.mouse.down(); await page.mouse.move(x(at) - 10, y); /* from here the slider counts */ await page.mouse.move(x(at) - 70, y, { steps: 6 }); await expect(shape).not.toHaveAttribute('aria-valuenow', `${at}`); await page.mouse.move(x(at) - 10, y, { steps: 6 }); await page.mouse.up(); await expect(line).toHaveText(mark);
+  await shape.press('ArrowLeft'); await expect(line).not.toHaveText(/whole as in/);
+}));
+
 test('Form of a and Form of g are sliders with two steps, for a finger, a tap and keys, and each one changes its letter', ({ browser }) => phone(browser, 360, async ({ page, idle, drag, values }) => {
   const say = page.getByLabel('Your text'), look = async () => { await idle(); return (await say.screenshot({ animations: 'disabled' })).toString('base64'); }, line = page.locator('#line');
   for (const [i, k, names] of [[10, 'a', ['Two storeys', 'One storey']], [11, 'g', ['One storey', 'Two storeys']]]) {

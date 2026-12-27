@@ -43,10 +43,11 @@ function fit() { // the box keeps its height, so nothing below jumps; long text 
 const isMore = (k: SliderKey) => MORE.some(m => m[0] === k);
 const gap = (k: SliderKey) => STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; // from one place of a slider to the next, in the numbers inside. seen(): the same place on the page, where each slider goes from 0 to 100
 // Shape: the stops are styles. Intensity: how far the letters go to the style
-const back = () => { const from = all.now, { style, much, shape, whole } = from.s; return () => { all.back(from); from.s = { ...from.s, style, much, shape }; if (whole) from.s.whole = whole; if (!style) delete from.s.style; if (much === undefined) delete from.s.much; lost = undefined; show(); font.paint(); }; };
+let first: { from: Entry; style?: StyleName; whole?: true } | undefined; // the mark of a kept g, for a slide over other styles that ends on the first one
+const back = () => { const from = all.now, { style, much, shape, whole } = from.s; first = { from, style, whole }; return () => { all.back(from); from.s = { ...from.s, style, much, shape }; if (whole) from.s.whole = whole; if (!style) delete from.s.style; if (much === undefined) delete from.s.much; lost = undefined; show(); font.paint(); }; };
 const hold = (on: boolean) => { sliding = on; font.fast(on); if (!on) { show(); font.paint(); } }, stop = 100 / (SHAPES.length - 1), stopOf = (s: Setting) => Math.max(0, SHAPES.indexOf(s.style));
 const shape = slider('Shape', { step: stop, page: stop, value: () => stopOf(all.now.s) * stop, hold, start: back, to: v => {
-  const style = SHAPES[Math.round(Math.max(0, Math.min(100, v)) / stop)]; if (style === all.now.s.style) return; lost = undefined; all.own(); choose(all.now.s, style); font.paint(); show();
+  const style = SHAPES[Math.round(Math.max(0, Math.min(100, v)) / stop)]; if (style === all.now.s.style) return; lost = undefined; all.own(); choose(all.now.s, style); if (first?.whole && first.from === all.now && first.style === style) all.now.s.whole = true; font.paint(); show();
 } }), pick = steps(shape.e, 'shape', d => shape.e.dispatchEvent(new KeyboardEvent('keydown', { key: d < 0 ? 'ArrowLeft' : 'ArrowRight' })));
 const much = slider('Intensity', { step: 1, page: 10, value: () => all.now.s.much ?? 0, hold, start: back, to: v => {
   const to = Math.round(Math.max(0, Math.min(100, v))); if (!all.now.s.style || to === (all.now.s.much ?? 0)) return; all.own(); all.now.s.much = to; show(); font.paint();

@@ -106,6 +106,8 @@ test('a kept setting of each drawn style shows the g that it showed, whole where
     if (much >= 50 && look({ ...START, style, much, serifs, weight }) !== old) moved.push(style);
   } is[style] = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(all)))].slice(0, 4).map(v => v.toString(16).padStart(2, '0')).join(''); }
   const { s } = kept('10e', { style: 'rings', much: 60, serifs: 90 }).now; expect(s.whole).toBe(true); const all = new Settings(); all.own(); all.now.s = { ...s }; const again = new Settings(); again.unpack(structuredClone(all.pack())); expect(again.now.s, 'it stays after the next reload').toEqual(s); choose(s, 'creatrio'); expect('whole' in s, 'another style is a new choice').toBe(false); expect(kept('10g', { style: 'rings', much: 60, serifs: 90, g: 0 }).now.s.whole, 'a setting of today').toBeUndefined();
+  for (const more of [{ much: 49 }, { much: 30 }, { serifs: 20 }, { serifs: 0 }, { much: 85 }]) { const moved = { ...START, ...kept('10f', { style: 'rings', much: 55, serifs: 90, g: 0 }).now.s, ...more }, { whole, ...fresh } = moved; expect(whole).toBe(true); expect(look(moved) === look(fresh), `out of that place the mark does nothing: ${JSON.stringify(more)}`).toBe(true); }
+  expect(kept('10f', { style: 'maze', much: 60, serifs: 90 }).now.s.whole, 'a style whose g does not grow').toBeUndefined(); expect(kept('10f', { style: 'rings', much: 60, serifs: 90 }).line()).toContain('g with one storey, whole as in letters 10f');
   expect(is).toEqual(DREW); expect([...new Set(moved)].toSorted(), 'the styles where a new setting has another g now').toEqual(['cassiopeia', 'circle', 'compass', 'creatrio', 'gothic', 'melted', 'rings', 'roadsign', 'roman', 'screen']);
 }, 60_000);
 

@@ -1,6 +1,7 @@
 // The slider Shape: styles that are drawn letter by letter, and Intensity, how far the base letter goes to them.
 // A style is data (shapes/*.json): for each character one or two drawings, [advance, path], the normal weight first. They are the approved drawings; shape.test.ts holds them. The list of the styles is styles.ts.
 import { alike, between, contourOf, cut, edges, match, ring, slices, tidy, way, type Match } from './morph.ts';
+import { FORMS_AT } from './serifs.ts';
 import { aOf, gOf, START } from './sliders.ts';
 import type { Contour, Point, Seg, Setting, SliderKey } from './types.ts';
 import { area, hyp, union } from './union.ts';
@@ -175,7 +176,7 @@ export interface Shaped { contours: Contour[]; adv: number; own: number; stem: n
 export function shaped(s: Setting, weight: number, ch: string, base: () => Contour[] | null, em: number): Shaped | null {
   const style = drawnOf(s), t = intensityOf(s) / 100; if (!style || !drawings(style, ch)) return null;
   const at = (stem: number): Shaped => { const d = styled(style, ch, stem)!; return { contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1, stem: stem * em }; }, stem = stemOf(style, weight); if (t >= 1) return at(stem);
-  const b = STYLES[style].jump.includes(ch) || ch === 'g' && s.whole || !formed(s, ch) ? null : base(), to = at(stem);
+  const b = STYLES[style].jump.includes(ch) || ch === 'g' && s.whole && t * 100 >= JUMP && s.serifs >= FORMS_AT || !formed(s, ch) ? null : base(), to = at(stem);
   if (!b || !alike(b, to.contours)) return t * 100 >= JUMP ? at(stemOnTheWay(s, stem)) : null;
   return { ...to, contours: between(match(b, to.contours), t), own: t };
 }

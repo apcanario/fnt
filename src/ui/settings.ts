@@ -3,6 +3,7 @@ import { VERSION } from '../engine/letters.ts';
 import { sayDeco } from '../engine/deco.ts';
 import { about, drawnOf, faded, JUMP, known, resting, rounded, sayStyle } from '../engine/shape.ts';
 import { ALL, aOf, ends, gOf, START, values } from '../engine/sliders.ts';
+import { STYLES } from '../engine/styles.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import { FORMS_AT, lengthAt, serifsAt, slabOf } from '../engine/serifs.ts';
 import type { Setting } from '../engine/types.ts';
@@ -17,7 +18,7 @@ export function gThen(s: Partial<Setting>, letters?: string): number {
 }
 
 /** Was g the whole drawing of the style, while the other letters were on their way to it? In letters 10d to 10f it was, from JUMP on, where the serifs still stood at FORMS_AT or more: then the base letter had two storeys, and could not grow. A form that a person chose did not count there. */
-export const wholeThen = (s: Setting, letters?: string) => { const style = drawnOf(s); return /^10[d-f]$/.test(letters ?? '') && !!style && s.much! >= JUMP && s.much! < 100 && about(style).rest.g === undefined && faded(s).serifs >= FORMS_AT; };
+export const wholeThen = (s: Setting, letters?: string) => { const style = drawnOf(s); return /^10[d-f]$/.test(letters ?? '') && !!style && s.much! >= JUMP && s.much! < 100 && !STYLES[style].jump.includes('g') && faded(s).serifs >= FORMS_AT; };
 
 // Up to letters 10c a serif had its full thickness and half of its length at once, and Serifs went from 0 to 180. `long`: the length in units that it gave.
 const long10 = (v: number) => v <= 100 ? 152 * (v / 100) ** 0.5 : 152 + 73 * (v - 100) / 80;
@@ -70,7 +71,7 @@ export class Settings {
     const shut = this.list.filter(x => x.test && !x.seen).map(x => x.name.slice(5));
     const say = this.list.filter(x => x.test ? x.seen : x.marks.size || x === this.now).map(x => {
       const wrong = TEN.filter(c => x.marks.has(c)), values = ALL.filter(([k]) => k in x.s).map(([k, n]) => `${n.toLowerCase()} ${x.s[k]}`).join(', ');
-      return `${x.name}${x.test ? '' : ` (${values}, a with ${aOf(x.s) ? 'one storey' : 'two storeys'}, g with ${gOf(x.s) ? 'two storeys' : 'one storey'}${sayStyle(x.s)}${sayDeco(x.s.deco)})`}: ${wrong.length ? `wrong ${wrong.join(' ')}` : 'opened, no letter marked'}.`;
+      return `${x.name}${x.test ? '' : ` (${values}, a with ${aOf(x.s) ? 'one storey' : 'two storeys'}, g with ${gOf(x.s) ? 'two storeys' : 'one storey'}${x.s.whole ? ', whole as in letters 10f' : ''}${sayStyle(x.s)}${sayDeco(x.s.deco)})`}: ${wrong.length ? `wrong ${wrong.join(' ')}` : 'opened, no letter marked'}.`;
     });
     return [`Letters ${letters}.`, ...say, ...(shut.length ? [`Not opened: Test ${shut.join(', ')}.`] : []), ...(this.earlier ? [this.earlier] : [])].join(' ');
   }
