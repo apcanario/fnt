@@ -579,7 +579,7 @@ Red on the way:
 - **A cedilla that `union` could not join** at one Intensity of Road sign. As with $, the first depth where the outlines join counts.
 - **The light accents of Compass** nearly went: they lost as much as the stem and began thinner. They change in the same parts now.
 - **Gothic has two weights,** so its accents need two drawings.
-- **? of Cassiopeia** broke on the way in a light weight. ? and ¿ change at 50 now.
+- **: and ; of Cassiopeia** broke on the way in a light weight. They change at 50 now. The first ? did too, and was replaced by the one that Pedro drew.
 
 The time for a whole font went up, one run each on the same machine: Creatrio at 60 from 204 to 341 ms, Pen from 187 to 245. The text on the page, which is what a finger waits for: Creatrio 15 to 32 ms, Cassiopeia 11 to 18.
 
