@@ -28,7 +28,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The plan: 20 slices after the letter test, each with its test, the letters as a stream of their own, and two decisions (`docs/decisions/`).
 
 ### Changed
-- g has one storey until a person chooses two, at every place of Serifs. Up to now it took its second storey at Serifs 35, and in a black word it was a light letter there. "Form of g" chooses, as before, and no slider changes the form after that. A kept setting that showed two storeys keeps them. No letter changed its outline. Picture: `docs/pictures/g-serifs.jpg`. <!-- FN-29a · TIME_A -->
+- g has one storey until a person chooses two, at every place of Serifs. Up to now it took its second storey at Serifs 35, and in a black word it was a light letter there. "Form of g" chooses, as before, and no slider changes the form after that. A kept setting that showed two storeys keeps them. No drawing changed. One group looks different: in ten of the drawn styles, at Intensity 50 to 65 with Serifs from 70 on, g grows to the style now as the other letters do, and was there already before. Picture: `docs/pictures/g-serifs.jpg`. <!-- FN-29a · 2026-12-27 · 09:43 to 09:59 UTC · 16 min -->
 - The app has its own icon: fnt in white on dark grey, with a yellow circle. It stands on the home screen, in the tab and in the kit for Google Play. Launchers that cut a shape get a form of their own, `icon-maskable-512.png`, so no letter is cut. The page is as before. Picture: `docs/pictures/icon-old-new.png`. <!-- ICON, STORE · 2026-12-26 · 22:42 to 23:00 UTC · 18 min -->
 - The banner and the pictures for Google Play are new, in the colours of the icon: nine pictures of the app with the new Shape styles, each with a caption from the listing or the page. `npm run store` makes them all with the icon, and a test holds the limits of Google.
 - The name of the installed app is in small letters: ks fnt. The title of the store listing starts with it. The page, the icon and the pictures say fnt.
@@ -55,7 +55,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
-- A page that was kept with letters 10d opens with the serifs that it had. Serifs and Serif thickness were converted a second time: 20 and 50 became 32 and 118. <!-- FN-28 · with FN-29a -->
+- A page that was kept with letters 10d opens with the serifs that it had. Serifs and Serif thickness were converted a second time: 20 and 50 became 32 and 118. <!-- FN-28 · 2026-12-27 · 09:43 to 09:59 UTC · 16 min, together with FN-29a -->
 - The live page can be renewed again. The deploy had stopped at the tests since Shape got its 22 stops, because the workflow did not install the font checker that they need. <!-- FN-DEPLOY · 2026-12-26 · 22:42 to 22:49 UTC · 7 min -->
 - The € of a narrow letter with a small aperture: its bars ran into the two ends and shut the white. They stop before them.
 - A finger that turns: in WebKit, the engine of Safari, a finger that went a little across and then up left the slider at another value, and one that went up and then across moved the slider while the page scrolled. Now the first 15 px decide, as in Chromium. <!-- FN-8, FN-10 · 2026-12-26 · 17:36 to 17:44 UTC · 8 min -->
