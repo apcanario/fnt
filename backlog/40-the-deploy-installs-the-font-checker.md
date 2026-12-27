@@ -20,3 +20,5 @@ FN-DEPLOY. "Deploy to GitHub Pages" was red from pull request 30 on, so the live
 After the merge: the run on main must be green, and the live page must be the new one. A pull request cannot show that, because the workflow does not run on pull requests.
 
 Not repaired here: in the deploy run of pull request 31 one more test was red, `src/engine/serifs.test.ts`, "a letter has the same number of points at each place of Serifs". It ran out of its 5 seconds. It was green in the next run with the same code, so it depends on how fast the runner is. If the deploy is red after the merge, look there first.
+
+Repaired on 27 December (FN-27): that test drew 69,000 letters in one go, and is six tests now, one for each setting, each with the same 5 seconds.

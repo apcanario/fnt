@@ -13,7 +13,7 @@ Accents in all 20 drawn styles, all signs in Creatrio and Cassiopeia, and the fi
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
 The installed app is called ks fnt now, in small letters, and the store title starts with it; the page, the tab and the pictures say fnt (`backlog/38`, `backlog/39`).
 The app has the icon that Pedro chose, made from `public/icon.svg` with `npm run icons` (`backlog/39`). Picture: `docs/pictures/icon-old-new.png`. The banner and nine pictures for Google Play are new too, all from `npm run store`; the captions are in `docs/play/listing.md`.
-The deploy to the live page was red since pull request 30, and has its missing line now (`backlog/40`). After the merge: look that "Deploy to GitHub Pages" is green on main. If it is red, look first at the time limit of 5 seconds in `src/engine/serifs.test.ts`: it was too short in one deploy run of three.
+The deploy to the live page was red since pull request 30, and has its missing line now (`backlog/40`). After the merge: look that "Deploy to GitHub Pages" is green on main. The test in `src/engine/serifs.test.ts` that ran out of its 5 seconds there is six short tests now (FN-27).
 Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read. A real phone, Safari itself, and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
 
 NEXT: the letter test, part 3 (05-slice-0-the-letter-test).
