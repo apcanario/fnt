@@ -8,7 +8,7 @@ import { darkest, look } from './hold.ts';
 import { draw, plan } from './letters.ts';
 import { MINE_1 } from './mine.ts';
 import { FORMS_AT, lengthAt } from './serifs.ts';
-import { gOf, START, values } from './sliders.ts';
+import { ALL, ends, START, values } from './sliders.ts';
 import type { Contour, Point, Setting } from './types.ts';
 import { area, union } from './union.ts';
 
@@ -52,9 +52,9 @@ test('from 0 to 100 no step makes a jump', () => {
   for (const [more, chars, most] of [[{}, 'abcCDEGHSuvwAKM1', 7], [{ weight: 95, contrast: 35 }, 'hijuvwyE', 9], [{ contrast: 70 }, 'afjryscS6', 7.5]] as [Partial<Setting>, string, number][]) for (const c of chars) { const { units, at } = largest(c, more); expect(units, `${c} at ${at}, ${JSON.stringify(more)}`).toBeLessThan(most); }
 }, 60_000);
 
-test('the first step turns no form, and g gets its second storey at one place, unless a person chose its form', () => {
+test('the first step turns no form, and no slider turns g: without a choice it has one storey, and a chosen form stays', () => {
   for (const c of 'gKkRQy1G&ab') for (const more of [{}, { contrast: 70 }, { shape: 0 }]) { const [A, B] = [0, 1].map(p => { const cs = letter(c, at(p, more)).contours; return rings(union(cs) ?? cs); }); expect(Math.max(far(A, B), far(B, A)), `${c} ${JSON.stringify(more)}`).toBeLessThan(4); }
-  expect(WAY.filter(p => gOf({ ...START, serifs: p }) > 0)[0]).toBe(FORMS_AT); for (const p of [0, 1, 34, 35, 100]) { expect(gOf({ ...START, serifs: p, g: 0 })).toBe(0); expect(gOf({ ...START, serifs: p, g: 100 })).toBe(100); }
+  for (const [k] of ALL) for (const v of [...ends(k), 34, 35, 50]) for (const [g, form] of [[START.g, 0], [null, 0], [0, 0], [100, 100]] as const) for (const serifs of [0, 34, 35, 100]) expect(values({ ...START, serifs, [k]: v, g }).gForm, `${k} ${v}, Serifs ${serifs}, g ${g}`).toBe(form / 100);
 });
 
 test('the setting of Pedro has no serifs, and its font is the one of letters 10c, byte for byte but for the table of the kerning', async () => {

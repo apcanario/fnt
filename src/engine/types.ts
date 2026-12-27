@@ -13,7 +13,7 @@ export type Point = [number, number];
 
 export type SliderKey = 'weight' | 'width' | 'contrast' | 'serifs' | 'shape' | 'corners' | 'print' | 'spacing' | 'thick' | 'curve' | 'ap' | 'xh' | 'asc' | 'desc' | 'cap' | 'capw' | 'trap' | 'point' | 'bends' | 'cut';
 /** What a person has set: each slider in the numbers inside (ENDS in sliders.ts; the page shows 0 to 100), and two forms: a (0: two storeys, 100: one) and g (0: one storey, 100: two; null: nobody chose, so it follows the serifs). */
-export type Setting = Record<SliderKey | 'a', number> & { g: number | null; deco?: Deco; style?: StyleName; much?: number }; // deco: the decorative forms; none when it is not there. style, much: the stop of Shape and its Intensity (styles.ts); none is the base letter
+export type Setting = Record<SliderKey | 'a', number> & { g: number | null /* null: nobody chose, only in settings kept up to letters 10e */; deco?: Deco; style?: StyleName; much?: number }; // deco: the decorative forms; none when it is not there. style, much: the stop of Shape and its Intensity (styles.ts); none is the base letter
 
 /** The sliders in units: what a letter is drawn from. */
 export interface Values {

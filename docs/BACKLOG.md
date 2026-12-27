@@ -387,6 +387,15 @@ The engine has no choice of a form for each letter of a style. `src/engine/deco.
 
 Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105), and Width, which rests with a drawn style.
 
+### 41-the-g-with-two-storeys · The g with two storeys (M)
+
+FN-29. Pedro, 27 December, on his phone: at Serifs 33 the g is as heavy as the word, and at 35 it jumps to a light letter with two storeys.
+
+1. **FN-29a, done:** the form changes only when a person chooses it. A kept setting keeps the form that it showed. FN-28 is in it: a page of letters 10d is not converted a second time. Picture: `docs/pictures/g-serifs.jpg`. Numbers: `docs/record.md`, "FN-29a".
+2. **FN-29b, open:** the drawing of the g with two storeys gets the strokes of the rest of the word. Today the ink of g over the ink of o goes from 1.37 at the start to 1.06 at the boldest.
+
+Seen, not repaired: the comma and the semicolon lose ink at Serifs 35, where they get their other form (up to a fifth at the start setting).
+
 ## Done
 
 ### 40-the-deploy-installs-the-font-checker · The deploy installs the font checker (S · closed 2026-12-26)
@@ -432,7 +441,7 @@ FN-21, part 1. Pedro, 26 December: the slider "goes from no serif in zero to a f
 
 The curves are one table in `src/engine/serifs.ts`: lengths, thickness and the height of a hint at nine places, in parts of the stem. They are a choice by eye. Letters 10d.
 
-- The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys, the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
+- The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys (no longer since FN-29, `backlog/41`), the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
 - Picture: `docs/pictures/serifs-old-new.png`.
 
 Open: the place where g changes is Pedro's look. The slider Shape was part 2: it is FN-22 now, and `backlog/35` to `37`.

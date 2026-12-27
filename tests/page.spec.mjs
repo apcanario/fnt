@@ -93,10 +93,11 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
   }));
 }
 
-test('g follows the serifs until a person chooses its form', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
+test('no slider changes the form of g: one storey without a choice, a chosen form stays, and a kept page keeps the form that it showed', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
   const g = page.getByRole('slider', { name: 'Form of g' }), serifs = page.getByRole('slider', { name: 'Serifs' }), says = async (words, value) => { await expect(g.locator('.v')).toHaveText(words); await expect(g).toHaveAttribute('aria-valuenow', value); }, one = () => says('One storey', '0'), two = () => says('Two storeys', '100');
-  await one(); await g.press('Home'); await expect(page.locator('#line')).not.toHaveText(/Mine 1/); for (let i = 0; i < 3; i++) await serifs.press('PageUp'); await one(); for (let i = 0; i < 4; i++) await serifs.press('ArrowRight'); await one(); await serifs.press('ArrowRight'); await expect(serifs).toHaveAttribute('aria-valuenow', '35'); await two(); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('Home'); await one();
-  await g.press('Home'); for (let i = 0; i < 4; i++) await serifs.press('PageUp'); await idle(); await one(); await page.reload(); await one();
+  await one(); await g.press('Home'); await expect(page.locator('#line')).not.toHaveText(/Mine 1/); for (let i = 0; i < 4; i++) await serifs.press('PageUp'); await expect(serifs).toHaveAttribute('aria-valuenow', '40'); await one(); await expect(page.locator('#line')).toHaveText(/g with one storey/); await serifs.press('End'); await one();
+  await g.press('End'); await two(); await serifs.press('Home'); await two(); await expect(page.locator('#line')).toHaveText(/g with two storeys/); await serifs.press('End'); await two(); await g.press('Home'); await one(); await idle(); await page.reload(); await one();
+  await page.evaluate(() => { const m = structuredClone(history.state); m.store.at(-1).s.g = null; history.replaceState(m, ''); }); await page.reload(); await two(); await serifs.press('Home'); await two(); await idle(); await page.reload(); await two(); // kept before December 27, when nobody had chosen: with serifs it was drawn with two storeys
 }));
 
 test('Form of a and Form of g are sliders with two steps, for a finger, a tap and keys, and each one changes its letter', ({ browser }) => phone(browser, 360, async ({ page, idle, drag, values }) => {

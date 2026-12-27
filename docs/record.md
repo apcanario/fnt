@@ -569,6 +569,22 @@ Slice 2, spacing and kerning. Units: 500 is the x-height.
 
 **One step on the live page, here:** the start 5.4 · 6.0 ms, Creatrio at 60 34 · 40 ms, Loud vowels at 100 7 · 11 ms: the rule runs two times with a style.
 
+## FN-29a
+The end of the switch: g had two storeys from Serifs 35 on when nobody had chosen its form. Units: the numbers inside.
+
+**The fault, measured on `main` at 60ee708,** in the setting that was fitted to the picture (Weight 136, Width 51, Contrast 19): the ink of g against o is 1.44 at Serifs 33 and 34, and 1.15 at 35. Against p it is 1.08 and 0.86. Now it is 1.44 at all three.
+
+**What did not change:** each character of 269 settings, in the plain letters and in all styles, has the outline of `main` when the form of g is the same (about 45,000 outlines). The font hashes are the ones of letters 10e, so the version stays 10e.
+
+**Kept settings:** `gThen` in `src/ui/settings.ts` says which g was drawn when nobody had chosen, and `unpack` writes it down before all else. Up to 10c any serif gave two storeys; in 10d and 10e Serifs from 35 on, after a drawn style on its way had made them smaller. A new save has always a number there, so only an old one has null. 4,563 kept settings (22 stops of Shape, eight Intensities, nine Serifs) were drawn by both versions and compared. They are equal, but for one group: with ten of the drawn styles, Serifs from 70 on and Intensity 50 to 65 (at 60 only from Serifs 88 on), g was already the whole drawing of the style while the other letters were on their way. It is on its way too now. The switch made that jump, also when a person had chosen the form, and no value in a setting can bring it back.
+
+**The other forms that turn at 35,** ink at 35 over the ink at 34, not repaired:
+
+| | , | ; | K | k | y | Q | R |
+|---|---|---|---|---|---|---|---|
+| his setting | 0.91 | 0.94 | 1.01 | 1.00 | 1.01 | 1.01 | 1.00 |
+| the start | 0.80 | 0.87 | 0.97 | 0.98 | 1.00 | 1.00 | 1.00 |
+
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
 |---|---|---|---|---|---|---|---|
