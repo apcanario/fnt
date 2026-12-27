@@ -1,12 +1,13 @@
 // A link to a font: its whole setting in one short code behind the # of the address, so no server gets it. What may never change here: docs/decisions/0002-the-link.md.
 import type { Form } from '../engine/deco.ts';
 import { known } from '../engine/shape.ts';
-import { ends, START } from '../engine/sliders.ts';
+import { START } from '../engine/sliders.ts';
 import type { StyleName } from '../engine/styles.ts';
 import type { Setting, SliderKey } from '../engine/types.ts';
 
 // ---- the one list. Links stay in messages for years: a new thing goes to the END, with a new version in COUNT. Nothing moves, goes, or gets another meaning ----
-const SLIDER: SliderKey[] = ['weight', 'width', 'contrast', 'serifs', 'shape', 'bends', 'corners', 'print', 'spacing', 'thick', 'curve', 'ap', 'cut', 'xh', 'asc', 'desc', 'cap', 'capw', 'trap', 'point'];
+/** Each slider with the farthest ends that it ever had. An end that moves out moves here too; one that moves in stays here, so its old links open as they are (rule 5). A number past these was made by no page, and the letters cannot be drawn from some of them. */
+export const SLIDER: [SliderKey, number, number][] = [['weight', 0, 137], ['width', -40, 160], ['contrast', 0, 107], ['serifs', 0, 100], ['shape', 0, 100], ['bends', 0, 100], ['corners', 0, 150], ['print', 0, 100], ['spacing', -38, 134], ['thick', -40, 150], ['curve', 0, 100], ['ap', 0, 100], ['cut', 0, 100], ['xh', -25, 150], ['asc', -10, 150], ['desc', -35, 147], ['cap', -50, 150], ['capw', -15, 150], ['trap', 0, 100], ['point', 0, 100]];
 /** The number of a style is its place here, from 1 on; 0 is None. The order on the page is another list, and can change. */
 export const STYLE: StyleName[] = ['round', 'pen', 'roman', 'circle', 'roadsign', 'screen', 'compass', 'gothic', 'melted', 'slit', 'track', 'creatrio', 'cassiopeia', 'bell', 'vowels', 'misfits', 'halves', 'rings', 'gone', 'kites', 'maze'];
 /** One bit for each decorative form of each letter. */
@@ -16,7 +17,7 @@ interface Field { bits: number; get(s: Setting): number; set(s: Setting, v: numb
 const need = (ok: unknown) => { if (!ok) throw Error('no such font'); }, deco = (s: Setting) => s.deco ??= { forms: {}, two: false };
 const LIST: Field[] = [
   { bits: 14, get: () => 0, set: (_, v) => need(!v) }, // the number for the wear of Old print. There is one wear today: 0
-  ...SLIDER.map((k): Field => ({ bits: 8, get: s => Math.round(s[k]) + 64, set: (s, v) => { const [a, b] = ends(k); need(v - 64 >= a && v - 64 <= b); s[k] = v - 64; } })), // the numbers inside, from -64 to 191: not counted from the ends of the slider, which can move
+  ...SLIDER.map(([k, least, most]): Field => ({ bits: 8, get: s => Math.round(s[k]) + 64, set: (s, v) => { need(v - 64 >= least && v - 64 <= most); s[k] = v - 64; } })), // the numbers inside, from -64 to 191: not counted from the ends of the slider, which can move
   { bits: 1, get: s => +(s.a >= 50), set: (s, v) => { s.a = 100 * v; } },
   { bits: 1, get: s => +((s.g ?? 0) >= 50), set: (s, v) => { s.g = 100 * v; } },
   { bits: 8, get: s => known(s.style) ? STYLE.indexOf(s.style) + 1 : 0, set: (s, v) => { if (!v) return; need(known(STYLE[v - 1])); s.style = STYLE[v - 1]; s.much = 0; } },

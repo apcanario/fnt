@@ -28,6 +28,10 @@ The rules that make this hold:
 * The version says how many things the link has, and two characters at the end check it. Without them a cut link looked like an older one, and opened another font.
 * The styles of Shape have a list of their own there, so their order on the page can change.
 
+The list has the farthest ends that each slider ever had. A number past them was made by no page, and opens nothing: with Weight at -50 the letters cannot be drawn, and the page would not start again. An end that moves in later stays in the list, so the old links open.
+
+The second half of rule 5, that the page names the slider that stands outside, is not built: no limit is narrower than a link yet. Build it with the first limit that is (`backlog/46`).
+
 A link stands behind the `#` of the address, so the server of the page does not get it. It has no name of the font in it. The links that the repo keeps are in `src/ui/links.json`: a new version adds its own there and changes none.
 
 ### Consequences

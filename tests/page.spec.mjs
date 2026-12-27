@@ -512,6 +512,8 @@ test('Delete has an Undo, a deleted font stays away, and two open tabs show the 
   const line = await result(a); await named(a, 'Delete').tap(); expect(await own(a)).toEqual(['Mine 2']); await expect.poll(() => own(b)).toEqual(['Mine 2']); await a.getByRole('button', { name: 'Undo delete' }).tap(); expect(await own(a)).toEqual(['Mine 1', 'Mine 2']); expect(await result(a)).toBe(line); await expect.poll(() => own(b)).toEqual(['Mine 1', 'Mine 2']);
   await named(a, 'Delete').tap(); await named(a, 'Delete').waitFor({ state: 'hidden' }); await named(a, 'Mine 2').tap(); await expect(a.getByRole('button', { name: 'Undo delete' })).toHaveCount(0); await named(a, 'Delete').tap(); await a.locator('#nomine').waitFor(); await a.reload(); await expect.poll(() => made(a)).toMatch(/^made/); expect(await own(a)).toEqual([]);
   await b.reload(); await expect.poll(() => made(b)).toMatch(/^made/); expect(await own(b)).toEqual([]);
+  const bar = await weight(b).boundingBox(), y = bar.y + bar.height - 8; await b.mouse.move(200, y); await b.mouse.down(); await b.mouse.move(260, y, { steps: 4 }); await a.locator('#tests button').nth(3).tap(); await weight(a).press('End'); await b.waitForTimeout(300); await b.mouse.up(); await expect.poll(async () => (await own(b)).length, 'a font that came while a finger was on a slider').toBe(2);
+  await named(a, 'Rename').tap(); await a.keyboard.type('a/b: c?'); await a.keyboard.press('Enter'); const [file] = await Promise.all([a.waitForEvent('download'), named(a, 'Save TTF').tap()]); expect(file.suggestedFilename()).toMatch(/^Letter-a_b_-c_-\w+\.ttf$/); await expect(a.locator('#saved')).toHaveText(`${file.suggestedFilename()} is in your downloads.`);
 }));
 
 test('a font that an older page kept in its tab opens unchanged, with its marks and its text, and is on the device then', ({ browser }) => tabs(browser, async ({ open }) => {
@@ -530,7 +532,8 @@ test('a link opens the same font on another device, one time, and nothing of it 
     const asked = []; const page = await open(at, p => p.on('request', r => asked.push(r.url()))); expect(await own(page)).toEqual(['Link 1']); expect(await values(page)).toBe(line); expect(page.url()).toBe(site.origin + '/'); expect(asked.filter(u => u.includes('font='))).toEqual([]);
     await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); expect(await own(page)).toEqual(['Link 1']); await page.locator('#tests button').nth(2).tap(); await page.evaluate(h => { location.hash = h; }, new URL(link).hash); await expect(named(page, 'Link 1')).toHaveAttribute('aria-pressed', 'true'); expect(await own(page)).toEqual(['Link 1']);
     await page.evaluate(h => { location.hash = h; }, new URL(link).hash.slice(0, -5)); await expect(page.locator('#lack')).toHaveText(/This link opens no font/); expect(await own(page)).toEqual(['Link 1']); await weight(page).press('Home'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
-    const cut = await open(at.slice(0, -3)); await expect(cut.locator('#lack')).toHaveText(/This link opens no font/); expect(cut.url()).toBe(site.origin + '/');
+    const cut = await open(at.slice(0, -3)); await expect(cut.locator('#lack')).toHaveText(/This link opens no font/); expect(cut.url()).toBe(site.origin + '/'); await cut.evaluate(h => { location.hash = h; }, new URL(link).hash); await expect(cut.locator('#lack'), 'the whole link after it').toHaveText('Tap the text to write your own.');
+    await cut.getByLabel('Your text').fill('ж'); await expect(cut.locator('#lack')).toHaveText('Not drawn yet: ж'); await cut.evaluate(h => { location.hash = h; }, new URL(link).hash.slice(0, -3)); await expect(cut.locator('#lack')).toHaveText(/This link opens no font/);
   });
 });
 

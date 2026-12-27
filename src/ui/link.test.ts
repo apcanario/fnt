@@ -7,7 +7,7 @@ import { ALL, ends, START } from '../engine/sliders.ts';
 import { SHAPES } from '../engine/styles.ts';
 import { TESTS } from '../engine/tests.ts';
 import type { Setting } from '../engine/types.ts';
-import { BOX, codeIn, codeOf, fontOf, linkOf, STYLE } from './link.ts';
+import { BOX, codeIn, codeOf, fontOf, linkOf, SLIDER, STYLE } from './link.ts';
 
 /** The setting as the letters read it: with no words for "nothing". */
 const plain = (s: Setting) => ({ ...s, style: s.style ?? 0, much: s.style ? s.much ?? 0 : 0, whole: !!s.whole, deco: { two: !!s.deco?.two, forms: Object.fromEntries(Object.entries(s.deco?.forms ?? {}).sort()) } });
@@ -38,6 +38,14 @@ test('the list has each slider, style and form of today, each one time', () => {
 test('a link that is cut, changed or from a later version opens no font', () => {
   const code = codeOf(MINE_1); for (let i = 0; i < code.length; i++) { expect(fontOf(code.slice(0, i)), `cut at ${i}`).toBeNull(); const other = code[i] === 'A' ? 'B' : 'A'; expect(fontOf(code.slice(0, i) + other + code.slice(i + 1)), `changed at ${i}`).toBeNull(); }
   expect(fontOf(code + 'A')).toBeNull(); expect(fontOf(code.toLowerCase())).toBeNull(); expect(fontOf('')).toBeNull(); expect(fontOf('%F0%9F%98%80')).toBeNull();
+});
+
+test('each number that a slider can have goes into a link, and one that no page made opens nothing: the letters cannot be drawn from it', () => {
+  expect(SLIDER.map(x => x[0]).sort()).toEqual(ALL.map(x => x[0]).sort());
+  for (const [k, least, most] of SLIDER) {
+    const [a, b] = ends(k); expect(least, k).toBeLessThanOrEqual(a); expect(most, k).toBeGreaterThanOrEqual(b); // not equal: an end that moves in closes no old link
+    for (const v of [least, most]) expect((fontOf(codeOf({ ...START, [k]: v })) as Setting)[k], k).toBe(v); for (const v of [least - 1, most + 1]) expect(fontOf(codeOf({ ...START, [k]: v })), `${k} ${v}`).toBeNull();
+  }
 });
 
 test('the address holds the code behind the #, and in an app it is the public page', () => {

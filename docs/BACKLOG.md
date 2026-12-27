@@ -392,6 +392,10 @@ The page has a new look since FN-2. The pictures for Google Play still show the 
 
 Found in FN-7. The app copies a link to the public page, https://apcanario.github.io/fnt/#font=..., so whoever gets it can open it in a browser. In the app itself no link can be opened: it has no address line, and Android sends the link to the browser. The font is then in the browser, not in the app. An App Link needs a file at the root of apcanario.github.io, which is another repo, and the key that signs the app.
 
+### 46-a-link-past-a-limit-names-its-slider · A link past a limit names its slider (S)
+
+Rule 5 of docs/decisions/0002-the-link.md. A link opens as it is today, also past an end. The page does not say so: no limit is narrower than a link yet. Build it with the first limit that gets narrower.
+
 ## Done
 
 ### 42-the-android-project · The Android project (M · closed 2026-12-27)

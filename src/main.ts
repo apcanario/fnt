@@ -35,8 +35,8 @@ function letters(): Setting | null {
 }
 const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' }), () => { words(); remember(); });
 function words() {
-  const top = missing(say.value), page = missing(shown()), hint = top.length ? '' : odd || (failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint() || (device.ok || all.list.every(x => x.test) ? '' : 'Your fonts are not kept: the storage of this device is full or off. Copy their links.'));
-  $('#lack').textContent = top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
+  const top = missing(say.value), page = missing(shown()), hint = odd || (top.length ? '' : failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint() || (device.ok || all.list.every(x => x.test) ? '' : 'Your fonts are not kept: the storage of this device is full or off. Copy their links.'));
+  $('#lack').textContent = !odd && top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
   $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : '';
 }
 function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
@@ -86,8 +86,10 @@ const forms = FORMS.map(k => {
 
 // ---- what the page shows ----
 let listed = 0; // how many settings the lists show
+let missed = false; // another tab changed a font while a finger was on a slider here
 let undo: { font: Entry; at: Entry } | null = null, seenNow: Entry | null = null; // undo: the font that was deleted, until another one opens
 function show() {
+  if (missed && !sliding) again();
   const { s, marks, name, test } = all.now;
   const style = s.style && about(s.style), drawn = drawnOf(s), n = stopOf(s), note = ready(s.style) ? '' : failed() ? 'not loaded' : 'loading'; shape.show({ value: n * stop, say: style?.name ?? 'None', note }); pick.show({ first: !n, last: n === SHAPES.length - 1, busy: note === 'loading', say: [style?.name ?? 'None', note].filter(Boolean).join(', ') }); much.show({ value: s.much ?? 0, say: `${s.much ?? 0}`, note: style ? '' : 'needs a Shape', off: !style });
   for (const { k, row } of rows) { const off = held(s, k), [thin, thick] = k === 'weight' && drawn && intensityOf(s) === 100 ? weightEnds(drawn) : [-1e9, 1e9], full = s.weight > thick ? 'thickest' : s.weight < thin ? 'thinnest' : '', rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: off ? '' : STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, off, note: off || full ? `${full || 'rests'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
@@ -146,7 +148,7 @@ $('#save').onclick = async () => {
   const now = structuredClone(all.now.s), { deco, style, much, whole, ...s } = now, { name } = all.now, code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? `${style}${much}${whole ? 'g' : ''}` : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
   tell('#saved', 'Making the file.'); let bad = 'The file was not made. Tap Save TTF again.';
   try {
-    const bytes = await fontFile(now, family), file = family.replace(/ /g, '-') + '.ttf', type = 'font/ttf', save = appSave();
+    const bytes = await fontFile(now, family), file = family.replace(/ /g, '-').replace(/[\\/:*?"<>|]/g, '_') + '.ttf', type = 'font/ttf', save = appSave();
     if (save) { // the Android app: a web view has no download
       bad = 'The file was not saved. Is the phone full?'; const kept = await save({ name: file, type, bytes }); tell('#saved', kept ? `${kept} is in your downloads.` : `Choose where ${file} goes.`);
     } else {
@@ -172,13 +174,13 @@ function recall() { // an older page may have kept it in another shape: then the
 }
 function sync() { const { fonts, gone, open } = device.read(); all.take(fonts, gone, x => device.same({ ...x, marks: [...x.marks] })); return open; }
 function arrive() { // a link: its font opens as one of the person, and the address is clean again, so a reload does not open it one more time
-  const code = codeIn(location.hash); if (code === null) return; const s = fontOf(code);
+  const code = codeIn(location.hash); if (code === null) return; const s = fontOf(code); odd = '';
   if (s && s !== 'newer') { all.openLink(s); lost = undefined; $('#told').textContent = `${all.now.name} is open, from the link.`; }
   else { odd = s ? 'A newer version of this page made the link. Reload the page, then open it again.' : 'This link opens no font: a part of it is missing or changed. Ask for it again.'; for (const on of ['pointerdown', 'keydown']) addEventListener(on, () => { if (odd) { odd = ''; words(); } }, { once: true }); }
   try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* it opens the same font again */ }
 }
 // another tab changed a font, or this page comes back from the memory of the browser
-const again = () => { if (sliding) return; const { now } = all, was = JSON.stringify(now.s); sync(); show(); if (now !== all.now || was !== JSON.stringify(now.s)) font.paint(); };
+const again = () => { missed = sliding; if (sliding) return; const { now } = all, was = JSON.stringify(now.s); sync(); show(); if (now !== all.now || was !== JSON.stringify(now.s)) font.paint(); };
 addEventListener('storage', e => { if (Device.isFont(e.key)) again(); }); addEventListener('pageshow', e => { if (e.persisted) again(); });
 addEventListener('hashchange', () => { if (codeIn(location.hash) === null) return; endName(true); arrive(); go(all.now); });
 
