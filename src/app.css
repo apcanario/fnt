@@ -84,7 +84,7 @@ button[aria-pressed=true]::before { content: ''; position: absolute; right: 0; b
 .pick .t { min-height: 44px; padding: 0 0 0 16px; display: grid; grid-template-columns: 1fr var(--name) 44px; column-gap: 0; align-content: center; line-height: 18px; }
 .pick .n { grid-row: 1 / 3; }
 .pick .v,.pick .w { grid-column: 2; text-align: center; line-height: 18px; }
-.pick .v { grid-row: 1; }
+.pick .v { grid-row: 1; white-space: normal; overflow-wrap: anywhere; }
 .pick .w:empty + .v { grid-row: 1 / 3; }
 .pick .w { grid-row: 2; }
 .pick .w:empty { display: none; }
@@ -127,7 +127,7 @@ p.note,.show p { max-width: 34em; }
 @media (forced-colors: active) {
   button,.s { border: 1px solid ButtonText; }
   .s .fill,.s .fill::after,.s .k,button[aria-pressed=true]::before { forced-color-adjust: none; background: Highlight; }
-  .s.off .fill,.s.off .fill::after { background: none; }
+  .s .fill::before,.s.off .fill,.s.off .fill::after { background: none; }
   .s.off .k { background: GrayText; }
 }
 @media (prefers-reduced-motion: reduce) { .glide .fill,.glide .k { transition: none; } }
