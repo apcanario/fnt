@@ -33,6 +33,11 @@ test('with short descenders the loop is low: its white stays whole and open, and
   expect(bad).toEqual([]);
 }, 60_000);
 
+test('with long descenders the narrow loop keeps its white and no other one, at Eight and at Six sides', () => {
+  const bad: string[] = []; for (const bends of [25, 50]) for (const desc of [124, 147]) for (const contrast of [0, 50, 101]) for (const width of [-40, -6]) for (const [weight, serifs, shape] of [[20, 0, 50], [35, 100, 0], [45, 50, 50], [76, 100, 100]]) { const s = { bends, desc, contrast, width, weight, serifs, shape, xh: 46 }, A = base('g', { ...s, g: 100 }).map(area), big = A.reduce((m, v) => Math.abs(v) > Math.abs(m) ? v : m, 0), whites = A.filter(v => v * big < 0 && Math.abs(v) > 60).length; if (whites !== 2) bad.push(`${whites} whites at ${say(s)}`); }
+  expect(bad).toEqual([]);
+}, 60_000);
+
 // ---- the ink ----
 // Each letter has its own amount of ink at the start setting, and that is its measure: 1 is the same part of the o as there.
 // The limits come from the letters beside it. Letters with three level strokes, e and s, cannot keep all their ink in a black or a narrow letter, and nobody calls them light.

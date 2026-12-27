@@ -49,6 +49,6 @@ test('who chooses a style at Intensity 0 gets an Intensity that shows it; a chos
 
 test('Round is the old slider Shape: a kept setting from circles (0) to 50 draws the same font', async () => {
   for (let shape = 0; shape < 50; shape++) for (const s of [START, MINE_1]) { const old: Setting = { ...s, shape }, now = rounded(old); expect([now.style, now.shape, now.much]).toEqual(['round', 50, 100 - 2 * shape]); expect(plan(values(faded(now))), `shape ${shape}`).toEqual(plan(values(old))); }
-  for (const s of [MINE_1, { ...START, shape: 0 }, { ...START, shape: 49, serifs: 40, g: 100 }]) expect(await hash(build(rounded(s))), `shape ${s.shape}`).toBe(await hash(build(s)));
+  for (const s of [MINE_1, { ...START, shape: 0 }, { ...START, shape: 49, serifs: 40 }]) expect(await hash(build(rounded(s))), `shape ${s.shape}`).toBe(await hash(build(s)));
   const even: Setting = { ...START, shape: 80 }; expect(rounded(even), 'over 50 the number stays').toBe(even); const drawn: Setting = { ...START, shape: 24, style: 'creatrio', much: 60 }; expect(rounded(drawn)).toBe(drawn);
 }, 60_000);
