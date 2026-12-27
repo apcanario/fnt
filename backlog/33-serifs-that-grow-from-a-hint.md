@@ -19,7 +19,7 @@ FN-21, part 1. Pedro, 26 December: the slider "goes from no serif in zero to a f
 
 The curves are one table in `src/engine/serifs.ts`: lengths, thickness and the height of a hint at nine places, in parts of the stem. They are a choice by eye. Letters 10d.
 
-- The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys, the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
+- The letters that have another form with serifs take it at one place, 35 (`FORMS_AT`): g with two storeys (no longer since FN-29, `backlog/41`), the joint of K and k, the round comma, and, with thin strokes or round forms, the leg of R, the tail of Q and of y, the ear of g. 1, G, & and a grow smoothly from one form to the other.
 - Picture: `docs/pictures/serifs-old-new.png`.
 
 Open: the place where g changes is Pedro's look. The slider Shape was part 2: it is FN-22 now, and `backlog/35` to `37`.

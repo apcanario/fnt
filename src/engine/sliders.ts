@@ -1,18 +1,18 @@
 // The sliders, 0 to 100, and what each one means for the letters.
-import { FORMS_AT, serifsAt } from './serifs.ts';
+import { serifsAt } from './serifs.ts';
 import type { Setting, SliderKey, Values } from './types.ts';
 
 const mix = (a: number, b: number, v: number) => a + (b - a) * v / 100;
 export const SLIDERS: [SliderKey, string][] = [['weight', 'Weight'], ['width', 'Width'], ['contrast', 'Contrast'], ['serifs', 'Serifs'], ['shape', 'Shape'], ['bends', 'Smooth to square'], ['corners', 'Corners'], ['print', 'Old print'], ['spacing', 'Spacing']];
 export const MORE: [SliderKey, string][] = [['thick', 'Serif thickness'], ['curve', 'Serif curve'], ['ap', 'Aperture'], ['cut', 'End cut'], ['xh', 'X-height'], ['asc', 'Ascenders'], ['desc', 'Descenders'], ['cap', 'Capital height'], ['capw', 'Capital widths'], ['trap', 'Ink traps'], ['point', 'Sharp points']]; // under the fold. X-height: small (tall letters) to large (compact). Capital widths: even to old (narrow E and S, wide O)
 export const ALL = [...SLIDERS, ...MORE];
-export const START: Setting = { weight: 35, width: 50, contrast: 20, serifs: 0, shape: 50, corners: 0, print: 0, spacing: 50, a: 0, g: null, thick: 50, curve: 80, ap: 50, xh: 50, asc: 50, desc: 50, cap: 50, capw: 50, trap: 0, point: 0, bends: 0, cut: 50 };
+export const START: Setting = { weight: 35, width: 50, contrast: 20, serifs: 0, shape: 50, corners: 0, print: 0, spacing: 50, a: 0, g: 0, thick: 50, curve: 80, ap: 50, xh: 50, asc: 50, desc: 50, cap: 50, capw: 50, trap: 0, point: 0, bends: 0, cut: 50 };
 /** A slider that stands only at some places: their names, from 0 to 100 in equal steps. */
 export const STOPS: Partial<Record<SliderKey, string[]>> = { bends: ['Smooth', 'Eight sides', 'Six sides', 'Cut corners', 'Square'] };
 /** The form of a: at Cut corners and Square a letter a with one storey would be an o, so it always has two there. */
 export const aOf = (s: Setting) => s.bends > 62 ? 0 : s.a;
-/** The form of g: a choice made by hand always counts; without one it gets two storeys at one place of Serifs, FORMS_AT. */
-export const gOf = (s: Setting) => s.g ?? (s.serifs >= FORMS_AT ? 100 : 0);
+/** The form of g: one storey, unless a person chose two. No slider changes it. null: in settings kept up to letters 10f, where nobody had chosen (`gThen` in ui/settings.ts says what was drawn). */
+export const gOf = (s: Setting) => s.g ?? 0;
 // how much a thin stroke can wear: a quarter of its thickness. From two thirds of that on the slider goes slower, so that it still does something at its end
 const wearOf = (w: number, thin: number) => { const most = Math.min(1, thin / 48), k = most * 0.66; return w <= k ? w : k + (w - k) * (most - k) / (1 - k); };
 /** Places of a slider that have a name; between them it shows its number. */

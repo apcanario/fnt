@@ -1,6 +1,7 @@
 // The slider Shape: styles that are drawn letter by letter, and Intensity, how far the base letter goes to them.
 // A style is data (shapes/*.json): for each character one or two drawings, [advance, path], the normal weight first. They are the approved drawings; shape.test.ts holds them. The list of the styles is styles.ts.
 import { alike, between, contourOf, cut, edges, match, ring, slices, tidy, way, type Match } from './morph.ts';
+import { FORMS_AT } from './serifs.ts';
 import { aOf, gOf, START } from './sliders.ts';
 import type { Contour, Point, Seg, Setting, SliderKey } from './types.ts';
 import { area, hyp, union } from './union.ts';
@@ -157,7 +158,7 @@ export function resting(s: Setting, k: SliderKey | 'a' | 'g') { const style = dr
 /** Under this Intensity nobody sees which style it is. */
 export const LOW = 20;
 /** Another stop. Nobody chooses a style and sees nothing: an Intensity under LOW goes to the first one of the style. When it shows only late (`first` is 100), an Intensity under JUMP does. */
-export function choose(s: Setting, style: StyleName | undefined) { s.shape = Math.max(50, s.shape); /* the first styles kept a rounder base letter under them; since Round it is a style */ if (!style) { delete s.style; return; } s.style = style; const { first } = about(style); if ((s.much ?? 0) < (first === 100 ? JUMP : LOW)) s.much = first; }
+export function choose(s: Setting, style: StyleName | undefined) { s.shape = Math.max(50, s.shape); delete s.whole; /* the first styles kept a rounder base letter under them; since Round it is a style */ if (!style) { delete s.style; return; } s.style = style; const { first } = about(style); if ((s.much ?? 0) < (first === 100 ? JUMP : LOW)) s.much = first; }
 /** For the line with the result. */
 export const sayStyle = (s: Setting) => known(s.style) ? `, letters of ${about(s.style).name} at intensity ${s.much ?? 0}` : '';
 /** A setting from before Shape had styles: its place between even widths (50) and circles (0) is an Intensity of Round, with the same letters. From 50 to 100 no style does the same, so there the number stays. */
@@ -175,7 +176,7 @@ export interface Shaped { contours: Contour[]; adv: number; own: number; stem: n
 export function shaped(s: Setting, weight: number, ch: string, base: () => Contour[] | null, em: number): Shaped | null {
   const style = drawnOf(s), t = intensityOf(s) / 100; if (!style || !drawings(style, ch)) return null;
   const at = (stem: number): Shaped => { const d = styled(style, ch, stem)!; return { contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1, stem: stem * em }; }, stem = stemOf(style, weight); if (t >= 1) return at(stem);
-  const b = STYLES[style].jump.includes(ch) || !formed(s, ch) ? null : base(), to = at(stem);
+  const b = STYLES[style].jump.includes(ch) || ch === 'g' && s.whole && t * 100 >= JUMP && s.serifs >= FORMS_AT || !formed(s, ch) ? null : base(), to = at(stem);
   if (!b || !alike(b, to.contours)) return t * 100 >= JUMP ? at(stemOnTheWay(s, stem)) : null;
   return { ...to, contours: between(match(b, to.contours), t), own: t };
 }

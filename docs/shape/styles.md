@@ -121,7 +121,7 @@ For all: digits and signs take only n, widths and waist, no new form. Accents fo
 | none | S, R leg, bows, swelling, straight sides: they grow from length 0 | Deco, Tendril, Melted, Road sign, Screen |
 
 - After a jump the new form starts mild and grows: use (Intensity - limit) / (100 - limit).
-- What a person chose for a or g by hand always wins (`gOf` does this for g). At "Cut corners" and "Square" the a stays two-storey (`aOf`), so no jump there.
+- What a person chose for a or g by hand always wins (`gOf` does this for g; without a choice g has one storey, FN-29). At "Cut corners" and "Square" the a stays two-storey (`aOf`), so no jump there.
 - X-height, Ascenders, Capital height, Capital widths, Aperture and Width stay with their sliders: the stop moves their middle, the slider adds to it. At a limit the letters adapt.
 - The mean width of a word (test: "nonhamburgefons") stays within 5 % at each stop, but Road sign -10 %, Screen +15 % [E]. So Shape is not felt as Width.
 ## 6. What to build, and in what order

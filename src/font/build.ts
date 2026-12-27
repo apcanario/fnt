@@ -53,7 +53,7 @@ function roomy(c: string, { contours, own }: Shaped, { lsb, adv }: { lsb: number
 export function place(set: Setting, o: BuildOptions = {}) {
   const s = faded(set), style = drawnOf(s); // with a drawn style some sliders of the base letter rest
   const v = values(s), g = plan(v), list = [...(o.chars ?? GLYPHS)].filter(c => GLYPHS.includes(c)), clean = o.clean || g.round > 0.3 || g.wear > 0.01 || g.trapT > 0.01, info: Info = { fast: o.fast };
-  const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast, s.deco, ...(style ? [s.style, s.much, set.weight] : [])]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
+  const kept = o.kept ?? { key: '', unions: {} }, key = JSON.stringify([{ ...v, round: 0, wear: 0, track: 0, trapT: 0 }, !!o.fast, s.deco, ...(style ? [s.style, s.much, set.weight, s.whole] : [])]); if (key !== kept.key) { kept.key = key; kept.unions = {}; }
   const plain = (c: string) => letter(c, g), raw = Object.fromEntries(list.map(c => [c, s.deco ? look(c, g, s.deco) : { ...plain(c), as: c, own: false, changed: false }])), M: Record<string, { contours: Contour[]; lsb: number; adv: number }> = {};
   // the letters on their way to the style. é, è, ê and ë take the e that is there
   const ways = new Map<string, Shaped | null>(), way = (as: string, from: () => Contour[]) => { let d = ways.get(as); if (d === undefined) ways.set(as, d = shaped(s, set.weight, as, () => union(from(), { fast: o.fast }), g.em)); return d; };
