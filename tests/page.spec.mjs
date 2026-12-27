@@ -574,3 +574,56 @@ for (const width of [320, 390, 1280]) test(`${width} px: with thirty fonts the o
   await named(page, 'Delete').tap(); expect((await own(page)).length).toBe(29); for (const q of ['#name', '#link', '#drop']) expect(await page.locator(q).evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.left >= b.left && t.right <= b.right && t.height < 30; }), q).toBe(true); // each on one line
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 }, { viewport: { width, height: 760 } }));
+
+// ---- a desktop: the letters stay on the left, the sliders move on the right (DT-2) ----
+const DESKS = [[1024, 768], [1440, 900], [1920, 1080]], LEFT = ['header', 'section:has(> .show)', 'section:has(> .ten)'];
+async function desk(browser, [width, height], run) {
+  const site = await serve('dist'), context = await browser.newContext({ viewport: { width, height } }), page = await context.newPage(), bad = []; page.on('pageerror', e => bad.push(String(e)));
+  const idle = async () => { let n; do { n = await made(page); await page.waitForTimeout(120); } while (n !== await made(page) || await page.locator('.pick[data-busy=true]').count()); };
+  const at = q => page.locator(q).evaluate(e => { const b = e.getBoundingClientRect(); return [b.x, b.y, b.right, b.bottom].map(Math.round); });
+  try { await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await idle(); await run({ page, idle, at }); expect(bad).toEqual([]); } finally { await context.close(); site.close(); }
+}
+for (const size of DESKS) test(`desktop, ${size[0]} px: the text, the page and the ten letters are whole on the left and stay there while the sliders scroll, on one grid over the full width`, ({ browser }) => desk(browser, size, async ({ page, at }) => {
+  const [width, height] = size, left = () => Promise.all(LEFT.map(at)), first = await left(), [text, sample, ten] = first, edge = text[2];
+  expect([text[0], text[1], ten[3]]).toEqual([0, 0, height]); expect([sample[1], ten[1]], 'one under the other, with no gap').toEqual([text[3], sample[3]]); for (const b of first) expect([b[0], b[2]]).toEqual([0, edge]);
+  expect((await at('.dark')).slice(0, 1).concat((await at('.light'))[2]), 'the two halves of the sample take the whole column').toEqual([0, edge]);
+  for (const q of ['#tests', '.mine', '.acts', '#sliders', '#forms', '#fold summary', '#deco .boxes', '#deco .wide', '#deco summary']) { const [x, , r] = await at(q); expect([x, r], q).toEqual([edge + 2, width]); }
+  expect(await page.evaluate(() => [...document.querySelectorAll('#say, .show')].filter(e => e.scrollHeight > e.clientHeight + 2).length), 'nothing on the left is cut').toBe(0); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  // with the mouse over the letters too
+  await page.mouse.move(edge / 2, 100); await page.mouse.wheel(0, 700); await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300); expect(await left()).toEqual(first);
+  await page.evaluate(() => scrollTo(0, 1e6)); expect(await left(), 'at the end too').toEqual(first); await expect(page.getByRole('link', { name: 'Privacy policy' })).toBeInViewport({ ratio: 0.99 }); // it ends between two pixels
+}));
+test('desktop: a mouse drags the sliders of both ends of the list, and the letters change in sight', ({ browser }) => desk(browser, [1440, 900], async ({ page, idle }) => {
+  await page.getByText('More sliders').click();
+  for (const name of ['Weight', 'Ink traps']) {
+    const s = page.getByRole('slider', { name, exact: true }); await s.scrollIntoViewIfNeeded(); const was = await made(page), old = Number(await s.getAttribute('aria-valuenow')), k = await s.locator('.k').boundingBox(), y = k.y + 8;
+    await page.mouse.move(k.x + 2, y); await page.mouse.down(); await page.mouse.move(k.x + 150, y, { steps: 8 }); await expect(page.locator('#say')).toBeInViewport({ ratio: 1 }); await expect(page.locator('#ten')).toBeInViewport({ ratio: 1 }); await page.mouse.up(); await idle();
+    expect(Number(await s.getAttribute('aria-valuenow')), name).toBeGreaterThan(old + 15); expect(await made(page)).not.toBe(was);
+  }
+}));
+for (const size of DESKS) test(`desktop, ${size[0]} px: keys go through the page in the order of the phone, each focus is in sight, and typing keeps the place`, ({ browser }) => desk(browser, size, async ({ page }) => {
+  const seen = [], out = []; await page.evaluate(() => scrollTo(0, 0));
+  for (let i = 0; i < 80; i++) {
+    await page.keyboard.press('Tab'); const f = await page.evaluate(() => { const e = document.activeElement, b = e.getBoundingClientRect(); return { name: e.id || e.ariaLabel || e.textContent.slice(0, 20), part: e.closest('section,header,footer') ? [...document.querySelectorAll('header,section,footer')].indexOf(e.closest('section,header,footer')) : -1, cut: b.top < -1 || b.bottom > innerHeight + 1 }; });
+    if (f.part < 0) break; seen.push(f.part); if (f.cut) out.push(f.name); if (f.part === 7) break;
+  }
+  expect(out).toEqual([]); expect([...new Set(seen)]).toEqual([0, 1, 2, 3, 4, 5, 6, 7]); expect(seen).toEqual(seen.toSorted((a, b) => a - b));
+  const y = await page.evaluate(() => scrollY); await page.locator('#say').focus(); await page.keyboard.type('Hamburg'); expect(await page.evaluate(() => scrollY), 'the sliders stay where they are').toBe(y);
+}));
+for (const size of DESKS) test(`desktop, ${size[0]} px: no text is under 14 px, also in what opens`, ({ browser }) => desk(browser, size, async ({ page }) => {
+  await page.evaluate(() => { for (const d of document.querySelectorAll('details')) d.open = true; }); await page.getByRole('slider', { name: 'Weight' }).press('End'); await page.locator('#ten button').first().click();
+  const small = await page.evaluate(() => { const bad = []; for (const e of document.querySelectorAll('body *')) for (const [p, has] of [[null, [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim())], ['::before'], ['::after'], ['::placeholder', e.id === 'say']]) { const c = getComputedStyle(e, p), text = has ?? !/^(none|normal|"")$/.test(c.content); if (text && parseFloat(c.fontSize) < 14) bad.push(`${e.id || e.className || e.tagName}${p ?? ''} ${c.fontSize}`); } return bad; }); expect(small).toEqual([]);
+  expect(await page.locator('#ten button').first().evaluate(e => getComputedStyle(e, '::after').content), 'the word on a marked letter was looked at').toBe('"wrong"');
+}));
+test('desktop: the mouse holds the row of fonts and moves it, and only a click opens one', async ({ browser }) => {
+  await desk(browser, [1024, 768], async ({ page }) => {
+    await page.evaluate(s => { for (let i = 10; i < 40; i++) localStorage.setItem(`fnt.font.a${i}`, JSON.stringify({ t: 1, letters: '10g', name: `Font ${i}`, s: { ...s, weight: i }, marks: [] })); }, MINE_1); await page.reload(); await expect(page.locator('#mine button')).toHaveCount(30);
+    const box = page.locator('#mine'), b = await box.boundingBox(), y = b.y + 24, x = () => box.evaluate(e => Math.round(e.scrollLeft)), open = () => page.locator('.mine [aria-pressed=true], #tests [aria-pressed=true]').textContent(), was = await open(), from = await x();
+    await page.mouse.move(b.x + 350, y); await page.mouse.down(); await page.mouse.move(b.x + 50, y, { steps: 6 }); await page.mouse.up(); expect(await x() - from).toBe(300); expect(await open(), 'a drag opens nothing').toBe(was);
+    await page.mouse.click(b.x + 200, y); expect(await open()).not.toBe(was);
+  });
+});
+test('a low window and one of 899 px keep the one column, and the page goes from one to the other with its place in the text', ({ browser }) => desk(browser, [900, 560], async ({ page, at }) => {
+  const two = async () => (await at('#sliders'))[0] > (await at('#say'))[2]; expect(await two()).toBe(true); expect((await at('#say'))[3] - (await at('#say'))[1], 'the text keeps its room').toBeGreaterThan(150);
+  for (const [width, height, want] of [[899, 900, false], [932, 430, false], [900, 900, true]]) { await page.setViewportSize({ width, height }); expect(await two(), `${width} x ${height}`).toBe(want); }
+}));
