@@ -43,6 +43,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-26 | The icon that Pedro chose, and the pictures for the store (ICON, STORE, `backlog/39`) | 22:42 | 23:00 | 18 | one drawing, five files from one script, a round form for launchers that cut a shape; banner and nine pictures from `npm run store`; tests for the drawing, the sizes, the manifest and the limits of Google | the new test of the icon was red first, as it should be; the second part came after the first was ready, so the checks ran two times; the store icon had 24 bit and Google asks for 32; the first 10 inch picture showed the letter test, so another place of the page is in it; the scripts need `VERIFY_CHROMIUM` in the container; the name of the installed app went to small letters while the row was open, and main moved | measured |
 | 2026-12-26 | The deploy installs the font checker (FN-DEPLOY, `backlog/40`) | 22:42 | 22:49 | 7 | one line in `.github/workflows/pages.yml`: `npm test` without the module `ots`, 20 of 179 red as on GitHub; with it, 179 green | the gate and the deploy each have their own list of installs, so a green gate did not show a red deploy; the deploy itself is proved only after the merge. The review found a second fault, not repaired: a test in `serifs.test.ts` ran out of its 5 seconds in one of the three red runs | measured |
 | 2026-12-27 | Slice 2: spacing and kerning (FN-3, `backlog/07`) | 06:04 | 06:34 | 30 | kerning in the 20 drawn styles, one rhythm for stems between serifs, the kerning in groups in the file | the first review found two groups of settings where letters came nearer than 14 units (Old print with a style; the largest bowls) and a rhythm that ended at long serifs; all repaired, with tests. See "FN-3" | measured |
+| 2026-12-27 | Accents, signs and the figures of Creatrio in the styles (FN-35, `backlog/35`) | 09:10 | 09:55 | 45 | accents on the drawn letter in 20 styles; 52 signs and joined letters in two styles, 10 figures in one; one script draws them all | the first ~ read as a grave in the round styles; the review saw it, no test did. There is one now. See "FN-35" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -568,6 +569,25 @@ Slice 2, spacing and kerning. Units: 500 is the x-height.
 **Limits, old and new:** the nearest two characters on the ink itself: none · 17 units, and up to 22 more with Old print. Two letters of a style: no limit · 0.9 of the white between two n, at least 17. No limit of a slider and no time limit of a test changed.
 
 **One step on the live page, here:** the start 5.4 · 6.0 ms, Creatrio at 60 34 · 40 ms, Loud vowels at 100 7 · 11 ms: the rule runs two times with a style.
+
+## FN-35
+27 December 2026, on main `60ee708`. The proof that no letter changed: each character that had a drawing, and all 167 with None and Round, against the base, at ten settings (Intensity 15 to 100, Weight 0 to 100, Corners, Spacing, Width, decorative forms). 17,800 characters: 0 differ in outline, width or white. 1,608,940 pairs between them: 0 differ. A test keeps a part of it, with numbers taken from the base.
+
+Red on the way:
+- **A letter differed in its last decimal** under its accent: the stem went to another unit and back. The accent takes the outlines that are there now.
+- **A cedilla under a slanted or round foot** (Gothic, the C of Creatrio) hung on the rising stroke. It goes towards the lowest place now.
+- **A cedilla that `union` could not join** at one Intensity of Road sign. As with $, the first depth where the outlines join counts.
+- **The light accents of Compass** nearly went: they lost as much as the stem and began thinner. They change in the same parts now.
+- **Gothic has two weights,** so its accents need two drawings.
+- **? of Cassiopeia** broke on the way in a light weight. ? and ¿ change at 50 now.
+
+The time for a whole font went up, one run each on the same machine: Creatrio at 60 from 204 to 341 ms, Pen from 187 to 245. The text on the page, which is what a finger waits for: Creatrio 15 to 32 ms, Cassiopeia 11 to 18.
+
+**The review:** no error, one should-fix, four minor; all applied. The should-fix: the accent ~ of the round styles was cut right after its hump, so não read as nào, most of all in Cassiopeia. Both ends turn back now, and a test asks for it. The new wave was then too wide for Ring notes, whose Vã lost its kerning: that style has a smaller one. The old kerning is in the test of the old letters too.
+
+**Limits, old and new:** no limit of a slider and no time limit of a test changed. The least width of a row in the data: 60 for a character as before, 16 for an accent by itself, which is new. The test of the lowest Spacing takes the figures and signs of Creatrio and Cassiopeia too; before, it left them out.
+
+Not proved: a real phone, and the look, which is Pedro's.
 
 ## Jobs on GitHub
 | Commit | Job | Created | Started | Completed | Wait, seconds | Run, seconds | Result |
