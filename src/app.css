@@ -1,95 +1,123 @@
-/* The page of the letter test. Its look is the one that was tested; the design stage replaces it (backlog/03-design). */
+/* The page, in the look that Pedro picked: the row is the slider (design/approved/, drawn in design/directions/). Flat bars from edge to edge, closed up to one block. One loud colour, --acc: it marks what is chosen. */
 @font-face { font-family: 'DM Sans'; font-weight: 100 1000; src: url('@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Space Mono'; font-weight: 400; src: url('@fontsource/space-mono/files/space-mono-latin-400-normal.woff2') format('woff2'); }
-/* --made: the font that the page makes, set by src/ui/live-font.ts */
-:root { color-scheme: dark; --bg: #0a0a0c; --card: #131316; --line: #2a2a31; --ink: #f3f1ee; --soft: #b9b5bd; --acc: #ff6b6b; --ui: 'DM Sans',system-ui,sans-serif; --mono: 'Space Mono',ui-monospace,monospace; --made: system-ui; }
+/* --made: the font that the page makes, set by src/ui/live-font.ts. --cell: a row. --fill: the part of it that is taken, and --calm: the same behind words, so quiet that its edge cuts no letter. --edge: the frame of a box that can be ticked */
+:root { color-scheme: dark; --bg: #0a0a0c; --cell: #19191b; --fill: #4a4a4f; --calm: #29292c; --line: #2c2c2e; --edge: #85858a; --ink: #f2f1ee; --soft: #a9a8a6; --acc: #f2c14e; --ui: 'DM Sans',system-ui,sans-serif; --mono: 'Space Mono',ui-monospace,monospace; --made: system-ui;
+  --left: max(16px,var(--safe-area-inset-left,0px)); --right: max(16px,var(--safe-area-inset-right,0px)); } /* --safe-area-inset-*: only the Android app sets them (Capacitor), for its bars and a camera hole. In a browser they are not there, and nothing moves */
+@media (prefers-color-scheme: light) { :root { color-scheme: light; --bg: #f5f4f0; --cell: #e6e4dd; --fill: #bab7ac; --calm: #d8d5cc; --line: #d3d1ca; --edge: #6f6d67; --ink: #141413; --soft: #484743; --acc: #8f5c00; } }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--ui); padding: 0 0 48px; }
-/* --safe-area-inset-*: only the Android app sets them (Capacitor), for its bars and a camera hole. In a browser they are not there, and nothing moves */
-.wrap { max-width: 720px; margin: 0 auto; padding: 0 max(16px,var(--safe-area-inset-right,0px)) 0 max(16px,var(--safe-area-inset-left,0px)); }
-header { position: sticky; top: 0; z-index: 5; padding-top: var(--safe-area-inset-top,0px); background: var(--bg); border-bottom: 1px solid var(--line); }
-#say { display: block; width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font-family: var(--made); font-size: 36px; line-height: 1.22; padding: 10px 0 0; margin: 0; height: min(146px,34vh); overflow: auto; font-kerning: normal; }
-#say::placeholder { color: #8d8791; }
-header:focus-within { border-color: var(--acc); }
+body::after { content: ''; position: fixed; inset: 0; z-index: 9; pointer-events: none; border: 0 solid #0a0a0c; border-width: var(--safe-area-inset-top,0px) var(--safe-area-inset-right,0px) var(--safe-area-inset-bottom,0px) var(--safe-area-inset-left,0px); } /* the signs of Android are light in light mode too (capacitor.config.json), so they stand on a dark frame. In a browser it has no width */
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 var(--right) 0 var(--left); }
+.chips,.mine,.sl,summary,.ten,.show { margin-left: calc(-1*var(--left)); margin-right: calc(-1*var(--right)); } /* from edge to edge */
+header { position: sticky; top: 0; z-index: 5; padding-top: var(--safe-area-inset-top,0px); background: var(--bg); }
+#say { display: block; width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font-family: var(--made); font-size: 52px; line-height: 1.14; padding: 14px 0 0; margin: 0; height: min(262px,34svh); overflow: auto; font-kerning: normal; }
+#say::placeholder { color: var(--soft); }
 #lack { margin: 0; padding: 2px 0 7px; font-size: 14px; line-height: 20px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#lack.hint { white-space: normal; }
-#lack.no,#lack2 { color: #f4a261; }
+#lack.hint { white-space: normal; background: var(--bg); }
+#lack.no,#lack2 { color: var(--ink); }
+header:focus-within #lack { box-shadow: inset 0 -2px var(--acc); }
 #lack2 { margin: 10px 0 0; font-size: 14px; }
 #lack2:empty { display: none; }
-details { margin-top: 12px; border-top: 1px solid var(--line); }
-summary { font-weight: 500; min-height: 48px; display: flex; align-items: center; cursor: pointer; list-style: none; }
+details { margin-top: 2px; }
+summary { font-weight: 700; min-height: 48px; display: flex; align-items: center; padding: 0 var(--right) 0 var(--left); background: var(--cell); cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: '+'; margin-left: auto; font: 400 22px/1 var(--mono); color: var(--acc); }
+summary::after { content: '+'; margin-left: auto; font: 400 22px/1 var(--ui); }
 details[open] summary::after { content: '\2212'; }
-summary:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-section { background: var(--card); border-radius: 14px; padding: 16px; margin: 16px 0 0; }
-section.far { content-visibility: auto; contain-intrinsic-size: auto 420px; }
-h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; line-height: 1.3; }
-h2 small { float: right; font: 400 14px/21px var(--mono); color: var(--soft); }
+details[open] summary { margin-bottom: 2px; }
+section { margin: 24px 0 0; }
+main > section:first-child { margin-top: 0; }
+main > section:nth-child(2) { margin-top: 2px; }
+#tests + .mine { margin-top: 2px; }
+/* the two that show the made letters are drawn only when they are near. Their heights are close to the real ones, or a tap at the end of the page misses: the page moves while the finger is down */
+section.far { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+section.far:has(.ten) { contain-intrinsic-size: auto 278px; }
+h2 { font-size: 16px; font-weight: 700; margin: 0; min-height: 44px; line-height: 44px; }
+h2 small { float: right; font: 400 14px/44px var(--ui); color: var(--soft); }
 p.note { margin: 0 0 12px; color: var(--soft); font-size: 15px; }
-.chips { display: grid; grid-template-columns: repeat(6,1fr); gap: 6px; }
-.chips button { padding: 8px 0; font-size: 17px; }
-.mine { display: flex; gap: 8px; align-items: center; height: 48px; margin-top: 10px; }
-.mine p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.3; }
-#mine { display: flex; gap: 6px; overflow-x: auto; flex: 1; padding: 2px; scrollbar-width: none; }
-#mine button { flex: none; }
 [hidden] { display: none!important; }
-button { font: 500 16px/1.2 var(--ui); color: var(--ink); background: #1d1d22; border: 1px solid var(--line); border-radius: 10px; min-height: 44px; padding: 8px 14px; cursor: pointer; touch-action: manipulation; }
-button[aria-pressed=true] { border-color: var(--acc); color: var(--acc); }
-button:focus-visible,.s:focus-visible,[contenteditable]:focus-visible,footer a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
-#forms:empty { height: 112px; }
-#sliders:empty { height: 580px; } /* 9 sliders of 56 px and Shape with 76, before the script adds them: so a reload finds its place again */
-.s { position: relative; height: 56px; touch-action: pan-y; cursor: pointer; border-radius: 8px; user-select: none; -webkit-user-select: none; }
-.s .t { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; line-height: 22px; padding-top: 4px; }
-.s .n { font-weight: 500; }
-.s .v { font: 400 14px/22px var(--mono); }
-.s .w { flex: 1; text-align: right; font-size: 14px; color: #f4a261; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.s .bar { position: absolute; left: 11px; right: 11px; top: 39px; height: 4px; border-radius: 2px; background: #6b5560; }
-.s .fill { position: absolute; top: 0; left: 0; height: 4px; border-radius: 2px; background: var(--acc); }
-.s .k { position: absolute; top: -9px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; background: var(--acc); }
+button { font: 500 16px/1.2 var(--ui); color: var(--ink); background: var(--cell); border: 0; border-radius: 0; min-height: 48px; padding: 8px 16px; cursor: pointer; touch-action: manipulation; }
+/* what is chosen: filled, with the mark that a slider has too */
+button[aria-pressed=true] { position: relative; background: var(--fill); }
+button[aria-pressed=true]::before { content: ''; position: absolute; right: 0; bottom: 0; width: 4px; height: 16px; background: var(--acc); }
+:is(button,summary,.s,[contenteditable],footer a,#line):focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+footer a:focus-visible { outline-offset: 2px; }
+/* small buttons in rows: one ground for the block, and lines between them */
+.chips,.ten,#deco .strip,#deco .forms { background: var(--cell); }
+:is(.chips,.ten,.strip,.forms) button { box-shadow: 0 0 0 1px var(--bg); }
+:is(.chips,.ten,.strip,.forms) button[aria-pressed=false] { background: none; }
+.chips { overflow: hidden; display: grid; grid-template-columns: repeat(6,1fr); gap: 2px; }
+.chips button { padding: 8px 0; }
+.mine { display: flex; gap: 2px; align-items: stretch; height: 48px; }
+.mine p { margin: 0; flex: 1; display: flex; align-items: center; padding: 0 var(--right) 0 var(--left); background: var(--cell); color: var(--soft); font-size: 15px; line-height: 1.3; }
+#mine { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+#mine button { flex: 1 0 auto; text-align: left; }
+#mine button:first-child { padding-left: var(--left); }
+#drop { padding-right: var(--right); }
+.sl { display: grid; gap: 2px; }
+#forms { margin-top: 2px; }
+#forms:empty { height: 98px; }
+#sliders:empty { height: 510px; } /* 9 sliders of 48 px and Shape with 60, with 2 px between them, before the script adds them: so a reload finds its place again */
+/* A row is filled up to its value: strong under the words, and calm behind them */
+.s { position: relative; isolation: isolate; overflow: hidden; height: 48px; background: var(--cell); touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.s .t { position: relative; z-index: 1; display: flex; gap: 8px; align-items: center; justify-content: space-between; height: 32px; line-height: 20px; padding: 2px 16px 0; }
+.s .n { font-weight: 500; white-space: nowrap; }
+.s .v { font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.s .v:empty { display: none; } /* or its gap moves the message off the margin */
+.s .w { flex: 1; text-align: right; font-size: 14px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.s .bar { z-index: 0; position: absolute; left: 16px; right: 16px; bottom: 0; height: 16px; } /* 16 px on each side: at 0 and at 100 the mark stands under the first and the last letter, and is seen. src/ui/slider.ts counts with it */
+.s .bar::before { content: ''; position: absolute; left: -16px; width: 16px; height: 16px; background: var(--fill); }
+.s .fill { position: absolute; top: 0; left: 0; height: 16px; background: var(--fill); }
+.s .bar::before,.s .fill { box-shadow: 0 -16px var(--calm),0 -32px var(--calm),0 -44px var(--calm); } /* up to the top of the row, also of a higher one */
+.s .k { position: absolute; top: 0; width: 4px; height: 16px; margin-left: -2px; background: var(--acc); }
+.glide .fill { transition: width .3s ease-out; } .glide .k { transition: left .3s ease-out; } /* another setting: the bars go to their new places. Under a finger they are there at once */
 .s.off { cursor: default; }
 .s.off .n,.s.off .v { color: var(--soft); }
-.s.off .fill { background: none; }
-.s.off .k { background: var(--card); border: 2px solid #8d8791; }
+.s.off .fill,.s.off .bar::before { background: none; box-shadow: none; }
+.s.off .k { background: var(--edge); }
 /* a slider with a button on each side of its name (src/ui/steps.ts): the name has one place, so the buttons do not move under the finger */
-.pick { position: relative; --name: min(132px,100% - 148px); }
-.pick .s { height: 76px; }
-.pick .t { height: 44px; padding: 0; display: grid; grid-template-columns: 1fr var(--name) 44px; column-gap: 0; align-content: center; align-items: center; line-height: 18px; }
+.pick { position: relative; --name: min(132px,100% - 164px); }
+.pick .s { height: 60px; }
+.pick .t { height: 44px; padding: 0 0 0 16px; display: grid; grid-template-columns: 1fr var(--name) 44px; column-gap: 0; align-content: center; line-height: 18px; }
 .pick .n { grid-row: 1 / 3; }
 .pick .v,.pick .w { grid-column: 2; text-align: center; line-height: 18px; }
 .pick .v { grid-row: 1; }
 .pick .w:empty + .v { grid-row: 1 / 3; }
 .pick .w { grid-row: 2; }
 .pick .w:empty { display: none; }
-.pick .bar { top: 58px; }
-.pick button { position: absolute; top: 0; width: 44px; height: 44px; padding: 0; font-size: 20px; }
+.pick button { z-index: 2; position: absolute; top: 0; width: 44px; height: 44px; min-height: 0; padding: 0; font-size: 24px; background: none; }
 .pick .plus { right: 0; }
 .pick .less { right: calc(44px + var(--name)); }
-.pick button[aria-disabled] { color: #8d8791; cursor: default; }
+.pick button[aria-disabled] { color: var(--edge); cursor: default; }
 .said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.show { border-radius: 10px; padding: 18px 16px; margin: 12px -4px 0; font-family: var(--made); font-kerning: normal; overflow-wrap: break-word; }
+.show { padding: 24px var(--right) 24px var(--left); font-family: var(--made); font-kerning: normal; overflow-wrap: break-word; }
 .show h3 { font: 400 44px/1.1 var(--made); margin: 0 0 14px; outline-offset: 4px; }
 .show p { font-size: 17px; line-height: 1.5; margin: 0; }
-[contenteditable]:empty::before { content: attr(data-hint); color: #8d8791; }
-.dark { background: #0a0a0c; color: #f3f1ee; }
-.light { background: #faf8f4; color: #151413; }
-.ten { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+[contenteditable]:empty::before { content: attr(data-hint); opacity: .7; }
+.dark { background: #0a0a0c; color: #f2f1ee; border-top: 1px solid var(--line); }
+.light { background: #f5f4f0; color: #141413; border-bottom: 1px solid var(--line); }
+.ten { overflow: hidden; display: grid; grid-template-columns: repeat(5,1fr); gap: 2px; }
 .ten button { font: 400 44px/1 var(--made); height: 88px; padding: 0 0 20px; position: relative; }
-.ten button[aria-pressed=true] { color: var(--ink); border: 2px solid var(--acc); }
-.ten button[aria-pressed=true]::after { content: 'wrong'; position: absolute; left: 0; right: 0; bottom: 3px; font: 500 13px/16px var(--ui); color: var(--acc); }
-#line { margin: 0 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font: 400 15px/1.5 var(--ui); user-select: all; -webkit-user-select: all; overflow-wrap: break-word; }
+.ten button[aria-pressed=true]::after { content: 'wrong'; position: absolute; left: 0; right: 0; bottom: 3px; font: 500 13px/16px var(--ui); }
+#line { margin: 0 0 12px; padding: 12px 16px; background: var(--cell); font: 400 15px/1.5 var(--ui); user-select: all; -webkit-user-select: all; overflow-wrap: break-word; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .row span { color: var(--soft); font-size: 15px; }
-.main { background: var(--acc); border-color: var(--acc); color: #0a0a0c; }
+.main,#save { background: var(--ink); color: var(--bg); }
+footer { margin-top: 24px!important; }
 footer a { display: inline-flex; align-items: center; min-height: 44px; color: var(--soft); font-size: 15px; }
 p.note,.show p { max-width: 34em; }
 @media (min-width: 760px) {
-  #say { height: min(132px,34vh); }
-  #sliders:empty { height: 300px; }
-  .sl { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  #say { height: min(170px,34svh); }
+  #sliders:empty { height: 260px; }
+  #forms:empty { height: 48px; }
+  .sl { grid-template-columns: 1fr 1fr; }
+  .sl > .s { height: auto; min-height: 48px; } /* as high as Shape beside it */
+  section.far { contain-intrinsic-size: auto 489px; }
+  section.far:has(.ten) { contain-intrinsic-size: auto 166px; }
   .show h3 { font-size: 60px; }
   .ten { grid-template-columns: repeat(10,1fr); }
 }
 @media (max-width: 359px) {
   .chips { grid-template-columns: repeat(3,1fr); }
 }
+@media (prefers-reduced-motion: reduce) { .glide .fill,.glide .k { transition: none; } }

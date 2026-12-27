@@ -36,7 +36,7 @@ const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.joi
   $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; remember();
 });
 function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
-  for (let z = innerWidth < 760 ? 36 : 46; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
+  for (let z = innerWidth < 760 ? 52 : 64; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
   $('header').style.marginBottom = `${29 - $('#lack').offsetHeight}px`; // a hint with a second line lies over the page, so nothing below jumps
 }
 
@@ -100,7 +100,8 @@ function chips(box: HTMLElement, list: Entry[]) {
   list.forEach((x, i) => box.children[i].setAttribute('aria-pressed', `${x === all.now}`));
 }
 function button(text: string, tap: () => void) { const b = document.createElement('button'); b.textContent = text; b.onclick = tap; return b; }
-function go(x: Entry) { lost = undefined; all.open(x); show(); font.paint(); }
+let glides = 0; // the bars go to the places of another setting, and do not jump
+function go(x: Entry) { lost = undefined; document.body.classList.add('glide'); clearTimeout(glides); glides = window.setTimeout(() => document.body.classList.remove('glide'), 350); all.open(x); show(); font.paint(); }
 function tell(q: string, text: string) { $(q).textContent = text; setTimeout(() => { if ($(q).textContent === text) $(q).textContent = ''; }, 5000); }
 
 $('#drop').onclick = () => { all.drop(); go(all.now); };

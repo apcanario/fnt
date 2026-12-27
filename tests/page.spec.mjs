@@ -71,7 +71,7 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
     const others = (list, i) => list.filter((_, j) => j !== i);
     let before = await values(); await drag(1, 60); let now = await values();
     expect(now[1]).toBeGreaterThan(before[1]); expect(others(now, 1)).toEqual(others(before, 1));
-    for (const i of width === 360 ? [0, 7] : [0]) for (const [dx, end] of [[400, 100], [-400, 0]]) { before = now; await drag(i, dx); now = await values(); expect(now[i]).toBe(end); await expect(row(i).locator('.w')).toHaveText(''); expect(others(now, i)).toEqual(others(before, i)); }
+    for (const i of width === 360 ? [0, 7] : [0]) for (const [dx, end] of [[width + 40, 100], [-width - 40, 0]]) { before = now; await drag(i, dx); now = await values(); expect(now[i]).toBe(end); await expect(row(i).locator('.w')).toHaveText(''); expect(others(now, i)).toEqual(others(before, i)); }
     for (const i of [2, 5]) { if (i === 5) await page.getByRole('slider', { name: 'Shape' }).press('ArrowRight'); // Intensity too, with a style
     before = await values(); const [, y] = await knob(i), top = await page.evaluate(() => scrollY); await touch('touchStart', 220, y);
     for (const x of [229, 231, 233]) { await touch('touchMove', x, y); await page.waitForTimeout(8); } expect(await values(), 'the slide has begun').not.toEqual(before);
@@ -422,4 +422,38 @@ test('the bars of Android stand over the page: its header begins under them, on 
   const bars = (top, side) => page.evaluate(([top, side]) => { const { style } = document.documentElement; style.setProperty('--safe-area-inset-top', `${top}px`); style.setProperty('--safe-area-inset-left', `${side}px`); style.setProperty('--safe-area-inset-right', `${side}px`); }, [top, side]); // as SystemBars.java writes them
   expect(await at()).toEqual([0, 0, 16, 16]); await bars(0, 0); expect(await at()).toEqual([0, 0, 16, 16]); await bars(40, 0); expect(await at()).toEqual([0, 40, 16, 16]);
   await page.evaluate(() => scrollTo(0, 500)); expect(await at(), 'after a scroll too').toEqual([0, 40, 16, 16]); await bars(24, 48); expect(await at()).toEqual([0, 24, 48, 48]);
+}));
+
+// ---- the look: the row is the slider (design/README.md) ----
+for (const colorScheme of ['dark', 'light']) for (const [width, height] of [[320, 640], [390, 844], [1280, 800]]) test(`${width} px, ${colorScheme}: each slider goes from edge to edge, its mark is seen at 0 and at 100, and neither the mark nor the strong bar touches a word`, async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width, height }, colorScheme }), rows = page.getByRole('slider');
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); await page.getByText('More sliders').click(); await page.getByRole('slider', { name: 'Shape' }).press('ArrowRight');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(colorScheme === 'dark' ? 'rgb(10, 10, 12)' : 'rgb(245, 244, 240)'); expect(await rows.count()).toBe(23);
+    for (const key of ['Home', 'End']) for (let i = 0; i < 23; i++) {
+      if (key === 'Home' && (await rows.nth(i).getAttribute('aria-label')) === 'Shape') continue; // at None Intensity rests: the test of Shape has it
+      await rows.nth(i).press(key); if (await rows.nth(i).getAttribute('aria-label') === 'Smooth to square' && key === 'End') await rows.nth(i).press('Home'); // or the form of a rests
+      const { name, row, mark, bar, words, sides } = await rows.nth(i).evaluate(e => {
+        const box = q => { const b = (q ? e.querySelector(q) : e).getBoundingClientRect(); return { x: b.x, r: b.right, y: b.y, b: b.bottom }; }, r = document.createRange(), wrap = document.querySelector('main').getBoundingClientRect();
+        return { name: e.ariaLabel, row: box(), mark: box('.k'), bar: box('.fill'), sides: [wrap.x, wrap.right], words: ['.n', '.w', '.v'].map(q => { r.selectNodeContents(e.querySelector(q)); const b = r.getBoundingClientRect(); return { x: b.x, r: b.right, b: b.bottom, any: b.width > 0 }; }).filter(w => w.any) };
+      });
+      expect([mark.r - mark.x, mark.b - mark.y], `${name}: the mark`).toEqual([4, 16]); expect(mark.x - row.x, `${name}, ${key}: white before the mark`).toBeGreaterThanOrEqual(13.9); expect(row.r - mark.r, `${name}, ${key}: white after it`).toBeGreaterThanOrEqual(13.9);
+      expect(words.length).toBeGreaterThan(0); for (const w of words) expect(w.b, `${name}: its words end over the bar`).toBeLessThanOrEqual(Math.min(mark.y, bar.y) + 0.5);
+      if (width < 760) expect([row.x, row.r], `${name}: from edge to edge`).toEqual(sides);
+    }
+  } finally { await page.close(); site.close(); }
+});
+
+test('another setting moves the bars to their places in one calm step, under a finger they are there at once, and with less motion nothing glides', async ({ browser }) => {
+  const site = await serve('dist'), page = await browser.newPage({ viewport: { width: 390, height: 844 } }), time = () => page.locator('.s .k').first().evaluate(e => getComputedStyle(e).transitionDuration);
+  try {
+    await page.goto(site.origin); await expect.poll(() => made(page)).toMatch(/^made/); expect(await time()).toBe('0s');
+    await page.locator('#tests button').nth(4).click(); expect(await time()).toBe('0.3s'); await expect.poll(time).toBe('0s');
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await page.locator('#tests button').nth(1).click(); expect(await time()).toBe('0s');
+  } finally { await page.close(); site.close(); }
+});
+
+test('in the app the light signs of Android stand on a dark frame in light mode too, and a browser has no frame', ({ browser }) => inApp(browser, 'new', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' }); const frame = () => page.evaluate(() => { const c = getComputedStyle(document.body, '::after'); return [c.borderTopWidth, c.borderBottomWidth, c.borderTopColor, c.pointerEvents]; });
+  expect(await frame()).toEqual(['0px', '0px', 'rgb(10, 10, 12)', 'none']); await page.evaluate(() => { for (const [k, v] of [['top', 40], ['bottom', 48]]) document.documentElement.style.setProperty(`--safe-area-inset-${k}`, `${v}px`); }); expect(await frame()).toEqual(['40px', '48px', 'rgb(10, 10, 12)', 'none']);
 }));

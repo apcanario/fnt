@@ -11,6 +11,8 @@ export interface SliderActions {
 }
 export interface SliderView { value: number; say: string; note: string; off?: boolean } // say: the value in words; note: why it does nothing now; off: it is not active
 
+const SIDE = 16; // the white on each side of the bar, as in app.css
+
 export function slider(name: string, on: SliderActions) {
   const e = document.createElement('div'); e.className = 's'; e.tabIndex = 0;
   for (const [k, v] of [['role', 'slider'], ['aria-label', name], ['aria-valuemin', '0'], ['aria-valuemax', '100']]) e.setAttribute(k, v);
@@ -18,7 +20,7 @@ export function slider(name: string, on: SliderActions) {
   const [n, w, v, fill, knob] = ['.n', '.w', '.v', '.fill', '.k'].map(q => e.querySelector<HTMLElement>(q)!); n.textContent = name;
 
   let x0 = 0, sx = 0, sy = 0, v0 = 0, pid: number | null = null, moved = false, far = false, undo = () => {};
-  const width = () => e.clientWidth - 22; // the bar has 11 px on each side, for half a knob
+  const width = () => e.clientWidth - 2 * SIDE;
   e.addEventListener('pointerdown', ev => { if (pid !== null || ev.button) return; pid = ev.pointerId; x0 = sx = ev.clientX; sy = ev.clientY; v0 = on.value(); moved = far = false; undo = on.start(); });
   e.addEventListener('pointermove', ev => {
     if (ev.pointerId !== pid) return; if (!ev.buttons) { pid = null; if (moved) on.hold(false); return; } // the mouse let go outside
@@ -31,7 +33,7 @@ export function slider(name: string, on: SliderActions) {
   const end = (ev: PointerEvent) => {
     if (ev.pointerId !== pid) return; const box = e.getBoundingClientRect(); pid = null;
     if (moved) { if (ev.type === 'pointercancel') undo(); on.hold(false); } // cancel: the page scrolls
-    else if (ev.type === 'pointerup' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8 && ev.clientY > e.querySelector('.bar')!.getBoundingClientRect().top - 15) on.to((ev.clientX - box.left - 11) / width() * 100); // a tap on the bar
+    else if (ev.type === 'pointerup' && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8 && ev.clientY > e.querySelector('.bar')!.getBoundingClientRect().top - 8) on.to((ev.clientX - box.left - SIDE) / width() * 100); // a tap on the bar
   };
   noThrow(e, '.s', true); // or a quick slide takes the next tap on the page away. true: only the way across counts, up and down still scroll
   e.addEventListener('pointerup', end); e.addEventListener('pointercancel', end);

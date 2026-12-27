@@ -1,24 +1,24 @@
-# The start of a look (toolkit design/README.md, 1a). Change it; it is yours.
+# The look of the page (toolkit design/README.md, 1a). Pedro picked it on 27 December 2026. The page has its values in src/app.css, dark and light; here are the light ones.
 name = "fnt"
-idea = "TODO: the one memorable thing of this look."
+idea = "The row is the slider: flat bars from edge to edge, closed up to one block."
 
 [colours]
-ground = "#f4f5f7"
-surface = "#ffffff"
-text = "#16181d"
-accent = "#1d5bd6"
+ground = "#f5f4f0"
+surface = "#e6e4dd"
+text = "#141413"
+accent = "#8f5c00"
 
 [type]
 base = 17
 ratio = 1.25
-display = { family = "system-ui" }
-title = { family = "system-ui" }
-body = { family = "system-ui" }
-label = { family = "system-ui" }
+display = { family = "DM Sans" }
+title = { family = "DM Sans" }
+body = { family = "DM Sans" }
+label = { family = "DM Sans" }
 
 [shape]
 density = "regular"
-radius = 10
+radius = 0
 line = "hairline"
-shadow = "soft"
-card = "raised"
+shadow = "none"
+card = "flat"

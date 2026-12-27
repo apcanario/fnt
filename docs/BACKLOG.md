@@ -3,20 +3,6 @@
 
 ## Ready
 
-### 03-design · Choose the look (M · needs Pedro · blocked by 05-slice-0-the-letter-test)
-
-**Drawn, not chosen (FN-2):** three drawings of the page of today, A, B and C, dark and light, in `design/directions/`. Nothing of them is in the page. After his letter: build that one in `src/`, with a light mode, which the page does not have today, and draw what `design/directions/README.md` calls not drawn.
-
-Stage `system/pipeline/stages/design.md` in the vault. The tools and the start file: `design/README.md`.
-
-#### For Pedro
-Device: phone
-App: the browser, https://github.com/apcanario/fnt/blob/main/design/directions/pictures/sheet-dark.png and the same address with sheet-light.png
-Button: none. Look at the pictures
-Paste: "Build look A of backlog/03" (or B, or C), in a new session on fnt
-You see: three looks, A, B and C
-Minutes: about 3
-
 ### 05-slice-0-the-letter-test · Slice 0: the letter test (M · needs Pedro · blocked by 25-letters-version-4-proportions)
 
 The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
@@ -392,7 +378,13 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 
 "The letters follow the finger, with a processor four times slower" in `tests/page.spec.mjs` is red on a slow container, also on `main` with no change. Seen in FN-2, 27 December 2026, on a container with nothing else to do: half of the steps from Test 1 to Creatrio took 263 ms, and 257 ms on `6c3ac9d`; the limit is 250. The two other parts of the test took 65 to 68 ms and 143 to 144 ms.
 
+Later on the same day the container was slower: 349 and 368 ms on the page before the new look, 336 ms with it, one after the other.
+
 The limit stays. Find what the step on its way to a drawn style does two times, or make it do less while a finger moves.
+
+### 44-the-store-pictures-in-the-new-look · The store pictures in the new look (S · blocked by 03-design)
+
+The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
 
 ## Done
 
@@ -550,6 +542,10 @@ It is a repair of the test page, so it does not wait for a pass. It must be ther
 **Test:** the swap is proved as before: the same settings give equal files in the stream and here. No ink outside of the rows that the spacing sees, at both ends of each height. Random settings with the new sliders. Two lines of text do not touch at the line height of the file.
 
 **Serves:** `docs/idea.md` headings 4 and 7.
+
+### 03-design · Choose the look (M · closed 2026-12-27)
+
+**Done (FN-2).** Three drawings, A, B and C, are in `design/directions/`. Pedro picked B on 27 December 2026, and the page has it, dark and light. The approved screens are in `design/approved/`, the rules of the look in `design/README.md`.
 
 ### 01-idea · Write the idea (S)
 

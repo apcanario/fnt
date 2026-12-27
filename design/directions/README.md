@@ -1,5 +1,7 @@
 # Three drawings of the look
 
+**Pedro picked B** (27 December 2026). It is built, and changed in two places on the way: the edge of a bar cuts no name, and the mark is seen at 0 (`design/README.md`). A and C stay as drawings only. The words "today" below mean the page before that, and `draw.mjs` gives these pictures only on that page, commit `36f9748`.
+
 The page of today with three style sheets, so each drawing has all its controls, its words and the real letters. The app loads no file of this folder. Pedro picks one; then it is built (`backlog/03`).
 
 All pictures: 390 px wide, one text, one setting (End cut upright, the decorative form Cut in 11 capitals and 10 small letters). First the page of today: `pictures/today.png`. Then `pictures/sheet-dark.png` and `sheet-light.png` (A, B and C beside each other), `whole-dark.jpg` and `whole-light.jpg` (down to the last line), and each first view alone, `pictures/a-dark.png` to `c-light.png`.
