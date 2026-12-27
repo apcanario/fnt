@@ -34,7 +34,8 @@ test.each(NAMES)('%s: each character parses, is closed, has ink and a sensible a
 
 test.each(NAMES)('%s: a character with no drawing is the base letter that fits the style', style => {
   const s = { ...START, style, much: 100 }, none = [...GLYPHS].filter(c => !drawings(style, c)); expect(none).toContain('é');
-  const { M } = place(s), base = place({ ...faded(s), style: undefined }).M; for (const c of none) { expect(M[c].contours.length, c).toBeGreaterThan(0); expect(M[c].contours, c).toEqual(base[c].contours); expect(M[c].adv, c).toBe(base[c].adv); }
+  const { M } = place(s), base = place({ ...faded(s), style: undefined }).M; for (const c of none) { expect(M[c].contours.length, c).toBeGreaterThan(0); expect(M[c].contours, c).toEqual(base[c].contours); }
+  const hint = place({ ...s, much: 1 }).M, start = place({ ...faded({ ...s, much: 1 }), style: undefined }).M; for (const c of none) expect(Math.abs(hint[c].adv - start[c].adv), `${c}: its white grows to the one of the style, and does not jump`).toBeLessThan(4); // the width at 100: src/font/kerning.test.ts
 });
 
 test.each(NAMES)('%s: a parser takes the saved font, on the way and in full', async style => {

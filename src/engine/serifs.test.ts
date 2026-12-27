@@ -1,6 +1,7 @@
 // The slider Serifs grows from nothing: a hint, half serifs, full ones, huge ones. No step may jump, but for the forms that turn at FORMS_AT.
 import { expect, test } from 'vitest';
 import { build } from '../font/build.ts';
+import { noKerning } from '../font/near.ts';
 import { letter } from './bends.ts';
 import { GLYPHS } from './glyphs.ts';
 import { darkest, look } from './hold.ts';
@@ -56,8 +57,8 @@ test('the first step turns no form, and g gets its second storey at one place, u
   expect(WAY.filter(p => gOf({ ...START, serifs: p }) > 0)[0]).toBe(FORMS_AT); for (const p of [0, 1, 34, 35, 100]) { expect(gOf({ ...START, serifs: p, g: 0 })).toBe(0); expect(gOf({ ...START, serifs: p, g: 100 })).toBe(100); }
 });
 
-test('the setting of Pedro has no serifs, and its font is the one of letters 10c, byte for byte', async () => {
-  const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(build(MINE_1)))); expect(MINE_1.serifs).toBe(0); expect([...sum].map(b => b.toString(16).padStart(2, '0')).join('')).toBe('5ebb36faf5f2cba381e2a434edbd33e0ea1530e4e60cf308c9182cc22b279c7b');
+test('the setting of Pedro has no serifs, and its font is the one of letters 10c, byte for byte but for the table of the kerning', async () => {
+  const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', noKerning(build(MINE_1)))); expect(MINE_1.serifs).toBe(0); expect([...sum].map(b => b.toString(16).padStart(2, '0')).join('')).toBe('1b9154510fefa4729dd5cb88c356662707267ce741a9d8818492f43b332d5dc2');
 });
 
 test('on the way from a hint to a full serif the darkest letters keep their whites too', () => {

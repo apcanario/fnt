@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import CASSIOPEIA from '../../docs/shape/cassiopeia.json' with { type: 'json' };
 import CREATRIO from '../../docs/shape/creatrio.json' with { type: 'json' };
 import { build, place } from '../font/build.ts';
+import { noKerning } from '../font/near.ts';
 import { places, written } from './shape.all.ts';
 import { MINE_1 } from './mine.ts';
 import { choose, faded, intensityOf, load, rounded, styled } from './shape.ts';
@@ -16,10 +17,13 @@ await Promise.all(NAMES.map(load));
 const hash = async (b: Uint8Array<ArrayBuffer>) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join('');
 
 // The fonts of letters 10e: the start, Test 1 to 6, Mine 1. Only Test 5 is not as in 10d: r, f, j, y. A change of the base letters makes this test red, and that is right. Then look at the letters, and put the list that the red test calls Received here, in the same pull request; the version of the letters in the name of this comment goes up too.
-const BEFORE = ['e98dad14735525ef', '7b7ca2e52b5e3c6a', '31ad0959ce72bdea', '86a8c5f07582b2d0', '260762f60b44a1c7', '2e74f60168f647a7', '2f00c84f7b614320', '5ebb36faf5f2cba3'];
-test('with Shape at None each font is the same as before, byte for byte, and so is a style at Intensity 0', async () => {
-  const all = [START, ...TESTS, MINE_1]; expect(await Promise.all(all.map(s => hash(build(s))))).toEqual(BEFORE);
-  expect(await hash(build({ ...START, much: 60 })), 'an Intensity that waits').toBe(BEFORE[0]); for (const style of NAMES) expect(await hash(build({ ...MINE_1, style, much: 0 })), style).toBe(BEFORE[7]);
+// The list is of the font without its kerning: since FN-3 the kerning goes in the file in groups. The numbers were taken from the code before FN-3 and after it, and they are equal: no letter and no width changed.
+const BEFORE = ['de118d43c5297f4c', 'fa813c235294bc80', 'a05d6106026d1ebc', '69e22c22993af54a', '2b147fb9640d9e44', 'df905a6c210d41cd', '880386b76fceb3c8', '1b9154510fefa472'];
+// The kerning by the rule, of the start and of Test 1, 2 and 4: the ones without serifs. It is as before FN-3 too. With serifs a u beside a stem stands as an n now.
+const PAIRS = ['01ba52472d19e5e2', '98237d3dd5518749', 'eedb23f650b09ec6', '88e9eac3084b7d66'];
+test('with Shape at None each font is the same as before, byte for byte but for the table of the kerning, and so is a style at Intensity 0', async () => {
+  const all = [START, ...TESTS, MINE_1]; expect(await Promise.all(all.map(s => hash(noKerning(build(s)))))).toEqual(BEFORE); expect(await Promise.all([0, 1, 2, 4].map(i => hash(new TextEncoder().encode(place(all[i]).pairs.join()))))).toEqual(PAIRS);
+  const [start, mine] = await Promise.all([START, MINE_1].map(s => hash(build(s)))); expect(await hash(build({ ...START, much: 60 })), 'an Intensity that waits').toBe(start); for (const style of NAMES) expect(await hash(build({ ...MINE_1, style, much: 0 })), style).toBe(mine);
 }, 60_000);
 
 const SECOND = 'abegimorstu'; // the forms of Cassiopeia with dots and rings are its small letters
@@ -32,7 +36,7 @@ test('at Intensity 100 and the normal weight each letter is the approved drawing
 });
 
 test('a character with no drawing is the base letter, a decorative form stays, and mixed letters take the capitals of the style', () => {
-  const s: Setting = { ...START, style: 'cassiopeia', much: 100 }, { M, pairs } = place(s); for (const c of 'é&?.€') expect(M[c].contours.length, c).toBeGreaterThan(0); expect(pairs.filter(([a, b]) => has('cassiopeia').includes(a) || has('cassiopeia').includes(b))).toEqual([]);
+  const s: Setting = { ...START, style: 'cassiopeia', much: 100 }, { M, pairs } = place(s); for (const c of 'é&?.€') expect(M[c].contours.length, c).toBeGreaterThan(0); expect(pairs.filter(([a, b]) => has('cassiopeia').includes(a) !== has('cassiopeia').includes(b)).length, 'they have kerning with the drawn ones').toBeGreaterThan(500);
   const deco = place({ ...s, deco: { forms: { O: 'slash' }, two: true } }, { chars: 'OoHh' }).M; expect(deco.o.contours).toEqual(M.O.contours); expect(deco.h.contours).toEqual(M.H.contours); expect(deco.O.contours).not.toEqual(M.O.contours);
 });
 
