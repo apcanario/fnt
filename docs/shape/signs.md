@@ -32,7 +32,7 @@ His source (`creatrio.json`) has letters only. So each form is made of parts of 
 | æ œ Æ Œ | the two letters with one side in common |
 | ø Ø | the letter with a stroke through it |
 
-**Figures.** They go the way of his figures in Cassiopeia, with the strokes and curves of Creatrio. 0 is his O as it is, 4 is his H without its left foot, 1 has the arm of his T, 3 and 8 the bowls of B, 7 the slant of Z. They are a commit of their own, so they can be taken out alone. 0 and O look the same: he has no other form.
+**Figures.** They go the way of his figures in Cassiopeia, with the strokes and curves of Creatrio. 0 is his O with the dot of i in it, as his 0 in Cassiopeia is his O with a ring in it; 4 is his H without its left foot, 1 has the arm of his T, 3 and 8 the bowls of B, 7 the slant of Z. They are a commit of their own, so they can be taken out alone. The dot in 0 is a third commit: without it 0 and O are the same.
 
 Over the capitals the accents stand 32 higher than over the small letters: É and Ê stood too near the loose top bar of E.
 

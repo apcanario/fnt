@@ -76,7 +76,7 @@ function creatrio() {
   o['€'] = move(one(his('C'), line(20, 412, 290, 412), line(20, 288, 290, 288)), 40, 0);
   // figures: the way of the pen of his figures in Cassiopeia, with the strokes and the curves of Creatrio
   const l = 88, c = l + R, e = c + R;
-  o['0'] = his('O');
+  o['0'] = one(his('O'), dot(252.4, 350)); // his O with the dot of i in it, as his 0 of Cassiopeia is his O with a ring in it
   o['1'] = one(post(230, 0, 700), arc(230 - R, TOP, R, 270, 360, 'rf'));
   o['2'] = one(arc(c, 505.6, R, -90, 180, 'fr'), arc(c, 194.5, R, 90, 180), line(l, FOOT, l, 194.5, 'rf'), line(l, FOOT, e + 20, FOOT, 'rf'));
   o['3'] = one(arc(c, 505.6, R, -90, 180, 'fr'), arc(c, 194.4, R, -180, 90, 'rf'), line(c - 45, 350, c, 350, 'rf'));
@@ -171,7 +171,7 @@ export function made() {
   const out = {}, num = v => Math.round(v * 10) / 10, mark = v => [num(v.bounds.width), text(v)];
   for (const style of ['creatrio', 'cassiopeia']) {
     const F = style === 'creatrio' ? [creatrio()] : [cassiopeia('Black', 100), cassiopeia('Hairline', 27.8)], side = SIDE[style]; out[style] = {};
-    for (const c of Object.keys(F[0].o)) { if (c === '0' && style === 'creatrio') { out[style][c] = [[HIS.creatrio.Regular.O.adv, HIS.creatrio.Regular.O.d]]; continue; } if (style === 'cassiopeia' && HIS.cassiopeia.Black[LIKE[c] ?? c] && !/\d/.test(c)) { const like = LIKE[c] ?? c; out[style][c] = F.map(({ o }, i) => { const from = HIS.cassiopeia[i ? 'Hairline' : 'Black'][like]; return [from.adv, like === c && !'"~'.includes(c) ? from.d : text(o[c])]; }); continue; } const own = side[c] ?? (STEMS.includes(c) ? side.stem : side.all), [l, r] = Array.isArray(own) ? own : [own, own]; out[style][c] = F.map(({ o }) => { const b = o[c].bounds; return [num(b.width + l + r), text(move(o[c], l - b.left, 0))]; }); }
+    for (const c of Object.keys(F[0].o)) { if (c === '0' && style === 'creatrio') { out[style][c] = [[HIS.creatrio.Regular.O.adv, text(F[0].o[c])]]; continue; } if (style === 'cassiopeia' && HIS.cassiopeia.Black[LIKE[c] ?? c] && !/\d/.test(c)) { const like = LIKE[c] ?? c; out[style][c] = F.map(({ o }, i) => { const from = HIS.cassiopeia[i ? 'Hairline' : 'Black'][like]; return [from.adv, like === c && !'"~'.includes(c) ? from.d : text(o[c])]; }); continue; } const own = side[c] ?? (STEMS.includes(c) ? side.stem : side.all), [l, r] = Array.isArray(own) ? own : [own, own]; out[style][c] = F.map(({ o }) => { const b = o[c].bounds; return [num(b.width + l + r), text(move(o[c], l - b.left, 0))]; }); }
     for (const c of MARKS) out[style][c] = F.map(({ m }) => mark(m[c]));
   }
   for (const [style, how] of Object.entries(OTHERS)) { const M = read(`../../src/engine/shapes/${style}.json`)['.'].map(([, dot], i) => others({ ...how, t: i ? how.thin : how.t }, dot)); out[style] = Object.fromEntries(MARKS.map(c => [c, M.map(m => mark(m[c]))])); }
