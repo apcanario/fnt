@@ -17,3 +17,4 @@ Pedro picked look B on 27 December 2026: "Actually no, option B!!!". `approved/`
 - **One loud colour,** the yellow of the icon, darker on light. It marks what is chosen, and nothing else. A message is ink, not a second colour.
 - **What rests** has no fill and a grey mark, and says why.
 - **Motion:** under a finger the bar is there at once. Another setting moves the bars in 0.3 s, or at once for a person who wants less motion.
+- **On a desktop** (from 900 px wide and 560 px high) the letters are on the left and stay, the controls are one column on the right and scroll. The same bars, 16 px inside at each side, 2 px between the two columns. Pictures: `docs/pictures/dt2-desktop-*.png`; `approved/5-wide-*.png` still shows the page before it, until Pedro says yes (`backlog/49`).

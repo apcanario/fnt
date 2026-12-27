@@ -593,6 +593,11 @@ for (const size of DESKS) test(`desktop, ${size[0]} px: the text, the page and t
   await page.mouse.move(edge / 2, 100); await page.mouse.wheel(0, 700); await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(300); expect(await left()).toEqual(first);
   await page.evaluate(() => scrollTo(0, 1e6)); expect(await left(), 'at the end too').toEqual(first); await expect(page.getByRole('link', { name: 'Privacy policy' })).toBeInViewport({ ratio: 0.99 }); // it ends between two pixels
 }));
+for (const size of [...DESKS, [1366, 640]]) test(`desktop, ${size.join(' x ')} px: the heaviest and widest letters are whole too, the sample gets smaller and grows again, and never goes under 14 px`, ({ browser }) => desk(browser, size, async ({ page, idle }) => {
+  const read = () => page.evaluate(() => { const size = q => parseFloat(getComputedStyle(document.querySelector(q)).fontSize); return { cut: [...document.querySelectorAll('#say, .show')].filter(e => e.scrollHeight > e.clientHeight + 2).map(e => `${e.id || e.className}: ${e.scrollHeight} in ${e.clientHeight}`), text: size('.dark p'), title: size('.dark h3') }; }), before = await read();
+  for (const name of ['Weight', 'Width']) await page.getByRole('slider', { name, exact: true }).press('End'); await idle(); const now = await read();
+  expect(before.cut).toEqual([]); expect(now.cut).toEqual([]); expect(now.text).toBeGreaterThanOrEqual(14); expect(now.title).toBeLessThan(before.title); await page.locator('#tests button').first().click(); await idle(); expect(await read()).toEqual(before);
+}));
 test('desktop: a mouse drags the sliders of both ends of the list, and the letters change in sight', ({ browser }) => desk(browser, [1440, 900], async ({ page, idle }) => {
   await page.getByText('More sliders').click();
   for (const name of ['Weight', 'Ink traps']) {
@@ -621,9 +626,10 @@ test('desktop: the mouse holds the row of fonts and moves it, and only a click o
     const box = page.locator('#mine'), b = await box.boundingBox(), y = b.y + 24, x = () => box.evaluate(e => Math.round(e.scrollLeft)), open = () => page.locator('.mine [aria-pressed=true], #tests [aria-pressed=true]').textContent(), was = await open(), from = await x();
     await page.mouse.move(b.x + 350, y); await page.mouse.down(); await page.mouse.move(b.x + 50, y, { steps: 6 }); await page.mouse.up(); expect(await x() - from).toBe(300); expect(await open(), 'a drag opens nothing').toBe(was);
     await page.mouse.click(b.x + 200, y); expect(await open()).not.toBe(was);
+    await page.locator('#name').click(); await page.locator('#naming input').fill('W'.repeat(20)); await page.keyboard.press('Enter'); expect(await page.evaluate(() => document.querySelector('#which').getBoundingClientRect().bottom <= document.querySelector('#ten').getBoundingClientRect().top), 'the longest name leaves its note whole').toBe(true);
   });
 });
-test('a low window and one of 899 px keep the one column, and the page goes from one to the other with its place in the text', ({ browser }) => desk(browser, [900, 560], async ({ page, at }) => {
+test('a low window and one of 899 px keep the one column, and the page goes from one to the other', ({ browser }) => desk(browser, [900, 560], async ({ page, at }) => {
   const two = async () => (await at('#sliders'))[0] > (await at('#say'))[2]; expect(await two()).toBe(true); expect((await at('#say'))[3] - (await at('#say'))[1], 'the text keeps its room').toBeGreaterThan(150);
   for (const [width, height, want] of [[899, 900, false], [932, 430, false], [900, 900, true]]) { await page.setViewportSize({ width, height }); expect(await two(), `${width} x ${height}`).toBe(want); }
 }));

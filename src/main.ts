@@ -17,7 +17,7 @@ import { steps } from './ui/steps.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
 const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
-const DESK = matchMedia('screen and (min-width: 900px) and (min-height: 560px)'); // the letters beside the sliders: the same line is in app.css
+const DESK = matchMedia('screen and (min-width: 900px) and (min-height: 560px)'); // the letters beside the sliders: the same condition is in app.css and in ui/deco-group.css
 let all = new Settings(), sliding = false, odd = ''; // odd: what is wrong with the link that a person opened
 const device = new Device(() => localStorage);
 
@@ -37,11 +37,13 @@ function letters(): Setting | null {
 const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' }), () => { words(); remember(); });
 function words() {
   const top = missing(say.value), page = missing(shown()), hint = odd || (top.length ? '' : failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint() || (device.ok || all.list.every(x => x.test) ? '' : 'Your fonts are not kept: the storage of this device is full or off. Copy their links.'));
-  $('#lack').textContent = !odd && top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
-  $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : '';
+  $('#lack').textContent = !odd && top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint);
+  $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; fit();
 }
 function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
   for (let z = DESK.matches ? Math.min(120, innerWidth >> 4) : innerWidth < 760 ? 52 : 64; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
+  const shows = $$('.show'), box = shows[0].parentElement!.style; box.removeProperty('--less');
+  if (DESK.matches) for (let k = 0.94; k > 0.39 && shows.some(e => e.scrollHeight > e.clientHeight); k -= 0.06) box.setProperty('--less', `${k}`); // the sample beside the sliders is whole too
   $('header').style.marginBottom = `${29 - $('#lack').offsetHeight}px`; // a hint with a second line lies over the page, so nothing below jumps
 }
 
