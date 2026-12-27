@@ -14,6 +14,7 @@ The page has the look that Pedro picked, B: the row is the slider, dark and ligh
 Fonts stay on the device now, with names, and one can be sent as a link (FN-7, `backlog/14`). His look, before the merge: `docs/pictures/fn7-many-fonts.png`. The privacy page says it: two sentences and the date changed, for his eye. A link opens in the browser, not in the Android app (`backlog/45`).
 A finger on the way to a drawn style waits less, with the same letters (FN-43, `backlog/43`): `docs/record.md`, "The step on its way to a style".
 The contrast check "/ dark" is steady (FN-47): the page has no guessed heights any more. His to decide: two blocks are cut at the margins, `docs/pictures/edges-cut-or-whole.png` (`backlog/48`).
+The privacy page has Pedro's promise on data and AI, and a part Copyright (PV-13). A change of the app that gathers data or trains AI breaks it.
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
 The installed app is called ks fnt now, in small letters, and the store title starts with it; the page, the tab and the pictures say fnt (`backlog/38`, `backlog/39`).
 The app has the icon that Pedro chose, made from `public/icon.svg` with `npm run icons` (`backlog/39`). Picture: `docs/pictures/icon-old-new.png`. The banner and nine pictures for Google Play are new too, all from `npm run store`; the captions are in `docs/play/listing.md`.
