@@ -124,7 +124,7 @@ const joined = (letter: Contour[], accent: Contour[], under: boolean) => { const
 /** The white between a letter of the style and its accent: the one that its j has under its dot. */
 const gapOf = (style: DrawnName) => { const R = drawings(style, 'j')![0].contours.map(ring), xh = STYLES[style].xh, body = R.filter(r => r.y0 < DOTLESS * xh); return Math.max(28, Math.min(...R.filter(r => r.y0 >= DOTLESS * xh).map(r => r.y0)) - Math.max(...body.map(r => r.y1))); };
 /** From the place `spot` of a letter of the style to its accent. A round letter goes a little over its line; the accents of a word stand on one level all the same. */
-const lift = (style: DrawnName, base: string, top: number) => { const { xh, cap } = STYLES[style], line = base < 'a' ? cap : xh; return (Math.abs(top - line) < 25 ? line - top : 0) + gapOf(style); };
+const lift = (style: DrawnName, base: string, top: number) => { const { xh, cap, over = 0 } = STYLES[style], big = base < 'a', line = big ? cap : xh; return (Math.abs(top - line) < 25 ? line - top : 0) + gapOf(style) + (big ? over : 0); };
 /** An accent whose letter has this stem. Its stroke is thinner than a stem, so with the same step in Weight a light one would nearly go: it changes in the same parts as the stem. The width of the cedilla, a plain post, is the stroke of all of them. */
 const markOf = (style: DrawnName, mark: string, stem: number) => { const { strokes: [a, b] } = STYLES[style]; return styled(style, mark, b ? stem : a + (stem - a) * Math.min(1, drawings(style, CEDILLA)![0].adv / a))!.contours; };
 function accented(style: DrawnName, [base, mark]: [string, string], stem: number): Drawing {

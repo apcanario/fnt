@@ -4,6 +4,7 @@ import CREATRIO from '../../docs/shape/creatrio.json' with { type: 'json' };
 import { build, place } from '../font/build.ts';
 import { noKerning } from '../font/near.ts';
 import { places, written } from './shape.all.ts';
+import { ring } from './morph.ts';
 import { MINE_1 } from './mine.ts';
 import { choose, faded, intensityOf, load, rounded, styled } from './shape.ts';
 import { SHAPES, STYLES, type DrawnName, type Drawings } from './styles.ts';
@@ -22,7 +23,7 @@ const BEFORE = ['de118d43c5297f4c', 'fa813c235294bc80', 'a05d6106026d1ebc', '69e
 // The kerning by the rule, of the start and of Test 1, 2 and 4: the ones without serifs. It is as before FN-3 too. With serifs a u beside a stem stands as an n now.
 const PAIRS = ['01ba52472d19e5e2', '98237d3dd5518749', 'eedb23f650b09ec6', '88e9eac3084b7d66'];
 // The kerning of Test 6 (slab serifs), as FN-3 made it, and of Creatrio, with its accents, signs and figures of FN-35: between the letters that were there it is as before. After a change that is meant: look at a text, then put the new numbers here.
-const NEW = ['802e4bdf08ceceae', 'c724d5dc061f4133'];
+const NEW = ['802e4bdf08ceceae', 'f686e43c5de95ef4'];
 test('with Shape at None each font is the same as before, byte for byte but for the table of the kerning, and so is a style at Intensity 0', async () => {
   const all = [START, ...TESTS, MINE_1]; expect(await Promise.all(all.map(s => hash(noKerning(build(s)))))).toEqual(BEFORE); expect(await Promise.all([0, 1, 2, 4].map(i => hash(new TextEncoder().encode(place(all[i]).pairs.join()))))).toEqual(PAIRS); expect(await Promise.all([TESTS[5], { ...START, style: 'creatrio' as const, much: 100 }].map(s => hash(new TextEncoder().encode(place(s).pairs.join()))))).toEqual(NEW);
   const [start, mine] = await Promise.all([START, MINE_1].map(s => hash(build(s)))); expect(await hash(build({ ...START, much: 60 })), 'an Intensity that waits').toBe(start); for (const style of NAMES) expect(await hash(build({ ...MINE_1, style, much: 0 })), style).toBe(mine);
@@ -63,4 +64,18 @@ test('no letter that a style had before its accents changed: outline for outline
 test('the accents, signs and figures in the data are the ones that docs/shape/signs.mjs draws', async () => {
   const { made } = await import('../../docs/shape/signs.mjs' as string) as { made: () => Record<string, Drawings> };
   for (const [style, signs] of Object.entries(made())) { const data = (await STYLES[style as DrawnName].file()).default as Drawings; for (const [c, forms] of Object.entries(signs)) expect(data[c], `${style} ${c}`).toEqual(forms); }
+});
+
+test('the signs that Pedro drew for Cassiopeia are his outlines in both weights; only " and ~ stand at another height', async () => {
+  const data = (await STYLES.cassiopeia.file()).default as Drawings; let seen = 0;
+  for (const [i, face] of (['Black', 'Hairline'] as const).entries()) for (const [c, { d, adv, by }] of Object.entries(CASSIOPEIA.glyphs[face] as Record<string, { d: string; adv: number; by: string }>)) {
+    if (/^[A-Za-z0-9]/.test(c) || c === '´' || by !== 'his') continue; seen++; const [a, path] = data[c][i] as [number, string], P = written(d), Q = written(path), low = (L: string[]) => Math.min(...L.map(p => Number(p.split(',')[1])));
+    const up = c === '"' ? 250 : c === '~' ? low(Q) - low(P) : 0; expect(a, `${face} ${c}, advance`).toBe(adv); expect(Q, `${face} ${c}`).toEqual(P.map(p => { const [x, y] = p.split(','); return [x, (Number(y) + up).toFixed(1)].join(); }).sort());
+  }
+  expect(seen).toBe(28);
+});
+
+test('over the loose top bar of E in Creatrio an accent has more white than over a small letter', () => {
+  const { M, g } = place({ ...START, style: 'creatrio', much: 100 }), white = (c: string, base: string) => (Math.min(...M[c].contours.slice(M[base].contours.length).map(q => ring(q).y0)) - Math.max(...M[base].contours.map(q => ring(q).y1))) / g.em;
+  for (const c of 'ÉÊÈË') { expect(white(c, 'E'), c).toBeGreaterThan(90); expect(white(c, 'E') - white('é', 'e'), c).toBeGreaterThan(25); }
 });

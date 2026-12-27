@@ -5,7 +5,7 @@ Two styles that are drawn letter by letter, Creatrio and Cassiopeia. They are ou
 
 - **Data:** `src/engine/shapes/*.json`, for each character `[advance, path]`, the normal weight first. The source with all forms is `creatrio.json` and `cassiopeia.json` in this folder; `shape.test.ts` proves that Intensity 100 at the start value of Weight is that source, point for point.
 - **Intensity:** `morph.ts` finds which place of the base outline goes to which place of the drawing, cuts both in the same pieces and mixes them. A corner goes to a corner, and what is smooth in both stays smooth. A ring or a dot grows from a point.
-- **Letters that cannot grow** change at Intensity 50 (`JUMP`), at once; only their stem still moves with the growing ones. Creatrio: A E F M l, and since FN-35 4 & * Æ. Cassiopeia: A E F K a b e k l m o r s 0 3 4 7 9, and since FN-35 & * ? ¿ æ œ ø Æ Œ Ø. All others grow. a and g grow only from the form that the style has; from 50 on the page gives them that form.
+- **Letters that cannot grow** change at Intensity 50 (`JUMP`), at once; only their stem still moves with the growing ones. Creatrio: A E F M l, and since FN-35 4 & * Æ. Cassiopeia: A E F K a b e k l m o r s 0 3 4 7 9, and since FN-35 & * : ; æ œ ø Æ Œ Ø. All others grow. a and g grow only from the form that the style has; from 50 on the page gives them that form.
 - **Weight:** the start value gives the drawing itself. Creatrio: each edge moves in or out, the heights stay on their lines, stems from 28 to 105. Cassiopeia: a mix of its Hairline and its Black, 27.8 to 100; the start value is Black, so it gets no thicker.
 - **The other sliders:** Weight, Corners, Old print and Spacing work. All others fade with Intensity to values that fit the style, and rest at 100: not active on the page, and they keep their place. A character with no drawing then has the stem, the x-height and the capitals of the style, or nearly.
 - **The old Shape** (circles to even widths) is the number `shape` in a setting, and since slice 2 the style Round moves it.
@@ -29,7 +29,7 @@ What is missing: `backlog/36`.
 ## Letters with an accent, and the signs (FN-35)
 Which form is made of what, and the list of what is still missing: `docs/shape/signs.md`.
 - **No style has a drawing of é.** Its data has the accents by themselves, under `\u0300` `\u0301` `\u0302` `\u0303` `\u0308` `\u030A` `\u0327`. `accented` in `shape.ts` sets one on the letter that is there. So é is always the e of its style, at each Weight and Intensity, and the letter does not change. í takes i without its dot.
-- **The place** is measured on the letter (`spot`): over the middle of its upper half. The white is the one under the dot of j. All accents of a word stand on one level. A cedilla goes a little into the lowest stroke.
+- **The place** is measured on the letter (`spot`): over the middle of its upper half. The white is the one under the dot of j; in Creatrio there is more over a capital (`over` in `styles.ts`). All accents of a word stand on one level. A cedilla goes a little into the lowest stroke.
 - **On the way** the accent of the base letter grows to the one of the style (`shapedMark`), together with its letter. A letter that changes at 50 changes with its accent.
 - **Weight** changes an accent in the same parts as its stem.
 - **An accent wider than its letter** (ï) keeps 14 units to each side (`roomy` in `src/font/build.ts`).

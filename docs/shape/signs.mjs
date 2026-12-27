@@ -37,6 +37,12 @@ function pen(t, round) {
 
 /** The accent ~ for Cassiopeia and the 18 others: one hump and one hollow, both of one circle with the radius r. Both go far enough to turn back, or it reads as a grave. The ends are cut square to the curve, as on his 3. */
 const WAVE = (k, r) => { const a = 52, X = r * Math.sin(a * rad), Y = r * Math.cos(a * rad), e = k.round ? 'fr' : 'ff'; return one(k.arc(-X, -Y, r, 90 - a, 90 + a, e), k.arc(X, Y, r, 270 - a, 270 + a, e)); };
+/** &: one stroke that crosses itself. From the foot at the right up along the upper ring, around it, down to the lower bowl, around that, and up to an arm. a and b: the ring and the bowl, [x, y, radius]; foot: where the leg stands; arm: how high the arm goes. */
+const and = (k, [ax, ay, ar], [bx, by, br], foot, arm) => {
+  const F = [foot, k.round ? k.h : 0], A = Math.atan2(F[1] - ay, F[0] - ax) - Math.acos(ar / Math.hypot(F[0] - ax, F[1] - ay)), P = [ax + ar * Math.cos(A), ay + ar * Math.sin(A)]; // where the leg touches the ring, at its left side
+  const B = Math.atan2(by - ay, bx - ax) + Math.acos((ar + br) / Math.hypot(bx - ax, by - ay)), Q = [ax + ar * Math.cos(B), ay + ar * Math.sin(B)], R = [bx - br * Math.cos(B), by - br * Math.sin(B)]; // from the right side of the ring to the left side of the bowl
+  return one(k.arc(ax, ay, ar, B / rad, A / rad + 360), k.line(...Q, ...R, 'ff'), k.arc(bx, by, br, B / rad + 180, 360), k.line(bx + br, by - 1, bx + br, arm, k.round ? 'fr' : 'ff'), k.round ? k.line(...P, ...F, 'fr') : both(k.line(...P, F[0] + (F[0] - P[0]), F[1] + (F[1] - P[1]), 'ff'), box(-100, 0, 900, 800)));
+};
 // ---- Creatrio ----
 function creatrio() {
   const L = HIS.creatrio.Regular, k = pen(77.8, true), { h, line, arc, ring } = k, his = c => path(L[c].d), TOP = 700 - h, FOOT = h, R = 155.5, r = 97.2, D = 48.6, dot = (x, y) => disc(x, y, D), mid = 233.3, V = 0.281, Y = 0.562;
@@ -64,7 +70,7 @@ function creatrio() {
   o['#'] = one(line(170, 0, 170, 661.1, 'fr'), line(340, 0, 340, 661.1, 'fr'), line(65, 235, 445, 235), line(65, 465, 445, 465));
   o['$'] = one(his('S'), line(243.7, 661, 243.7, 760, 'fr'), line(243.7, 39, 243.7, -97, 'ff')); 
   o['%'] = one(ring(145, 555, 82), ring(505, 145, 82), line(181, 38.9, 469, 661.1));
-  { const eps = one(arc(272, 505.5, R, 45, 270, 'rf'), arc(272, 194.5, R, 90, 315, 'fr'), line(272, 350, 330, 350, 'fr')); o['&'] = one(eps, line(272, 661, 272, 760, 'fr'), line(272, 39, 272, -97, 'ff')); }
+  o['&'] = and(k, [232, 700 - h - 117, 117], [220, 194.5, R], 500, 340);
   { const x0 = 100, x1 = 690, y0 = -58, y1 = 661.1, q = 194.4, a = 300, b = 500, i0 = 175, i1 = 428, z = 95; o['@'] = one(line(x0, y0 + q, x0, y1 - q, 'ff'), arc(x0 + q, y1 - q, q, 90, 180), line(x0 + q, y1, x1 - q, y1, 'ff'), arc(x1 - q, y1 - q, q, 0, 90), line(x1, i0 + z, x1, y1 - q, 'ff'), arc(x0 + q, y0 + q, q, 180, 270), line(x0 + q, y0, 560, y0, 'fr'),
     arc((a + b) / 2, i1, 100, 0, 180), arc((a + b) / 2, i0 + 100, 100, 180, 360), line(a, i0 + 100, a, i1, 'ff'), line(b, i0 + z, b, i1, 'ff'), arc(b + z, i0 + z, z, 180, 270), arc(x1 - z, i0 + z, z, 270, 360)); }
   o['€'] = move(one(his('C'), line(20, 412, 290, 412), line(20, 288, 290, 288)), 40, 0);
@@ -95,30 +101,24 @@ function creatrio() {
 function cassiopeia(face, t) {
   const L = HIS.cassiopeia[face], k = pen(t, false), { h, line, arc, ring, slant } = k, his = c => path(L[c].d), thin = t < 50, TOP = 700 - h, xh = 475, mid = 237.5, D = thin ? 56.2 : 75, dot = (x, y) => thin ? less(disc(x, y, 56.2), disc(x, y, 28.2)) : disc(x, y, D);
   const o = {}, up = (x, y0, y1) => line(x, y0, x, y1), A = 200 - h; // A: the curve of his S, 200 to its outside
-  const top = thin ? 702.1 : 700, one1 = both(his('1'), box(-10, top - 262, 400, 800)), tick = move(one1, 20, 700 - top); // the head of his 1: a dot with a post at its right side
-  o['.'] = dot(120, D); o[','] = move(tick, 0, -700 + 175); o[':'] = one(dot(120, D), dot(120, xh - D)); o[';'] = one(o[','], dot(tick.bounds.right - D, xh - D));
-  o['!'] = one(up(120, 210, 700), dot(120, D));
-  { const two = his('2'), q = both(two, box(0, 200, 600, 720)), x = q.bounds.left + h; o['?'] = one(q, dot(x + (D - h), D)); o['?'] = move(o['?'], 10, 0); }
-  o['¡'] = turned(o['!'], 120, mid); o['¿'] = turned(o['?'], 215, mid);
-  o['\u2019'] = tick; o['\u2018'] = turned(tick, tick.bounds.center.x, tick.bounds.center.y); const w = tick.bounds.width + 45; o['\u201D'] = one(tick, move(tick, w, 0)); o['\u201C'] = one(o['\u2018'], move(o['\u2018'], w, 0));
-  o["'"] = up(120, 470, 700); o['"'] = one(up(120, 470, 700), up(120 + 175, 470, 700));
-  o['-'] = line(50, mid, 290, mid); o['\u2013'] = line(50, mid, 470, mid); o['\u2014'] = line(50, mid, 830, mid);
-  o['/'] = slant(80, -100, 80 + 0.403 * 900, 800); o['\\'] = flipX(o['/'], 261);
-  const bow = one(arc(60 + 200, 600, A, 90, 180), up(60 + h, 100, 600), arc(60 + 200, 100, A, 180, 270)); o['('] = bow; o[')'] = flipX(bow, 160);
-  const hook = one(box(70, -100, 70 + t, 800), box(70, 800 - t, 260, 800), box(70, -100, 260, -100 + t)); o['['] = hook; o[']'] = flipX(hook, 165);
-  { const q = 150 - h, x = 210, m = 350, half = one(arc(x + q, 650, q, 90, 180), up(x, m + q, 650), arc(x - q, m + q, q, 270, 360)); o['{'] = one(half, flipY(half, m)); o['}'] = flipX(o['{'], 210); }
-  o['|'] = up(120, -100, 800); o['_'] = box(0, -150, 500, -150 + t);
-  o['+'] = one(line(60, 320, 480, 320), up(270, 110, 530)); o['='] = one(line(60, 230, 480, 230), line(60, 410, 480, 410));
+  // his own signs, as they are in cassiopeia.json. On his sheet " stands at the middle of the row of | and ~ ´ ` in a row with no base line: in a text " hangs from the top, and ~ stands at the middle of + and -
+  for (const c of '.,:;!?|\\/-+=`\u2013') o[c] = his(c); o['"'] = move(his('"'), 0, 250); o['~'] = move(his('~'), 0, 350 - his('~').bounds.center.y);
+  o['\u2014'] = box(his('\u2013').bounds.left, 350 - h, 700, 350 + h);
+  o['¡'] = turned(o['!'], o['!'].bounds.center.x, mid); o['¿'] = turned(o['?'], o['?'].bounds.center.x, mid);
+  { const c = his(','), b = c.bounds, two = his('"').bounds, tick = move(c, 0, 700 - b.bottom), pair = one(tick, move(tick, two.width - b.width, 0)); o['\u2019'] = o['\u2018'] = tick; o['\u201D'] = o['\u201C'] = pair; o["'"] = box(b.left, 500, b.right, 700); } // his comma is a post, so a curly quote is one too, and left and right are the same
+  const bow = one(arc(60 + 200, 500, A, 90, 180), up(60 + h, 200, 500), arc(60 + 200, 200, A, 180, 270)); o['('] = bow; o[')'] = flipX(bow, 160); // as high as his |
+  const hook = one(box(70, 0, 70 + t, 700), box(70, 700 - t, 245, 700), box(70, 0, 245, t)); o['['] = hook; o[']'] = flipX(hook, 160);
+  { const q = 150 - h, x = 210, m = 350, half = one(arc(x + q, 550, q, 90, 180), up(x, m + q, 550), arc(x - q, m + q, q, 270, 360)); o['{'] = one(half, flipY(half, m)); o['}'] = flipX(o['{'], 210); }
+  o['_'] = box(0, -150, 500, -150 + t);
   const side = (x, y, dx, dy) => { const w = h * Math.hypot(dx, dy) / dx; return poly([x, y], [x + dx, y + dy], [x + dx, y + dy - 2 * w], [x + 2 * w * dx / dy, y], [x + dx, y - dy + 2 * w], [x + dx, y - dy]); }; // his V on its side, its ends cut upright
-  o['<'] = side(60, 320, 400, 210); o['>'] = flipX(o['<'], 260);
+  o['<'] = side(60, 350, 300, 170); o['>'] = flipX(o['<'], 260);
   { const v = h * Math.hypot(0.5, 1) * 2, H = 290, dx = 0.55 * H; o['^'] = move(poly([-dx - 0, 0], [-dx + v, 0], [0, H - v / 0.55], [dx - v, 0], [dx, 0], [0, H]), 230, 410); }
   { const dy = 170, dx = 135, v = k.t * Math.hypot(dx, dy) / dy, x = 60; const a = poly([x, mid], [x + dx, mid + dy], [x + dx + v, mid + dy], [x + v, mid], [x + dx + v, mid - dy], [x + dx, mid - dy]); o['‹'] = a; o['›'] = flipX(a, a.bounds.center.x); o['«'] = one(a, move(a, 105 + v * 0.75, 0)); o['»'] = flipX(o['«'], o['«'].bounds.center.x); }
-  o['~'] = move(WAVE(k, 125), 250, 320);
   o['*'] = one([90, 30, -30].map(a => { const c = 185 * Math.cos(a * rad), s = 185 * Math.sin(a * rad); return line(240 - c, 515 - s, 240 + c, 515 + s); }));
   o['#'] = one(up(210, 0, 700), up(430, 0, 700), line(50, 220, 590, 220), line(50, 480, 590, 480));
   { const S = his('S'), x = L.S.adv / 2 + (thin ? 0 : 4.7); void x; const cx = (S.bounds.left + S.bounds.right) / 2; o['$'] = one(S, up(cx, 700 - h, 790), up(cx, -90, h)); }
   { const q = 125, z = (x, y) => ring(x, y, q - h); o['%'] = one(z(155, 575), z(555, 125), slant(210, 0, 500, 700)); }
-  { const E = his('E4'), cx = 273; o['&'] = one(E, up(cx, 640, 790), up(cx, -90, 60)); }
+  o['&'] = and(k, [250, 700 - 135, 135 - h], [215, 200, 200 - h], 560, 380);
   { const X = 365, Y = 350, Q = 350 - h, q = 171.4 - h, x1 = X + q, x2 = X + Q, z = (x2 - x1) / 2, yy = Y - 45; o['@'] = move(one(arc(X, Y, Q, 0, 200), arc(X, Y, Q, 190, 300), ring(X, Y, q), up(x1, yy, Y), up(x2, yy, Y), arc((x1 + x2) / 2, yy, z, 180, 360)), 20, 0); }
   { const C = his('C'), l = C.bounds.left; o['€'] = move(one(C, line(l - 50, 420, l + 330, 420), line(l - 50, 280, l + 330, 280)), 40, 0); }
   const e = his('e2'), join = a => one(a, move(e, a.bounds.right - t - e.bounds.left, 0)); o['æ'] = join(his('a2')); o['œ'] = join(his('o2'));
@@ -128,9 +128,10 @@ function cassiopeia(face, t) {
   { const O = his('O'), c = O.bounds.center, d = (O.bounds.width / 2 - h) * Math.SQRT1_2; o['Ø'] = one(O, line(c.x - d, c.y - d, c.x + d, c.y + d)); const s = his('o'), g = s.bounds.center, f = (237.5 - h) * Math.SQRT1_2; o['ø'] = one(s, line(g.x - f, g.y - f, g.x + f, g.y + f)); }
   { const q = (TOP - 350) / 2, x = 76 + h, c = x + q, w = c - 22; o['ß'] = one(up(x, 0, TOP - q), arc(c, TOP - q, q, -90, 180), box(w, 350 - h, c + 1, 350 + h), arc(c, 350 - (350 - h) / 2, (350 - h) / 2, -90, 90), box(w, 0, c + 1, t)); }
   const m = {};
-  m['\u0301'] = slant(-40, 0, 40, 180); m['\u0300'] = flipX(m['\u0301'], 0); { const v = t * Math.SQRT2, H = 190; m['\u0302'] = poly([-H, 0], [v - H, 0], [0, H - v], [H - v, 0], [H, 0], [0, H]); }
-  { const w = WAVE(k, 88); m['\u0303'] = move(w, 0, -w.bounds.top); } m['\u0308'] = one(dot(-105, D), dot(105, D)); { const q = thin ? 90 : 107; m['\u030A'] = less(disc(0, q, q), disc(0, q, thin ? q - t : 32)); } m['\u0327'] = box(-h, -130, h, 0); // the post under his other C
-  o['`'] = move(m['\u0300'], 100, 700 - m['\u0300'].bounds.bottom); return { o, m };
+  const low = c => { const g = his(c), b = g.bounds; return move(g, -b.center.x, -b.top); }; m['\u0301'] = low('´'); m['\u0300'] = low('`'); m['\u0303'] = low('~');
+  { const X = 165, Y = 72, v = t * Math.hypot(X, Y) / X; m['\u0302'] = poly([-X, 0], [-X, v], [0, Y + v], [X, v], [X, 0], [0, Y]); } // his ´ and ` one after the other, half as long and as steep as the long stroke of his ~, or it reads as a bar
+  m['\u0308'] = one(dot(-105, D), dot(105, D)); { const q = thin ? 90 : 107; m['\u030A'] = less(disc(0, q, q), disc(0, q, thin ? q - t : 32)); } { const c = his(',').bounds; m['\u0327'] = box(-h, c.top, h, 0); } // the part of his comma under the line; under his other C the same post stands
+  return { o, m };
 }
 
 // ---- the accents of the other 18 styles ----
@@ -163,13 +164,14 @@ function text(item) {
 
 /** The white at the left and at the right of a sign. A joined letter has the one of its two letters. */
 const SIDE = { creatrio: { all: 48, stem: 62, 'ß': [77.8, 48], _: 0, æ: [15, 15], œ: [42, 15], Æ: [55, 20], Œ: [58, 20], ø: [25, 25], Ø: [30, 30], $: 48, '€': [18, 20] }, cassiopeia: { all: 40, stem: 60, 'ß': [76, 25], _: 0, æ: [18, 18], œ: [18, 18], Æ: [15, 15], Œ: [15, 15], ø: [18, 18], Ø: [15, 15], '€': [12, 15], '&': 30 } };
+const LIKE = { '¡': '!', '¿': '?', '\u2018': ',', '\u2019': ',', "'": ',', '\u201C': '"', '\u201D': '"' }; // these have the advance of a sign of his
 const STEMS = `!¡'"|[](){}`;
 export const MARKS = ['\u0300', '\u0301', '\u0302', '\u0303', '\u0308', '\u030A', '\u0327'];
 export function made() {
   const out = {}, num = v => Math.round(v * 10) / 10, mark = v => [num(v.bounds.width), text(v)];
   for (const style of ['creatrio', 'cassiopeia']) {
     const F = style === 'creatrio' ? [creatrio()] : [cassiopeia('Black', 100), cassiopeia('Hairline', 27.8)], side = SIDE[style]; out[style] = {};
-    for (const c of Object.keys(F[0].o)) { if (c === '0' && style === 'creatrio') { out[style][c] = [[HIS.creatrio.Regular.O.adv, HIS.creatrio.Regular.O.d]]; continue; } const own = side[c] ?? (STEMS.includes(c) ? side.stem : side.all), [l, r] = Array.isArray(own) ? own : [own, own]; out[style][c] = F.map(({ o }) => { const b = o[c].bounds; return [num(b.width + l + r), text(move(o[c], l - b.left, 0))]; }); }
+    for (const c of Object.keys(F[0].o)) { if (c === '0' && style === 'creatrio') { out[style][c] = [[HIS.creatrio.Regular.O.adv, HIS.creatrio.Regular.O.d]]; continue; } if (style === 'cassiopeia' && HIS.cassiopeia.Black[LIKE[c] ?? c] && !/\d/.test(c)) { const like = LIKE[c] ?? c; out[style][c] = F.map(({ o }, i) => { const from = HIS.cassiopeia[i ? 'Hairline' : 'Black'][like]; return [from.adv, like === c && !'"~'.includes(c) ? from.d : text(o[c])]; }); continue; } const own = side[c] ?? (STEMS.includes(c) ? side.stem : side.all), [l, r] = Array.isArray(own) ? own : [own, own]; out[style][c] = F.map(({ o }) => { const b = o[c].bounds; return [num(b.width + l + r), text(move(o[c], l - b.left, 0))]; }); }
     for (const c of MARKS) out[style][c] = F.map(({ m }) => mark(m[c]));
   }
   for (const [style, how] of Object.entries(OTHERS)) { const M = read(`../../src/engine/shapes/${style}.json`)['.'].map(([, dot], i) => others({ ...how, t: i ? how.thin : how.t }, dot)); out[style] = Object.fromEntries(MARKS.map(c => [c, M.map(m => mark(m[c]))])); }
