@@ -74,6 +74,17 @@ function creatrio() {
   { const x0 = 100, x1 = 690, y0 = -58, y1 = 661.1, q = 194.4, a = 300, b = 500, i0 = 175, i1 = 428, z = 95; o['@'] = one(line(x0, y0 + q, x0, y1 - q, 'ff'), arc(x0 + q, y1 - q, q, 90, 180), line(x0 + q, y1, x1 - q, y1, 'ff'), arc(x1 - q, y1 - q, q, 0, 90), line(x1, i0 + z, x1, y1 - q, 'ff'), arc(x0 + q, y0 + q, q, 180, 270), line(x0 + q, y0, 560, y0, 'fr'),
     arc((a + b) / 2, i1, 100, 0, 180), arc((a + b) / 2, i0 + 100, 100, 180, 360), line(a, i0 + 100, a, i1, 'ff'), line(b, i0 + z, b, i1, 'ff'), arc(b + z, i0 + z, z, 180, 270), arc(x1 - z, i0 + z, z, 270, 360)); }
   o['€'] = move(one(his('C'), line(20, 412, 290, 412), line(20, 288, 290, 288)), 40, 0);
+  // figures: the way of the pen of his figures in Cassiopeia, with the strokes and the curves of Creatrio
+  const l = 88, c = l + R, e = c + R;
+  o['0'] = one(his('O'), dot(252.4, 350)); // his O with the dot of i in it, as his 0 of Cassiopeia is his O with a ring in it
+  o['1'] = one(post(230, 0, 700), arc(230 - R, TOP, R, 270, 360, 'rf'));
+  o['2'] = one(arc(c, 505.6, R, -90, 180, 'fr'), arc(c, 194.5, R, 90, 180), line(l, FOOT, l, 194.5, 'rf'), line(l, FOOT, e + 20, FOOT, 'rf'));
+  o['3'] = one(arc(c, 505.6, R, -90, 180, 'fr'), arc(c, 194.4, R, -180, 90, 'rf'), line(c - 45, 350, c, 350, 'rf'));
+  o['4'] = one(less(his('H'), box(0, -5, 155.6, 277)), disc(116.7, 277, h), poly([102.8, 240.7], [155.7, 220.1], [170, 300], [116.7, 300]));
+  o['5'] = one(line(l + 6, 350, l + 6, TOP), line(l + 6, TOP, e - 10, TOP, 'rf'), line(l + 6, 350, c, 350, 'rf'), arc(c, 194.5, R, -90, 90), line(l, FOOT, c, FOOT, 'rf'));
+  o['6'] = one(ring(c, 194.4, R), line(l, 194.4, l, 505.6, 'ff'), arc(c, 505.6, R, 45, 180, 'rf')); o['9'] = turned(o['6'], c, 350);
+  o['7'] = one(line(70, TOP, 400, TOP), k.slant(400 - 0.465 * 661, 0, 400, TOP), disc(400, TOP, h));
+  o['8'] = one(ring(c, 505.6, R), ring(c, 194.4, R));
   // joined letters
   { const right = his('a').bounds.right, left = his('e').bounds.left; o['æ'] = one(his('a'), move(his('e'), right - k.t - left, 0)); o['œ'] = one(his('o'), move(his('e'), his('o').bounds.right - k.t - left, 0)); }
   { const A = his('A'), x = A.bounds.right - 80; o['Æ'] = one(A, line(300, TOP, x + 380, TOP, 'ff'), line(x, FOOT, x + 380, FOOT, 'ff')); }
@@ -160,7 +171,7 @@ export function made() {
   const out = {}, num = v => Math.round(v * 10) / 10, mark = v => [num(v.bounds.width), text(v)];
   for (const style of ['creatrio', 'cassiopeia']) {
     const F = style === 'creatrio' ? [creatrio()] : [cassiopeia('Black', 100), cassiopeia('Hairline', 27.8)], side = SIDE[style]; out[style] = {};
-    for (const c of Object.keys(F[0].o)) { if (style === 'cassiopeia' && HIS.cassiopeia.Black[LIKE[c] ?? c] && !/\d/.test(c)) { const like = LIKE[c] ?? c; out[style][c] = F.map(({ o }, i) => { const from = HIS.cassiopeia[i ? 'Hairline' : 'Black'][like]; return [from.adv, like === c && !'"~'.includes(c) ? from.d : text(o[c])]; }); continue; } const own = side[c] ?? (STEMS.includes(c) ? side.stem : side.all), [l, r] = Array.isArray(own) ? own : [own, own]; out[style][c] = F.map(({ o }) => { const b = o[c].bounds; return [num(b.width + l + r), text(move(o[c], l - b.left, 0))]; }); }
+    for (const c of Object.keys(F[0].o)) { if (c === '0' && style === 'creatrio') { out[style][c] = [[HIS.creatrio.Regular.O.adv, text(F[0].o[c])]]; continue; } if (style === 'cassiopeia' && HIS.cassiopeia.Black[LIKE[c] ?? c] && !/\d/.test(c)) { const like = LIKE[c] ?? c; out[style][c] = F.map(({ o }, i) => { const from = HIS.cassiopeia[i ? 'Hairline' : 'Black'][like]; return [from.adv, like === c && !'"~'.includes(c) ? from.d : text(o[c])]; }); continue; } const own = side[c] ?? (STEMS.includes(c) ? side.stem : side.all), [l, r] = Array.isArray(own) ? own : [own, own]; out[style][c] = F.map(({ o }) => { const b = o[c].bounds; return [num(b.width + l + r), text(move(o[c], l - b.left, 0))]; }); }
     for (const c of MARKS) out[style][c] = F.map(({ m }) => mark(m[c]));
   }
   for (const [style, how] of Object.entries(OTHERS)) { const M = read(`../../src/engine/shapes/${style}.json`)['.'].map(([, dot], i) => others({ ...how, t: i ? how.thin : how.t }, dot)); out[style] = Object.fromEntries(MARKS.map(c => [c, M.map(m => mark(m[c]))])); }

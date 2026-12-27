@@ -13,7 +13,7 @@ import { START } from '../src/engine/sliders.ts';
 import { STYLES } from '../src/engine/styles.ts';
 import { area } from '../src/engine/union.ts';
 
-const ACCENTS = '\u0300\u0301\u0302\u0303\u0308\u030A\u0327', MISSING = { creatrio: [...'0123456789'], cassiopeia: [] }; // the accents by themselves: no place of the font has one
+const ACCENTS = '\u0300\u0301\u0302\u0303\u0308\u030A\u0327', MISSING = { creatrio: [], cassiopeia: [] }; // the accents by themselves: no place of the font has one
 const NAMES = Object.keys(STYLES), LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'];
 await Promise.all(NAMES.map(load));
 const dataOf = async style => JSON.parse(await readFile(new URL(`../src/engine/shapes/${style}.json`, import.meta.url), 'utf8'));
