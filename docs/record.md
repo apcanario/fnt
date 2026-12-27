@@ -69,7 +69,7 @@ What a step did again, counted on `4eb70db` with only Width moving, 40 steps fro
 
 The two other parts of the test are as before: 59 to 76 and 60 to 79 ms, 116 to 133 and 116 to 134 ms.
 
-**The letters are the same.** `docs/plans/fn-43/same.mjs` takes the same steps with both copies and compares the outlines, places, kerning and the bytes of the font: 2,028 settings over all 22 stops of Shape, 97,136 characters, all the same. As a control, one number of the search changed by 0.001: 16 of 58 settings differ.
+**The letters are the same.** `docs/plans/fn-43/same.mjs` takes the same steps with both copies and compares the outlines, places, kerning and the bytes of the font, on the page and as a saved file: 2,134 settings over all 22 stops of Shape, 101,906 characters, all the same. As a control, one number of the search changed by 0.001: 16 of 58 settings differ. The review found no error; its three small points are in.
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
