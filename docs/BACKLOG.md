@@ -388,7 +388,23 @@ The engine has no choice of a form for each letter of a style. `src/engine/deco.
 
 Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105), and Width, which rests with a drawn style.
 
+### 43-the-speed-test-near-its-limit · The speed test is near its limit (S)
+
+"The letters follow the finger, with a processor four times slower" in `tests/page.spec.mjs` is red on a slow container, also on `main` with no change. Seen in FN-2, 27 December 2026, on a container with nothing else to do: half of the steps from Test 1 to Creatrio took 263 ms, and 257 ms on `6c3ac9d`; the limit is 250. The two other parts of the test took 65 to 68 ms and 143 to 144 ms.
+
+The limit stays. Find what the step on its way to a drawn style does two times, or make it do less while a finger moves.
+
 ## Done
+
+### 42-the-android-project · The Android project (M · closed 2026-12-27)
+
+PL-20. The project, the plugin that saves the font, the icons and the workflow for a test APK. What is there and how to get the APK: `docs/play/README.md`.
+
+Open, and not in this row:
+- Pedro's yes to the package name `com.apcanario.fnt`. It can change until the first upload to Play, and never after it.
+- A real phone: the start, Save TTF, Back, the icon and the name under it. The list is in `docs/play/README.md`, "The test APK".
+- The first run of the workflow `apk` on main.
+- The four secrets for the signed bundle, and taking out `INTERNET` after one install.
 
 ### 41-the-g-with-two-storeys · The g with two storeys (M · closed 2026-12-27)
 

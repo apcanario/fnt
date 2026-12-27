@@ -9,6 +9,7 @@
     "types": "tsc",
     "test": "node tools/taken.mjs lib engines && vitest run",
     "build": "node tools/build.mjs",
+    "build:android": "npm run build && cap sync android",
     "page": "npm run build && playwright test && node scripts/release/pwa.mjs dist",
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
@@ -17,6 +18,9 @@
     "serve": "npm run build && python3 -m http.server -d dist 8080"
   },
   "devDependencies": {
+    "@capacitor/android": "8.6.3",
+    "@capacitor/cli": "8.6.3",
+    "@capacitor/core": "8.6.3",
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource/space-mono": "5.3.1",
     "@playwright/test": "1.66.1",

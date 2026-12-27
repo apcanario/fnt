@@ -5,8 +5,9 @@
 :root { color-scheme: dark; --bg: #0a0a0c; --card: #131316; --line: #2a2a31; --ink: #f3f1ee; --soft: #b9b5bd; --acc: #ff6b6b; --ui: 'DM Sans',system-ui,sans-serif; --mono: 'Space Mono',ui-monospace,monospace; --made: system-ui; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--ui); padding: 0 0 48px; }
-.wrap { max-width: 720px; margin: 0 auto; padding: 0 16px; }
-header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+/* --safe-area-inset-*: only the Android app sets them (Capacitor), for its bars and a camera hole. In a browser they are not there, and nothing moves */
+.wrap { max-width: 720px; margin: 0 auto; padding: 0 max(16px,var(--safe-area-inset-right,0px)) 0 max(16px,var(--safe-area-inset-left,0px)); }
+header { position: sticky; top: 0; z-index: 5; padding-top: var(--safe-area-inset-top,0px); background: var(--bg); border-bottom: 1px solid var(--line); }
 #say { display: block; width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font-family: var(--made); font-size: 36px; line-height: 1.22; padding: 10px 0 0; margin: 0; height: min(146px,34vh); overflow: auto; font-kerning: normal; }
 #say::placeholder { color: #8d8791; }
 header:focus-within { border-color: var(--acc); }

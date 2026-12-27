@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ks fnt</string>
+    <string name="title_activity_main">ks fnt</string>
+    <string name="package_name">com.apcanario.fnt</string>
+    <string name="custom_url_scheme">com.apcanario.fnt</string>
+</resources>

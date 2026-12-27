@@ -6,6 +6,7 @@ import { ALL, aOf, ends, gOf, inside, MORE, NAMES, shown as seen, STOPS } from '
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
+import { appSave, inApp } from './native.ts';
 import { liveFont, missing } from './ui/live-font.ts';
 import { decoGroup } from './ui/deco-group.ts';
 import { Settings, type Entry, type Packed } from './ui/settings.ts';
@@ -117,11 +118,16 @@ let saving = false;
 $('#save').onclick = async () => {
   if (saving) return; saving = true; // a second tap makes no second file
   const now = structuredClone(all.now.s), { deco, style, much, whole, ...s } = now, { name } = all.now, code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? `${style}${much}${whole ? 'g' : ''}` : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
-  tell('#saved', 'Making the file.');
+  tell('#saved', 'Making the file.'); let bad = 'The file was not made. Tap Save TTF again.';
   try {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await fontFile(now, family)], { type: 'font/ttf' })); a.download = family.replace(/ /g, '-') + '.ttf';
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', `${a.download} is in your downloads.`); if (lost) { show(); font.paint(); } // its drawings came with the file
-  } catch (e) { console.error(e); $('#saved').textContent = 'The file was not made. Tap Save TTF again.'; }
+    const bytes = await fontFile(now, family), file = family.replace(/ /g, '-') + '.ttf', type = 'font/ttf', save = appSave();
+    if (save) { // the Android app: a web view has no download
+      bad = 'The file was not saved. Is the phone full?'; const kept = await save({ name: file, type, bytes }); tell('#saved', kept ? `${kept} is in your downloads.` : `Choose where ${file} goes.`);
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = file;
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', inApp() ? `Look for ${file} in your downloads.` : `${file} is in your downloads.`); // an app with no plugin may have no downloads
+    } if (lost) { show(); font.paint(); } // its drawings came with the file
+  } catch (e) { console.error(e); $('#saved').textContent = bad; }
   saving = false;
 };
 
@@ -143,5 +149,6 @@ for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
 $('#version').textContent = `letters ${VERSION}`; 
 recall(); addEventListener('resize', fit); show(); font.paint();
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+// Not in the Android app: all files are in it, and a copy of them in the web view could show the page of an older app
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !inApp()) navigator.serviceWorker.register('./sw.js').catch(() => {});
 console.log('release: page ready'); // the emulator smoke waits for this line: keep it where the first screen is drawn
