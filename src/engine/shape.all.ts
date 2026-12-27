@@ -26,7 +26,7 @@ test('at Intensity 100 and the normal weight each character is the drawing, with
 // a letter that changes at JUMP is the drawing from there on, only its stem still moves with the ones that grow; before, it is the base letter
 const changesAt = (style: DrawnName, s: Setting = START) => { const at = (much: number) => place({ ...s, style, much }, { chars: has(style).join('') }), before = at(JUMP - 1), next = at(JUMP), f = faded({ ...s, style, much: JUMP }), stem = stemOnTheWay(f, stemOf(style, s.weight)), outline = (p: typeof next, c: string) => places(p.M[c].contours, p.g.em).join(); return has(style).filter(c => outline(next, c) === places(styled(style, c, stem)!.contours).join() && outline(before, c) !== outline(next, c)); };
 test('the letters that cannot grow change at one place, and all others grow', () => {
-  for (const style of NAMES) { expect(changesAt(style).toSorted().join(''), style).toBe([...STYLES[style].jump].filter(c => has(style).includes(c)).toSorted().join('')); if (style === 'creatrio') expect(changesAt(style, { ...START, g: 100 }).toSorted().join(''), 'g has one storey from there on, so it grows').toBe('&*AEFMlÆ'); }
+  for (const style of NAMES) { expect(changesAt(style).toSorted().join(''), style).toBe([...STYLES[style].jump].filter(c => has(style).includes(c)).toSorted().join('')); if (style === 'creatrio') expect(changesAt(style, { ...START, g: 100 }).toSorted().join(''), 'g has one storey from there on, so it grows').toBe('&*4AEFMlÆ'); }
 });
 
 // how far the points of one drawing are from the edge of the other one, at most

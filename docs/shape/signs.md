@@ -9,7 +9,7 @@ The font has 167 characters: 53 letters with an accent, 114 others. "No drawing"
 
 | Style | No drawing before | No drawing now |
 |---|---|---|
-| Creatrio | 115: 53 with an accent, 0 to 9, 52 signs and joined letters | 10: 0 to 9 |
+| Creatrio | 115: 53 with an accent, 0 to 9, 52 signs and joined letters | 0 |
 | Cassiopeia | 105: 53 with an accent, 52 signs and joined letters | 0 |
 | Each of the 18 others | 93: 53 with an accent, and the 40 below | 40 |
 
@@ -31,6 +31,8 @@ His source (`creatrio.json`) has letters only. So each form is made of parts of 
 | ß | the stem and the bowls of his B, open at the foot |
 | æ œ Æ Œ | the two letters with one side in common |
 | ø Ø | the letter with a stroke through it |
+
+**Figures.** They go the way of his figures in Cassiopeia, with the strokes and curves of Creatrio. 0 is his O as it is, 4 is his H without its left foot, 1 has the arm of his T, 3 and 8 the bowls of B, 7 the slant of Z. They are a commit of their own, so they can be taken out alone. 0 and O look the same: he has no other form.
 
 ## Cassiopeia
 His source has figures too, and more sets of capitals. Taken from it as they are:
