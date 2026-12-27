@@ -386,6 +386,20 @@ The limit stays. Find what the step on its way to a drawn style does two times, 
 
 The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
 
+### 48-two-blocks-are-cut-at-the-margins · Two blocks are cut at the margins (S · needs Pedro)
+
+"As a page" and "Which letters are wrong?" are cut 16 px at the left and at the right, since the look of FN-2: the words of the light half touch its edge, and the first and the last of the ten boxes are narrower, so their letters stand off the middle. All other bars go from edge to edge, as `design/README.md` says. It came from `content-visibility`, which also cuts what stands out of a section. FN-47 took that out and kept the cut with `contain: paint`, because its pictures had to stay the same.
+
+Picture, 390 px: left as it is, right without the cut: `docs/pictures/edges-cut-or-whole.png`.
+
+#### For Pedro
+Device: phone
+App: the browser, https://github.com/apcanario/fnt/blob/main/docs/pictures/edges-cut-or-whole.png
+Button: none. Look at the picture
+Paste: "edge to edge", or "leave it", in a session on fnt
+You see: the sample page and the ten letters two times, left as they are now, right from edge to edge
+Minutes: about 1
+
 ## Done
 
 ### 42-the-android-project · The Android project (M · closed 2026-12-27)

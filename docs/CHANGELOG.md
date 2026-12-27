@@ -59,6 +59,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- At 320 and 360 px the light half of "As a page" no longer stands over the heading "Which letters are wrong?" before it is drawn, and the page does not jump there. The browser had a guessed height for the two parts under the sliders; it draws them at once now, and the first view takes as long as before. Nothing looks different. This made the contrast check "/ dark" red now and then. <!-- FN-47 · 2026-12-27 · 18:04 to 18:31 UTC · 27 min -->
 - A tap on the last link of the page could miss it: the page moved under the finger while the parts above it were drawn (FN-2).
 - The deploy no longer stops because one test of the slider Serifs is too slow for a busy runner. It drew 69,000 letters in one test with 5 seconds; it is six tests now, one for each setting, with the same drawings, the same checks and the same limit each. No letter and nothing on the page changed. <!-- FN-27 · 2026-12-27 · 10:59 to 11:06 UTC · 7 min, with the merge of main into FN-29 in the same time -->
 - A page that was kept with letters 10d or 10e opens with the serifs that it had. Serifs and Serif thickness were converted a second time: 20 and 50 became 32 and 118. <!-- FN-28 · 2026-12-27 · 09:43 to 10:35 UTC · 52 min, together with FN-29b -->

@@ -49,6 +49,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-27 | The test that ran out of its 5 seconds in a deploy (FN-27) | 10:59 | 11:06 | 7 | one test is six, one for each setting. It drew 69,084 letters, and none of them is slow. In seven green deploys it took 2.2 to 3.8 s, in the red one 5.1 s: that runner needed 26.2 s for the whole file, the others 11.8 to 19.6 (six of them read). Here it took 1.2 s, and each part takes 0.2 s now, so the slowest part would have taken about 1 s on that runner. The limit is still 5 s. A step moved to another place of Serifs turns all six red | the next slowest test with the same limit took 3.1 s in the newest deploy: "at Intensity 100 and the normal weight each character is the drawing", in `src/engine/shape.all.ts`. It grew with the accents. Not repaired here | measured |
 | 2026-12-27 | The Android project and its workflow (PL-20, `backlog/42`) | 14:04 | 14:34 | 30 | a debug APK, built and read in the container; Save TTF through a plugin; the page in a browser is the same | the first tool that compared pictures found a difference between the base and itself (sections that hold their place with a guess, and the header after a scroll); it is still now. The speed test of the slider is red in this container, on the base too. The review found a line that could be false in an app with no plugin; repaired. See "PL-20" | measured |
 | 2026-12-27 | The look of the page (FN-2, `backlog/03`) | 14:55 | 15:44 | 49 | three drawings made as style sheets over the real page; Pedro picked B, after A for one minute; B is the page now, with a light mode, `design/approved/` and tests for touch, keys and both modes | the first review found that the point of drawing A stood off its value at words. In the page a tap on the last link missed it: a guessed height of 420 px for parts that were not drawn yet; a test of the Android app found it. The second review found that the focus of the keys could not be seen on two buttons and on a full bar; there is a test now. The speed test is red in this container, on the page before too (`backlog/43`) | measured |
+| 2026-12-27 | The contrast check that was red now and then (FN-47) | 18:04 | 18:31 | 27 | no `content-visibility` on the page any more; a test that is red each time on the page before, at 320 and 360 px | with the property gone, two blocks went from edge to edge: it had cut them at the margins. A comparison of whole pictures found it; the cut is kept, and is a question for Pedro (`backlog/48`). See "FN-47" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -624,6 +625,25 @@ Not proved: a real phone.
 **The speed test of the slider** ("the letters follow the finger") is red in this container: half of the steps under 315 ms in the whole run, and alone 265 and 287, with a limit of 250. The base, alone and in turns with it: 252 and 288, red too. So it is this machine and not the row. The limit did not change.
 
 **The service worker** asks the network first, so in a web view it would mostly show the new page. But it keeps a second copy of all files, and gives the old one when a request fails. In an app it has no use, so it does not run there.
+
+## FN-47
+**The cause, read inside the check in two red runs of 12, at 320 px.** In one and the same reading the section "As a page" ends at 2749 (560 high, the guess), its light half ends at 2892, and the next heading stands at 2773. In the green readings the section is 703 high and the heading stands at 2916. The ground of the page is dark in all of them, so no mode changed. At 360 px the guess was wrong too: 606, not 560. The height goes with the width and with the words that a person types, so no number is right for long.
+
+| Measured, base against branch, processor four times slower, 10 openings each | 320 px | 390 px |
+|---|---|---|
+| First view (first contentful paint), median | 76 and 76 ms | 76 and 76 ms |
+| The made letters are there, median | 456 and 462 ms | 455 and 453 ms |
+| One step of a slide, median of 50 | 56 and 59 ms | 55 and 58 ms |
+
+The reviewer measured the first view again, 30 openings in each of two rounds: medians of 76 to 80 ms on the base and 72 to 76 ms on the branch. About one opening in five paints late, at 390 to 485 ms, on both (27 and 24 of 120), so a median of only 10 can be off.
+
+| Check | Base | Branch |
+|---|---|---|
+| "/ dark", `--repeat-each=12` | 5 of 12 red | 12 of 12 green, two times |
+| The new test, 4 times at 320, 360 and 390 px | 8 of 12 red: all at 320 and 360 | 12 of 12 green |
+| The whole page, 320, 390 and 1440 px, dark and light | | six pictures equal, byte for byte |
+
+A picture of the whole page leaves out what was never drawn, on the base. The pictures were taken in a window of 4000 px, so all of it is drawn.
 
 ## FN-29b, letters 10f
 The g with two storeys gets the strokes of the word. Units: 500 is the x-height; places are the numbers inside.
