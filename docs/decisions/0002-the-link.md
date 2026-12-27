@@ -22,6 +22,14 @@ The rules that make this hold:
 5. A later limit can forbid the setting of an older link. The page then opens it as it is and names the slider that stands outside; nothing moves by itself.
 6. When the drawing of the letters gets better, an old link shows the better letters. A saved file stays as it is.
 
+### What was built (FN-7, 27 December 2026)
+`src/ui/link.ts` has the one list. Version 1 holds 96 things in 47 characters. Three points are not as planned above:
+* A slider has 8 bits, not 7: since letters 10 its numbers go from -50 to 160. They are written as they are inside, from -64 to 191, and not counted from the ends of the slider, so an end can move.
+* The version says how many things the link has, and two characters at the end check it. Without them a cut link looked like an older one, and opened another font.
+* The styles of Shape have a list of their own there, so their order on the page can change.
+
+A link stands behind the `#` of the address, so the server of the page does not get it. It has no name of the font in it. The links that the repo keeps are in `src/ui/links.json`: a new version adds its own there and changes none.
+
 ### Consequences
 
 * Good, because one list in the code is the whole format.

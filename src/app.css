@@ -10,7 +10,7 @@ html { --head: calc(min(262px,34svh) + 29px + var(--safe-area-inset-top,0px)); s
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--ui); padding: 0 0 48px; }
 body::after { content: ''; position: fixed; inset: 0; z-index: 9; pointer-events: none; border: 0 solid #0a0a0c; border-width: var(--safe-area-inset-top,0px) var(--safe-area-inset-right,0px) var(--safe-area-inset-bottom,0px) var(--safe-area-inset-left,0px); } /* the signs of Android are light in light mode too (capacitor.config.json), so they stand on a dark frame. In a browser it has no width */
 .wrap { max-width: 720px; margin: 0 auto; padding: 0 var(--right) 0 var(--left); }
-.chips,.mine,.sl,summary,.ten,.show { margin-left: calc(-1*var(--left)); margin-right: calc(-1*var(--right)); } /* from edge to edge */
+.chips,.mine,.acts,.sl,summary,.ten,.show { margin-left: calc(-1*var(--left)); margin-right: calc(-1*var(--right)); } /* from edge to edge */
 header { position: sticky; top: 0; z-index: 5; padding-top: var(--safe-area-inset-top,0px); background: var(--bg); }
 #say { display: block; width: 100%; border: 0; outline: 0; resize: none; background: none; color: var(--ink); font-family: var(--made); font-size: 52px; line-height: 1.14; padding: 14px 0 0; margin: 0; height: min(262px,34svh); overflow: auto; font-kerning: normal; }
 #say::placeholder { color: var(--soft); }
@@ -56,7 +56,14 @@ button[aria-pressed=true]::before { content: ''; position: absolute; right: 0; b
 #mine { display: flex; gap: 2px; overflow-x: auto; flex: 1; scrollbar-width: none; }
 #mine button { flex: 1 0 auto; text-align: left; }
 #mine button:first-child { padding-left: var(--left); }
-#drop { padding-right: var(--right); }
+#naming { display: flex; gap: 2px; flex: 1; min-width: 0; }
+#naming input { flex: 1; min-width: 0; border: 0; border-radius: 0; margin: 0; padding: 0 16px 0 var(--left); background: var(--cell); color: var(--ink); font: 500 16px/1.2 var(--ui); }
+#naming input:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
+#naming button { padding-right: var(--right); }
+.acts { display: grid; grid-template-columns: repeat(3,1fr); gap: 2px; margin-top: 2px; }
+.acts button { padding: 8px 4px; }
+.acts button:disabled { color: var(--soft); cursor: default; }
+#address { margin: 2px 0 0; padding: 12px 16px; background: var(--cell); font-size: 15px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
 .sl { display: grid; gap: 2px; }
 #forms { margin-top: 2px; }
 #forms:empty { height: 98px; }
@@ -92,7 +99,7 @@ button[aria-pressed=true]::before { content: ''; position: absolute; right: 0; b
 .pick .plus { right: 0; }
 .pick .less { right: calc(44px + var(--name)); }
 .pick button[aria-disabled] { color: var(--edge); cursor: default; }
-.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.said,#told { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .show { padding: 24px var(--right) 24px var(--left); font-family: var(--made); font-kerning: normal; overflow-wrap: break-word; }
 .show h3 { font: 400 44px/1.1 var(--made); margin: 0 0 14px; outline-offset: 4px; }
 .show p { font-size: 17px; line-height: 1.5; margin: 0; }

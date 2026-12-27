@@ -89,7 +89,7 @@ for (const width of [360, 430]) { // the other tests with a finger are at 390
     const words = await line.textContent(); expect(words).toContain('Mine 1'); await page.reload(); await expect(line).toHaveText(words); await page.getByRole('button', { name: 'Delete' }).tap(); await expect(line).not.toHaveText(/Mine 1/);
     const width = page.getByRole('slider', { name: 'Width' }); await width.press('ArrowRight'); await expect(width).toHaveAttribute('aria-valuenow', '46'); await width.press('PageDown'); await expect(width).toHaveAttribute('aria-valuenow', '36');
     const bar = await width.boundingBox(); await width.tap({ position: { x: 11 + (bar.width - 22) / 2, y: 40 } }); await expect(width).toHaveAttribute('aria-valuenow', '50');
-    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect(line).toHaveText('Letters 10g. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
+    await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); localStorage.clear(); /* the font is on the device too: the test below has it */ }); await page.reload(); await expect(line).toHaveText('Letters 10g. Test 1: opened, no letter marked. Not opened: Test 2, 3, 4, 5, 6.'); // a memory in an older shape
     await say.fill('Olá, avó: ação & pão, 5 €'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Ola\u0301 c\u0327a\u0303o'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await say.fill('Olá fox ő ж'); await expect(page.locator('#lack')).toHaveText('Not drawn yet: ő ж');
   }));
 }
@@ -103,7 +103,7 @@ test('no slider changes the form of g: one storey without a choice, a chosen for
 
 test('a font kept with letters 10f keeps the whole g of its style; a slide to another style and back too, another style ends it', ({ browser }) => phone(browser, 390, async ({ page, idle }) => {
   const line = page.locator('#line'), shape = page.getByRole('slider', { name: 'Shape' }), mark = /g with one storey, whole as in letters 10f, letters of Ring notes at intensity 60/; await page.getByRole('slider', { name: 'Width' }).press('ArrowRight'); await idle();
-  await page.evaluate(() => { const m = structuredClone(history.state); m.letters = '10f'; Object.assign(m.store.at(-1).s, { style: 'rings', much: 60, serifs: 90, g: null }); history.replaceState(m, ''); }); await page.reload(); await expect(line).toHaveText(mark); await idle(); await page.reload(); await expect(line).toHaveText(mark);
+  await page.evaluate(() => { const m = structuredClone(history.state); m.letters = '10f'; Object.assign(m.store.at(-1).s, { style: 'rings', much: 60, serifs: 90, g: null }); history.replaceState(m, ''); }); await page.reload(); await expect(line).toHaveText(mark); await idle(); await page.reload(); await expect(line).toHaveText(mark); await shape.scrollIntoViewIfNeeded();
   const bar = await shape.boundingBox(), at = Number(await shape.getAttribute('aria-valuenow')), x = v => bar.x + 11 + (bar.width - 22) * v / 100, y = bar.y + bar.height - 14; await page.mouse.move(x(at), y); await page.mouse.down(); await page.mouse.move(x(at) - 10, y); /* from here the slider counts */ await page.mouse.move(x(at) - 70, y, { steps: 6 }); await expect(shape).not.toHaveAttribute('aria-valuenow', `${at}`); await page.mouse.move(x(at) - 10, y, { steps: 6 }); await page.mouse.up(); await expect(line).toHaveText(mark);
   await shape.press('ArrowLeft'); await expect(line).not.toHaveText(/whole as in/);
 }));
@@ -483,3 +483,70 @@ test('with text two times as large no word of a slider is cut, and the words sta
     const bad = await page.locator('#sliders .s, #forms .s').evaluateAll(l => l.filter(e => { const r = document.createRange(), box = e.getBoundingClientRect(), bar = e.querySelector('.bar').getBoundingClientRect(); return ['.n', '.v'].some(q => { r.selectNodeContents(e.querySelector(q)); const b = r.getBoundingClientRect(); const less = e.parentElement.querySelector('.less'), plus = e.parentElement.querySelector('.plus'), beside = e.parentElement.matches('.pick') && (q === '.n' ? b.right > less.getBoundingClientRect().left + 1 : b.left < less.getBoundingClientRect().right - 1 || b.right > plus.getBoundingClientRect().left + 1); return b.width && (beside || b.right > box.right + 1 || b.top < box.top - 1 || b.bottom > bar.top + 1); }); }).map(e => e.ariaLabel)); expect(bad).toEqual([]);
   } finally { await page.close(); site.close(); }
 });
+
+// ---- many fonts on the device, and a link (FN-7) ----
+const own = page => page.locator('#mine button').allTextContents(), named = (page, name) => page.getByRole('button', { name, exact: true });
+/** A browser with one storage and as many tabs as a test opens. */
+async function tabs(browser, run, options = {}) {
+  const site = await serve('dist'), context = await browser.newContext({ viewport: { width: 390, height: 760 }, hasTouch: true, isMobile: true, ...options }), bad = [];
+  const open = async (at = '', before) => { const page = await context.newPage(); page.on('pageerror', e => bad.push(String(e))); await before?.(page); await page.goto(site.origin + at); await expect.poll(() => made(page)).toMatch(/^made/); return page; };
+  try { await run({ open, context, site }); expect(bad).toEqual([]); } finally { await context.close(); site.close(); }
+}
+const weight = page => page.getByRole('slider', { name: 'Weight' }), result = page => page.locator('#line').textContent();
+
+test('many fonts: each one stays after its tab is closed, with its name, and the last one is open again', ({ browser }) => tabs(browser, async ({ open }) => {
+  let page = await open(); await expect(named(page, 'Rename')).toBeDisabled(); await expect(named(page, 'Delete')).toBeDisabled(); const below = () => page.locator('#sliders').evaluate(e => e.getBoundingClientRect().top + scrollY), top = await below();
+  for (const i of [0, 2, 4]) { await page.locator('#tests button').nth(i).tap(); await weight(page).press('End'); } expect(await own(page)).toEqual(['Mine 1', 'Mine 2', 'Mine 3']); await expect(named(page, 'Delete')).toBeEnabled();
+  await named(page, 'Mine 2').tap(); await named(page, 'Rename').tap(); const field = page.getByRole('textbox', { name: 'Name of this font' }); await expect(field).toBeFocused(); await expect(field).toHaveValue('Mine 2'); await page.keyboard.type('Rosa'); expect(await below()).toBe(top); await page.keyboard.press('Enter');
+  await expect(field).toBeHidden(); await expect(named(page, 'Rename')).toBeFocused(); expect(await own(page)).toEqual(['Mine 1', 'Rosa', 'Mine 3']);
+  await named(page, 'Rename').tap(); await page.keyboard.type('No'); await page.keyboard.press('Escape'); expect(await own(page)).toEqual(['Mine 1', 'Rosa', 'Mine 3']); // Escape keeps the old name
+  await named(page, 'Rename').tap(); await page.keyboard.type('Rosa 2'); await named(page, 'Rename').tap(); await expect(field).toBeHidden(); expect(await own(page)).toEqual(['Mine 1', 'Rosa 2', 'Mine 3']); expect(await below()).toBe(top);
+  const words = (await result(page)).match(/Rosa 2 \(.*?\)/)[0]; await page.close(); page = await open(); expect(await own(page)).toEqual(['Mine 1', 'Rosa 2', 'Mine 3']); await expect(named(page, 'Rosa 2')).toHaveAttribute('aria-pressed', 'true'); expect(await result(page)).toContain(words);
+  await page.locator('#tests button').nth(0).tap(); await expect(named(page, 'Rename')).toBeDisabled(); await weight(page).press('Home'); expect((await own(page)).at(-1)).toBe('Mine 4');
+  const [download] = await Promise.all([page.waitForEvent('download'), (async () => { await named(page, 'Rosa 2').tap(); await named(page, 'Save TTF').tap(); })()]); expect(download.suggestedFilename()).toMatch(/^Letter-Rosa-2-\w+\.ttf$/);
+}));
+
+test('Delete has an Undo, a deleted font stays away, and two open tabs show the same fonts', ({ browser }) => tabs(browser, async ({ open }) => {
+  const a = await open(), b = await open(); await weight(a).press('End'); await expect.poll(() => own(b)).toEqual(['Mine 1']); await b.locator('#tests button').nth(1).tap(); await weight(b).press('Home'); await expect.poll(() => own(a)).toEqual(['Mine 1', 'Mine 2']);
+  await expect(named(a, 'Mine 1')).toHaveAttribute('aria-pressed', 'true'); await named(b, 'Mine 1').tap(); await weight(b).press('Home'); await expect(weight(a)).toHaveAttribute('aria-valuenow', '0'); // the open font follows too
+  const line = await result(a); await named(a, 'Delete').tap(); expect(await own(a)).toEqual(['Mine 2']); await expect.poll(() => own(b)).toEqual(['Mine 2']); await a.getByRole('button', { name: 'Undo delete' }).tap(); expect(await own(a)).toEqual(['Mine 1', 'Mine 2']); expect(await result(a)).toBe(line); await expect.poll(() => own(b)).toEqual(['Mine 1', 'Mine 2']);
+  await named(a, 'Delete').tap(); await named(a, 'Delete').waitFor({ state: 'hidden' }); await named(a, 'Mine 2').tap(); await expect(a.getByRole('button', { name: 'Undo delete' })).toHaveCount(0); await named(a, 'Delete').tap(); await a.locator('#nomine').waitFor(); await a.reload(); await expect.poll(() => made(a)).toMatch(/^made/); expect(await own(a)).toEqual([]);
+  await b.reload(); await expect.poll(() => made(b)).toMatch(/^made/); expect(await own(b)).toEqual([]);
+}));
+
+test('a font that an older page kept in its tab opens unchanged, with its marks and its text, and is on the device then', ({ browser }) => tabs(browser, async ({ open }) => {
+  const page = await open(); await page.evaluate(s => { const m = structuredClone(history.state); m.store = m.store.map(({ id, t, ...x }) => x); m.store.push({ name: 'Mine 1', s, marks: ['g'], seen: true, test: false }); m.mines = 1; m.at = 6; m.say = 'Hello'; localStorage.clear(); history.replaceState(m, ''); }, MINE_1);
+  await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); const line = await result(page); expect(line).toContain(MINE_1_LINE.match(/Mine 1 \(.*?ink traps 100/)[0].replace('shape 24', 'shape 50')); expect(line).toContain('wrong g'); await expect(page.locator('#say')).toHaveValue('Hello');
+  await page.evaluate(() => { const { t, ...old } = history.state; history.replaceState(old, ''); }); await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); expect(await own(page), 'a tab in an older shape loses no font').toEqual(['Mine 1']); await page.close(); const later = await open(); expect(await own(later)).toEqual(['Mine 1']); expect((await result(later)).match(/Mine 1 \(.*$/)[0]).toContain(line.match(/Mine 1 \(.*?\): wrong g/)[0]);
+}));
+
+test('a link opens the same font on another device, one time, and nothing of it goes to a server', async ({ browser }) => {
+  let link, line; const values = async page => (await result(page)).match(/\((weight.*?)\):/)[1];
+  await tabs(browser, async ({ open }) => {
+    const page = await open(); await page.getByRole('slider', { name: 'Shape' }).press('End'); await weight(page).press('End'); await page.locator('#deco .box').nth(3).tap(); await named(page, 'Copy link').tap(); await expect(page.locator('#link')).toHaveText('Copied'); link = await page.evaluate(() => navigator.clipboard.readText()); line = await values(page); await expect(named(page, 'Copy link')).toBeVisible({ timeout: 8000 });
+  }, { permissions: ['clipboard-read', 'clipboard-write'] });
+  expect(link).toMatch(/^http:\/\/[^/]+\/#font=[\w-]{40,60}$/); const at = '/' + new URL(link).hash;
+  await tabs(browser, async ({ open, site }) => {
+    const asked = []; const page = await open(at, p => p.on('request', r => asked.push(r.url()))); expect(await own(page)).toEqual(['Link 1']); expect(await values(page)).toBe(line); expect(page.url()).toBe(site.origin + '/'); expect(asked.filter(u => u.includes('font='))).toEqual([]);
+    await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); expect(await own(page)).toEqual(['Link 1']); await page.locator('#tests button').nth(2).tap(); await page.evaluate(h => { location.hash = h; }, new URL(link).hash); await expect(named(page, 'Link 1')).toHaveAttribute('aria-pressed', 'true'); expect(await own(page)).toEqual(['Link 1']);
+    await page.evaluate(h => { location.hash = h; }, new URL(link).hash.slice(0, -5)); await expect(page.locator('#lack')).toHaveText(/This link opens no font/); expect(await own(page)).toEqual(['Link 1']); await weight(page).press('Home'); await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.');
+    const cut = await open(at.slice(0, -3)); await expect(cut.locator('#lack')).toHaveText(/This link opens no font/); expect(cut.url()).toBe(site.origin + '/');
+  });
+});
+
+test('when the browser refuses to copy, the link stands on the page to be copied by hand', ({ browser }) => tabs(browser, async ({ open }) => {
+  const page = await open('', p => p.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: undefined }); document.execCommand = () => false; })); await named(page, 'Copy link').tap(); await expect(page.locator('#address')).toBeVisible(); expect(await page.evaluate(() => String(getSelection()))).toMatch(/#font=[\w-]+$/); await page.locator('#tests button').nth(1).tap(); await expect(page.locator('#address')).toBeHidden();
+}));
+
+for (const how of ['full', 'refused']) test(`a storage that is ${how}: the page says so, all fonts stay on it, and a reload keeps them`, ({ browser }) => tabs(browser, async ({ open }) => {
+  const page = await open('', p => p.addInitScript(how => { if (how === 'full') Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; else Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } }); }, how));
+  await expect(page.locator('#lack')).toHaveText('Tap the text to write your own.'); await weight(page).press('End'); await expect(page.locator('#lack')).toHaveText(/Your fonts are not kept/); await page.locator('#tests button').nth(1).tap(); await weight(page).press('End'); expect(await own(page)).toEqual(['Mine 1', 'Mine 2']);
+  await page.reload(); await expect.poll(() => made(page)).toMatch(/^made/); expect(await own(page)).toEqual(['Mine 1', 'Mine 2']); await expect(page.locator('#lack')).toHaveText(/Your fonts are not kept/);
+}));
+
+for (const width of [320, 390, 1280]) test(`${width} px: with thirty fonts the open one is in sight, and no word of the buttons is cut`, ({ browser }) => tabs(browser, async ({ open }) => {
+  const seed = p => p.addInitScript(s => { if (localStorage.length) return; for (let i = 10; i < 40; i++) localStorage.setItem(`fnt.font.a${i}`, JSON.stringify({ t: 1, letters: '10g', name: `A long name of a font`.slice(0, 18) + i, s: { ...s, weight: i }, marks: [] })); localStorage.setItem('fnt.open', 'a35'); }, MINE_1);
+  const page = await open('', seed), box = await page.locator('.mine').boundingBox(), on = page.locator('#mine [aria-pressed=true]'); await expect(on).toHaveCount(1); await expect(weight(page)).toHaveAttribute('aria-valuenow', `${Math.round(35 / 1.37)}`); const b = await on.boundingBox(); expect(b.x).toBeGreaterThanOrEqual(box.x - 1); expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  await named(page, 'Delete').tap(); expect((await own(page)).length).toBe(29); for (const q of ['#name', '#link', '#drop']) expect(await page.locator(q).evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return t.left >= b.left && t.right <= b.right && t.height < 30; }), q).toBe(true); // each on one line
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+}, { viewport: { width, height: 760 } }));

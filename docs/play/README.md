@@ -19,7 +19,7 @@ The icon, the banner and the pictures again: `npm run store`, about a minute. `t
 ## Missing
 - The privacy page can say two things more, when its text is next read: a saved font stays in Downloads when the app is removed, and before Android 10 the app keeps a copy of a shared font for a day or until the next save after it.
 - **This page is still the letter test.** The pictures show only the parts that stay: the sliders, the decorative letters and the page of text. The page of the app comes later (`backlog/03`, `backlog/09`); after it the pictures are made again, and the text is read again. I would not upload fnt before that.
-- Settings are gone when the app is closed: many fonts on the device is `backlog/14`. The listing does not promise it.
+- The fonts stay on the phone since FN-7 (`backlog/14`). The listing does not say it yet. A link to a font opens in the browser and not in the app: `backlog/45`.
 
 ## The Android project
 **Guarded, his yes is open:** `.github/workflows/apk.yml` and the lines `android` and `build` of `[release]` in `.agent/profile.toml`. Files under `.github/` and `.agent/` need a pull request with the label `guard-change`.

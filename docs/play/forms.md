@@ -40,12 +40,12 @@ Play Console: **Monitor and improve > Policy and programs > App content**. The w
 
 A tool for letters. The text is typed by the person and stays on the phone. Expected: the lowest rating in each region (PEGI 3, ESRB Everyone).
 
-## The proof, from the code (26 December 2026)
+## The proof, from the code (26 December 2026; what is stored: 27 December 2026)
 
 | Claim | How it was checked |
 |---|---|
 | No request in the code | A search of `src/`, `lib/`, `engines/` and `index.html` for each way to make one (`fetch`, `XMLHttpRequest`, `sendBeacon`, `WebSocket`, an address with http): none. `sw.js` fetches files of the same site only, and does not run in the Android app |
 | No request in use | `shots.mjs` says so when the page asks another host for anything. Nine pictures, by `npm run store`: nothing |
-| What is stored | Nothing in `localStorage`, no database, no cookie. `remember()` in `src/main.ts` puts the setting into the memory of the tab (`history.state`), which ends with it. The Android app has the font file in its cache while it saves; before Android 10 a copy stays there after the share sheet, until the first save that is a day later |
+| What is stored | The fonts of the person in `localStorage` (`src/ui/device.ts`, since 27 December 2026): name, setting, and the letters marked wrong. No database, no cookie. `remember()` in `src/main.ts` puts the same and the text into the memory of the tab (`history.state`), which ends with it. Nothing of it is sent; a copied link has the setting behind its `#`, which a browser does not send to a server. The Android app has the font file in its cache while it saves; before Android 10 a copy stays there after the share sheet, until the first save that is a day later |
 
 Look at this again each time a library or a permission is added. It was read from the code and seen in a browser. Of the Android app the APK was read on 27 December 2026 (PL-20): it asks the phone for `INTERNET` and nothing else (a second right in it is the app's own, from androidx, and gives nothing), and has `allowBackup="false"`. It was not seen on a phone.

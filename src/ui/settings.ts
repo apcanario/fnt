@@ -7,6 +7,8 @@ import { STYLES } from '../engine/styles.ts';
 import { TEN, TESTS } from '../engine/tests.ts';
 import { FORMS_AT, lengthAt, serifsAt, slabOf } from '../engine/serifs.ts';
 import type { Setting } from '../engine/types.ts';
+import { newId, type Kept } from './device.ts';
+import { codeOf } from './link.ts';
 
 /** Which numbers the letters of a kept setting had: those of letters 3 and 4, those up to 10c, or those of today, which began with 10d. A page before 4b did not say which letters it had. */
 const unitsOf = (letters?: string) => !letters || letters.startsWith('4') ? 'first' : /^([5-9]|10[bc]?)$/.test(letters) ? '10c' : 'today';
@@ -41,12 +43,21 @@ function today(s: Partial<Setting>): Setting {
   return t;
 }
 
-export interface Entry { name: string; s: Setting; marks: Set<string>; seen: boolean; test: boolean }
-/** The same in plain data, for the memory of the tab. */
-export interface Packed { letters?: string; earlier?: string; mines: number; at: number; store: (Omit<Entry, 'marks'> & { marks: string[] })[] }
+/** A setting of any older letters, as the one of today that draws the same. */
+function sinceThen(s: Partial<Setting>, letters?: string): Setting {
+  const units = unitsOf(letters); s = { ...s, g: gThen(s, letters) }; if (s.style && !known(s.style)) s = { ...s, style: undefined }; // a style that is gone
+  return rounded(units === 'today' ? { ...START, ...s, ...(wholeThen({ ...START, ...s }, letters) ? { whole: true as const } : {}) } : since10c(units === '10c' ? { ...START, ...s } : today(s)));
+}
+
+export interface Entry { id: string; t: number; name: string; s: Setting; marks: Set<string>; seen: boolean; test: boolean } // id: its record on the device; t: when it changed last (device.ts)
+/** The same in plain data, for the memory of the tab. Up to December 2026 a font had no id and no time. */
+export interface Packed { letters?: string; earlier?: string; mines: number; at: number; store: (Omit<Entry, 'marks' | 'id' | 't'> & { id?: string; t?: number; marks: string[] })[] }
+/** How long a name can be: with "Letter " and the code of Save TTF it fits in the 31 characters that Windows takes. */
+export const LONGEST = 20;
+const numbered = (list: Entry[], word: string) => Math.max(0, ...list.map(x => x.test || !x.name.startsWith(word + ' ') ? 0 : Number(x.name.slice(word.length + 1).match(/^\d{1,9}$/)?.[0] ?? 0)));
 
 export class Settings {
-  list: Entry[] = TESTS.map((s, i) => ({ name: `Test ${i + 1}`, s: { ...s }, marks: new Set(), seen: !i, test: true }));
+  list: Entry[] = TESTS.map((s, i) => ({ id: `test${i + 1}`, t: 0, name: `Test ${i + 1}`, s: { ...s }, marks: new Set(), seen: !i, test: true }));
   now = this.list[0];
   private mines = 0;
   private earlier = ''; // the result for older letters, when it had a mark: it stays in the line, under its own version and with the sliders of that time
@@ -54,13 +65,35 @@ export class Settings {
   /** A test stays as it is: the first change of it goes in a new setting of the person. */
   own() {
     if (!this.now.test) return;
-    this.now = { name: `Mine ${++this.mines}`, s: { ...this.now.s }, marks: new Set(), seen: true, test: false }; this.list.push(this.now);
+    this.mines = Math.max(this.mines, numbered(this.list, 'Mine')) + 1; this.add(`Mine ${this.mines}`, { ...this.now.s });
   }
+  private add(name: string, s: Setting) { this.now = { id: newId(), t: 0, name, s, marks: new Set(), seen: true, test: false }; this.list.push(this.now); }
+  /** Opens the font of a link: the one that is here already, or a new one. The link has no name in it. */
+  openLink(s: Setting) {
+    const code = codeOf(s), here = this.list.find(x => codeOf(x.s) === code);
+    if (here) this.open(here); else this.add(`Link ${numbered(this.list, 'Link') + 1}`, s);
+  }
+  /** An empty name changes nothing. */
+  rename(x: Entry, name: string) { const to = name.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim().slice(0, LONGEST).replace(/[\ud800-\udbff]$/, '').trim(); if (to && !x.test) x.name = to; }
   open(x: Entry) { this.now = x; x.seen = true; }
   /** Takes the present setting away and opens its neighbour. */
   drop() {
     if (this.now.test) return;
     const i = this.list.indexOf(this.now); this.list.splice(i, 1); this.open(this.list[i] ?? this.list[i - 1]);
+  }
+  /** Brings a font back to its place after `drop`. */
+  undrop(x: Entry) { this.list.push(x); this.sort(); this.open(x); }
+  private sort() { this.list = [...this.list.filter(x => x.test), ...this.list.filter(x => !x.test).sort((a, b) => a.id < b.id ? -1 : 1)]; }
+
+  /** The fonts of the device come in: new ones, and those that another tab changed later. The deleted ones go. `same`: the font is now as the device has it. */
+  take(fonts: Kept[], gone: Set<string>, same: (x: Entry) => void) {
+    for (const k of fonts) {
+      const x = this.list.find(x => x.id === k.id); if (x && x.t > k.t) continue; if (x && x.t === k.t) { same(x); continue; }
+      let s: Setting; try { s = sinceThen(k.s, k.letters); if (!ALL.every(([k]) => Number.isFinite(s[k]))) continue; } catch { continue; }
+      const now = { id: k.id, t: k.t, name: k.name, s, marks: new Set(k.letters === VERSION ? k.marks : []) }; // the same object: a finger can be on it
+      if (x) same(Object.assign(x, now)); else { const y = { ...now, seen: true, test: false }; this.list.push(y); same(y); }
+    }
+    if (!this.now.test && gone.has(this.now.id)) this.drop(); this.list = this.list.filter(x => x.test || !gone.has(x.id)); if (!this.list.includes(this.now)) this.open(this.list[0]); this.sort();
   }
   /** The page scrolled, so the slide was none: the setting goes that this slide made. */
   back(from: Entry) { if (from !== this.now && !this.now.test) this.list.splice(this.list.indexOf(this.now), 1); this.now = from; }
@@ -80,9 +113,9 @@ export class Settings {
   /** Marks for older letters say nothing about these ones: they go from the buttons and stay in the line. The settings stay. Throws when it is the memory of a page with other tests. */
   unpack(p: Packed) {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
-    const same = p.letters === VERSION, units = unitsOf(p.letters); p = { ...p, store: p.store.map(x => ({ ...x, s: { ...x.s, g: gThen(x.s, p.letters) } })) }; /* first of all, so that the line for older letters says what was drawn too */ this.earlier = p.earlier ?? '';
-    if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
-    this.list = p.store.map((x, i) => { if (x.s.style && !known(x.s.style)) x = { ...x, s: { ...x.s, style: undefined } }; /* a style that is gone */ const s = x.test ? { ...TESTS[i] } : rounded(units === 'today' ? { ...START, ...x.s, ...(wholeThen({ ...START, ...x.s }, p.letters) ? { whole: true as const } : {}) } : since10c(units === '10c' ? { ...START, ...x.s } : today(x.s))); return { ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }; });
-    this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
+    const same = p.letters === VERSION; p = { ...p, store: p.store.map((x, i) => ({ ...x, id: x.test ? `test${i + 1}` : x.id ?? newId(), t: x.t ?? 0, s: { ...x.s, g: gThen(x.s, p.letters) } })) }; /* first of all, so that the line for older letters says what was drawn too */ this.earlier = p.earlier ?? '';
+    if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, marks: new Set(x.marks) }) as Entry); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
+    this.list = p.store.map((x, i) => ({ ...x, seen: x.seen && (same || !x.test || i === p.at), s: x.test ? { ...TESTS[i] } : sinceThen(x.s, p.letters), marks: new Set(same ? x.marks : []) }) as Entry);
+    this.now = this.list[p.at] ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }
 }
