@@ -407,6 +407,8 @@ After the merge: the run on main must be green, and the live page must be the ne
 
 Not repaired here: in the deploy run of pull request 31 one more test was red, `src/engine/serifs.test.ts`, "a letter has the same number of points at each place of Serifs". It ran out of its 5 seconds. It was green in the next run with the same code, so it depends on how fast the runner is. If the deploy is red after the merge, look there first.
 
+Repaired on 27 December (FN-27): that test drew 69,000 letters in one go, and is six tests now, one for each setting, each with the same 5 seconds.
+
 ### 39-the-icon-that-pedro-chose · The icon that Pedro chose, and the pictures for the store (S · closed 2026-12-26)
 
 ICON. Pedro, 26 December: "I wanted a plain font with the circles. Go back to the first ones you drew. Those are the ones."

@@ -40,9 +40,10 @@ test('Serif thickness and Serif curve still do their work at a hint and at a ful
   for (const p of [5, 20, 60]) for (const [k, a, b] of [['thick', 10, 90], ['curve', 0, 90]] as const) expect(letter('I', at(p, { [k]: a })).contours, `${k} at ${p}`).not.toEqual(letter('I', at(p, { [k]: b })).contours);
 });
 
-test('a letter has the same number of points at each place of Serifs, from 0 on, but for the forms that turn at one place', () => {
-  const turns = new Set<string>(), jumps: string[] = [];
-  for (const more of [{}, { contrast: 70 }, { weight: 95, contrast: 35 }, { weight: 15, curve: 0 }, { a: 100, width: 0, curve: 30 }, { shape: 0, g: 100 }] as Partial<Setting>[]) { const G = WAY.map(p => at(p, more)); for (const c of PLAIN) { let was = -1; for (const p of WAY) { const n = points(draw(c, G[p]).contours).length; if (was >= 0 && n !== was) { if (p === FORMS_AT) turns.add(c); else jumps.push(`${c} at ${p}: ${was} to ${n} ${JSON.stringify(more)}`); } was = n; } } }
+// 114 letters at 101 places in six settings are 69,000 drawings: one test of its own for each setting, or a slow runner needs more than the 5 seconds that a test has (FN-27)
+const count = (cs: Contour[]) => cs.reduce((n, c) => n + 1 + c.segs.length, 0);
+test.each([{}, { contrast: 70 }, { weight: 95, contrast: 35 }, { weight: 15, curve: 0 }, { a: 100, width: 0, curve: 30 }, { shape: 0, g: 100 }] as Partial<Setting>[])('a letter has the same number of points at each place of Serifs, from 0 on, but for the forms that turn at one place: %j', more => {
+  const turns = new Set<string>(), jumps: string[] = [], G = WAY.map(p => at(p, more)); for (const c of PLAIN) { let was = -1; for (const p of WAY) { const n = count(draw(c, G[p]).contours); if (was >= 0 && n !== was) { if (p === FORMS_AT) turns.add(c); else jumps.push(`${c} at ${p}: ${was} to ${n}`); } was = n; } }
   expect(jumps).toEqual([]); expect([...turns].filter(c => !'gKkRQy,;‘’“”‚'.includes(c))).toEqual([]);
 });
 
