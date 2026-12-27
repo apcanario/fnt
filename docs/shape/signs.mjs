@@ -35,7 +35,7 @@ function pen(t, round) {
   return { t, h, line, arc, ring, slant, fork, round };
 }
 
-/** The accent ~ for Cassiopeia and the 18 others: one hump and one hollow, both of one circle with the radius r. Both go far enough to turn back, or it reads as a grave. The ends are cut square to the curve, as on his 3. */
+/** The accent ~ for the 18 others: one hump and one hollow, both of one circle with the radius r. Both go far enough to turn back, or it reads as a grave. The ends are cut square to the curve, as on his 3. */
 const WAVE = (k, r) => { const a = 52, X = r * Math.sin(a * rad), Y = r * Math.cos(a * rad), e = k.round ? 'fr' : 'ff'; return one(k.arc(-X, -Y, r, 90 - a, 90 + a, e), k.arc(X, Y, r, 270 - a, 270 + a, e)); };
 /** &: one stroke that crosses itself. From the foot at the right up along the upper ring, around it, down to the lower bowl, around that, and up to an arm. a and b: the ring and the bowl, [x, y, radius]; foot: where the leg stands; arm: how high the arm goes. */
 const and = (k, [ax, ay, ar], [bx, by, br], foot, arm) => {
@@ -110,7 +110,7 @@ function cassiopeia(face, t) {
   const hook = one(box(70, 0, 70 + t, 700), box(70, 700 - t, 245, 700), box(70, 0, 245, t)); o['['] = hook; o[']'] = flipX(hook, 160);
   { const q = 150 - h, x = 210, m = 350, half = one(arc(x + q, 550, q, 90, 180), up(x, m + q, 550), arc(x - q, m + q, q, 270, 360)); o['{'] = one(half, flipY(half, m)); o['}'] = flipX(o['{'], 210); }
   o['_'] = box(0, -150, 500, -150 + t);
-  const side = (x, y, dx, dy) => { const w = h * Math.hypot(dx, dy) / dx; return poly([x, y], [x + dx, y + dy], [x + dx, y + dy - 2 * w], [x + 2 * w * dx / dy, y], [x + dx, y - dy + 2 * w], [x + dx, y - dy]); }; // his V on its side, its ends cut upright
+  const side = (x, y, dx, dy) => { const w = h * Math.hypot(dx, dy) / dx; return poly([x, y], [x + dx, y + dy], [x + dx, y + dy - 2 * w], [x + 2 * w * dx / dy, y], [x + dx, y - dy + 2 * w], [x + dx, y - dy]); }; // his V on its side, opened wider, its ends cut upright
   o['<'] = side(60, 350, 300, 170); o['>'] = flipX(o['<'], 260);
   { const v = h * Math.hypot(0.5, 1) * 2, H = 290, dx = 0.55 * H; o['^'] = move(poly([-dx - 0, 0], [-dx + v, 0], [0, H - v / 0.55], [dx - v, 0], [dx, 0], [0, H]), 230, 410); }
   { const dy = 170, dx = 135, v = k.t * Math.hypot(dx, dy) / dy, x = 60; const a = poly([x, mid], [x + dx, mid + dy], [x + dx + v, mid + dy], [x + v, mid], [x + dx + v, mid - dy], [x + dx, mid - dy]); o['‹'] = a; o['›'] = flipX(a, a.bounds.center.x); o['«'] = one(a, move(a, 105 + v * 0.75, 0)); o['»'] = flipX(o['«'], o['«'].bounds.center.x); }
@@ -129,7 +129,7 @@ function cassiopeia(face, t) {
   { const q = (TOP - 350) / 2, x = 76 + h, c = x + q, w = c - 22; o['ß'] = one(up(x, 0, TOP - q), arc(c, TOP - q, q, -90, 180), box(w, 350 - h, c + 1, 350 + h), arc(c, 350 - (350 - h) / 2, (350 - h) / 2, -90, 90), box(w, 0, c + 1, t)); }
   const m = {};
   const low = c => { const g = his(c), b = g.bounds; return move(g, -b.center.x, -b.top); }; m['\u0301'] = low('´'); m['\u0300'] = low('`'); m['\u0303'] = low('~');
-  { const X = 165, Y = 72, v = t * Math.hypot(X, Y) / X; m['\u0302'] = poly([-X, 0], [-X, v], [0, Y + v], [X, v], [X, 0], [0, Y]); } // his ´ and ` one after the other, half as long and as steep as the long stroke of his ~, or it reads as a bar
+  { const X = 165, Y = 72, v = t * Math.hypot(X, Y) / X; m['\u0302'] = poly([-X, 0], [-X, v], [0, Y + v], [X, v], [X, 0], [0, Y]); } // his ´ and ` one after the other, half as long and about as steep as the long stroke of his ~, or it reads as a bar
   m['\u0308'] = one(dot(-105, D), dot(105, D)); { const q = thin ? 90 : 107; m['\u030A'] = less(disc(0, q, q), disc(0, q, thin ? q - t : 32)); } { const c = his(',').bounds; m['\u0327'] = box(-h, c.top, h, 0); } // the part of his comma under the line; under his other C the same post stands
   return { o, m };
 }

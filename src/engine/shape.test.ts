@@ -69,10 +69,12 @@ test('the accents, signs and figures in the data are the ones that docs/shape/si
 test('the signs that Pedro drew for Cassiopeia are his outlines in both weights; only " and ~ stand at another height', async () => {
   const data = (await STYLES.cassiopeia.file()).default as Drawings; let seen = 0;
   for (const [i, face] of (['Black', 'Hairline'] as const).entries()) for (const [c, { d, adv, by }] of Object.entries(CASSIOPEIA.glyphs[face] as Record<string, { d: string; adv: number; by: string }>)) {
-    if (/^[A-Za-z0-9]/.test(c) || c === '´' || by !== 'his') continue; seen++; const [a, path] = data[c][i] as [number, string], P = written(d), Q = written(path), low = (L: string[]) => Math.min(...L.map(p => Number(p.split(',')[1])));
-    const up = c === '"' ? 250 : c === '~' ? low(Q) - low(P) : 0; expect(a, `${face} ${c}, advance`).toBe(adv); expect(Q, `${face} ${c}`).toEqual(P.map(p => { const [x, y] = p.split(','); return [x, (Number(y) + up).toFixed(1)].join(); }).sort());
+    if (/^[A-Za-z0-9]/.test(c) || c === '´' || by !== 'his') continue; seen++; const [a, path] = data[c][i] as [number, string], P = written(d), Q = written(path), low = (L: string[]) => Math.min(...L.map(p => Number(p.split(',')[1]))), high = (L: string[]) => Math.max(...L.map(p => Number(p.split(',')[1])));
+    const up = c === '"' ? 250 : c === '~' ? 350 - (low(P) + high(P)) / 2 : 0; expect(a, `${face} ${c}, advance`).toBe(adv); expect(Q, `${face} ${c}`).toEqual(P.map(p => { const [x, y] = p.split(','); return [x, (Number(y) + up).toFixed(1)].join(); }).sort());
   }
   expect(seen).toBe(28);
+  const still = (d: string) => { const P = written(d).map(p => p.split(',').map(Number)), x = (Math.min(...P.map(p => p[0])) + Math.max(...P.map(p => p[0]))) / 2, y = Math.min(...P.map(p => p[1])); return P.map(p => [(p[0] - x).toFixed(1), (p[1] - y).toFixed(1)].join()).sort(); };
+  for (const [accent, sign] of [['\u0300', '`'], ['\u0301', '´'], ['\u0303', '~']]) for (const [i, face] of (['Black', 'Hairline'] as const).entries()) expect(still(data[accent][i][1] as string), `${face}: the accent ${sign} is the sign`).toEqual(still((CASSIOPEIA.glyphs[face] as Record<string, { d: string }>)[sign].d));
 });
 
 test('over the loose top bar of E in Creatrio an accent has more white than over a small letter', () => {

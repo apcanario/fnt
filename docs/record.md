@@ -587,6 +587,9 @@ The time for a whole font went up, one run each on the same machine: Creatrio at
 
 **Limits, old and new:** no limit of a slider and no time limit of a test changed. The least width of a row in the data: 60 for a character as before, 16 for an accent by itself, which is new. The test of the lowest Spacing takes the figures and signs of Creatrio and Cassiopeia too; before, it left them out.
 
+**After the first report** (10:05 UTC on): Pedro had drawn signs for Cassiopeia himself, and `cassiopeia.json` had never taken them over. So the first signs there were an agent's, and the text said wrongly that he had none. His stand now in both weights, and the accents, the cedilla, the quotes and the turned signs follow from them. The cause: the source of his letters was taken for all that he drew, and nobody asked. In the same round: & looked like a sign for money in both styles, the accents of É Ê in Creatrio stood too near the loose bar, and its 0 was an O.
+A second fresh agent read the new part: no error, no should-fix, three minor, all applied. The flat ´ is wide, so Tó in Cassiopeia closes by 43 units, To by 74.
+
 Not proved: a real phone, and the look, which is Pedro's.
 
 ## Jobs on GitHub

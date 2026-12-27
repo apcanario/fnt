@@ -56,13 +56,13 @@ What he drew in one weight only has its other weight derived from his (`by: new`
 | Characters | Made of |
 |---|---|
 | ´ ` ~ over a letter | his ´ and backtick, long and nearly flat, and his ~, a zigzag |
-| ^ over a letter | his ´ and backtick one after the other, half as long, as steep as the long stroke of his ~ |
+| ^ over a letter | his ´ and backtick one after the other, half as long, about as steep as the long stroke of his ~ |
 | ç Ç | c and C with the part of his comma that is under the line. Under his second C stands such a post too |
 | ¡ ¿ | his ! and ? turned |
 | ‘ ’ “ ” ' | his comma is an upright post, so these are posts too: raised, and two of them as far apart as in his ". Left and right are the same |
 | — | his –, longer |
 | ( ) [ ] { } | his stroke and the curve of his S, as high as his upright bar |
-| < > | the slant of his V, as wide as his + |
+| < > | his V on its side, opened wider so that the dark one keeps its white; as wide as his + |
 
 **With no sign of his behind them,** made of parts of his letters (a proposal): & is one stroke that crosses itself, with the curves of his S; $ € are his S and C; Ø ø his O with one bar of his crossed O; Æ Œ the leg, the bars and the dots of his A and E; æ œ the two letters with one side in common; @ % ß # * ^ « » ‹ › _ and ¨ ˚ over a letter his stroke, ring and dot.
 
