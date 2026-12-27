@@ -103,7 +103,7 @@ const pen = (weight: number) => 16 + 1.94 * weight; // the stem of the base lett
 export const stemOf = (style: DrawnName, weight: number) => { const { strokes, least, most } = STYLES[style]; return Math.max(least, Math.min(most, strokes[0] * pen(weight) / pen(NORMAL))); };
 /** The places of Weight where the style is at its thinnest and at its thickest. */
 export const weightEnds = (style: DrawnName) => { const { strokes, least, most } = STYLES[style]; return [least, most].map(v => NORMAL + (v / strokes[0] - 1) * pen(NORMAL) / 1.94); };
-const weights: Record<string, Match> = {}, last: Record<string, { stem: number; drawing: Drawing }> = {}; // last: while a finger moves Intensity, the stem stays
+const weights: Record<string, Match> = {}, last: Record<string, { stem: number; drawing: Drawing }[]> = {}, STEMS = 4; // last: the newest STEMS drawings of a letter. While a finger moves a slider that is not Weight, the stems stay; a letter on its way to a style can ask for more than one in each step (`stemOnTheWay`, and an accent in the em of the font)
 // ---- letters with an accent ----
 const CEDILLA = '\u0327', DOTLESS = 0.9; // the dot of i is all that begins over 0.9 of the x-height
 const dotless = (cs: Contour[], xh: number) => cs.filter(c => ring(c).y0 < DOTLESS * xh);
@@ -143,7 +143,7 @@ export function shapedMark(s: Setting, ch: string, l: Shaped, base: () => [Conto
 export function styled(style: DrawnName, ch: string, stem: number): Drawing | null {
   const pair = marked(ch); if (pair) return drawings(style, pair[0]) && drawings(style, pair[1]) && accented(style, pair, stem);
   const D = drawings(style, ch); if (!D) return null; const { strokes, xh, cap } = STYLES[style], [a, b] = strokes, heights = [0, ch >= 'a' ? xh : cap];
-  if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2, was = last[style + ch]; if (was?.stem === stem) return was.drawing; const drawing = { contours: thicker(D[0].contours, d, heights, a), adv: D[0].adv + 2 * d }; last[style + ch] = { stem, drawing }; return drawing; }
+  if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2, kept = last[style + ch] ??= [], was = kept.find(k => k.stem === stem); if (was) return was.drawing; const drawing = { contours: thicker(D[0].contours, d, heights, a), adv: D[0].adv + 2 * d }; kept.unshift({ stem, drawing }); kept.length = Math.min(kept.length, STEMS); return drawing; }
   if (stem <= b + 1e-6) return D[1];
   const t = (a - stem) / (a - b); return { contours: between(weights[style + ch] ??= match(D[0].contours, D[1].contours, true), t), adv: D[0].adv + (D[1].adv - D[0].adv) * t };
 }
@@ -171,13 +171,14 @@ export function faded(s: Setting): Setting {
   const hx = (rest.xh! - 50) / 50, em = hx > 0 ? 1 - 0.13 * hx : 1 - 0.32 * hx, wide = 1 + 0.25 * Math.min(0.3, 0.8 * ((rest.width ?? 50) - 50) / 50); // the em that `values` and `plan` give for this x-height, and what they add to the stem at a Width over 50
   out.weight = to(s.weight, (stemOf(style, s.weight) * em ** 0.25 / wide - 16) / 1.94); return out; // the base letter gets the stem of the style
 }
+const sizes = new WeakMap<Drawing, { em: number; contours: Contour[] }>(), inEm = (d: Drawing, em: number) => { let z = sizes.get(d); if (z?.em !== em) sizes.set(d, z = { em, contours: d.contours.map(c => sized(c, em)) }); return z.contours; }; // the same outlines as long as the stem and the em stay: `match` keeps what it measured on them
 export interface Shaped { contours: Contour[]; adv: number; own: number; stem: number } // adv: the advance of the style, with its own white at the left; own: how far it is the style, 0 to 1
 /** The base letter `base` (outlines without overlaps) on its way to the style. s: the setting that is `faded`; weight: the place of Weight before that; em: the em of the font in parts of 1000. null: the base letter stays. */
 export function shaped(s: Setting, weight: number, ch: string, base: () => Contour[] | null, em: number): Shaped | null {
   const style = drawnOf(s), t = intensityOf(s) / 100; if (!style || !drawings(style, ch)) return null;
-  const at = (stem: number): Shaped => { const d = styled(style, ch, stem)!; return { contours: d.contours.map(c => sized(c, em)), adv: d.adv * em, own: 1, stem: stem * em }; }, stem = stemOf(style, weight); if (t >= 1) return at(stem);
-  const b = STYLES[style].jump.includes(ch) || ch === 'g' && s.whole && t * 100 >= JUMP && s.serifs >= FORMS_AT || !formed(s, ch) ? null : base(), to = at(stem);
-  if (!b || !alike(b, to.contours)) return t * 100 >= JUMP ? at(stemOnTheWay(s, stem)) : null;
+  const at = (stem: number): Shaped => { const d = styled(style, ch, stem)!; return { contours: inEm(d, em), adv: d.adv * em, own: 1, stem: stem * em }; }, stem = stemOf(style, weight); if (t >= 1) return at(stem);
+  const b = STYLES[style].jump.includes(ch) || ch === 'g' && s.whole && t * 100 >= JUMP && s.serifs >= FORMS_AT || !formed(s, ch) ? null : base(), to = b && at(stem); // the drawing with the stem of the style only when the letter can grow to it
+  if (!b || !to || !alike(b, to.contours)) return t * 100 >= JUMP ? at(stemOnTheWay(s, stem)) : null;
   return { ...to, contours: between(match(b, to.contours), t), own: t };
 }
 /** A letter that changed at one place gets the stem that the growing ones have at this Intensity, so that no letter of a word is darker. */

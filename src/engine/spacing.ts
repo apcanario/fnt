@@ -57,7 +57,9 @@ const groupMap = (t: string) => new Map(t.split('\n').flatMap(e => { const [k, v
 const HAB = { side: table(SIDE), pair: table(PAIR), g1: groupMap(GROUP1), g2: groupMap(GROUP2) };
 const baseOfLetter = (c: string) => c.normalize('NFD')[0]; // an accented letter has the habits of its base letter
 const ease = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
-const flat = (cs: Contour[], n: number) => cs.map(c => { const Q: Point[] = [[c.x, c.y]]; let q = Q[0]; for (const s of c.segs) { const e: Point = s[0] === 'L' ? [s[1], s[2]] : [s[5], s[6]]; if (s[0] === 'L') Q.push(e); else for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t, at = (p: number, a: number, b: number, z: number) => u ** 3 * p + 3 * u * u * t * a + 3 * u * t * t * b + t ** 3 * z; Q.push([at(q[0], s[1], s[3], e[0]), at(q[1], s[2], s[4], e[1])]); } q = e; } return Q; });
+// each curve in n short lines. parts: how much the start, the two handles and the end count at each of the n places
+const PARTS = new Map<number, number[][]>(), partsOf = (n: number) => { let w = PARTS.get(n); if (!w) PARTS.set(n, w = Array.from({ length: n }, (_, i) => { const t = (i + 1) / n, u = 1 - t; return [u ** 3, 3 * u * u * t, 3 * u * t * t, t ** 3]; })); return w; };
+const flat = (cs: Contour[], n: number) => { const parts = partsOf(n); return cs.map(c => { const Q: Point[] = [[c.x, c.y]]; let [x, y] = Q[0]; for (const s of c.segs) { if (s[0] === 'L') { Q.push([x = s[1], y = s[2]]); continue; } for (const [p, a, b, z] of parts) Q.push([p * x + a * s[1] + b * s[3] + z * s[5], p * y + a * s[2] + b * s[4] + z * s[6]]); x = s[5]; y = s[6]; } return Q; }); };
 
 // Left and right edge at each height, and the exact box of the outline.
 // Each row of `step` units is read on SUB lines, so a thin serif or a thin arm counts by its true thickness and a small
@@ -154,9 +156,10 @@ export interface LayoutOptions {
  */
 export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
   const as = o.as ?? ((c: string) => c), kindOf = (c: string) => kindOfLetter(as(c)), baseOf = (c: string) => baseOfLetter(as(c));
+  const kerns = !o.only || o.only.length > 0; // false: only the places are asked, so what only a pair reads is not measured
   const p = P, names = Object.keys(raw), { xh, cap } = o, step = STEP, sc = xh / 500, prof: Profiles = {}; let high = cap, deep = Y0;
   for (const c of names) for (const q of raw[c]) { high = Math.max(high, q.y); deep = Math.min(deep, q.y); for (const s of q.segs) { const y = s[0] === 'L' ? s[2] : s[6]; high = Math.max(high, y); deep = Math.min(deep, y); } }
-  const under = Math.ceil((Y0 - deep) / step), y0 = Y0 - under * step, n = under + Math.min(o.tall ? 121 : 92, Math.ceil((high + 60 - Y0) / step)); /* under: rows for long descenders, so that two tails never cross */ for (const c of names) prof[c] = profile(flat(raw[c], 6), flat(raw[c], 18), y0, n, step);
+  const under = Math.ceil((Y0 - deep) / step), y0 = Y0 - under * step, n = under + Math.min(o.tall ? 121 : 92, Math.ceil((high + 60 - Y0) / step)); /* under: rows for long descenders, so that two tails never cross */ for (const c of names) prof[c] = profile(flat(raw[c], 6), kerns ? flat(raw[c], 18) : [], y0, n, step);
   const g = p.g.map(v => v * sc), slope = p.slope * step, ng = g.length, G = {} as Record<string, Known>;
   const soft = (sum: number, k: number) => p.w[k] * g[k] * Math.log(Math.max(sum, 1e-5)); // the soft minimum at one scale
   const zone = (c: string, k: Kind): [number, number] => k === 'low' ? [0, xh] : k === 'cap' ? [0, cap] : [prof[c].bot, prof[c].top]; // a figure or a mark: its own height
@@ -171,7 +174,7 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
     const h = prof[c].L.filter(l => l < Infinity).length * step, w = s.max - s.min, x = k === 'fig' ? p.mark.fig : h < 0.14 * cap && w > 2 * h ? p.mark.dash : p.mark.low + (p.mark.tall - p.mark.low) * Math.max(0, Math.min(1, (h - 0.35 * cap) / (0.35 * cap))); return [x, x]; };
 
   for (const c of names) {
-    const kind = kindOf(c), pr = prof[c], ks = kind === 'other' ? p.kern.markSlope : p.kern.slope, s = sides(pr, slope, p.plat * sc, step, ks === p.slope ? 0 : ks * step), z = zone(c, kind), rho = new Float64Array(n), sw = new Float64Array(n), on = new Float64Array(n);
+    const kind = kindOf(c), pr = prof[c], ks = kind === 'other' ? p.kern.markSlope : p.kern.slope, s = sides(pr, slope, p.plat * sc, step, !kerns || ks === p.slope ? 0 : ks * step), z = zone(c, kind), rho = new Float64Array(n), sw = new Float64Array(n), on = new Float64Array(n);
     // the zone of a glyph: small letters baseline to x-height, capitals to cap height, all others their own height. rho: how much a row counts. A row that
     // the zone cuts counts in part, so nothing jumps. A mark or a figure is judged on its rows with ink only (the white between the two dots of a colon is not an open side)
     const own = kind === 'other' || kind === 'fig'; let nz = 0, ne = 0;
@@ -182,12 +185,12 @@ export function layout(raw: Record<string, Contour[]>, o: LayoutOptions) {
     const co = new Uint8Array(n); let c0 = n, c1 = -1; for (let i = 0; i < n; i++) if (rho[i] > 0) { co[i] = 1; if (i < c0) c0 = i; c1 = i; }
     for (let i = c1 + 1; i < n && pr.L[i] < Infinity; i++) co[i] = 1; for (let i = c0 - 1; i >= 0 && pr.L[i] < Infinity; i--) co[i] = 1;
     const rows: number[] = []; for (let i = 0; i < n; i++) if (!co[i] && pr.L[i] < Infinity) rows.push(i); const apart = rows.length ? rows : null;
-    const sk = apart ? sides(coreOnly(pr, co), ks * step, p.plat * sc, step) : s.two ?? s;
+    const sk = !kerns ? s : apart ? sides(coreOnly(pr, co), ks * step, p.plat * sc, step) : s.two ?? s;
     const ex = (d: Float64Array, gk: number) => { const e = new Float64Array(n); for (let i = i0; i <= i1; i++) { let t = 0; for (let f = i * SUB; f < (i + 1) * SUB; f++) { const v = d[f] / gk; if (v < 25) t += Math.exp(-v); } e[i] = t / SUB; } return e; }; // the mean over the lines of the row
     // a side against a wall. The wall is full in the zone; most neighbours have no ink outside of it
     const wall = (E: Float64Array[]) => { let v = 0; for (let k = 0; k < ng; k++) { let t = 0; for (let i = 0; i < n; i++) t += sw[i] * E[k][i]; v += soft(t / nz, k); } return v; };
-    const El = g.map(gk => ex(s.lf, gk)), Er = g.map(gk => ex(s.rf, gk)), Kl = sk === s ? El : g.map(gk => ex(sk.lf, gk)), Kr = sk === s ? Er : g.map(gk => ex(sk.rf, gk)), pt = part(c, kind, s);
-    G[c] = { kind, s, z, z0: Math.max(0, Math.floor((z[0] - y0) / step)), z1: Math.min(n - 1, Math.ceil((z[1] - y0) / step)), rho, sw, on, nz, apart, Kl, Kr, kl: wall(Kl), kr: wall(Kr), left: lv[kind] * pt[0] + track / 2 + wall(El), right: lv[kind] * pt[1] + track / 2 + wall(Er), width: s.max - s.min, stem: { left: 0, right: 0 } };
+    const El = g.map(gk => ex(s.lf, gk)), Er = g.map(gk => ex(s.rf, gk)), Kl = sk === s ? El : g.map(gk => ex(sk.lf, gk)), Kr = sk === s ? Er : g.map(gk => ex(sk.rf, gk)), pt = part(c, kind, s), wl = wall(El), wr = wall(Er);
+    G[c] = { kind, s, z, z0: Math.max(0, Math.floor((z[0] - y0) / step)), z1: Math.min(n - 1, Math.ceil((z[1] - y0) / step)), rho, sw, on, nz, apart, Kl, Kr, kl: Kl === El ? wl : wall(Kl), kr: Kr === Er ? wr : wall(Kr), left: lv[kind] * pt[0] + track / 2 + wl, right: lv[kind] * pt[1] + track / 2 + wr, width: s.max - s.min, stem: { left: 0, right: 0 } };
   }
   // rhythm of stems. Designers put each straight stem at the same distance from the edge of its letter space, also a stem
   // that has no serif where n has one (the left of b, the right of q). A side that is a straight stem a little behind its

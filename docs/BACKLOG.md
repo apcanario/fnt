@@ -374,6 +374,12 @@ The engine has no choice of a form for each letter of a style. `src/engine/deco.
 
 Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which is the start value of Weight, and Creatrio at a stem of 105), and Width, which rests with a drawn style.
 
+### 44-the-store-pictures-in-the-new-look · The store pictures in the new look (S · blocked by 03-design)
+
+The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
+
+## Done
+
 ### 43-the-speed-test-near-its-limit · The speed test is near its limit (S)
 
 "The letters follow the finger, with a processor four times slower" in `tests/page.spec.mjs` is red on a slow container, also on `main` with no change. Seen in FN-2, 27 December 2026, on a container with nothing else to do: half of the steps from Test 1 to Creatrio took 263 ms, and 257 ms on `6c3ac9d`; the limit is 250. The two other parts of the test took 65 to 68 ms and 143 to 144 ms.
@@ -382,11 +388,13 @@ Later on the same day the container was slower: 349 and 368 ms on the page befor
 
 The limit stays. Find what the step on its way to a drawn style does two times, or make it do less while a finger moves.
 
-### 44-the-store-pictures-in-the-new-look · The store pictures in the new look (S · blocked by 03-design)
+**Done (FN-43).** In each step with only Width moving, the way to a drawn style did four things again:
+- It drew letters of the style heavier or lighter again: the memory held one stem for each letter, and a letter can ask for more than one in a step.
+- It priced the same pair of places of two outlines about 8 times, for each start that it tried.
+- It measured the kerning in the first of the two spacings, where nobody reads it, and drew some base letters more than one time.
+- It measured the outlines of the style again, which had not changed.
 
-The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
-
-## Done
+Numbers and proof: `docs/record.md`, "The step on its way to a style". The limit and the test are as they were.
 
 ### 42-the-android-project · The Android project (M · closed 2026-12-27)
 
