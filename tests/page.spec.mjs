@@ -1,5 +1,6 @@
 // The built page in Chromium. Yours: write a test here for each thing that a person can do.
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { chromium, expect, test } from '@playwright/test';
@@ -51,11 +52,11 @@ for (const [width, height] of [[1000, 700], [390, 760]]) test(`${width} px: a re
 
 // ---- a person with a phone: real touch events, three widths ----
 const made = page => page.evaluate(() => document.documentElement.style.getPropertyValue('--made')); // a new name for each new font on the page
-async function phone(browser, width, run, at = '') {
+async function phone(browser, width, run, at = '', before = async () => {}) {
   const site = await serve('dist'), context = await browser.newContext({ viewport: { width, height: 760 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await context.newPage(), bad = [];
   page.on('pageerror', e => bad.push(String(e))); page.on('console', m => m.type() === 'error' && bad.push(m.text()));
   page.on('request', r => { if (!r.url().startsWith(site.origin) && !/^(data|blob):/.test(r.url())) bad.push(`a request to ${r.url()}`); });
-  await page.goto(site.origin + at); await expect.poll(() => made(page)).toMatch(/^made/);
+  await before(page); await page.goto(site.origin + at); await expect.poll(() => made(page)).toMatch(/^made/);
   const cdp = await context.newCDPSession(page), row = i => page.getByRole('slider').nth(i), chip = i => page.locator('#tests button').nth(i);
   const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   const idle = async () => { let n; do { n = await made(page); await page.waitForTimeout(120); } while (n !== await made(page) || await page.locator('.pick[data-busy=true]').count()); };
@@ -366,3 +367,59 @@ test('the setting of Pedro: it comes back after a reload, Save TTF gives a file 
     expect(seen.filter(x => x.ink < 1 || x.box), 'no ink, or the box of a letter that is not there').toEqual([]); expect(seen.filter(x => !(x.off < 0.03)), 'another letter than on the page').toEqual([]);
   }).finally(() => exact.close());
 });
+
+// ---- the Android app (docs/play/README.md): a stand-in for its plugin Out, as strict as OutPlugin.java and OutFiles.java ----
+/** `how`: new, old (before Android 10), full (nothing can be written), torn (the end of the file is lost), other (an app that has no such plugin). */
+const android = how => {
+  const files = new Map(), log = window.log = [];
+  const whole = async o => { const f = files.get(o.name); if (f?.length !== o.bytes) throw Error(`${o.name} is not whole`); return [...new Uint8Array(await crypto.subtle.digest('SHA-256', Uint8Array.from(f, c => c.charCodeAt(0))))].map(x => x.toString(16).padStart(2, '0')).join(''); };
+  window.Capacitor = { PluginHeaders: [{ name: how === 'other' ? 'SystemBars' : 'Out' }], nativePromise: async (plugin, method, o) => {
+    if (plugin !== 'Out' || how === 'full' || how === 'other') throw Error('no room');
+    if (method === 'begin') return files.clear();
+    if (method === 'write') { const was = files.get(o.name) ?? '', piece = atob(o.data); if (was.length !== o.offset) throw Error('not the next piece'); files.set(o.name, was + (how === 'torn' ? piece.slice(0, -9) : piece)); return; }
+    log.push([method, o.name, o.type, await whole(o)]); if (method === 'save') return how === 'old' ? { saved: false } : { saved: true, name: o.name.replace('.ttf', ' (1).ttf') }; // that name was taken in Downloads
+  } };
+};
+const inApp = (browser, how, run) => phone(browser, 390, run, '', page => page.addInitScript(android, how));
+const saveTo = async (page, text) => { await page.getByRole('button', { name: 'Save TTF' }).tap(); await expect(page.locator('#saved')).toHaveText(text); return page.evaluate(() => window.log); };
+
+test('in the Android app Save TTF gives the plugin the same name and bytes that a browser saves, and the page says the name in Downloads', async ({ browser }) => {
+  const files = [], sets = [async () => {}, async ({ chip }) => chip(5).tap(), async ({ page }) => { await reach(page.getByRole('slider', { name: 'Shape' }), 'Maze'); await page.getByRole('slider', { name: 'Intensity' }).press('End'); }];
+  await phone(browser, 390, async it => { for (const set of sets) { await set(it); await it.idle(); const [file] = await Promise.all([it.page.waitForEvent('download'), it.page.getByRole('button', { name: 'Save TTF' }).tap()]); await expect(it.page.locator('#saved')).toHaveText(`${file.suggestedFilename()} is in your downloads.`); files.push(['save', file.suggestedFilename(), 'font/ttf', createHash('sha256').update(readFileSync(await file.path())).digest('hex')]); } });
+  expect(new Set(files.map(f => f[3])).size).toBe(3);
+  await inApp(browser, 'new', async it => {
+    it.page.on('download', () => { throw Error('a download in the app'); });
+    for (const [i, set] of sets.entries()) { await set(it); await it.idle(); expect(await saveTo(it.page, `${files[i][1].replace('.ttf', ' (1).ttf')} is in your downloads.`)).toEqual(files.slice(0, i + 1)); }
+  });
+});
+
+test('before Android 10 Save TTF opens the share sheet, and nobody says that the file is in Downloads', ({ browser }) => inApp(browser, 'old', async ({ page }) => {
+  const log = await saveTo(page, /^Choose where Letter-Test-1-\w{3}\.ttf goes\.$/); expect(log.map(l => l[0])).toEqual(['save', 'share']); expect(log[1].slice(1)).toEqual(log[0].slice(1));
+}));
+
+for (const how of ['full', 'torn']) test(`what the app does not take (${how}) is no saved font: the page says so, and the button works again`, async ({ browser }) => {
+  const wrong = []; await inApp(browser, how, async ({ page }) => {
+    page.removeAllListeners('console'); page.on('console', m => m.type() === 'error' && wrong.push(m.text()));
+    for (const n of [1, 2]) { expect(await saveTo(page, 'The file was not saved. Is the phone full?')).toEqual([]); await expect.poll(() => wrong.length).toBe(n); }
+  }); expect(wrong[0]).toContain(how === 'full' ? 'no room' : 'is not whole');
+});
+
+test('an app round the page that lacks the plugin is a browser: Save TTF is a download', ({ browser }) => inApp(browser, 'other', async ({ page }) => {
+  const [file] = await Promise.all([page.waitForEvent('download'), saveTo(page, /^Letter-Test-1-\w{3}\.ttf is in your downloads\.$/)]); expect(file.suggestedFilename()).toMatch(/^Letter-Test-1-/);
+}));
+
+test('in the app the page keeps no copy of itself, Back leaves the privacy page for the same setting, and the first page has no step before it', ({ browser }) => inApp(browser, 'new', async ({ page, values, drag, chip, idle }) => {
+  const step = () => page.evaluate(() => [navigation.canGoBack, history.length]), none = () => page.evaluate(async () => [(await navigator.serviceWorker.getRegistrations()).length, (await caches.keys()).length]), start = await step();
+  await drag(1, 60); await chip(2).tap(); await drag(2, 40); await page.locator('#say').fill('Hamburg'); await idle(); const before = await values();
+  expect(await step(), 'no change is a step for Back').toEqual(start);
+  await page.getByRole('link', { name: 'Privacy policy' }).tap(); await expect(page.getByRole('heading', { level: 1 })).toHaveText('fnt: privacy policy'); expect((await step())[0]).toBe(true);
+  await page.goBack(); await expect.poll(() => made(page)).toMatch(/^made/); expect(await values()).toEqual(before); await expect(page.locator('#say')).toHaveValue('Hamburg'); expect((await step())[0]).toBe(start[0]);
+  expect(await none()).toEqual([0, 0]);
+}));
+
+test('the bars of Android stand over the page: its header begins under them, on both sides nothing is hidden, and without them nothing moves', ({ browser }) => inApp(browser, 'new', async ({ page }) => {
+  const at = () => page.evaluate(() => { const top = document.querySelector('header').getBoundingClientRect().top, b = document.querySelector('#say').getBoundingClientRect(); return [top, b.top, b.left, innerWidth - b.right]; });
+  const bars = (top, side) => page.evaluate(([top, side]) => { const { style } = document.documentElement; style.setProperty('--safe-area-inset-top', `${top}px`); style.setProperty('--safe-area-inset-left', `${side}px`); style.setProperty('--safe-area-inset-right', `${side}px`); }, [top, side]); // as SystemBars.java writes them
+  expect(await at()).toEqual([0, 0, 16, 16]); await bars(0, 0); expect(await at()).toEqual([0, 0, 16, 16]); await bars(40, 0); expect(await at()).toEqual([0, 40, 16, 16]);
+  await page.evaluate(() => scrollTo(0, 500)); expect(await at(), 'after a scroll too').toEqual([0, 40, 16, 16]); await bars(24, 48); expect(await at()).toEqual([0, 24, 48, 48]);
+}));

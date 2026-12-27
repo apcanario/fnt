@@ -388,6 +388,16 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 
 ## Done
 
+### 42-the-android-project · The Android project (M · closed 2026-12-27)
+
+PL-20. The project, the plugin that saves the font, the icons and the workflow for a test APK. What is there and how to get the APK: `docs/play/README.md`.
+
+Open, and not in this row:
+- Pedro's yes to the package name `com.apcanario.fnt`. It can change until the first upload to Play, and never after it.
+- A real phone: the start, Save TTF, Back, the icon and the name under it. The list is in `docs/play/README.md`, "The test APK".
+- The first run of the workflow `apk` on main.
+- The four secrets for the signed bundle, and taking out `INTERNET` after one install.
+
 ### 41-the-g-with-two-storeys · The g with two storeys (M · closed 2026-12-27)
 
 FN-29. Pedro, 27 December, on his phone: at Serifs 33 the g is as heavy as the word, and at 35 it jumps to a light letter with two storeys.
