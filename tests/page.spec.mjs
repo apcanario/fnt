@@ -361,6 +361,16 @@ test('Privacy policy is the last thing on the page: 44 px high, it opens the pag
   await page.evaluate(() => navigator.serviceWorker.ready); await page.context().setOffline(true); await link.tap(); await expect(title).toBeVisible(); await back();
 }));
 
+test('both built pages reserve text and data mining, and the privacy page holds the promise on data and AI and the reservation of rights, word for word', async ({ page }) => {
+  const site = await serve('dist');
+  try { for (const at of ['/', '/privacy.html']) { await page.goto(site.origin + at); expect(await page.locator('head > meta[name="tdm-reservation"]').evaluateAll(all => all.map(e => e.content)), at).toEqual(['1']); } } finally { site.close(); } // the privacy page stays open
+  const under = title => page.evaluate(title => { const out = []; let e = [...document.querySelectorAll('h2')].find(h => h.textContent === title)?.nextElementSibling; for (; e && e.tagName !== 'H2'; e = e.nextElementSibling) out.push(e.textContent); return out; }, title);
+  expect((await under('What I collect'))[1]).toBe('I will never gather your data. I will never use this app, or anything that you make with it, to train AI or large language models. This holds for everything that I publish.');
+  expect(await under('Changes')).toEqual(['That promise does not change. If another part of this page changes, the new text comes to this address with a new date.']);
+  expect(await under('Copyright')).toEqual(['All rights reserved. You may not use my work, or any part of it, to train, test or improve AI or machine learning models, and you may not mine it for text and data. This reserves my rights under Article 4(3) of Directive (EU) 2019/790. Parts that come with their own licence keep it.']);
+  expect((await page.locator('h2').allTextContents()).slice(-3)).toEqual(['Changes', 'Copyright', 'Contact']);
+});
+
 test('the setting of Pedro: it comes back after a reload, Save TTF gives a file that the sanitizer takes, and each letter in it looks as on the page at three sizes', async () => {
   const exact = await chromium.launch({ ...(process.env.VERIFY_CHROMIUM || !existsSync(chromium.executablePath()) ? { executablePath: process.env.VERIFY_CHROMIUM ?? BROWSER } : {}), args: ['--font-render-hinting=none'] }); // see the test before
   await phone(exact, 390, async ({ page, idle }) => {
