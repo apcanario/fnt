@@ -6,16 +6,17 @@ All pictures: 390 px wide, one text, one setting (End cut upright, the decorativ
 
 | | The one edge | The rule of his that it comes from | Taken out |
 |---|---|---|---|
-| **A** | The number is the knob: large, light, at its place in the row, with a point of colour over its middle | "big simple white numbers with a little colored pinpoint above the middle where the selected is" | the bar and the knob, the box round Delete |
-| **B** | The row is the slider: flat bars from edge to edge, closed up to one block | "just make it rectangular, think flat dark mode braun design" | the white block on the open setting, the frames of the boxes |
-| **C** | One kind of line: the letters stand on lines from edge to edge, and the line under a name is its slider | "everything is focused on the main viewport. That's awesome." | the line under 1 to 6, the box round Delete |
+| **A** | The number is the knob: large, light, at its place in the row, with a point of colour over its middle | "big simple white numbers with a little colored pinpoint above the middle where the selected is" | the cards, the bar and the round knob |
+| **B** | The row is the slider: flat bars from edge to edge, closed up to one block | "just make it rectangular, think flat dark mode braun design" | the cards, the round knob, the frames of the boxes |
+| **C** | One kind of line: the letters stand on lines from edge to edge, and the line under a name is its slider | "everything is focused on the main viewport. That's awesome." | the cards, the frames round 1 to 6 and round Delete |
 
-**Recommended: A.** The number stands where the finger is, as he described it.
+**Recommended: A.** The number is the knob, as he described it.
 
 What each one costs, on a phone of 390 x 844: A shows 4 whole sliders under the letters, C 5, B 7. Today it is 7, with smaller letters. The letters are 52 px in A and B and 66 px in C; today they are 36 px. In A a finger covers the number while it slides: the letters show the change.
 
 - **Colour:** the yellow of the icon, `#f2c14e`, and no other loud one. On light it is a darker value of the same yellow, `#b97a00` (B: `#8f5c00`, on its grey bars), or a small point could not be seen. The page of today has red and orange, and no light mode.
-- **Use:** nothing moves to another place, and nothing is added or gone.
+- **Use:** the order of the page is the same, and nothing is added or gone. Two things move inside a row, in A only: the number leaves the right edge, and the name of a Shape stands under its two arrows, not between them. The point is always at the true value; a long word at an end moves inwards, to stay inside the margins.
+- **When A is built:** a tap counts from 15 px above `.bar` (`src/ui/slider.ts`), so the row needs a new line for it.
 - **Motion, when it is built:** the number, the bar or the mark follows the finger at once. A change of setting moves them in 0.3 s, with no bounce.
 - **Not drawn:** a slider that rests, an open "Letter by letter", a wide screen, the keyboard of the phone.
 

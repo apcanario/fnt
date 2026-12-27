@@ -11,11 +11,11 @@ Stage `system/pipeline/stages/design.md` in the vault. The tools and the start f
 
 #### For Pedro
 Device: phone
-App: Claude
-Button: Code, new session on this repo
-Paste: Attach the vault. Read system/pipeline/stages/design.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
+App: the browser, https://github.com/apcanario/fnt/blob/main/design/directions/pictures/sheet-dark.png and the same address with sheet-light.png
+Button: none. Look at the pictures
+Paste: "Build look A of backlog/03" (or B, or C), in a new session on fnt
 You see: three looks, A, B and C
-Minutes: about 10
+Minutes: about 3
 
 ### 05-slice-0-the-letter-test · Slice 0: the letter test (M · needs Pedro · blocked by 25-letters-version-4-proportions)
 

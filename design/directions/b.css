@@ -1,6 +1,6 @@
 /* B: the row is the slider. Bars from edge to edge, closed up to one block. */
 :root, :root[data-theme=dark] { --cell: #19191b; --fill: #39393d; }
-:root[data-theme=light] { --cell: #e6e4dd; --fill: #c6c3b9; --acc: #8f5c00; }
+:root[data-theme=light] { --cell: #e6e4dd; --fill: #c6c3b9; --acc: #8f5c00; --soft: #484743; }
 #say { height: min(262px, 32svh); font-size: 52px !important; line-height: 1.14; padding-top: 14px; }
 h2 { font-size: 16px; font-weight: 700; margin: 0; min-height: 44px; display: flex; align-items: center; justify-content: space-between; }
 h2 small { font: 400 14px/1 var(--ui); }
@@ -23,9 +23,10 @@ main > section:nth-child(2) { margin-top: 2px; }
 .s .k { top: 34px; height: 12px; width: 4px; margin: 0; translate: calc(-1 * var(--at)) 0; }
 .s.off .k { background: var(--rule); border: 0; }
 .s.off .fill { background: none; }
-.pick .t { padding-right: 104px; }
+.pick .t { padding-right: 48px; }
+.pick .v { width: 110px; text-align: center; }
 .pick button { z-index: 2; border: 0; height: 46px; font-size: 24px; }
-.pick .less { right: 48px; }
+.pick .less { right: 158px; }
 .pick .plus { right: 4px; }
 #deco .boxes, .ten { gap: 2px; margin-inline: calc(-1 * var(--gap)); }
 #deco .box, .ten button { border: 0; background: var(--cell); padding-inline: var(--gap); }

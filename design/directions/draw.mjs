@@ -23,8 +23,8 @@ async function draw(look, theme) {
   if (look !== 'today') {
     await page.evaluate(t => { document.documentElement.dataset.theme = t; }, theme);
     for (const f of ['base.css', `${look}.css`]) await page.addStyleTag({ path: here(f) });
-    await page.evaluate(() => { // --at: where a slider stands, for the style sheet
-      for (const s of document.querySelectorAll('.s')) s.style.setProperty('--at', s.querySelector('.fill').style.width);
+    await page.evaluate(() => { // --at and --n: where a slider stands, for the style sheet
+      for (const s of document.querySelectorAll('.s')) { const at = s.querySelector('.fill').style.width; s.style.setProperty('--at', at); s.style.setProperty('--n', parseFloat(at) / 100); }
       // the lines of the letters: where a line of the text has its foot, from the font itself
       const say = document.querySelector('#say'), c = getComputedStyle(say), g = document.createElement('canvas').getContext('2d'); g.font = `${c.fontSize} ${c.fontFamily}`;
       const m = g.measureText('x'), L = parseFloat(c.lineHeight), foot = (L - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 + m.fontBoundingBoxAscent;

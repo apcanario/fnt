@@ -5,7 +5,7 @@ size: M
 state: ready
 blocked_by: [05-slice-0-the-letter-test]
 touches: design/, DESIGN.md, src/
-needs_pedro: Paste the line below in a new session. Then answer A, B or C.
+needs_pedro: Look at the two pictures below. Then answer A, B or C.
 place: C-cloud
 model:
 done_when: design/approved/ holds three screens in light and dark, chosen by Pedro
@@ -19,8 +19,8 @@ Stage `system/pipeline/stages/design.md` in the vault. The tools and the start f
 
 ## For Pedro
 Device: phone
-App: Claude
-Button: Code, new session on this repo
-Paste: Attach the vault. Read system/pipeline/stages/design.md in it and run it for this repo. You may merge your own pull request where the merge deploys nothing.
+App: the browser, https://github.com/apcanario/fnt/blob/main/design/directions/pictures/sheet-dark.png and the same address with sheet-light.png
+Button: none. Look at the pictures
+Paste: "Build look A of backlog/03" (or B, or C), in a new session on fnt
 You see: three looks, A, B and C
-Minutes: about 10
+Minutes: about 3
