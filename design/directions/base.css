@@ -1,0 +1,30 @@
+/* What the three drawings share: the colours of both modes, the flat reset, and the page below the sliders. It lies over src/app.css, only in the drawings. */
+:root, :root[data-theme=dark] { color-scheme: dark; --bg: #0b0b0c; --card: #0b0b0c; --line: #2c2c2e; --ink: #f2f1ee; --soft: #a3a2a0; --acc: #f2c14e; --fill: #2e2e31; --rule: #6d6d70; }
+:root[data-theme=light] { color-scheme: light; --bg: #f5f4f0; --card: #f5f4f0; --line: #d3d1ca; --ink: #141413; --soft: #5d5c58; --acc: #b97a00; --fill: #d9d7cf; --rule: #83817b; }
+:root { --gap: 16px; }
+body { padding-bottom: 32px; -webkit-font-smoothing: antialiased; }
+header { border: 0; }
+header .wrap, main.wrap, footer.wrap { padding-inline: var(--gap); }
+section, button, .show, .s, #line, .pick button { border-radius: 0; }
+section { padding: 0; margin: 0; background: none; }
+section.far { content-visibility: visible; }
+section + section { margin-top: 40px; }
+button { background: none; border-color: var(--rule); }
+#lack.no, #lack2, .s .w, #deco .box small.no, #deco .top p.no { color: var(--soft); }
+#lack.hint { white-space: nowrap; }
+.s .k, .s .bar, .s .fill { border-radius: 0; }
+#deco i { border-radius: 0; border-color: var(--rule); }
+#deco .wide { gap: 12px; }
+#deco [aria-checked=true], #deco [aria-checked=mixed], button[aria-pressed=true] { border-color: var(--ink); color: var(--ink); }
+#deco [aria-checked=true] i, #deco [aria-checked=mixed] i { border-color: var(--acc); background: linear-gradient(var(--acc), var(--acc)) center/10px 10px no-repeat; }
+#deco [aria-checked=mixed] i { background-size: 10px 3px; }
+.show { margin-inline: calc(-1 * var(--gap)); padding: 24px var(--gap); }
+.show + .show { margin-top: 0; }
+.dark { background: #0b0b0c; color: #f2f1ee; }
+.light { background: #f5f4f0; color: #141413; }
+:root[data-theme=dark] .dark, :root[data-theme=light] .light { border-block: 1px solid var(--line); }
+.main { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+#line { border-color: var(--line); }
+.ten button[aria-pressed=true]::after { color: var(--ink); }
+summary::after { color: var(--ink); }
+:focus-visible { outline-color: var(--ink) !important; }

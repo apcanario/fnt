@@ -1,0 +1,30 @@
+/* C: one kind of line. The letters stand on lines from edge to edge, and the line under each name is its slider. */
+#say { height: min(392px, 47svh); font-size: 66px !important; line-height: 1.14; width: auto; margin-inline: calc(-1 * var(--gap)); width: calc(100% + 2 * var(--gap)); padding: 12px var(--gap) 0;
+  background: linear-gradient(transparent var(--foot), var(--rule) var(--foot), var(--rule) calc(var(--foot) + 1px), transparent 0) 0 12px / 100% var(--row) repeat-y local; }
+#lack { padding: 6px 0 8px; }
+h2 { font-size: 14px; font-weight: 500; color: var(--soft); margin: 0; line-height: 28px; }
+h2 small { font: inherit; }
+section + section { margin-top: 32px; }
+main > section:nth-child(2) { margin-top: 16px; }
+.chips { gap: 0; }
+.chips button, #mine button { border: 0; border-bottom: 3px solid transparent; font-size: 16px; }
+.chips button[aria-pressed=true], #mine button[aria-pressed=true] { border-bottom-color: var(--acc); }
+.mine { margin-top: 4px; }
+#mine { padding: 0; }
+#mine button { padding-inline: 0; }
+#drop { border: 0; padding-right: 0; }
+.s { height: 48px; }
+.s .t { padding-top: 12px; line-height: 24px; }
+.s .n { font-size: 16px; font-weight: 400; }
+.s .v { font: 400 16px/24px var(--ui); font-variant-numeric: tabular-nums; }
+.s .bar, .pick .bar { left: 0; right: 0; top: 42px; height: 1px; background: var(--rule); }
+.s .fill { height: 3px; top: -1px; background: var(--ink); }
+.s .k { width: 10px; height: 10px; top: -4.5px; margin: 0; translate: calc(-1 * var(--at)) 0; }
+.s.off .k { border: 1px solid var(--rule); }
+.pick .s { height: 56px; }
+.pick .t { height: 48px; padding-top: 4px; }
+.pick .bar { top: 50px; }
+.pick button { border: 0; font-size: 24px; top: 4px; }
+#deco .boxes, .ten { column-gap: var(--gap); }
+#deco .box, .ten button { border-width: 0 0 1px; padding-inline: 0; }
+#deco .wide { border: 0; padding-inline: 0; }
