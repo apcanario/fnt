@@ -57,6 +57,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The page is dark in both themes, until the look is chosen (`backlog/03-design.md`).
 
 ### Fixed
+- The deploy no longer stops because one test of the slider Serifs is too slow for a busy runner. It drew 69,000 letters in one test with 5 seconds; it is six tests now, one for each setting, with the same drawings, the same checks and the same limit each. No letter and nothing on the page changed. <!-- FN-27 · 2026-12-27 · 10:59 to 11:06 UTC · 7 min, with the merge of main into FN-29 in the same time -->
 - A page that was kept with letters 10d or 10e opens with the serifs that it had. Serifs and Serif thickness were converted a second time: 20 and 50 became 32 and 118. <!-- FN-28 · 2026-12-27 · 09:43 to 10:35 UTC · 52 min, together with FN-29b -->
 - The live page can be renewed again. The deploy had stopped at the tests since Shape got its 22 stops, because the workflow did not install the font checker that they need. <!-- FN-DEPLOY · 2026-12-26 · 22:42 to 22:49 UTC · 7 min -->
 - The € of a narrow letter with a small aperture: its bars ran into the two ends and shut the white. They stop before them.
