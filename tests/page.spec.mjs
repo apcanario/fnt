@@ -404,8 +404,8 @@ for (const how of ['full', 'torn']) test(`what the app does not take (${how}) is
   }); expect(wrong[0]).toContain(how === 'full' ? 'no room' : 'is not whole');
 });
 
-test('an app round the page that lacks the plugin is a browser: Save TTF is a download', ({ browser }) => inApp(browser, 'other', async ({ page }) => {
-  const [file] = await Promise.all([page.waitForEvent('download'), saveTo(page, /^Letter-Test-1-\w{3}\.ttf is in your downloads\.$/)]); expect(file.suggestedFilename()).toMatch(/^Letter-Test-1-/);
+test('an app round the page that lacks the plugin: Save TTF tries a download, and the page does not say that the file is there', ({ browser }) => inApp(browser, 'other', async ({ page }) => {
+  const [file] = await Promise.all([page.waitForEvent('download'), saveTo(page, /^Look for Letter-Test-1-\w{3}\.ttf in your downloads\.$/)]); expect(file.suggestedFilename()).toMatch(/^Letter-Test-1-/);
 }));
 
 test('in the app the page keeps no copy of itself, Back leaves the privacy page for the same setting, and the first page has no step before it', ({ browser }) => inApp(browser, 'new', async ({ page, values, drag, chip, idle }) => {

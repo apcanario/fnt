@@ -17,10 +17,13 @@ Everything that the store page needs, and what is missing. State of 27 December 
 The icon, the banner and the pictures again: `npm run store`, about a minute. `tests/shell.test.mjs` holds the limits of Google. The frame is the same in all apps: its numbers stand at the top of `shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
 
 ## Missing
+- The privacy page can say two things more, when its text is next read: a saved font stays in Downloads when the app is removed, and before Android 10 the app keeps a copy of a shared font for a day or until the next save after it.
 - **This page is still the letter test.** The pictures show only the parts that stay: the sliders, the decorative letters and the page of text. The page of the app comes later (`backlog/03`, `backlog/09`); after it the pictures are made again, and the text is read again. I would not upload fnt before that.
 - Settings are gone when the app is closed: many fonts on the device is `backlog/14`. The listing does not promise it.
 
 ## The Android project
+**Guarded, his yes is open:** `.github/workflows/apk.yml` and the lines `android` and `build` of `[release]` in `.agent/profile.toml`. Files under `.github/` and `.agent/` need a pull request with the label `guard-change`.
+
 The page of `dist/` in a web view (Capacitor 8.6.3), as in `apcanario/rstr`. To make the APK (Java 21, Android SDK 36, `ANDROID_HOME`):
 
 ```
@@ -44,7 +47,7 @@ cd android && ./gradlew testDebugUnitTest assembleDebug  # app/build/outputs/apk
 
 - **Save TTF** puts the file into Downloads, and the page says the name that it has there (Android writes "(1)" behind a name that is taken). Before Android 10 that takes a permission for all files, which the app does not ask for: there Save opens the share sheet, and the page says "Choose where ... goes".
 - **A file that is not whole** never leaves the app: a piece that is not the next one, and a file with another number of bytes, are refused, and the page says "The file was not saved. Is the phone full?".
-- **An app round the page that has no plugin `Out`** is treated as a browser: Save TTF is a download link there.
+- **An app round the page that has no plugin `Out`** gets the download link of a browser. The page cannot know if that app has downloads, so it says "Look for ... in your downloads" and not that the file is there.
 - **The service worker** (`tools/sw.js`) does not run in an app. All files are in the APK, and a copy of them in the web view could show the page of an older one. In a browser it works as before.
 - **Back** leaves the privacy page for the page with its setting, as in a browser. On the first page it leaves the app (`MainActivity.java`). The page changes its memory in place (`history.replaceState`), so no change of a slider is a step for Back.
 - **The bars of Android** stand on the dark ground of the page, with light signs, on a phone in light mode too (`SystemBars` in `capacitor.config.json`, `styles.xml`). The header of the page begins under the status bar (`src/app.css`), with numbers that only the app sets, so in a browser nothing moves.

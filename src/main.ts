@@ -125,7 +125,7 @@ $('#save').onclick = async () => {
       bad = 'The file was not saved. Is the phone full?'; const kept = await save({ name: file, type, bytes }); tell('#saved', kept ? `${kept} is in your downloads.` : `Choose where ${file} goes.`);
     } else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = file;
-      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', `${file} is in your downloads.`);
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', inApp() ? `Look for ${file} in your downloads.` : `${file} is in your downloads.`); // an app with no plugin may have no downloads
     } if (lost) { show(); font.paint(); } // its drawings came with the file
   } catch (e) { console.error(e); $('#saved').textContent = bad; }
   saving = false;
