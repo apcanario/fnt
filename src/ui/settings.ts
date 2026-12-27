@@ -7,6 +7,9 @@ import { TEN, TESTS } from '../engine/tests.ts';
 import { FORMS_AT, lengthAt, serifsAt, slabOf } from '../engine/serifs.ts';
 import type { Setting } from '../engine/types.ts';
 
+/** Which numbers the letters of a kept setting had: those of letters 3 and 4, those up to 10c, or those of today, which began with 10d. A page before 4b did not say which letters it had. */
+const unitsOf = (letters?: string) => !letters || letters.startsWith('4') ? 'first' : /^([5-9]|10[bc]?)$/.test(letters) ? '10c' : 'today';
+
 // Up to letters 10c a serif had its full thickness and half of its length at once, and Serifs went from 0 to 180. `long`: the length in units that it gave.
 const long10 = (v: number) => v <= 100 ? 152 * (v / 100) ** 0.5 : 152 + 73 * (v - 100) / 80;
 // of the places from a to b, the one that comes nearest
@@ -67,9 +70,9 @@ export class Settings {
   /** Marks for older letters say nothing about these ones: they go from the buttons and stay in the line. The settings stay. Throws when it is the memory of a page with other tests. */
   unpack(p: Packed) {
     if (p.store.filter(x => x.test).length !== TESTS.length) throw Error('other tests');
-    const same = p.letters === VERSION, units = !!p.letters && !p.letters.startsWith('4'); this.earlier = p.earlier ?? '';
-    if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, s: { ...x.s, g: units ? x.s.g : x.s.g ?? 0 }, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
-    this.list = p.store.map((x, i) => { if (x.s.style && !known(x.s.style)) x = { ...x, s: { ...x.s, style: undefined } }; /* a style that is gone */ const s = x.test ? { ...TESTS[i] } : rounded(same ? { ...START, ...x.s } : since10c(units ? { ...START, ...x.s } : today(x.s))); return { ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }; });
+    const same = p.letters === VERSION, units = unitsOf(p.letters); this.earlier = p.earlier ?? '';
+    if (!same && p.store.some(x => x.marks.length)) { this.list = p.store.map(x => ({ ...x, s: { ...x.s, g: units === 'first' ? x.s.g ?? 0 : x.s.g }, marks: new Set(x.marks) })); this.now = this.list[p.at]; this.earlier = this.line(p.letters ?? (p.store.some(x => 'trap' in x.s) ? '4' : '3')); } // a page before 4b did not say which letters it had
+    this.list = p.store.map((x, i) => { if (x.s.style && !known(x.s.style)) x = { ...x, s: { ...x.s, style: undefined } }; /* a style that is gone */ const s = x.test ? { ...TESTS[i] } : rounded(units === 'today' ? { ...START, ...x.s } : since10c(units === '10c' ? { ...START, ...x.s } : today(x.s))); return { ...x, seen: x.seen && (same || !x.test || i === p.at), s, marks: new Set(same ? x.marks : []) }; });
     this.now = this.list.find(x => x.name === p.store[p.at]?.name) ?? this.list[0]; this.now.seen = true; this.mines = p.mines;
   }
 }

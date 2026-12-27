@@ -2,7 +2,7 @@
 
 What the 20 drawn styles had no form for, and what each new form is made of. `signs.mjs` draws them: `node docs/shape/signs.mjs` writes them into `src/engine/shapes/*.json`, and touches no row that it does not make. A test holds that the data is what it draws.
 
-**None of these forms is approved,** but for the signs that Pedro drew for Cassiopeia himself (below). The letters are his, or were drawn after his. All else that is named here is a proposal of an agent, until he has looked at it.
+The letters are Pedro's, or were drawn after his, and so are the signs that he drew for Cassiopeia himself (below). All else that is named here was drawn by an agent as a proposal. He said yes to the pictures of it on 27 December 2026, the figures of Creatrio too.
 
 ## The list
 The font has 167 characters: 53 letters with an accent, 114 others. "No drawing" is a character that showed the base letter.

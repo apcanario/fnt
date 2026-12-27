@@ -17,13 +17,13 @@ const NAMES = ['creatrio', 'cassiopeia'] as const, LETTERS = [...'ABCDEFGHIJKLMN
 await Promise.all(NAMES.map(load));
 const hash = async (b: Uint8Array<ArrayBuffer>) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].slice(0, 8).map(v => v.toString(16).padStart(2, '0')).join('');
 
-// The fonts of letters 10e: the start, Test 1 to 6, Mine 1. Only Test 5 is not as in 10d: r, f, j, y. A change of the base letters makes this test red, and that is right. Then look at the letters, and put the list that the red test calls Received here, in the same pull request; the version of the letters in the name of this comment goes up too.
+// The fonts of letters 10f: the start, Test 1 to 6, Mine 1. Test 3, 5 and 6 are not as in 10e: they have the g with two storeys, and its points moved by 5 units at most. No other letter changed. A change of the base letters makes this test red, and that is right. Then look at the letters, and put the list that the red test calls Received here, in the same pull request; the version of the letters in the name of this comment goes up too.
 // The list is of the font without its kerning: since FN-3 the kerning goes in the file in groups. The numbers were taken from the code before FN-3 and after it, and they are equal: no letter and no width changed.
-const BEFORE = ['de118d43c5297f4c', 'fa813c235294bc80', 'a05d6106026d1ebc', '69e22c22993af54a', '2b147fb9640d9e44', 'df905a6c210d41cd', '880386b76fceb3c8', '1b9154510fefa472'];
+const BEFORE = ['de118d43c5297f4c', 'fa813c235294bc80', 'a05d6106026d1ebc', '72a87ca473b230bb', '2b147fb9640d9e44', 'd7c98f2279e996c0', 'db2bfd74e2c321dc', '1b9154510fefa472'];
 // The kerning by the rule, of the start and of Test 1, 2 and 4: the ones without serifs. It is as before FN-3 too. With serifs a u beside a stem stands as an n now.
 const PAIRS = ['01ba52472d19e5e2', '98237d3dd5518749', 'eedb23f650b09ec6', '88e9eac3084b7d66'];
-// The kerning of Test 6 (slab serifs), as FN-3 made it, and of Creatrio, with its accents, signs and figures of FN-35: between the letters that were there it is as before. After a change that is meant: look at a text, then put the new numbers here.
-const NEW = ['802e4bdf08ceceae', 'f686e43c5de95ef4'];
+// The kerning of Test 6 (slab serifs), as FN-3 made it, with the pairs with g of letters 10f; and of Creatrio, with its accents, signs and figures of FN-35: between the letters that were there it is as before. After a change that is meant: look at a text, then put the new numbers here.
+const NEW = ['581d39507cb838b7', 'f686e43c5de95ef4'];
 test('with Shape at None each font is the same as before, byte for byte but for the table of the kerning, and so is a style at Intensity 0', async () => {
   const all = [START, ...TESTS, MINE_1]; expect(await Promise.all(all.map(s => hash(noKerning(build(s)))))).toEqual(BEFORE); expect(await Promise.all([0, 1, 2, 4].map(i => hash(new TextEncoder().encode(place(all[i]).pairs.join()))))).toEqual(PAIRS); expect(await Promise.all([TESTS[5], { ...START, style: 'creatrio' as const, much: 100 }].map(s => hash(new TextEncoder().encode(place(s).pairs.join()))))).toEqual(NEW);
   const [start, mine] = await Promise.all([START, MINE_1].map(s => hash(build(s)))); expect(await hash(build({ ...START, much: 60 })), 'an Intensity that waits').toBe(start); for (const style of NAMES) expect(await hash(build({ ...MINE_1, style, much: 0 })), style).toBe(mine);

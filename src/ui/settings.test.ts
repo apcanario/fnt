@@ -15,7 +15,7 @@ test('a change never touches a test: it goes in a setting of the person, with it
 
 test('the line names the marks, the sliders of an own setting, and the tests that nobody opened', () => {
   const all = new Settings(); all.mark('s'); all.mark('a'); all.mark('v'); all.mark('v'); all.open(all.list[1]); all.own();
-  expect(all.line()).toBe('Letters 10e. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 50, smooth to square 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, end cut 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey, letters of Round at intensity 100): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
+  expect(all.line()).toBe('Letters 10f. Test 1: wrong a s. Test 2: opened, no letter marked. Mine 1 (weight 30, width 50, contrast 10, serifs 0, shape 50, smooth to square 0, corners 0, old print 0, spacing 50, serif thickness 50, serif curve 80, aperture 50, end cut 50, x-height 50, ascenders 50, descenders 50, capital height 50, capital widths 50, ink traps 0, sharp points 0, a with one storey, g with one storey, letters of Round at intensity 100): opened, no letter marked. Not opened: Test 3, 4, 5, 6.');
 });
 
 test('the setting of Pedro: the page still says the line that he pasted, but for the version, and after a reload its shape is the style Round (shape.test.ts: the same letters)', () => {
@@ -45,11 +45,11 @@ test('marks for older letters go from the buttons and stay in the line under the
   const all = new Settings(); all.mark('s'); all.open(all.list[1]); all.own(); Object.assign(all.now.s, { width: 70, serifs: 30 }); all.mark('g'); const old = { ...structuredClone(all.pack()), letters: '5' }; for (const k of ['point', 'bends', 'cut'] as const) delete (old.store[6].s as Partial<Setting>)[k];
   const again = new Settings(); again.unpack(old);
   expect(again.list.flatMap(x => [...x.marks])).toEqual([]); expect(again.list[0].seen).toBe(false); expect([again.now.name, again.now.s.width, again.now.s.point]).toEqual(['Mine 1', 70, 0]); expect(again.now.s.serifs).toBe(since10c({ ...START, ...old.store[6].s }).serifs);
-  expect(again.line()).toMatch(/^Letters 10e\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
+  expect(again.line()).toMatch(/^Letters 10f\. Mine 1 .* Letters 5\. Test 1: wrong s\. Test 2: opened, no letter marked\. Mine 1 .*: wrong g\. Not opened: Test 3, 4, 5, 6\.$/);
   const third = new Settings(); third.unpack(structuredClone(again.pack())); expect(third.line()).toBe(again.line());
   expect(again.line().split('Letters 5.')[1]).not.toMatch(/sharp points|end cut|smooth to square/); expect([again.now.s.bends, again.now.s.cut]).toEqual([0, 50]);
   const oldest = structuredClone(old); delete (oldest as { letters?: string }).letters; for (const x of oldest.store) for (const k of ['trap', 'xh', 'asc', 'desc', 'cap', 'capw', 'g'] as const) delete (x.s as Partial<Setting>)[k];
-  const fourth = new Settings(); fourth.unpack(oldest); expect(fourth.line()).toMatch(/^Letters 10e\. .*g with one storey.* Letters 3\. Test 1: wrong s\..*g with one storey, letters of Round at intensity 100\): wrong g\./); expect(fourth.line()).not.toContain('g with two');
+  const fourth = new Settings(); fourth.unpack(oldest); expect(fourth.line()).toMatch(/^Letters 10f\. .*g with one storey.* Letters 3\. Test 1: wrong s\..*g with one storey, letters of Round at intensity 100\): wrong g\./); expect(fourth.line()).not.toContain('g with two');
   const none = new Settings(); none.unpack({ ...structuredClone(new Settings().pack()), letters: '5' }); expect(none.line()).toBe(new Settings().line());
 });
 
@@ -65,6 +65,10 @@ test('a setting for older letters keeps its serifs, and a slider that is new get
     expect(Math.abs(is[0] - was[0]), `length, letters ${letters}`).toBeLessThan(1.5); expect(Math.abs(is[1] - was[1]), `thickness, letters ${letters}`).toBeLessThan(0.6);
     expect([t.trap, t.xh, t.g, t.contrast]).toEqual([START.trap, START.xh, 0, 40]);
   }
+});
+
+test('FN-28: letters 10d and later have the numbers of today, so nothing is converted a second time', () => {
+  for (const letters of ['10d', '10e', '10c']) { const old = new Settings(); old.own(); Object.assign(old.now.s, { serifs: 20, thick: 50 }); const all = new Settings(); all.unpack({ ...structuredClone(old.pack()), letters }); const { s } = all.now; expect([s.serifs, s.thick], letters).toEqual(letters === '10c' ? [32, 118] : [20, 50]); expect(gOf(s), letters).toBe(letters === '10c' ? 100 : 0); }
 });
 
 test('a memory with other tests is refused', () => {
