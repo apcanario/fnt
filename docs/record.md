@@ -70,6 +70,7 @@ What a step did again, counted on `4eb70db` with only Width moving, 40 steps fro
 The two other parts of the test are as before: 59 to 76 and 60 to 79 ms, 116 to 133 and 116 to 134 ms.
 
 **The letters are the same.** `docs/plans/fn-43/same.mjs` takes the same steps with both copies and compares the outlines, places, kerning and the bytes of the font, on the page and as a saved file: 2,134 settings over all 22 stops of Shape, 101,906 characters, all the same. As a control, one number of the search changed by 0.001: 16 of 58 settings differ. The review found no error; its three small points are in.
+| 2026-12-27 | The contrast check that was red now and then (FN-47) | 18:04 | 18:31 | 27 | no `content-visibility` on the page any more; a test that is red each time on the page before, at 320 and 360 px | with the property gone, two blocks went from edge to edge: it had cut them at the margins. A comparison of whole pictures found it; the cut is kept, and is a question for Pedro (`backlog/48`). See "FN-47" | measured |
 
 ## Commands (FNT-0, in the container)
 | Start | Command | Seconds | Result |
@@ -645,6 +646,25 @@ Not proved: a real phone.
 **The speed test of the slider** ("the letters follow the finger") is red in this container: half of the steps under 315 ms in the whole run, and alone 265 and 287, with a limit of 250. The base, alone and in turns with it: 252 and 288, red too. So it is this machine and not the row. The limit did not change.
 
 **The service worker** asks the network first, so in a web view it would mostly show the new page. But it keeps a second copy of all files, and gives the old one when a request fails. In an app it has no use, so it does not run there.
+
+## FN-47
+**The cause, read inside the check in two red runs of 12, at 320 px.** In one and the same reading the section "As a page" ends at 2749 (560 high, the guess), its light half ends at 2892, and the next heading stands at 2773. In the green readings the section is 703 high and the heading stands at 2916. The ground of the page is dark in all of them, so no mode changed. At 360 px the guess was wrong too: 606, not 560. The height goes with the width and with the words that a person types, so no number is right for long.
+
+| Measured, base against branch, processor four times slower, 10 openings each | 320 px | 390 px |
+|---|---|---|
+| First view (first contentful paint), median | 76 and 76 ms | 76 and 76 ms |
+| The made letters are there, median | 456 and 462 ms | 455 and 453 ms |
+| One step of a slide, median of 50 | 56 and 59 ms | 55 and 58 ms |
+
+The reviewer measured the first view again, 30 openings in each of two rounds: medians of 76 to 80 ms on the base and 72 to 76 ms on the branch. About one opening in five paints late, at 390 to 485 ms, on both (27 and 24 of 120), so a median of only 10 can be off.
+
+| Check | Base | Branch |
+|---|---|---|
+| "/ dark", `--repeat-each=12` | 5 of 12 red | 12 of 12 green, two times |
+| The new test, 4 times at 320, 360 and 390 px | 8 of 12 red: all at 320 and 360 | 12 of 12 green |
+| The whole page, 320, 390 and 1440 px, dark and light | | six pictures equal, byte for byte |
+
+A picture of the whole page leaves out what was never drawn, on the base. The pictures were taken in a window of 4000 px, so all of it is drawn.
 
 ## FN-29b, letters 10f
 The g with two storeys gets the strokes of the word. Units: 500 is the x-height; places are the numbers inside.

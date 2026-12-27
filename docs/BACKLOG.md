@@ -378,6 +378,22 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 
 The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
 
+### 48-two-blocks-are-cut-at-the-margins · Two blocks are cut at the margins (S · needs Pedro)
+
+"As a page" and "Which letters are wrong?" are cut 16 px at the left and at the right, since the look of FN-2: the words of the light half touch its edge, and the first and the last of the ten boxes are narrower, so their letters stand off the middle. All other bars go from edge to edge, as `design/README.md` says. It came from `content-visibility`, which also cuts what stands out of a section. FN-47 took that out and kept the cut with `contain: paint`, because its pictures had to stay the same.
+
+Picture, 390 px: left as it is, right without the cut: `docs/pictures/edges-cut-or-whole.png`.
+
+#### For Pedro
+Device: phone
+App: the browser, https://github.com/apcanario/fnt/blob/main/docs/pictures/edges-cut-or-whole.png
+Button: none. Look at the picture
+Paste: "edge to edge", or "leave it", in a session on fnt
+You see: the sample page and the ten letters two times, left as they are now, right from edge to edge
+Minutes: about 1
+
+## Done
+
 ### 47-the-contrast-check-under-the-sample-page · The contrast check under the sample page is red now and then (S)
 
 The rule pack test "/ dark" is red now and then, on `main` too: "contrast [320 scheme]", the heading "Which letters are wrong?" is #f2f1ee on #f5f4f0. Seen in FN-43, 27 December 2026: red 4 of 12 times on `4eb70db` and 3 of 12 on the branch in a container, and in both gate runs of pull request 44. It stops the gate for every row.
@@ -390,7 +406,7 @@ The rule pack test "/ dark" is red now and then, on `main` too: "contrast [320 s
 
 To repeat it: `npx playwright test --trace off --workers=2 --repeat-each=12 -g "/ dark"`.
 
-## Done
+**Done (FN-47, pull request 45).** The page has no guessed heights any more: `docs/record.md`.
 
 ### 43-the-speed-test-near-its-limit · The speed test is near its limit (S)
 

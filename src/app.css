@@ -30,9 +30,7 @@ section { margin: 24px 0 0; }
 main > section:first-child { margin-top: 0; }
 main > section:nth-child(2) { margin-top: 2px; }
 #tests + .mine { margin-top: 2px; }
-/* the two that show the made letters are drawn only when they are near. Their heights are close to the real ones, or a tap at the end of the page misses: the page moves while the finger is down */
-section.far { content-visibility: auto; contain-intrinsic-size: auto 560px; }
-section.far:has(.ten) { contain-intrinsic-size: auto 278px; }
+section.far { contain: paint; } /* cuts what goes from edge to edge at the margins, as before; whether it should: backlog/48. No content-visibility here: it guesses the height of what was never drawn, and at 320 and 360 px the light half stood over the next heading */
 h2 { font-size: 16px; font-weight: 700; margin: 0; min-height: 44px; line-height: 44px; }
 h2 small { float: right; font: 400 14px/44px var(--ui); color: var(--soft); }
 p.note { margin: 0 0 12px; color: var(--soft); font-size: 15px; }
@@ -115,8 +113,6 @@ p.note,.show p { max-width: 34em; }
   #sliders:empty { height: 260px; }
   #forms:empty { height: 48px; }
   .sl { grid-template-columns: 1fr 1fr; }
-  section.far { contain-intrinsic-size: auto 489px; }
-  section.far:has(.ten) { contain-intrinsic-size: auto 166px; }
   .show h3 { font-size: 60px; }
   .ten { grid-template-columns: repeat(10,1fr); }
 }

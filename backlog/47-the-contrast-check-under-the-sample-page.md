@@ -2,7 +2,7 @@
 id: 47-the-contrast-check-under-the-sample-page
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: src/app.css
 needs_pedro:
@@ -22,3 +22,5 @@ The rule pack test "/ dark" is red now and then, on `main` too: "contrast [320 s
 **To do:** a height for narrow screens that is the real one, or no `content-visibility` there. Then measure what the first view costs, and see that a tap at the end of the page still hits.
 
 To repeat it: `npx playwright test --trace off --workers=2 --repeat-each=12 -g "/ dark"`.
+
+**Done (FN-47, pull request 45).** The page has no guessed heights any more: `docs/record.md`.
