@@ -18,6 +18,7 @@ export interface Style extends Rule {
   most: number;
   xh: number;         // x-height and capital height, in parts of 1000 of the em
   cap: number;
+  over?: number;      // more white between a capital and its accent, for capitals with a loose bar at their top
   word?: number;      // the white between two words; none: the one of the base letter
   jump: string;       // letters with another skeleton than the base: they change at one place, JUMP
 }
@@ -38,8 +39,8 @@ export const STYLES: Record<DrawnName, Style> = {
   melted: { name: 'Melted', file: () => import('./shapes/melted.json', { with: { type: 'json' } }), strokes: [175], least: 170, most: 180, xh: 595, cap: 700, word: 260, rest: { contrast: 0, xh: 111, cap: 64 }, jump: 'MNZ2&', first: 100 },
   slit: { name: 'Slit', file: () => import('./shapes/slit.json', { with: { type: 'json' } }), strokes: [189.2], least: 175.2, most: 203.2, xh: 473, cap: 700, word: 160, rest: { contrast: 0, xh: 41, cap: 64 }, jump: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"-()&', first: 100 },
   track: { name: 'Track', file: () => import('./shapes/track.json', { with: { type: 'json' } }), strokes: [51.1], least: 43.1, most: 55.1, xh: 473, cap: 700, word: 250, rest: { contrast: 0, xh: 41, cap: 64, a: 100 }, jump: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"-()&', first: 100 },
-  creatrio: { name: 'Creatrio', file: () => import('./shapes/creatrio.json', { with: { type: 'json' } }), strokes: [77.8], least: 28, most: 105, xh: 466.7, cap: 700, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEFMl', first: 60 },
-  cassiopeia: { name: 'Cassiopeia', file: () => import('./shapes/cassiopeia.json', { with: { type: 'json' } }), strokes: [100, 27.8], least: 27.8, most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFKabeklmors03479', first: 60 },
+  creatrio: { name: 'Creatrio', file: () => import('./shapes/creatrio.json', { with: { type: 'json' } }), strokes: [77.8], least: 28, most: 105, xh: 466.7, cap: 700, over: 32, rest: { contrast: 0, xh: 39, cap: 64 }, jump: 'AEFMl04&*Æ', first: 60 },
+  cassiopeia: { name: 'Cassiopeia', file: () => import('./shapes/cassiopeia.json', { with: { type: 'json' } }), strokes: [100, 27.8], least: 27.8, most: 100, xh: 475, cap: 700, rest: { contrast: 0, xh: 42, cap: 64, a: 100, shape: 0 }, jump: 'AEFKabeklmors03479&*:;æœøÆŒØ', first: 60 },
   bell: { name: 'Bell', file: () => import('./shapes/bell.json', { with: { type: 'json' } }), strokes: [20.8], least: 16.8, most: 34.8, xh: 473, cap: 700, word: 240, rest: { contrast: 0, xh: 41, cap: 64, a: 100 }, jump: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"-()&', first: 100 },
   vowels: { name: 'Loud vowels', file: () => import('./shapes/vowels.json', { with: { type: 'json' } }), strokes: [22.7], least: 16, most: 32, xh: 473, cap: 700, word: 240, rest: { contrast: 0, xh: 41, cap: 64, a: 100 }, jump: 'AEIOUaegiouy068923?', first: 60 },
   misfits: { name: 'Misfits', file: () => import('./shapes/misfits.json', { with: { type: 'json' } }), strokes: [58.6], least: 58.6, most: 58.6, xh: 473, cap: 700, word: 220, rest: { contrast: 0, xh: 41, cap: 64, a: 100 }, jump: 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789.,:;!?\'"-()&', first: 100 },

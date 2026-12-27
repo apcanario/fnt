@@ -1,6 +1,6 @@
 // The slider Shape: styles that are drawn letter by letter, and Intensity, how far the base letter goes to them.
 // A style is data (shapes/*.json): for each character one or two drawings, [advance, path], the normal weight first. They are the approved drawings; shape.test.ts holds them. The list of the styles is styles.ts.
-import { alike, between, contourOf, cut, edges, match, slices, tidy, way, type Match } from './morph.ts';
+import { alike, between, contourOf, cut, edges, match, ring, slices, tidy, way, type Match } from './morph.ts';
 import { aOf, gOf, START } from './sliders.ts';
 import type { Contour, Point, Seg, Setting, SliderKey } from './types.ts';
 import { area, hyp, union } from './union.ts';
@@ -38,9 +38,12 @@ function inside(c: Contour, x: number, y: number) { let odd = false; for (const 
 const turned = (cs: Contour[]) => cs.map((c, i) => { const depth = cs.filter((o, j) => j !== i && Math.abs(area(o)) > Math.abs(area(c)) && inside(o, c.x, c.y)).length; return area(c) > 0 === (depth % 2 === 0) ? c : back(c); });
 
 const seen: Record<string, Drawing[]> = {};
+/** A letter with an accent: its letter and its accent, or null. No style has a drawing of é: it is the e of the style with the accent of the style (`\u0301` in its data) on it. */
+export const marked = (ch: string): [string, string] | null => { const n = ch.normalize('NFD'); return n.length === 2 ? [n[0], n[1]] : null; };
 /** The drawings of a character as they are, in the units of the style. */
 export function drawings(style: DrawnName, ch: string): Drawing[] | null {
-  const data = DATA[style]; if (!data) throw Error(`the style ${style} is not loaded`); const raw = data[ch]; if (!raw) return null;
+  const data = DATA[style]; if (!data) throw Error(`the style ${style} is not loaded`); const pair = marked(ch), raw = data[ch];
+  if (pair) return pair.every(c => data[c]) ? STYLES[style].strokes.map(stem => styled(style, ch, stem)!) : null; if (!raw) return null;
   return seen[style + ch] ??= raw.map(([adv, d]) => ({ adv: adv as number, contours: turned(parse(d as string)) }));
 }
 
@@ -100,8 +103,44 @@ export const stemOf = (style: DrawnName, weight: number) => { const { strokes, l
 /** The places of Weight where the style is at its thinnest and at its thickest. */
 export const weightEnds = (style: DrawnName) => { const { strokes, least, most } = STYLES[style]; return [least, most].map(v => NORMAL + (v / strokes[0] - 1) * pen(NORMAL) / 1.94); };
 const weights: Record<string, Match> = {}, last: Record<string, { stem: number; drawing: Drawing }> = {}; // last: while a finger moves Intensity, the stem stays
+// ---- letters with an accent ----
+const CEDILLA = '\u0327', DOTLESS = 0.9; // the dot of i is all that begins over 0.9 of the x-height
+const dotless = (cs: Contour[], xh: number) => cs.filter(c => ring(c).y0 < DOTLESS * xh);
+/** Where an accent belongs on this letter: over the middle of its upper half, at its top; a cedilla under the middle of its lower half, a little way into its lowest stroke. */
+function spot(cs: Contour[], under: boolean): Point {
+  const L = lines(cs), X: number[] = []; let lo = 1e9, hi = -1e9; for (let k = 1; k < L.length; k += 2) { lo = Math.min(lo, L[k]); hi = Math.max(hi, L[k]); }
+  const half = (lo + hi) / 2; for (let k = 0; k < L.length; k += 4) for (const i of [k, k + 2]) if (L[i + 1] > half !== under) X.push(L[i]);
+  const x = (Math.min(...X) + Math.max(...X)) / 2; if (!under) return [x, hi];
+  const ink = (x: number) => { const Y: number[] = []; for (let k = 0; k < L.length; k += 4) if (L[k] > x !== L[k + 2] > x) Y.push(L[k + 1] + (x - L[k]) * (L[k + 3] - L[k + 1]) / (L[k + 2] - L[k])); return Y.sort((a, b) => a - b); }; // where the ink begins and ends over this x, from below
+  let low = 0; for (let k = 0; k < L.length; k += 2) if (L[k + 1] < L[low + 1]) low = k; // when the ink has gone up from the line there, as in a round or a slanted foot, the cedilla goes towards the lowest place
+  for (let i = 0; i <= 12; i++) { const at = x + (L[low] - x) * i / 13, Y = ink(at); if (Y.length > 1 && (Y[0] - lo < 16 || i === 12)) return [at, Y[0] + Math.min(20, (Y[1] - Y[0]) / 2)]; } return [x, lo];
+}
+/** The place of an accent: its middle, and the edge at its letter. */
+const hold = (cs: Contour[], under: boolean): Point => { const R = cs.map(ring); return [(Math.min(...R.map(r => r.x0)) + Math.max(...R.map(r => r.x1))) / 2, under ? Math.max(...R.map(r => r.y1)) : Math.min(...R.map(r => r.y0))]; };
+const moved = (c: Contour, x: number, y: number): Contour => ({ x: c.x + x, y: c.y + y, segs: c.segs.map(([kind, ...n]) => [kind, ...n.map((v, i) => v + (i % 2 ? y : x))] as Seg) });
+const onto = (mark: Contour[], from: Point, to: Point) => mark.map(c => moved(c, to[0] - from[0], to[1] - from[1]));
+/** A letter with its accent. A cedilla runs into its letter; how far does not show, so it takes the first depth where the outlines join. */
+const joined = (letter: Contour[], accent: Contour[], under: boolean) => { const at = (y: number) => [...letter, ...accent.map(c => moved(c, 0, y))]; return at(under ? [0, 3, -3, 6, 9].find(y => union(at(y))) ?? 0 : 0); };
+/** The white between a letter of the style and its accent: the one that its j has under its dot. */
+const gapOf = (style: DrawnName) => { const R = drawings(style, 'j')![0].contours.map(ring), xh = STYLES[style].xh, body = R.filter(r => r.y0 < DOTLESS * xh); return Math.max(28, Math.min(...R.filter(r => r.y0 >= DOTLESS * xh).map(r => r.y0)) - Math.max(...body.map(r => r.y1))); };
+/** From the place `spot` of a letter of the style to its accent. A round letter goes a little over its line; the accents of a word stand on one level all the same. */
+const lift = (style: DrawnName, base: string, top: number) => { const { xh, cap, over = 0 } = STYLES[style], big = base < 'a', line = big ? cap : xh; return (Math.abs(top - line) < 25 ? line - top : 0) + gapOf(style) + (big ? over : 0); };
+/** An accent whose letter has this stem. Its stroke is thinner than a stem, so with the same step in Weight a light one would nearly go: it changes in the same parts as the stem. The width of the cedilla, a plain post, is the stroke of all of them. */
+const markOf = (style: DrawnName, mark: string, stem: number) => { const { strokes: [a, b] } = STYLES[style]; return styled(style, mark, b ? stem : a + (stem - a) * Math.min(1, drawings(style, CEDILLA)![0].adv / a))!.contours; };
+function accented(style: DrawnName, [base, mark]: [string, string], stem: number): Drawing {
+  const l = styled(style, base, stem)!, under = mark === CEDILLA, contours = base === 'i' ? dotless(l.contours, STYLES[style].xh) : l.contours, a = markOf(style, mark, stem), at = spot(contours, under);
+  return { contours: joined(contours, onto(a, hold(a, under), [at[0], at[1] + (under ? 0 : lift(style, base, at[1]))]), under), adv: l.adv };
+}
+/** The same on the way to the style: the letter `l` is there already, and its accent grows from the one of the base letter. base: the outlines of the base letter and of its accent. */
+export function shapedMark(s: Setting, ch: string, l: Shaped, base: () => [Contour[], Contour[]], em: number): Shaped | null {
+  const style = drawnOf(s)!, [b, mark] = marked(ch)!, under = mark === CEDILLA, whole = drawings(style, ch); if (!whole) return null; const n = styled(style, b, l.stem / em)!.contours, count = b === 'i' ? dotless(n, STYLES[style].xh).length : n.length, full = accented(style, [b, mark], l.stem / em).contours.map(c => sized(c, em)), to = full.slice(count), contours = b === 'i' ? dotless(l.contours, STYLES[style].xh * em) : l.contours;
+  if (l.own >= 1) return { ...l, contours: [...contours, ...to] }; const [body, first] = base(), was = union(first) ?? first;
+  const [p, q, r] = [spot(body, under), spot(full.slice(0, count), under), spot(contours, under)], [f, g] = [hold(was, under), hold(to, under)], way = (i: 0 | 1) => (f[i] - p[i]) * (1 - l.own) + (g[i] - q[i]) * l.own;
+  const a = alike(was, to) ? between(match(was, to), l.own) : l.own < 0.5 ? was : to; return { ...l, contours: joined(contours, onto(a, hold(a, under), [r[0] + way(0), r[1] + (under ? Math.max(0, way(1)) : way(1))]), under) };
+}
 /** A letter of the style with this stem. */
 export function styled(style: DrawnName, ch: string, stem: number): Drawing | null {
+  const pair = marked(ch); if (pair) return drawings(style, pair[0]) && drawings(style, pair[1]) && accented(style, pair, stem);
   const D = drawings(style, ch); if (!D) return null; const { strokes, xh, cap } = STYLES[style], [a, b] = strokes, heights = [0, ch >= 'a' ? xh : cap];
   if (Math.abs(stem - a) < 1e-6) return D[0]; if (!D[1]) { const d = (stem - a) / 2, was = last[style + ch]; if (was?.stem === stem) return was.drawing; const drawing = { contours: thicker(D[0].contours, d, heights, a), adv: D[0].adv + 2 * d }; last[style + ch] = { stem, drawing }; return drawing; }
   if (stem <= b + 1e-6) return D[1];

@@ -4,9 +4,10 @@ import CREATRIO from '../../docs/shape/creatrio.json' with { type: 'json' };
 import { build, place } from '../font/build.ts';
 import { noKerning } from '../font/near.ts';
 import { places, written } from './shape.all.ts';
+import { ring } from './morph.ts';
 import { MINE_1 } from './mine.ts';
 import { choose, faded, intensityOf, load, rounded, styled } from './shape.ts';
-import { SHAPES, STYLES, type DrawnName } from './styles.ts';
+import { SHAPES, STYLES, type DrawnName, type Drawings } from './styles.ts';
 import { plan } from './letters.ts';
 import { START, values } from './sliders.ts';
 import { TESTS } from './tests.ts';
@@ -21,8 +22,8 @@ const hash = async (b: Uint8Array<ArrayBuffer>) => [...new Uint8Array(await cryp
 const BEFORE = ['de118d43c5297f4c', 'fa813c235294bc80', 'a05d6106026d1ebc', '72a87ca473b230bb', '2b147fb9640d9e44', 'd7c98f2279e996c0', 'db2bfd74e2c321dc', '1b9154510fefa472'];
 // The kerning by the rule, of the start and of Test 1, 2 and 4: the ones without serifs. It is as before FN-3 too. With serifs a u beside a stem stands as an n now.
 const PAIRS = ['01ba52472d19e5e2', '98237d3dd5518749', 'eedb23f650b09ec6', '88e9eac3084b7d66'];
-// The kerning of Test 6 (slab serifs) and of Creatrio, as FN-3 made them; in Test 6 the pairs with g are of letters 10f, and only they changed. After a change that is meant: look at a text, then put the new numbers here.
-const NEW = ['581d39507cb838b7', '708ab48958acad45'];
+// The kerning of Test 6 (slab serifs), as FN-3 made it, with the pairs with g of letters 10f; and of Creatrio, with its accents, signs and figures of FN-35: between the letters that were there it is as before. After a change that is meant: look at a text, then put the new numbers here.
+const NEW = ['581d39507cb838b7', 'f686e43c5de95ef4'];
 test('with Shape at None each font is the same as before, byte for byte but for the table of the kerning, and so is a style at Intensity 0', async () => {
   const all = [START, ...TESTS, MINE_1]; expect(await Promise.all(all.map(s => hash(noKerning(build(s)))))).toEqual(BEFORE); expect(await Promise.all([0, 1, 2, 4].map(i => hash(new TextEncoder().encode(place(all[i]).pairs.join()))))).toEqual(PAIRS); expect(await Promise.all([TESTS[5], { ...START, style: 'creatrio' as const, much: 100 }].map(s => hash(new TextEncoder().encode(place(s).pairs.join()))))).toEqual(NEW);
   const [start, mine] = await Promise.all([START, MINE_1].map(s => hash(build(s)))); expect(await hash(build({ ...START, much: 60 })), 'an Intensity that waits').toBe(start); for (const style of NAMES) expect(await hash(build({ ...MINE_1, style, much: 0 })), style).toBe(mine);
@@ -37,7 +38,7 @@ test('at Intensity 100 and the normal weight each letter is the approved drawing
   const thin = STYLES.cassiopeia.strokes[1]; for (const c of has('cassiopeia')) expect(places(styled('cassiopeia', c, thin)!.contours), `Hairline ${c}`).toEqual(written((CASSIOPEIA.glyphs.Hairline as Record<string, { d: string }>)[SECOND.includes(c) ? c + '2' : c].d));
 });
 
-test('a character with no drawing is the base letter, a decorative form stays, and mixed letters take the capitals of the style', () => {
+test('a style has all characters of the font, a decorative form stays, and mixed letters take the capitals of the style', () => {
   const s: Setting = { ...START, style: 'cassiopeia', much: 100 }, { M, pairs } = place(s); for (const c of 'é&?.€') expect(M[c].contours.length, c).toBeGreaterThan(0); expect(pairs.filter(([a, b]) => has('cassiopeia').includes(a) !== has('cassiopeia').includes(b)).length, 'they have kerning with the drawn ones').toBeGreaterThan(500);
   const deco = place({ ...s, deco: { forms: { O: 'slash' }, two: true } }, { chars: 'OoHh' }).M; expect(deco.o.contours).toEqual(M.O.contours); expect(deco.h.contours).toEqual(M.H.contours); expect(deco.O.contours).not.toEqual(M.O.contours);
 });
@@ -52,3 +53,31 @@ test('Round is the old slider Shape: a kept setting from circles (0) to 50 draws
   for (const s of [MINE_1, { ...START, shape: 0 }, { ...START, shape: 49, serifs: 40 }]) expect(await hash(build(rounded(s))), `shape ${s.shape}`).toBe(await hash(build(s)));
   const even: Setting = { ...START, shape: 80 }; expect(rounded(even), 'over 50 the number stays').toBe(even); const drawn: Setting = { ...START, shape: 24, style: 'creatrio', much: 60 }; expect(rounded(drawn)).toBe(drawn);
 }, 60_000);
+
+// The letters that the styles had before FN-35 brought accents, signs and the figures of Creatrio: outline, width, white and the kerning between them, at Intensity 100, at 60, and at 100 with a light weight. The numbers were taken from the code before it.
+const HAD = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', MORE = '0123456789.,:;!?\'"-()&', DRAWN = ['0ef3e6280affac8d', 'f971eca43557b2dd', 'dd8ac257e58dcd83'];
+test('no letter that a style had before its accents changed: outline for outline, in all 20 styles', async () => {
+  await Promise.all((Object.keys(STYLES) as DrawnName[]).map(load)); const of = async (more: Partial<Setting>) => hash(new TextEncoder().encode((Object.keys(STYLES) as DrawnName[]).map(style => { const { M, pairs } = place({ ...START, style, ...more }), had = [...HAD, ...style === 'creatrio' ? '' : style === 'cassiopeia' ? MORE.slice(0, 10) : MORE]; return pairs.filter(([a, b]) => had.includes(a) && had.includes(b)).join() + had.map(c => c + JSON.stringify(M[c], (_, v) => typeof v === 'number' ? Math.round(v * 100) / 100 + 0 : v)).join(); }).join()));
+  expect(await Promise.all([{ much: 100 }, { much: 60 }, { much: 100, weight: 10 }].map(of))).toEqual(DRAWN);
+}, 30_000);
+
+test('the accents, signs and figures in the data are the ones that docs/shape/signs.mjs draws', async () => {
+  const { made } = await import('../../docs/shape/signs.mjs' as string) as { made: () => Record<string, Drawings> };
+  for (const [style, signs] of Object.entries(made())) { const data = (await STYLES[style as DrawnName].file()).default as Drawings; for (const [c, forms] of Object.entries(signs)) expect(data[c], `${style} ${c}`).toEqual(forms); }
+});
+
+test('the signs that Pedro drew for Cassiopeia are his outlines in both weights; only " and ~ stand at another height', async () => {
+  const data = (await STYLES.cassiopeia.file()).default as Drawings; let seen = 0;
+  for (const [i, face] of (['Black', 'Hairline'] as const).entries()) for (const [c, { d, adv, by }] of Object.entries(CASSIOPEIA.glyphs[face] as Record<string, { d: string; adv: number; by: string }>)) {
+    if (/^[A-Za-z0-9]/.test(c) || c === '´' || by !== 'his') continue; seen++; const [a, path] = data[c][i] as [number, string], P = written(d), Q = written(path), low = (L: string[]) => Math.min(...L.map(p => Number(p.split(',')[1]))), high = (L: string[]) => Math.max(...L.map(p => Number(p.split(',')[1])));
+    const up = c === '"' ? 250 : c === '~' ? 350 - (low(P) + high(P)) / 2 : 0; expect(a, `${face} ${c}, advance`).toBe(adv); expect(Q, `${face} ${c}`).toEqual(P.map(p => { const [x, y] = p.split(','); return [x, (Number(y) + up).toFixed(1)].join(); }).sort());
+  }
+  expect(seen).toBe(28);
+  const still = (d: string) => { const P = written(d).map(p => p.split(',').map(Number)), x = (Math.min(...P.map(p => p[0])) + Math.max(...P.map(p => p[0]))) / 2, y = Math.min(...P.map(p => p[1])); return P.map(p => [(p[0] - x).toFixed(1), (p[1] - y).toFixed(1)].join()).sort(); };
+  for (const [accent, sign] of [['\u0300', '`'], ['\u0301', '´'], ['\u0303', '~']]) for (const [i, face] of (['Black', 'Hairline'] as const).entries()) expect(still(data[accent][i][1] as string), `${face}: the accent ${sign} is the sign`).toEqual(still((CASSIOPEIA.glyphs[face] as Record<string, { d: string }>)[sign].d));
+});
+
+test('over the loose top bar of E in Creatrio an accent has more white than over a small letter', () => {
+  const { M, g } = place({ ...START, style: 'creatrio', much: 100 }), white = (c: string, base: string) => (Math.min(...M[c].contours.slice(M[base].contours.length).map(q => ring(q).y0)) - Math.max(...M[base].contours.map(q => ring(q).y1))) / g.em;
+  for (const c of 'ÉÊÈË') { expect(white(c, 'E'), c).toBeGreaterThan(90); expect(white(c, 'E') - white('é', 'e'), c).toBeGreaterThan(25); }
+});
