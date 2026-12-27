@@ -378,13 +378,17 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 
 The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
 
-### 47-the-contrast-check-after-a-change-of-mode · The contrast check after a change of mode is red now and then (S)
+### 47-the-contrast-check-under-the-sample-page · The contrast check under the sample page is red now and then (S)
 
-The rule pack test "/ dark" is red now and then, on `main` too: "contrast [320 scheme]", the heading "Which letters are wrong?" is #f2f1ee on #f5f4f0. That is the text of the dark mode on the ground of the light one. Seen in FN-43, 27 December 2026: red 4 of 12 times on `4eb70db` and 3 of 12 on the branch, two copies beside each other with two workers each. One gate run in the container was red by it.
+The rule pack test "/ dark" is red now and then, on `main` too: "contrast [320 scheme]", the heading "Which letters are wrong?" is #f2f1ee on #f5f4f0. Seen in FN-43, 27 December 2026: red 4 of 12 times on `4eb70db` and 3 of 12 on the branch in a container, and in both gate runs of pull request 44. It stops the gate for every row.
 
-Not proved, the first place to look: `section.far` has `content-visibility: auto`. A part that is out of view may keep its old colours when the mode changes, until it is drawn again. Then a person never sees it, and only the check reads it. Look at the page before that is believed.
+**What is known.** The mode does not change in this test. #f5f4f0 is also the ground of `.light`, the light half of "As a page", which stands over that heading. `section.far` has `content-visibility: auto` and a guessed height of 560 px; at 320 px the real one is 703. With `content-visibility: auto` taken out, in a copy, the test was green 24 times of 24.
 
-To repeat it: `npx playwright test --trace off --repeat-each=12 -g "/ dark"`.
+**Likely, not proved:** while the section is not drawn, the check reads its light half at the real height, over the heading that stands at the guessed one.
+
+**To do:** a height for narrow screens that is the real one, or no `content-visibility` there. Then measure what the first view costs, and see that a tap at the end of the page still hits.
+
+To repeat it: `npx playwright test --trace off --workers=2 --repeat-each=12 -g "/ dark"`.
 
 ## Done
 
