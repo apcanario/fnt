@@ -146,9 +146,11 @@ The capital is drawn again, lower, with nearly the same pen. It is not a smaller
 
 ### 14-slice-9-random-with-locks-fonts-on-the-device-li · Slice 9a: many fonts on the device, and a link (M · blocked by 03-design, 08-slice-3-writer-and-export)
 
+**Built on 27 December 2026 (FN-7); nothing is left to build here.** "Done when" is met. The item stays open because the board closes nothing behind an open test: close it with `backlog/08`. `src/ui/device.ts` keeps the fonts, `src/ui/link.ts` makes and reads the links, `src/ui/links.json` holds the real links of each version. A link in the Android app is `backlog/45`.
+
 **After it, a person can** keep their fonts, come back to them, and send one to somebody.
 
-No account. The link holds all slider values, one bit for each box, a version and a number for the wear, and nothing else. Decision `0002` says what may never change in it.
+No account. The link holds all slider values, one bit for each box, a version, a number for the wear and two characters that check it, and nothing else: not the name of the font, and not the text. Decision `0002` says what may never change in it.
 
 **Test:** 20,000 random links open the same setting, boxes too; links of an older version, kept in the repo as data, still open; a font is there after a restart of the browser; a full or refused storage says so and loses nothing on the page.
 
@@ -377,6 +379,14 @@ Also open: Weight over the thickest drawing (Cassiopeia ends at its Black, which
 ### 44-the-store-pictures-in-the-new-look · The store pictures in the new look (S · blocked by 03-design)
 
 The page has a new look since FN-2. The pictures for Google Play still show the old one. `npm run store` makes them all, with the icons and the banner; those two must stay as they are.
+
+### 45-a-link-opens-in-the-android-app · A link opens in the Android app (S · blocked by 42-the-android-project)
+
+Found in FN-7. The app copies a link to the public page, https://apcanario.github.io/fnt/#font=..., so whoever gets it can open it in a browser. In the app itself no link can be opened: it has no address line, and Android sends the link to the browser. The font is then in the browser, not in the app. An App Link needs a file at the root of apcanario.github.io, which is another repo, and the key that signs the app.
+
+### 46-a-link-past-a-limit-names-its-slider · A link past a limit names its slider (S)
+
+Rule 5 of docs/decisions/0002-the-link.md. A link opens as it is today, also past an end. The page does not say so: no limit is narrower than a link yet. Build it with the first limit that gets narrower.
 
 ### 48-two-blocks-are-cut-at-the-margins · Two blocks are cut at the margins (S · needs Pedro)
 

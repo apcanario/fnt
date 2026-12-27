@@ -9,13 +9,16 @@ import { fontFile } from './font/build.ts';
 import { appSave, inApp } from './native.ts';
 import { liveFont, missing } from './ui/live-font.ts';
 import { decoGroup } from './ui/deco-group.ts';
+import { Device } from './ui/device.ts';
+import { codeIn, fontOf, linkOf } from './ui/link.ts';
 import { Settings, type Entry, type Packed } from './ui/settings.ts';
 import { slider } from './ui/slider.ts';
 import { steps } from './ui/steps.ts';
 
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
 const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
-let all = new Settings(), sliding = false;
+let all = new Settings(), sliding = false, odd = ''; // odd: what is wrong with the link that a person opened
+const device = new Device(() => localStorage);
 
 // ---- the decorative letters ----
 const group = decoGroup({ setting: () => faded(all.now.s), text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; show(); font.paint(); } });
@@ -30,11 +33,12 @@ function letters(): Setting | null {
   const style = asked = s.style!; clearTimeout(wait);
   wait = window.setTimeout(() => load(style).catch(e => { console.warn(e); if (all.now.s.style === style) lost = style; }).then(() => { if (asked === style) asked = undefined; if (all.now.s.style === style) { show(); font.paint(); } }), sliding ? 120 : 0); return null; // a finger on its way to another stop takes nothing
 }
-const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' }), () => {
-  const top = missing(say.value), page = missing(shown()), hint = top.length ? '' : failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint();
-  $('#lack').textContent = top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
-  $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; remember();
-});
+const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' }), () => { words(); remember(); });
+function words() {
+  const top = missing(say.value), page = missing(shown()), hint = odd || (top.length ? '' : failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint() || (device.ok || all.list.every(x => x.test) ? '' : 'Your fonts are not kept: the storage of this device is full or off. Copy their links.'));
+  $('#lack').textContent = !odd && top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint); fit();
+  $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : '';
+}
 function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
   for (let z = innerWidth < 760 ? 52 : 64; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
   $('header').style.marginBottom = `${29 - $('#lack').offsetHeight}px`; // a hint with a second line lies over the page, so nothing below jumps
@@ -82,7 +86,10 @@ const forms = FORMS.map(k => {
 
 // ---- what the page shows ----
 let listed = 0; // how many settings the lists show
+let missed = false; // another tab changed a font while a finger was on a slider here
+let undo: { font: Entry; at: Entry } | null = null, seenNow: Entry | null = null; // undo: the font that was deleted, until another one opens
 function show() {
+  if (missed && !sliding) again();
   const { s, marks, name, test } = all.now;
   const style = s.style && about(s.style), drawn = drawnOf(s), n = stopOf(s), note = ready(s.style) ? '' : failed() ? 'not loaded' : 'loading'; shape.show({ value: n * stop, say: style?.name ?? 'None', note }); pick.show({ first: !n, last: n === SHAPES.length - 1, busy: note === 'loading', say: [style?.name ?? 'None', note].filter(Boolean).join(', ') }); much.show({ value: s.much ?? 0, say: `${s.much ?? 0}`, note: style ? '' : 'needs a Shape', off: !style });
   for (const { k, row } of rows) { const off = held(s, k), [thin, thick] = k === 'weight' && drawn && intensityOf(s) === 100 ? weightEnds(drawn) : [-1e9, 1e9], full = s.weight > thick ? 'thickest' : s.weight < thin ? 'thinnest' : '', rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: off ? '' : STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, off, note: off || full ? `${full || 'rests'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
@@ -90,30 +97,50 @@ function show() {
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) group.show();
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
-  $('#nomine').hidden = mine.length > 0; $('#mine').hidden = !mine.length; $('#drop').hidden = test; if (all.now === mine.at(-1)) $('#mine').scrollLeft = 1e5;
+  $('#nomine').hidden = mine.length > 0 || !!named; $('#mine').hidden = !mine.length || !!named; if (undo?.at !== all.now) undo = null; $<HTMLButtonElement>('#name').disabled = test; $<HTMLButtonElement>('#drop').disabled = test && !undo; $('#drop').textContent = undo ? 'Undo delete' : 'Delete'; if (seenNow !== all.now) { seenNow = all.now; near(); $('#address').hidden = true; }
   $('#which').textContent = `Tap each letter that is wrong in ${name}. Tap again to undo.`;
   [...$('#ten').children].forEach((b, i) => { const on = marks.has(TEN[i]); b.setAttribute('aria-pressed', `${on}`); b.setAttribute('aria-label', TEN[i] + (on ? ', marked wrong' : '')); });
   $('#line').textContent = all.line(); remember();
 }
 function chips(box: HTMLElement, list: Entry[]) {
-  if ([...box.children].map(b => b.ariaLabel).join() !== list.map(x => x.name).join()) box.replaceChildren(...list.map(({ name, test }) => { const b = button(test ? name.slice(5) : name, () => go(all.list.find(x => x.name === name)!)); b.ariaLabel = name; return b; }));
+  const key = JSON.stringify(list.map(x => [x.id, x.name])); // two fonts can have one name
+  if (box.dataset.key !== key) { box.dataset.key = key; box.replaceChildren(...list.map(({ id, name, test }) => { const b = button(test ? name.slice(5) : name, () => { undo = null; go(all.list.find(x => x.id === id)!); }); b.ariaLabel = name; return b; })); }
   list.forEach((x, i) => box.children[i].setAttribute('aria-pressed', `${x === all.now}`));
 }
+function near() { const box = $('#mine'), b = box.querySelector('[aria-pressed=true]')?.getBoundingClientRect(), { left, right } = box.getBoundingClientRect(); if (b && (b.left < left || b.right > right)) box.scrollLeft += b.left - left - Math.max(0, right - left - b.width) / 2; } // the open font is in sight among many
 function button(text: string, tap: () => void) { const b = document.createElement('button'); b.textContent = text; b.onclick = tap; return b; }
 let glides = 0; // the bars go to the places of another setting, and do not jump
 function go(x: Entry) { lost = undefined; document.body.classList.add('glide'); clearTimeout(glides); glides = window.setTimeout(() => document.body.classList.remove('glide'), 350); all.open(x); show(); font.paint(); }
 function tell(q: string, text: string) { $(q).textContent = text; setTimeout(() => { if ($(q).textContent === text) $(q).textContent = ''; }, 5000); }
 
-$('#drop').onclick = () => { all.drop(); go(all.now); };
+$('#drop').onclick = () => {
+  if (undo) { all.undrop(undo.font); undo = null; go(all.now); $('#told').textContent = `${all.now.name} is back.`; return; }
+  const font = all.now; if (font.test) return; all.drop(); device.drop(font.id); undo = { font, at: all.now }; go(all.now); $('#told').textContent = `${font.name} is deleted.`;
+};
+// a new name: a field in the place of the fonts, so nothing below moves
+const naming = $('#naming'), field = $<HTMLInputElement>('#naming input'); let named: Entry | null = null;
+function endName(keep: boolean, focus = false) { const x = named; if (!x) return; named = null; if (keep) all.rename(x, field.value); naming.hidden = true; show(); near(); if (focus) $('#name').focus({ preventScroll: true }); }
+$('#name').onmousedown = e => { if (named) e.preventDefault(); }; // the tap itself ends it, not the lost focus before it
+$('#name').onclick = () => { if (named) { endName(true, true); return; } named = all.now; field.value = named.name; naming.hidden = false; show(); field.focus(); field.select(); };
+naming.onsubmit = e => { e.preventDefault(); endName(true, true); }; field.onblur = () => { if (document.hasFocus()) endName(true); };
+field.onkeydown = e => { if (e.key === 'Escape') endName(false, true); };
+
 for (const c of TEN) $('#ten').append(button(c, () => { all.mark(c); show(); }));
 
 // ---- take it along ----
-$('#copy').onclick = async () => {
-  try { await navigator.clipboard.writeText($('#line').textContent); tell('#copied', 'Copied.'); } catch {
-    const r = document.createRange(), q = getSelection()!; r.selectNodeContents($('#line')); q.removeAllRanges(); q.addRange(r);
-    let ok = false; try { ok = document.execCommand('copy'); } catch { /* the words below say what to do */ }
-    tell('#copied', ok ? 'Copied.' : 'Marked. Hold the text to copy it.');
+/** Copies the text of an element. False: the browser refused, and the text is marked for a finger. */
+async function copy(e: HTMLElement): Promise<boolean> {
+  try { await navigator.clipboard.writeText(e.textContent); return true; } catch {
+    const hidden = e.hidden, r = document.createRange(), q = getSelection()!; e.hidden = false; r.selectNodeContents(e); q.removeAllRanges(); q.addRange(r);
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* the page says what to do */ }
+    if (ok) e.hidden = hidden; return ok;
   }
+}
+$('#copy').onclick = async () => tell('#copied', await copy($('#line')) ? 'Copied.' : 'Marked. Hold the text to copy it.');
+let linked = 0;
+$('#link').onclick = async () => {
+  $('#address').textContent = linkOf(all.now.s, inApp() ? null : location.href); $('#address').hidden = true; const ok = await copy($('#address'));
+  $('#link').textContent = ok ? 'Copied' : 'Hold it below'; $('#told').textContent = ok ? `The link of ${all.now.name} is copied.` : 'The link is marked below. Hold it to copy it.'; clearTimeout(linked); linked = window.setTimeout(() => { $('#link').textContent = 'Copy link'; }, 5000);
 };
 let saving = false;
 $('#save').onclick = async () => {
@@ -121,7 +148,7 @@ $('#save').onclick = async () => {
   const now = structuredClone(all.now.s), { deco, style, much, whole, ...s } = now, { name } = all.now, code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? `${style}${much}${whole ? 'g' : ''}` : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
   tell('#saved', 'Making the file.'); let bad = 'The file was not made. Tap Save TTF again.';
   try {
-    const bytes = await fontFile(now, family), file = family.replace(/ /g, '-') + '.ttf', type = 'font/ttf', save = appSave();
+    const bytes = await fontFile(now, family), file = family.replace(/ /g, '-').replace(/[\\/:*?"<>|]/g, '_') + '.ttf', type = 'font/ttf', save = appSave();
     if (save) { // the Android app: a web view has no download
       bad = 'The file was not saved. Is the phone full?'; const kept = await save({ name: file, type, bytes }); tell('#saved', kept ? `${kept} is in your downloads.` : `Choose where ${file} goes.`);
     } else {
@@ -132,23 +159,36 @@ $('#save').onclick = async () => {
   saving = false;
 };
 
-// ---- the memory of the tab: a reload keeps the work, nothing is sent ----
+// ---- the memory of the tab: a reload keeps the work. The fonts are on the device too (ui/device.ts), and nothing is sent ----
 type Memory = Packed & { say: string; t: string[] };
 function remember() {
-  if (sliding) return; const m: Memory = { ...all.pack(), say: say.value, t: $$('.dark [data-t]').map(e => e.textContent) };
+  if (sliding) return; const { ok } = device, mine = all.list.filter(x => !x.test); device.keep(mine.map(x => ({ id: x.id, name: x.name, s: x.s, marks: [...x.marks] })), all.now.id, VERSION, (id, t) => { mine.find(x => x.id === id)!.t = t; }); if (ok !== device.ok) words(); // first, so that the tab knows the same time
+  const m: Memory = { ...all.pack(), say: say.value, t: $$('.dark [data-t]').map(e => e.textContent) };
   try { history.replaceState(m, ''); } catch { /* too often for the browser: the next change tries again */ }
 }
 function write(t: string, text: string) { for (const e of $$(`[data-t="${t}"]`)) if (e.textContent !== text) e.textContent = text; }
 function recall() { // an older page may have kept it in another shape: then the page starts new
-  const m = history.state as Memory | null; if (!m?.store) return;
-  try { const kept = new Settings(); kept.unpack(m); m.t.forEach((text, i) => write(`${i}`, text)); say.value = m.say; all = kept; } catch { /* start new */ }
+  const m = history.state as Memory | null; let mine = false;
+  if (m?.store) try { const kept = new Settings(); kept.unpack(m); m.t.forEach((text, i) => write(`${i}`, text)); say.value = m.say; all = kept; mine = true; } catch { /* start new */ }
+  const open = sync(); if (!mine) { const x = all.list.find(x => x.id === open); if (x) all.open(x); } // a new tab begins with the font that was open last
 }
+function sync() { const { fonts, gone, open } = device.read(); all.take(fonts, gone, x => device.same({ ...x, marks: [...x.marks] })); return open; }
+function arrive() { // a link: its font opens as one of the person, and the address is clean again, so a reload does not open it one more time
+  const code = codeIn(location.hash); if (code === null) return; const s = fontOf(code); odd = '';
+  if (s && s !== 'newer') { all.openLink(s); lost = undefined; $('#told').textContent = `${all.now.name} is open, from the link.`; }
+  else { odd = s ? 'A newer version of this page made the link. Reload the page, then open it again.' : 'This link opens no font: a part of it is missing or changed. Ask for it again.'; for (const on of ['pointerdown', 'keydown']) addEventListener(on, () => { if (odd) { odd = ''; words(); } }, { once: true }); }
+  try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* it opens the same font again */ }
+}
+// another tab changed a font, or this page comes back from the memory of the browser
+const again = () => { missed = sliding; if (sliding) return; const { now } = all, was = JSON.stringify(now.s); sync(); show(); if (now !== all.now || was !== JSON.stringify(now.s)) font.paint(); };
+addEventListener('storage', e => { if (Device.isFont(e.key)) again(); }); addEventListener('pageshow', e => { if (e.persisted) again(); });
+addEventListener('hashchange', () => { if (codeIn(location.hash) === null) return; endName(true); arrive(); go(all.now); });
 
 say.addEventListener('input', font.paint);
 for (const e of $$('[data-t]')) e.addEventListener('input', () => { write(e.dataset.t!, e.textContent); font.paint(); });
 for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
 $('#version').textContent = `letters ${VERSION}`; 
-recall(); addEventListener('resize', fit); show(); font.paint();
+recall(); arrive(); addEventListener('resize', fit); show(); font.paint(); document.fonts.ready.then(near); // the names get another width when the font of the page is there
 
 // Not in the Android app: all files are in it, and a copy of them in the web view could show the page of an older app
 if (import.meta.env.PROD && 'serviceWorker' in navigator && !inApp()) navigator.serviceWorker.register('./sw.js').catch(() => {});
