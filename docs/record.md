@@ -54,6 +54,7 @@ What each step took, so that the process can improve. Times are UTC. A session w
 | 2026-12-27 | The contrast check that was red now and then (FN-47) | 18:04 | 18:31 | 27 | no `content-visibility` on the page any more; a test that is red each time on the page before, at 320 and 360 px | with the property gone, two blocks went from edge to edge: it had cut them at the margins. A comparison of whole pictures found it; the cut is kept, and is a question for Pedro (`backlog/48`). See "FN-47" | measured |
 | 2026-12-27 | The promise on data and AI, and the reservation of rights (PV-13) | 19:43 | 19:50 | 7 | the approved words on the privacy page, `tdm-reservation` on both pages, a test that is red without it; the code was read first, and the promise is true | the first form of the new test opened no server and was red for the wrong reason | measured |
 | 2026-12-27 | A layout for a desktop (DT-2) | 20:03 | 20:25 | 22 | the letters on the left stay, the controls on the right scroll, from 900 x 560 px; the same document, so the same order for keys; 72 pictures at 320, 390, 768 and 899 px and 9 saved fonts are equal to the base; 16 new tests | the rule `rhythm` was red: it takes a filled box narrower than half of the page for a text, so the gaps of 2 px that it let pass before were red in the column; the ground went to the box round it, and no rule changed. The review found the sample cut with the heaviest and widest letters: it gets smaller now, and the notes stand beside their headings to give it room. A timeout of the picture script was no fault of the page: a second copy of the base had gone into the same folder | measured |
+| 2026-12-28 | Two blocks from edge to edge (FN-48, `backlog/48`) | 08:15 | @@END | @@MIN | the cut and its class are out; a new test, red three times of three on the page before; 12 pictures at 1024, 1440 and 1920 px equal the base, byte for byte; the limit of the speed test is as it was | @@WRONG | measured |
 
 ## The step on its way to a style (FN-43)
 What a step did again, counted on `4eb70db` with only Width moving, 40 steps from Test 1 to Creatrio at Intensity 60:
@@ -668,6 +669,23 @@ The reviewer measured the first view again, 30 openings in each of two rounds: m
 | The whole page, 320, 390 and 1440 px, dark and light | | six pictures equal, byte for byte |
 
 A picture of the whole page leaves out what was never drawn, on the base. The pictures were taken in a window of 4000 px, so all of it is drawn.
+
+## FN-48
+`section.far { contain: paint; }` is out, and the class `far` with it. The desktop layout used the class to place the two blocks; it finds them by what they hold now, `section:has(> .show,> .ten)`.
+
+**The speed test of FN-43,** base and branch in turns, three runs each, one after the other on the same container. Half of the steps are under this time; the limit is 250 ms, as before:
+
+| Step | Base | Branch |
+|---|---|---|
+| Test 1 | 63, 64, 66 ms | 62, 71, 69 ms |
+| Test 3, with Old print and ink traps | 118, 125, 130 ms | 133, 139, 130 ms |
+| Test 1, on its way to Creatrio | 142, 163, 149 ms | 147, 158, 148 ms |
+
+Test 3 may be a few ms slower; three runs do not tell it from the noise. In the whole suite, later, the branch had 58, 126 and 140 ms.
+
+**The first view,** 390 px, processor four times slower, 24 openings each, in turns, medians: 100 ms on the base and 108 on the branch; the made letters are there after 577 and 566 ms.
+
+**Pictures,** dark and light: at 1024, 1440 and 1920 px, at the top and at the end of the page, all 12 are equal to the base, byte for byte. At 320, 390, 768 and 899 px they differ, as they should.
 
 ## FN-29b, letters 10f
 The g with two storeys gets the strokes of the word. Units: 500 is the x-height; places are the numbers inside.

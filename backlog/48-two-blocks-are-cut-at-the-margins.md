@@ -2,14 +2,15 @@
 id: 48-two-blocks-are-cut-at-the-margins
 type: code
 size: S
-state: ready
+state: done
 blocked_by: []
 touches: src/app.css
-needs_pedro: Shall the light sample and the ten letters go from edge to edge, as on the right?
+needs_pedro:
 place: C-cloud
 model:
 done_when: Pedro has said yes or no; on a yes the rule section.far is out of src/app.css, and the class out of index.html
 claim:
+closed: 2026-12-28
 ---
 
 # Two blocks are cut at the margins
@@ -17,10 +18,4 @@ claim:
 
 Picture, 390 px: left as it is, right without the cut: `docs/pictures/edges-cut-or-whole.png`.
 
-## For Pedro
-Device: phone
-App: the browser, https://github.com/apcanario/fnt/blob/main/docs/pictures/edges-cut-or-whole.png
-Button: none. Look at the picture
-Paste: "edge to edge", or "leave it", in a session on fnt
-You see: the sample page and the ten letters two times, left as they are now, right from edge to edge
-Minutes: about 1
+**Done (FN-48).** Pedro said yes on 28 December 2026: edge to edge. The rule and the class are out, and a test holds it at 320, 390 and 768 px. The page is not measurably slower: `docs/record.md`, "FN-48". Pictures: `docs/pictures/fn48-phone-390.png`, `fn48-desktop-1024.png`, `fn48-desktop-1440.png`.
