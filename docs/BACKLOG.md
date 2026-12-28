@@ -408,7 +408,7 @@ Minutes: about 1
 
 Picture, 390 px: left as it is, right without the cut: `docs/pictures/edges-cut-or-whole.png`.
 
-**Done (FN-48).** Pedro said yes on 28 December 2026: edge to edge. The rule and the class are out, and a test holds it at 320, 390 and 768 px. The page is not measurably slower: `docs/record.md`, "FN-48". Pictures: `docs/pictures/fn48-phone-390.png`, `fn48-desktop-1024.png`, `fn48-desktop-1440.png`.
+**Done (FN-48).** Pedro said yes on 28 December 2026: edge to edge. The rule and the class are out, and a test holds it at 320, 390 and 768 px. The speed test is green with the same limit, and the first view takes the same time within 0 to 8 ms: `docs/record.md`, "FN-48". Pictures: `docs/pictures/fn48-phone-390.png`, `fn48-desktop-1024.png`, `fn48-desktop-1440.png`.
 
 ### 47-the-contrast-check-under-the-sample-page · The contrast check under the sample page is red now and then (S)
 
