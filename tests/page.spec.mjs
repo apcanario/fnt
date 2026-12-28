@@ -629,6 +629,14 @@ test('desktop: the mouse holds the row of fonts and moves it, and only a click o
     await page.locator('#name').click(); await page.locator('#naming input').fill('W'.repeat(20)); await page.keyboard.press('Enter'); expect(await page.evaluate(() => document.querySelector('#which').getBoundingClientRect().bottom <= document.querySelector('#ten').getBoundingClientRect().top), 'the longest name leaves its note whole').toBe(true);
   });
 });
+for (const width of [320, 390, 768]) test(`${width} px: the sample page and the ten letters are seen from edge to edge, as the sliders are, and the page does not move to the side`, ({ browser }) => desk(browser, [width, 844], async ({ page, at }) => {
+  const [left, , right] = await at('#sliders'); if (width < 720) expect([left, right]).toEqual([0, width]);
+  for (const q of ['.dark', '.light', '#ten']) {
+    const [x, , r] = await at(q); expect([x, r], q).toEqual([left, right]);
+    expect(await page.locator(q).evaluate((e, ends) => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); return ends.map(x => e.contains(document.elementFromPoint(x, b.y + 30))); }, [left + 1, right - 2]), `${q}: nothing cuts its ends`).toEqual([true, true]); // a box that is cut keeps its size, so ask what is seen there
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+}));
 test('a low window and one of 899 px keep the one column, and the page goes from one to the other', ({ browser }) => desk(browser, [900, 560], async ({ page, at }) => {
   const two = async () => (await at('#sliders'))[0] > (await at('#say'))[2]; expect(await two()).toBe(true); expect((await at('#say'))[3] - (await at('#say'))[1], 'the text keeps its room').toBeGreaterThan(150);
   for (const [width, height, want] of [[899, 900, false], [932, 430, false], [900, 900, true]]) { await page.setViewportSize({ width, height }); expect(await two(), `${width} x ${height}`).toBe(want); }
