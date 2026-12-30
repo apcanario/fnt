@@ -85,7 +85,7 @@ test.describe('another theme', () => {
   for (const width of [360, 390, 1280]) test(`${width} px: a drag over all styles of Shape goes one way, and the bar does not move under the finger`, async ({ browser }) => {
     const { page, pickOf, slider, end } = await open(browser, [width, 800]); if (width < 900) await pickOf('Shape').click(); const s = slider('Shape'), at = async () => Number(await s.getAttribute('aria-valuenow')), bar = () => s.locator('.bar').boundingBox(), b = await bar(), y = b.y + b.height / 2, seen = [], places = new Set();
     await page.mouse.move(b.x, y); await page.mouse.down(); for (let x = 4; x <= b.width + 8; x += 4) { await page.mouse.move(b.x + x, y); seen.push(await at()); const { x: l, width: w } = await bar(); places.add(`${l} ${w}`); } await page.mouse.up();
-    expect(seen).toEqual([...seen].sort((a, b) => a - b)); expect(seen.at(-1)).toBeGreaterThan(90); expect([...places]).toHaveLength(1); expect(b.width).toBeGreaterThan(80); await end();
+    expect(seen).toEqual([...seen].sort((a, b) => a - b)); expect(seen.at(-1)).toBeGreaterThan(90); expect([...places]).toHaveLength(1); expect(b.width).toBeGreaterThan(80); await s.press('Home'); for (let i = 0; i < 21; i++) { await s.press('ArrowRight'); expect(await s.locator('.v').evaluate(e => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth), await s.locator('.v').textContent()).toBe(true); } await end();
   });
 
   test('the keyboard: a key with the focus does not stand under an arrow', async ({ browser }) => {
@@ -94,7 +94,7 @@ test.describe('another theme', () => {
   });
 
   for (const [width, height] of [[320, 256], [480, 320]]) test(`${width} x ${height}: a very low window reaches Save, and the words have room`, async ({ browser }) => {
-    const { page, key, end } = await open(browser, [width, height]); for (const g of ['sliders', 'deco']) { await key(g).evaluate(e => e.click()); await page.locator('#save').scrollIntoViewIfNeeded(); await expect(page.locator('#save')).toBeInViewport({ ratio: .99 }); expect((await page.locator('[data-slot=words]').boundingBox()).height).toBeGreaterThan(90); } await end();
+    const { page, key, end } = await open(browser, [width, height]); for (const g of ['sliders', 'deco']) { await key(g).evaluate(e => e.click()); await page.locator('#save').scrollIntoViewIfNeeded(); await expect(page.locator('#save')).toBeInViewport({ ratio: .99 }); const [w, o] = await Promise.all(['words', 'own'].map(n => page.locator(`.places > [data-slot=${n}]`).boundingBox())); expect(w.height).toBeGreaterThan(90); expect(o.x >= w.x + w.width - 1 || o.y >= w.y + w.height - 1, 'no row lies over the words').toBe(true); } await end();
   });
 
   test('what the page behind the eye has to say goes with it', async ({ browser }) => {

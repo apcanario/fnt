@@ -4,7 +4,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 [hidden] { display: none !important; }
 .places, .places * { box-sizing: border-box; }
 .places :is(p, h1, h2, h3) { margin: 0; }
-.places { position: relative; height: 100dvh; overflow: hidden; display: grid; grid-template: "bar" auto "words" minmax(0, 1fr) "own" auto "line" auto "tiles" auto "groups" auto "foot" auto / minmax(0, 1fr);
+.places { position: relative; height: 100dvh; overflow: hidden; display: grid; grid-template: "bar" auto "words" minmax(var(--least, 0px), 1fr) "own" auto "line" auto "tiles" auto "groups" auto "foot" auto / minmax(0, 1fr);
   padding: max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px)) max(env(safe-area-inset-right), var(--safe-area-inset-right, 0px)) max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px)) max(env(safe-area-inset-left), var(--safe-area-inset-left, 0px)); }
 .places :is(button, input, a) { min-width: 44px; min-height: 44px; margin: 0; font: inherit; } .places button { cursor: pointer; touch-action: manipulation; } .places button:disabled { cursor: default; }
 [data-slot=bar] { grid-area: bar; display: flex; align-items: stretch; } [data-slot=bar] h1 { flex: 1; min-width: 0; display: flex; align-items: center; } [data-slot=bar-start], [data-slot=bar-end] { display: flex; }
@@ -26,7 +26,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 [data-pane=deco], [data-pane=wrong] { display: flex; } [data-pane=deco] > *, [data-pane=wrong] > * { flex: 1; min-width: 0; } [data-pane=deco] > .plain { flex: none; } .places .top { display: flex; align-items: center; justify-content: space-between; } .places .box small, .places .wide small { display: block; }
 /* one slider: its name, its bar, its word. src/ui/slider.ts counts with the box of .bar */
 .places .s { position: relative; display: grid; grid-template-columns: minmax(0, 28%) minmax(0, 1fr) minmax(0, 28%); align-items: center; column-gap: 12px; min-height: 44px; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; } .s .t { display: contents; } /* each has its share, so a new word never moves the bar under the finger */
-.s :is(.n, .v, .w) { grid-row: 1; line-height: 1.15; max-height: 2.3em; overflow: hidden; overflow-wrap: break-word; } .s .n { grid-column: 1; } .s .bar { grid-area: 1 / 2; min-width: 0; height: 44px; position: relative; } .s :is(.v, .w) { grid-column: 3; text-align: right; } .s :is(.v, .w):empty, .s .w:not(:empty) + .v, .pick .s .w { display: none; } .places .pick .s .v { display: block; } /* a reason stands in the place of the value; the style keeps its name */
+.s :is(.n, .v, .w) { grid-row: 1; line-height: 1.15; max-height: 2.3em; overflow: hidden; overflow-wrap: break-word; } .s .n { grid-column: 1; } .s .bar { grid-area: 1 / 2; min-width: 0; height: 44px; position: relative; } .s :is(.v, .w) { grid-column: 3; text-align: right; } .s :is(.v, .w):empty, .s .w:not(:empty) + .v, .pick .s .w { display: none; } .places .pick .s .v { display: block; max-height: 3.45em; } /* a reason stands in the place of the value; the style keeps its name */
 .s .fill { position: absolute; left: 0; top: 50%; } .s .k { position: absolute; top: 50%; transform: translate(-50%, -50%); } .s.off { cursor: default; }
 .places .pick { position: relative; display: flex; } .pick .s { flex: 1; min-width: 0; } .pick .less { order: -1; }
 /* the menu: a door from the right, between the bar and the foot */
@@ -41,6 +41,6 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
   [data-slot=door] { grid-area: own / 2 / 7 / 3; }
 }
 /* a very low window, such as a large zoom on a desktop: the page scrolls, and the words keep some room */
-@media (max-height: 340px) { .places { overflow-y: auto; } [data-slot=words] { min-height: 100px; } }
+@media (max-height: 340px) { .places { --least: 100px; overflow-y: auto; } }
 /* a person who chose their own colours */
 @media (forced-colors: active) { .s :is(.fill, .k) { forced-color-adjust: none; background: Highlight; } .s.off :is(.fill, .k) { background: GrayText; } .places button { border: 1px solid ButtonText; } .places button:is([aria-pressed=true], [aria-checked=true]) { outline: 3px solid Highlight; outline-offset: -3px; } }
