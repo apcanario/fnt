@@ -23,7 +23,7 @@ All of it stands in `src/look.ts`, with the answer of fnt for each. `theme.js` g
 | Word | What |
 |---|---|
 | `key` | needed: the name of its fonts in the storage. Two homes on one site never touch what the other saved |
-| `name` | the name on the page; `--name` sets it |
+| `name` | the name on the page. `--name` sets it, also in the title, and wins |
 | `slots` | html for the empty places `bar-start` and `bar-end` |
 | `groups` | the order of `sliders`, `more`, `deco`, `letter`, `wrong` |
 | `words` | other words for those at the top of `src/ui/rows.ts` |
@@ -32,7 +32,7 @@ All of it stands in `src/look.ts`, with the answer of fnt for each. `theme.js` g
 | `bar` | the colour of the bar of the browser, dark and light |
 | `offline` | the app keeps itself for a start with no network; off in a themed build, which has no `sw.js` |
 | `start` | called one time, when the page stands |
-| `drawn` | called when what stands in the places changed |
+| `drawn` | called when what stands in the places changed, or a word in a key |
 
 ## The places
 Each has `data-slot`. On a phone they stand from the top to the foot in this order. The last column is the drawing of fonts that Pedro approved on 30 December 2026.
@@ -70,7 +70,7 @@ The colours of the page behind the eye are in the sheet of the theme: `.dark` fi
 1. **The controls are moved, not made again.** `rows.ts` puts the elements of the page into the places, so what they do stands one time. What has no place stays in a hidden box: `main.ts` finds each element by its id.
 2. **A package that runs in the page must be in `dependencies`.** npm brings no `devDependencies` of a package that another repo takes, and `paper` was one. The test builds with only what npm brings.
 3. **A door that a theme moves is hidden in its first pictures, and takes no focus there.** The frame tries again in the next pictures. A test with motion on found it.
-4. **A slider counted with the width of its whole row.** It counts with its bar now, so a theme can put name, bar and word on one line.
+4. **A slider counted with the width of its whole row.** It counts with its bar now, so a theme can put name, bar and word on one line. Name, bar and word have fixed shares: with a bar that gave way to a long word, a drag over the styles went back 11 times. A theme must keep the width of `.bar` the same for each word.
 5. **The fonts of the letters are no part of the theme.** `--made` is the font of the page, and `test1` to `test6` those of the tests; `rows.css` sets them.
 6. **The privacy page is that of fnt**, and names it, until the theme has its own in `public/`.
 

@@ -26,7 +26,7 @@ const lay = {
   // the named places come only with a theme; and another home of the app does its own work for a start with no network, unless the theme says otherwise
   load(id) {
     if (id === NONE) return '';
-    if (id === LOOK) return `import own from ${JSON.stringify(slash(join(theme, 'front/theme.js')))};\nimport { rows } from ${JSON.stringify(at('src/ui/rows.ts'))};\nconst home = ${JSON.stringify({ offline: false, ...(name ? { name } : {}) })};\nexport default () => ({ ...home, ...(typeof own === 'function' ? own() : own), rows });`;
+    if (id === LOOK) return `import own from ${JSON.stringify(slash(join(theme, 'front/theme.js')))};\nimport { rows } from ${JSON.stringify(at('src/ui/rows.ts'))};\nconst home = ${JSON.stringify({ offline: false })};\nexport default () => ({ ...home, ...(typeof own === 'function' ? own() : own), ...${JSON.stringify(name ? { name } : {})}, rows });`;
   },
   transformIndexHtml: { order: 'pre', handler: html => {
     const swap = (text, a, b) => { if (text.split(a).length !== 2) throw new Error(`index.html: ${a} is not there one time`); return text.replace(a, () => b); }, APP = '<link rel="stylesheet" href="/src/app.css">';

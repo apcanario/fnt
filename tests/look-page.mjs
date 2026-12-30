@@ -57,7 +57,7 @@ test.describe('another theme', () => {
     const { page, end } = await open(browser, [390, 844]), save = page.locator('#save'), files = []; page.on('download', d => files.push(d.suggestedFilename()));
     await expect(save).toHaveAccessibleName('Save TTF'); await expect(page.locator('[data-of=save]')).toHaveCount(1); const [file] = await Promise.all([page.waitForEvent('download'), save.dblclick()]); expect(file.suggestedFilename()).toMatch(/^Letter-Test-1-\w{3}\.ttf$/); expect(readFileSync(await file.path()).length).toBeGreaterThan(20000);
     await expect(save).toHaveAccessibleName('Save TTF'); await expect(page.locator('.places')).not.toHaveAttribute('data-making'); expect(files).toHaveLength(1); await expect(page.locator('#saved')).not.toHaveAttribute('data-seen');
-    await page.evaluate(() => { URL.createObjectURL = () => { throw Error('no place'); }; console.error = () => {}; }); await save.focus(); await page.keyboard.press('Enter'); await expect(page.locator('#saved')).toHaveAttribute('data-seen', ''); await expect(page.locator('#saved')).toHaveText('The file was not made. Tap Save TTF again.'); await expect(save).toHaveAccessibleName('Save TTF'); await end();
+    await page.evaluate(() => { URL.createObjectURL = () => { throw Error('no place'); }; console.error = () => {}; }); await save.focus(); await page.keyboard.press('Enter'); await expect(page.locator('#saved')).toHaveAttribute('data-seen', ''); await expect(page.locator('#saved')).toHaveText('The file was not made. Tap Save TTF again.'); await expect(save).toHaveAccessibleName('Save TTF'); await page.locator('#say').focus(); await page.keyboard.press('End'); await page.locator('[data-key=more]').tap(); await expect(page.locator('#saved')).not.toHaveAttribute('data-seen'); await end();
   });
 
   test('a row that is wider than its place has an arrow at each end that has more', async ({ browser }) => {
@@ -79,7 +79,26 @@ test.describe('another theme', () => {
   test('a finger moves the slider in its row, a tap on its name moves nothing, a tap on the bar goes there', async ({ browser }) => {
     const { page, slider, end } = await open(browser, [390, 844], { isMobile: true }), s = slider('Weight'), now = async () => Number(await s.getAttribute('aria-valuenow')), was = await now(), bar = await s.locator('.bar').boundingBox(), name = await s.locator('.n').boundingBox(), cdp = await page.context().newCDPSession(page);
     await page.touchscreen.tap(name.x + 4, name.y + 4); expect(await now()).toBe(was); await page.touchscreen.tap(bar.x + bar.width * .75, bar.y + bar.height / 2); expect(Math.abs(await now() - 75)).toBeLessThanOrEqual(1);
-    const y = bar.y + bar.height / 2, touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] }); await touch('touchStart', bar.x + bar.width * .75); for (let i = 1; i <= 10; i++) await touch('touchMove', bar.x + bar.width * (.75 - .05 * i)); await touch('touchEnd'); expect(Math.abs(await now() - 25)).toBeLessThanOrEqual(6); await end();
+    const y = bar.y + bar.height / 2, touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x === undefined ? [] : [{ x, y }] }); await touch('touchStart', bar.x + bar.width * .75); const from = bar.x + bar.width * .75 - 10; await touch('touchMove', from); /* the first 8 px only say that it is a slide */ for (let i = 1; i <= 10; i++) await touch('touchMove', from - bar.width * .05 * i); await touch('touchEnd'); expect(Math.abs(await now() - 25)).toBeLessThanOrEqual(2); await end();
+  });
+
+  for (const width of [360, 390, 1280]) test(`${width} px: a drag over all styles of Shape goes one way, and the bar does not move under the finger`, async ({ browser }) => {
+    const { page, pickOf, slider, end } = await open(browser, [width, 800]); if (width < 900) await pickOf('Shape').click(); const s = slider('Shape'), at = async () => Number(await s.getAttribute('aria-valuenow')), bar = () => s.locator('.bar').boundingBox(), b = await bar(), y = b.y + b.height / 2, seen = [], places = new Set();
+    await page.mouse.move(b.x, y); await page.mouse.down(); for (let x = 4; x <= b.width + 8; x += 4) { await page.mouse.move(b.x + x, y); seen.push(await at()); const { x: l, width: w } = await bar(); places.add(`${l} ${w}`); } await page.mouse.up();
+    expect(seen).toEqual([...seen].sort((a, b) => a - b)); expect(seen.at(-1)).toBeGreaterThan(90); expect([...places]).toHaveLength(1); expect(b.width).toBeGreaterThan(80); await end();
+  });
+
+  test('the keyboard: a key with the focus does not stand under an arrow', async ({ browser }) => {
+    const { page, key, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }); await key('sliders').focus();
+    for (const g of ['more', 'deco', 'letter', 'wrong']) { await page.keyboard.press('Tab'); await expect(key(g)).toBeFocused(); await expect.poll(() => key(g).evaluate(e => { const r = e.getBoundingClientRect(); return [.1, .5, .9].every(k => e.contains(document.elementFromPoint(r.left + r.width * k, r.top + r.height / 2))); }), g).toBe(true); } await end();
+  });
+
+  for (const [width, height] of [[320, 256], [480, 320]]) test(`${width} x ${height}: a very low window reaches Save, and the words have room`, async ({ browser }) => {
+    const { page, key, end } = await open(browser, [width, height]); for (const g of ['sliders', 'deco']) { await key(g).evaluate(e => e.click()); await page.locator('#save').scrollIntoViewIfNeeded(); await expect(page.locator('#save')).toBeInViewport({ ratio: .99 }); expect((await page.locator('[data-slot=words]').boundingBox()).height).toBeGreaterThan(90); } await end();
+  });
+
+  test('what the page behind the eye has to say goes with it', async ({ browser }) => {
+    const { page, key, end } = await open(browser, [390, 844]); await key('page').tap(); await page.locator('.dark h3').fill('Ÿ'); const lack = page.locator('#lack2'); await expect(lack).toBeVisible(); await key('page').focus(); await page.keyboard.press('Enter'); await expect(lack).toBeHidden(); await end();
   });
 
   test('high contrast: the chosen key and the place of a slider are seen', async ({ browser }) => {

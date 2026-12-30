@@ -35,8 +35,9 @@ const el = (tag: string, set: Record<string, string> = {}, ...kids: (Node | stri
 const TWICE = 400; // ms: the second tap of a double tap is not for what the first one brought
 
 export const rows: Rows = app => {
+  let stands = false; // the first drawing is done
   const word = (w: Word) => LOOK.words[w] ?? WORDS[w], still = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 900px) and (min-height: 481px)');
-  const put = (key: Element, w: Word) => { if (key.getAttribute('data-word') === w) return; key.setAttribute('data-word', w); const html = LOOK.face(w, word(w)); if (html === null) key.textContent = word(w); else { key.innerHTML = html; key.setAttribute('aria-label', word(w)); } };
+  const put = (key: Element, w: Word) => { if (key.getAttribute('data-word') === w) return; key.setAttribute('data-word', w); const html = LOOK.face(w, word(w)); if (html === null) { key.textContent = word(w); key.removeAttribute('aria-label'); } else { key.innerHTML = html; key.setAttribute('aria-label', word(w)); } if (stands) LOOK.drawn(root); };
   const key = (w: Word, tap: () => void) => { const b = el('button', { type: 'button', 'data-key': w }) as HTMLButtonElement; put(b, w); b.onclick = tap; return b; };
   const slot = (name: string, ...kids: (Node | string)[]) => el('div', { 'data-slot': name }, ...kids);
   const given = (name: 'bar-start' | 'bar-end') => { const e = slot(name); e.innerHTML = LOOK.slots[name] ?? ''; e.hidden = !e.innerHTML; return e; };
@@ -48,6 +49,7 @@ export const rows: Rows = app => {
     for (const [w, d] of [['left', -1], ['right', 1]] as const) { const b = key(w, () => go(d)); b.classList.add('go'); b.tabIndex = -1; b.ariaHidden = 'true'; e.append(b); } // the keys of a keyboard reach each button in the row itself
     const look = () => { e.toggleAttribute('data-left', box.scrollLeft > 2); e.toggleAttribute('data-right', box.scrollLeft + box.clientWidth < box.scrollWidth - 2); };
     box.classList.add('names'); box.addEventListener('scroll', look, { passive: true }); new ResizeObserver(look).observe(box); lanes.push({ box, look });
+    box.addEventListener('focusin', ev => { const b = (ev.target as Element).closest<HTMLElement>('button:focus-visible'); if (b) clear(box, b); });
     box.addEventListener('click', ev => { const b = (ev.target as Element).closest('button'); if (b?.isConnected) clear(box, b); }); return e;
   }
   /** The button comes out from under the arrows. */
@@ -83,7 +85,7 @@ export const rows: Rows = app => {
   rest.append(...document.body.childNodes); document.body.append(root, rest);
 
   // ---- what comes over the words: the menu, and the letters as a page ----
-  let stands = false; const under = [words, notes, own.parentElement!, line, tiles, groups.closest<HTMLElement>('[data-slot]')!];
+  const under = [words, notes, own.parentElement!, line, tiles, groups.closest<HTMLElement>('[data-slot]')!];
   const quiet = () => { const open = root.hasAttribute('data-door'), paper = root.hasAttribute('data-page'); side.inert = !open; pages.inert = !paper || open; for (const e of under) e.inert = open || e === words && paper; if (stands) LOOK.drawn(root); };
   /** A door that a theme moves is hidden in its first pictures, and takes no focus there. */
   function focus(e: HTMLElement, asked: () => boolean, tries = 20) { if (!asked()) return; e.focus({ preventScroll: true }); if (document.activeElement !== e && tries) requestAnimationFrame(() => focus(e, asked, tries - 1)); }
@@ -92,6 +94,7 @@ export const rows: Rows = app => {
   addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return; if (root.hasAttribute('data-door')) door(false); else if (root.hasAttribute('data-page')) { page(false); see.focus({ preventScroll: true }); } });
   let at = -TWICE, x0 = 0, y0 = 0; const second = (e: MouseEvent) => { if (e.timeStamp - at < TWICE && (e.type !== 'click' || e.detail) && Math.hypot(e.clientX - x0, e.clientY - y0) < 30) { e.stopPropagation(); e.preventDefault(); } }; // a click of the keyboard has no detail
   for (const type of ['pointerdown', 'mousedown', 'click'] as const) root.addEventListener(type, second, true); // mousedown: it would take the focus
+  root.addEventListener('click', () => $('#saved').removeAttribute('data-seen')); // a message of Save goes with the next press
   root.addEventListener('click', e => { if ((e.target as Element).closest('[data-key=menu],[data-key=done],[data-key=page],[data-key=drop],[data-key=save]')) { at = e.timeStamp; x0 = e.clientX; y0 = e.clientY; } });
 
   // ---- a new name ----
@@ -125,7 +128,7 @@ export const rows: Rows = app => {
   layout(); quiet(); wide.addEventListener('change', () => { layout(); show(); near(root); fit(); }); new ResizeObserver(fit).observe(words);
   return {
     text: Object.keys(FORMS).join(''), show, fit, near: () => near(own), put,
-    async saving(state, seen = false) { put(save, state); root.toggleAttribute('data-making', state === 'making'); $('#saved').toggleAttribute('data-seen', seen); if (state === 'making') await new Promise(r => setTimeout(r, 40)); /* or the word is not on the screen before the work */ else if (state === 'saved') setTimeout(() => { if (save.dataset.word === 'saved') put(save, 'save'); }, 1500); },
+    async saving(state, seen = false) { root.toggleAttribute('data-making', state === 'making'); put(save, state); $('#saved').toggleAttribute('data-seen', seen); if (state === 'making') await new Promise(r => setTimeout(r, 40)); /* or the word is not on the screen before the work */ else if (state === 'saved') setTimeout(() => { if (save.dataset.word === 'saved') put(save, 'save'); }, 1500); },
     bring(was, now) {
       const say = $<HTMLTextAreaElement>('#say'), fresh = Object.keys(now?.forms ?? {}).filter(c => now!.forms[c] !== was?.forms[c]), base = say.value.normalize('NFD'); if (fresh.length && !fresh.some(c => base.includes(c))) say.value = `${fresh.slice(0, 6).join('')} ${say.value}`;
     },

@@ -24,7 +24,7 @@ export interface Look {
   offline: boolean;
   /** One time, when the page stands. */
   start(root: HTMLElement): void;
-  /** After each change of what stands in the places. */
+  /** After each change of what stands in the places, and of a word in a key. */
   drawn(root: HTMLElement): void;
   /** The named places. Only the build of a theme gives them, so the page of fnt does not load them. */
   rows: Rows | null;
@@ -38,5 +38,5 @@ export const LOOK: Look = {
   ...(typeof said === 'function' ? said() : said),
 };
 if (LOOK.rows && !LOOK.key) throw new Error('the theme has no key: its fonts would mix with those of fnt');
-/** The name of a thing in the storage of the device. Every name goes through here (src/look.test.ts). */
+/** The name of a thing in the storage of the device. Every name goes through here (tests/look.test.mjs). */
 export const stored = (name: string, key = LOOK.key) => key ? `${key} ${name}` : name;
