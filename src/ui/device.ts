@@ -1,10 +1,11 @@
 // The fonts of a person on the device: one record for each font, so two open tabs never write over each other's fonts. No page in here.
 import type { Setting } from '../engine/types.ts';
+import { stored } from '../look.ts';
 
 /** One font as it is kept: the letters say what its numbers meant (settings.ts). t: when it changed last. */
 export interface Kept { id: string; t: number; letters: string; name: string; s: Setting; marks: string[] }
 type Box = Pick<Storage, 'getItem' | 'setItem' | 'key' | 'length'>;
-const FONT = 'fnt.font.', OPEN = 'fnt.open', GONE = 'gone';
+const FONT = stored('fnt.font.'), OPEN = stored('fnt.open'), GONE = 'gone';
 let last = 0;
 /** A new id. They sort in the order in which the fonts were made. */
 export const newId = () => { last = Math.max(last + 1, Date.now()); return last.toString(36).padStart(9, '0') + Math.random().toString(36).slice(2, 6).padEnd(4, '0'); };

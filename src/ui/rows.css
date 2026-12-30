@@ -1,0 +1,46 @@
+/* The named places of rows.ts, for a theme (tools/themed.mjs puts this sheet under that of the theme; the page of fnt has it not).
+   Here stands only where things are, that they scroll, and that nothing for a finger is under 44 px. Colours, letters and lines are of the theme. */
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+[hidden] { display: none !important; }
+.places, .places * { box-sizing: border-box; }
+.places :is(p, h1, h2, h3) { margin: 0; }
+.places { position: relative; height: 100dvh; overflow: hidden; display: grid; grid-template: "bar" auto "words" minmax(var(--least, 0px), 1fr) "own" auto "line" auto "tiles" auto "groups" auto "foot" auto / minmax(0, 1fr);
+  padding: max(env(safe-area-inset-top), var(--safe-area-inset-top, 0px)) max(env(safe-area-inset-right), var(--safe-area-inset-right, 0px)) max(env(safe-area-inset-bottom), var(--safe-area-inset-bottom, 0px)) max(env(safe-area-inset-left), var(--safe-area-inset-left, 0px)); }
+.places :is(button, input, a) { min-width: 44px; min-height: 44px; margin: 0; font: inherit; } .places button { cursor: pointer; touch-action: manipulation; } .places button:disabled { cursor: default; }
+[data-slot=bar] { grid-area: bar; display: flex; align-items: stretch; } [data-slot=bar] h1 { flex: 1; min-width: 0; display: flex; align-items: center; } [data-slot=bar-start], [data-slot=bar-end] { display: flex; }
+/* the words, and over them the letters as a page */
+[data-slot=words], [data-slot=page] { grid-area: words; position: relative; min-height: 0; min-width: 0; overflow: hidden; }
+#say { display: block; width: 100%; height: 100%; margin: 0; border: 0; resize: none; outline: 0; background: none; color: inherit; font-family: var(--made); font-kerning: normal; line-height: 1.14; overflow: auto; overflow-wrap: normal; }
+[data-slot=page] { z-index: 2; display: grid; grid-auto-rows: minmax(0, 1fr); font-family: var(--made); font-kerning: normal; visibility: hidden; } [data-page] > [data-slot=page] { visibility: visible; } .places .show { overflow-y: auto; overflow-wrap: break-word; } .places .show :is(h3, p) { font-family: inherit; }
+[contenteditable]:empty::before { content: attr(data-hint); opacity: .7; }
+/* what the page has to say stands over the foot of the words, and takes no room */
+[data-slot=notes] { grid-area: words; z-index: 3; align-self: end; min-width: 0; max-height: 100%; overflow-y: auto; pointer-events: none; } [data-slot=notes] > :empty, #lack:not(.no, .hint), .places:not([data-page]) #lack2 { display: none; }
+#address, #line { pointer-events: auto; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+#told, #copied, #saved:not([data-seen]), .places .said { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+/* the rows */
+[data-slot=own] { grid-area: own; min-width: 0; } [data-slot=line] { grid-area: line; min-width: 0; } [data-slot=tiles] { grid-area: tiles; min-width: 0; } [data-slot=groups] { grid-area: groups; min-width: 0; }
+[data-slot=foot] { grid-area: foot; display: flex; } .places [data-slot=main] { flex: 1; min-height: 60px; } .places [data-slot=second] { flex: none; min-width: 60px; }
+.lane { position: relative; min-width: 0; } .names { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: 48px; } .names > button, #tests > button, #mine > button { flex: 1 0 auto; white-space: nowrap; } #tests, #mine { display: contents; }
+.places .go { position: absolute; z-index: 1; top: 0; bottom: 0; display: none; } .go[data-key=left] { left: 0; } .go[data-key=right] { right: 0; } [data-left] > .go[data-key=left], [data-right] > .go[data-key=right] { display: block; }
+.places .face, #ten button, .places .strip button { font-family: var(--made); }
+[data-pane=deco], [data-pane=wrong] { display: flex; } [data-pane=deco] > *, [data-pane=wrong] > * { flex: 1; min-width: 0; } [data-pane=deco] > .plain { flex: none; } .places .top { display: flex; align-items: center; justify-content: space-between; } .places .box small, .places .wide small { display: block; }
+/* one slider: its name, its bar, its word. src/ui/slider.ts counts with the box of .bar */
+.places .s { position: relative; display: grid; grid-template-columns: minmax(0, 28%) minmax(0, 1fr) minmax(0, 28%); align-items: center; column-gap: 12px; min-height: 44px; touch-action: pan-y; cursor: pointer; user-select: none; -webkit-user-select: none; } .s .t { display: contents; } /* each has its share, so a new word never moves the bar under the finger */
+.s :is(.n, .v, .w) { grid-row: 1; line-height: 1.15; max-height: 2.3em; overflow: hidden; overflow-wrap: break-word; } .s .n { grid-column: 1; } .s .bar { grid-area: 1 / 2; min-width: 0; height: 44px; position: relative; } .s :is(.v, .w) { grid-column: 3; text-align: right; } .s :is(.v, .w):empty, .s .w:not(:empty) + .v, .pick .s .w { display: none; } .places .pick .s .v { display: block; max-height: 3.45em; } /* a reason stands in the place of the value; the style keeps its name */
+.s .fill { position: absolute; left: 0; top: 50%; } .s .k { position: absolute; top: 50%; transform: translate(-50%, -50%); } .s.off { cursor: default; }
+.places .pick { position: relative; display: flex; } .pick .s { flex: 1; min-width: 0; } .pick .less { order: -1; }
+/* the menu: a door from the right, between the bar and the foot */
+[data-slot=door] { grid-area: words / 1 / groups / 2; z-index: 4; display: flex; min-width: 0; min-height: 0; visibility: hidden; } [data-door] > [data-slot=door] { visibility: visible; } .places [data-key=done] { flex: none; width: 48px; }
+.facts { flex: 1; min-width: 0; overflow-y: auto; } .fact { display: flex; align-items: center; justify-content: space-between; min-height: 44px; gap: 10px; } .fact input { flex: 1; min-width: 0; } .facts > :is(button, a) { display: flex; align-items: center; width: 100%; }
+/* a large screen: three columns. The groups stand at the left, all that the open one holds at the right, the words between them */
+[data-wide] { grid-template: "bar bar bar" auto "groups words tiles" minmax(0, 1fr) "groups own tiles" auto "foot foot foot" auto / 160px minmax(0, 1fr) 360px; } [data-wide] > [data-slot=line] { display: none; } [data-wide] > [data-slot=tiles] { overflow-y: auto; } [data-wide] > [data-slot=groups] .names { flex-direction: column; } [data-wide] > [data-slot=groups] .names > button { flex: none; }
+[data-wide] > [data-slot=tiles] .names { flex-wrap: wrap; } [data-wide] > [data-slot=tiles] :is([data-pane=sliders], [data-pane=more]) > .lane { display: none; } [data-wide] [data-pane=deco], [data-wide] [data-pane=wrong] { flex-wrap: wrap; } [data-wide] :is([data-pane=deco], [data-pane=wrong]) > * { flex: 1 0 100%; } [data-wide] > [data-slot=door] { grid-area: words / 3 / own / 4; }
+/* a phone on its side: the words at the left, the rows beside them */
+@media (max-height: 480px) and (min-width: 480px) {
+  .places { grid-template: "bar bar" auto "words own" auto "words line" auto "words tiles" auto "words groups" auto "words ." minmax(0, 1fr) "words foot" auto / minmax(0, 1fr) minmax(0, 1fr); }
+  [data-slot=door] { grid-area: own / 2 / 7 / 3; }
+}
+/* a very low window, such as a large zoom on a desktop: the page scrolls, and the words keep some room */
+@media (max-height: 340px) { .places { --least: 100px; overflow-y: auto; } }
+/* a person who chose their own colours */
+@media (forced-colors: active) { .s :is(.fill, .k) { forced-color-adjust: none; background: Highlight; } .s.off :is(.fill, .k) { background: GrayText; } .places button { border: 1px solid ButtonText; } .places button:is([aria-pressed=true], [aria-checked=true]) { outline: 3px solid Highlight; outline-offset: -3px; } }
