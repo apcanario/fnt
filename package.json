@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Make a whole Latin typeface with sliders, and export it as font files",
+  "files": ["index.html", "src", "!src/**/*.test.ts", "lib", "engines", "public", "tools/themed.mjs"],
   "scripts": {
     "dev": "vite",
     "types": "tsc",
@@ -17,6 +18,9 @@
     "store": "npm run icons && npm run build && node docs/play/shots.mjs",
     "serve": "npm run build && python3 -m http.server -d dist 8080"
   },
+  "dependencies": {
+    "paper": "0.17.0"
+  },
   "devDependencies": {
     "@capacitor/android": "8.6.3",
     "@capacitor/cli": "8.6.3",
@@ -24,7 +28,6 @@
     "@fontsource-variable/dm-sans": "5.3.1",
     "@fontsource/space-mono": "5.3.1",
     "@playwright/test": "1.66.1",
-    "paper": "0.17.0",
     "toolkit": "github:apcanario/toolkit#29442dacda7034709a53872c3c536905cb96f76d",
     "typescript": "7.1.2",
     "vite": "8.4.5",

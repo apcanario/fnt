@@ -9,6 +9,7 @@ import { GLYPHS } from '../src/engine/glyphs.ts';
 import { VERSION } from '../src/engine/letters.ts';
 import { MINE_1, MINE_1_LINE } from '../src/engine/mine.ts';
 import { SHAPES, STYLES } from '../src/engine/styles.ts';
+import './look-page.mjs'; // the same app with another theme
 
 // A cloud container has a browser of its own, and not the build that this Playwright asks for. scripts/release/pwa.mjs does the same.
 const BROWSER = '/opt/pw-browsers/chromium';

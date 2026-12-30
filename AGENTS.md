@@ -26,6 +26,7 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - `src/engine/`: from the sliders to outlines and spacing. `letters.ts` draws and can be replaced whole: it gives `plan(values)` and `draw(character, plan)`, see `types.ts`. The sliders and their limits are data in `sliders.ts`.
 - `src/engine/shape.ts`: the styles of the slider Shape and Intensity, `morph.ts` the way from one outline to another, `shapes/` the drawings. How: `docs/shape/engine.md`.
 - `src/font/`: from a setting to a TTF: `build` for the live page, `fontFile` for a file that a person saves (it loads `paper`). `src/ui/` and `src/main.ts`: the page.
+- `src/look.ts`: what a theme of another home can say; `src/ui/rows.ts` and `rows.css`: the named places it gets; `tools/themed.mjs`: the build. How: `docs/themes.md`. The page of fnt must stay equal.
 - `src/ui/device.ts`: the fonts that stay on the device, one record each. `src/ui/link.ts`: the link to a font. Its list only grows at its end, and `src/ui/links.json` never changes a line: `docs/decisions/0002-the-link.md`.
 - `src/engine/traps.ts`: the ink traps. The letters come from a stream outside of this repo: take them as a swap, and prove it with equal font files (`docs/record.md`).
 - `android/`, `capacitor.config.json`, `src/native.ts`: the Android app and its Save. How, and what is open: `docs/play/README.md`. After a change of `public/icon.svg`: `node tools/launcher.mjs`. In a browser nothing may change: `docs/plans/pl-20/same.mjs` compares two builds.

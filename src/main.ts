@@ -6,11 +6,13 @@ import { ALL, aOf, ends, gOf, inside, MORE, NAMES, shown as seen, STOPS } from '
 import { TEN } from './engine/tests.ts';
 import type { Setting, SliderKey } from './engine/types.ts';
 import { fontFile } from './font/build.ts';
+import { LOOK } from './look.ts';
 import { appSave, inApp } from './native.ts';
 import { liveFont, missing } from './ui/live-font.ts';
 import { decoGroup } from './ui/deco-group.ts';
 import { Device } from './ui/device.ts';
 import { codeIn, fontOf, linkOf } from './ui/link.ts';
+import type { Frame } from './ui/rows.ts';
 import { Settings, type Entry, type Packed } from './ui/settings.ts';
 import { slider } from './ui/slider.ts';
 import { steps } from './ui/steps.ts';
@@ -18,29 +20,30 @@ import { steps } from './ui/steps.ts';
 const $ = <E extends HTMLElement = HTMLElement>(q: string) => document.querySelector<E>(q)!, $$ = (q: string) => [...document.querySelectorAll<HTMLElement>(q)];
 const say = $<HTMLTextAreaElement>('#say'), label = Object.fromEntries(ALL), shown = () => $$('.dark [data-t]').map(e => e.textContent).join('');
 const DESK = matchMedia('screen and (min-width: 900px) and (min-height: 560px)'); // the letters beside the sliders: the same condition is in app.css and in ui/deco-group.css
-let all = new Settings(), sliding = false, odd = ''; // odd: what is wrong with the link that a person opened
+let all = new Settings(), sliding = false, odd = '', frame: Frame | null = null; // frame: the named places of a theme (docs/themes.md); null on the page of fnt. odd: what is wrong with the link that a person opened
 const device = new Device(() => localStorage);
 
 // ---- the decorative letters ----
-const group = decoGroup({ setting: () => faded(all.now.s), text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { all.own(); all.now.s.deco = deco; show(); font.paint(); } });
+const group = decoGroup({ setting: () => faded(all.now.s), text: () => say.value, noSerifs: () => set('serifs', 0), change: deco => { frame?.bring(all.now.s.deco, deco); all.own(); all.now.s.deco = deco; show(); font.paint(); } });
 $('#sliders').closest('section')!.after(group.e);
 
 // ---- the font ----
 // The drawings of a style come when it is chosen. Until they are there the last picture stays; when they do not come, the base letter shows
 let asked: StyleName | undefined, lost: StyleName | undefined, wait = 0;
+const spoken = (k: string, value: number, text: string) => text && LOOK.value(k, value, text); // what stands behind a slider
 const failed = () => !!lost && lost === all.now.s.style && !ready(lost), held = (s: Setting, k: SliderKey | 'a' | 'g') => !failed() && resting(s, k); // with no drawings the base letter shows, and all its sliders work
 function letters(): Setting | null {
   const { s } = all.now; if (ready(s.style)) { clearTimeout(wait); asked = lost = undefined; return s; } if (s.style === lost) return { ...s, style: undefined }; if (s.style === asked) return null;
   const style = asked = s.style!; clearTimeout(wait);
   wait = window.setTimeout(() => load(style).catch(e => { console.warn(e); if (all.now.s.style === style) lost = style; }).then(() => { if (asked === style) asked = undefined; if (all.now.s.style === style) { show(); font.paint(); } }), sliding ? 120 : 0); return null; // a finger on its way to another stop takes nothing
 }
-const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' }), () => { words(); remember(); });
+const font = liveFont(() => ({ s: letters(), text: say.value + shown() + TEN.join('') + 'a' + (frame?.text ?? '') }), () => { words(); remember(); });
 function words() {
   const top = missing(say.value), page = missing(shown()), hint = odd || (top.length ? '' : failed() ? `${about(lost!).name} did not load. Choose it again to try.` : group.hint() || (device.ok || all.list.every(x => x.test) ? '' : 'Your fonts are not kept: the storage of this device is full or off. Copy their links.'));
   $('#lack').textContent = !odd && top.length ? 'Not drawn yet: ' + top.join(' ') : hint || 'Tap the text to write your own.'; $('#lack').classList.toggle('no', !!top.length || !!hint); $('#lack').classList.toggle('hint', !!hint);
   $('#lack2').textContent = page.length ? 'Not drawn yet: ' + page.join(' ') : ''; fit();
 }
-function fit() { // the box keeps its height, so nothing below jumps; long text gets smaller
+function fit() { if (frame) { frame.fit(); return; } // the box keeps its height, so nothing below jumps; long text gets smaller
   for (let z = DESK.matches ? Math.min(120, innerWidth >> 4) : innerWidth < 760 ? 52 : 64; z >= 16; z -= 3) { say.style.fontSize = z + 'px'; if (say.scrollHeight <= say.clientHeight + 2) break; }
   const shows = $$('.show'), box = shows[0].parentElement!.style; box.removeProperty('--less');
   if (DESK.matches) for (let k = 0.94; k > 0.39 && shows.some(e => e.scrollHeight > e.clientHeight); k -= 0.06) box.setProperty('--less', `${k}`); // the sample beside the sliders is whole too
@@ -78,10 +81,11 @@ function set(k: SliderKey, to: number) {
 // the form of a and of g: sliders with two places. Only a touch here changes the form
 const FORMS = ['a', 'g'] as const, STOREYS = { a: ['Two storeys', 'One storey'], g: ['One storey', 'Two storeys'] };
 const form = (k: 'a' | 'g', s: Setting) => k === 'g' ? gOf(s) : aOf(s), rest = (k: 'a' | 'g', s: Setting) => s.style && held(s, k) ? `rests with ${about(s.style).name}` : s.deco?.two ? 'rests with mixed letters' : k === 'a' && aOf({ ...s, a: 100 }) !== 100 ? `two storeys at ${STOPS.bends![Math.round(s.bends / gap('bends'))]}` : ''; // why it does nothing now
+const setForm = (k: 'a' | 'g', v: number) => { const to = v < 50 ? 0 : 100; if (rest(k, all.now.s) || to === all.now.s[k]) return; all.own(); all.now.s[k] = to; show(); font.paint(); };
 const forms = FORMS.map(k => {
   const row = slider(`Form of ${k}`, {
     step: 100, page: 100, value: () => form(k, all.now.s), hold: on => { sliding = on; font.fast(on); if (!on) { show(); font.paint(); } },
-    to: v => { const to = v < 50 ? 0 : 100; if (rest(k, all.now.s) || to === all.now.s[k]) return; all.own(); all.now.s[k] = to; show(); font.paint(); },
+    to: v => setForm(k, v),
     start: () => { const from = all.now, v = from.s[k]; return () => { all.back(from); from.s = { ...from.s, [k]: v }; show(); font.paint(); }; },
   });
   $('#forms').append(row.e); return { k, row };
@@ -94,24 +98,25 @@ let undo: { font: Entry; at: Entry } | null = null, seenNow: Entry | null = null
 function show() {
   if (missed && !sliding) again();
   const { s, marks, name, test } = all.now;
-  const style = s.style && about(s.style), drawn = drawnOf(s), n = stopOf(s), note = ready(s.style) ? '' : failed() ? 'not loaded' : 'loading'; shape.show({ value: n * stop, say: style?.name ?? 'None', note }); pick.show({ first: !n, last: n === SHAPES.length - 1, busy: note === 'loading', say: [style?.name ?? 'None', note].filter(Boolean).join(', ') }); much.show({ value: s.much ?? 0, say: `${s.much ?? 0}`, note: style ? '' : 'needs a Shape', off: !style });
-  for (const { k, row } of rows) { const off = held(s, k), [thin, thick] = k === 'weight' && drawn && intensityOf(s) === 100 ? weightEnds(drawn) : [-1e9, 1e9], full = s.weight > thick ? 'thickest' : s.weight < thin ? 'thinnest' : '', rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: off ? '' : STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`, off, note: off || full ? `${full || 'rests'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
+  const style = s.style && about(s.style), drawn = drawnOf(s), n = stopOf(s), note = ready(s.style) ? '' : failed() ? 'not loaded' : 'loading'; shape.show({ value: n * stop, say: spoken('shape', n * stop, style?.name ?? 'None'), note }); pick.show({ first: !n, last: n === SHAPES.length - 1, busy: note === 'loading', say: [style?.name ?? 'None', note].filter(Boolean).join(', ') }); much.show({ value: s.much ?? 0, say: spoken('intensity', s.much ?? 0, `${s.much ?? 0}`), note: style ? '' : 'needs a Shape', off: !style });
+  for (const { k, row } of rows) { const off = held(s, k), [thin, thick] = k === 'weight' && drawn && intensityOf(s) === 100 ? weightEnds(drawn) : [-1e9, 1e9], full = s.weight > thick ? 'thickest' : s.weight < thin ? 'thinnest' : '', rests = k === 'cut' && s.bends > 0, asks = k === 'serifs' && s.serifs > 0 && Object.keys(s.deco?.forms ?? {}).length > 0; row.show({ value: seen(k, s[k]), say: off ? '' : spoken(k, seen(k, s[k]), STOPS[k]?.[Math.round(s[k] / gap(k))] ?? (rests ? undefined : NAMES[k]?.[s[k]]) ?? `${Math.round(seen(k, s[k]))}`), off, note: off || full ? `${full || 'rests'} with ${style!.name}` : rests ? `rests with ${label.bends}` : asks ? 'changed letters need 0' : '' }); }
   for (const { k, row } of forms) row.show({ value: form(k, s), say: rest(k, s) ? '' : STOREYS[k][form(k, s) / 100], note: rest(k, s), off: held(s, k) });
   if (sliding && listed === all.list.length) return; listed = all.list.length; // while a finger moves, only the sliders change
   if (!sliding) group.show();
   const mine = all.list.filter(x => !x.test); chips($('#tests'), all.list.filter(x => x.test)); chips($('#mine'), mine);
-  $('#nomine').hidden = mine.length > 0 || !!named; $('#mine').hidden = !mine.length || !!named; if (undo?.at !== all.now) undo = null; $<HTMLButtonElement>('#name').disabled = test; $<HTMLButtonElement>('#drop').disabled = test && !undo; $('#drop').textContent = undo ? 'Undo delete' : 'Delete'; if (seenNow !== all.now) { seenNow = all.now; near(); $('#address').hidden = true; }
+  $('#nomine').hidden = mine.length > 0 || !!named; $('#mine').hidden = !mine.length || !!named; if (undo?.at !== all.now) undo = null; $<HTMLButtonElement>('#name').disabled = test; $<HTMLButtonElement>('#drop').disabled = test && !undo; put('#drop', undo ? 'undrop' : 'drop', undo ? 'Undo delete' : 'Delete'); if (seenNow !== all.now) { seenNow = all.now; near(); $('#address').hidden = true; }
   $('#which').textContent = `Tap each letter that is wrong in ${name}. Tap again to undo.`;
   [...$('#ten').children].forEach((b, i) => { const on = marks.has(TEN[i]); b.setAttribute('aria-pressed', `${on}`); b.setAttribute('aria-label', TEN[i] + (on ? ', marked wrong' : '')); });
-  $('#line').textContent = all.line(); remember();
+  $('#line').textContent = all.line(); frame?.show(); remember();
 }
+function put(q: string, word: Parameters<Frame['put']>[1], text: string) { if (frame) frame.put($(q), word); else $(q).textContent = text; } // a word that changes in a key
 function chips(box: HTMLElement, list: Entry[]) {
   const key = JSON.stringify(list.map(x => [x.id, x.name])); // two fonts can have one name
   if (box.dataset.key !== key) { box.dataset.key = key; box.replaceChildren(...list.map(({ id, name, test }) => { const b = button(test ? name.slice(5) : name, () => { undo = null; go(all.list.find(x => x.id === id)!); }); b.ariaLabel = name; return b; })); }
   list.forEach((x, i) => box.children[i].setAttribute('aria-pressed', `${x === all.now}`));
 }
-function near() { const box = $('#mine'), b = box.querySelector('[aria-pressed=true]')?.getBoundingClientRect(), { left, right } = box.getBoundingClientRect(); if (b && (b.left < left || b.right > right)) box.scrollLeft += b.left - left - Math.max(0, right - left - b.width) / 2; } // the open font is in sight among many
-{ // a finger moves the row of fonts to the side; on a desktop the mouse holds it too. A click without a move opens a font
+function near() { if (frame) { frame.near(); return; } const box = $('#mine'), b = box.querySelector('[aria-pressed=true]')?.getBoundingClientRect(), { left, right } = box.getBoundingClientRect(); if (b && (b.left < left || b.right > right)) box.scrollLeft += b.left - left - Math.max(0, right - left - b.width) / 2; } // the open font is in sight among many
+if (!LOOK.rows) { // a finger moves the row of fonts to the side; on a desktop the mouse holds it too. A click without a move opens a font
   const box = $('#mine'); let x0 = 0, from = 0, held = false, moved = false;
   box.addEventListener('pointerdown', e => { moved = false; held = DESK.matches && e.pointerType === 'mouse' && !e.button; x0 = e.clientX; from = box.scrollLeft; });
   box.addEventListener('pointermove', e => { if (!held) return; if (!e.buttons) { held = false; return; } if (!moved) { if (Math.abs(e.clientX - x0) < 8) return; moved = true; box.setPointerCapture(e.pointerId); } box.scrollLeft = from + x0 - e.clientX; });
@@ -146,17 +151,20 @@ async function copy(e: HTMLElement): Promise<boolean> {
     if (ok) e.hidden = hidden; return ok;
   }
 }
-$('#copy').onclick = async () => tell('#copied', await copy($('#line')) ? 'Copied.' : 'Marked. Hold the text to copy it.');
-let linked = 0;
+let linked = 0, resulted = 0;
+$('#copy').onclick = async () => {
+  const ok = await copy($('#line')); tell('#copied', ok ? 'Copied.' : 'Marked. Hold the text to copy it.');
+  if (frame) { frame.put($('#copy'), ok ? 'copied' : 'hold'); clearTimeout(resulted); resulted = window.setTimeout(() => { frame!.put($('#copy'), 'result'); show(); }, 5000); }
+};
 $('#link').onclick = async () => {
   $('#address').textContent = linkOf(all.now.s, inApp() ? null : location.href); $('#address').hidden = true; const ok = await copy($('#address'));
-  $('#link').textContent = ok ? 'Copied' : 'Hold it below'; $('#told').textContent = ok ? `The link of ${all.now.name} is copied.` : 'The link is marked below. Hold it to copy it.'; clearTimeout(linked); linked = window.setTimeout(() => { $('#link').textContent = 'Copy link'; }, 5000);
+  put('#link', ok ? 'copied' : 'hold', ok ? 'Copied' : 'Hold it below'); $('#told').textContent = ok ? `The link of ${all.now.name} is copied.` : 'The link is marked below. Hold it to copy it.'; clearTimeout(linked); linked = window.setTimeout(() => { put('#link', 'link', 'Copy link'); }, 5000);
 };
 let saving = false;
 $('#save').onclick = async () => {
   if (saving) return; saving = true; // a second tap makes no second file
   const now = structuredClone(all.now.s), { deco, style, much, whole, ...s } = now, { name } = all.now, code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? `${style}${much}${whole ? 'g' : ''}` : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase(), family = `Letter ${name} ${code}`; // the code: another setting is another name, or a computer keeps the old font
-  tell('#saved', 'Making the file.'); let bad = 'The file was not made. Tap Save TTF again.';
+  tell('#saved', 'Making the file.'); await frame?.saving('making'); let bad = 'The file was not made. Tap Save TTF again.';
   try {
     const bytes = await fontFile(now, family), file = family.replace(/ /g, '-').replace(/[\\/:*?"<>|]/g, '_') + '.ttf', type = 'font/ttf', save = appSave();
     if (save) { // the Android app: a web view has no download
@@ -164,8 +172,8 @@ $('#save').onclick = async () => {
     } else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([bytes], { type })); a.download = file;
       document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); tell('#saved', inApp() ? `Look for ${file} in your downloads.` : `${file} is in your downloads.`); // an app with no plugin may have no downloads
-    } if (lost) { show(); font.paint(); } // its drawings came with the file
-  } catch (e) { console.error(e); $('#saved').textContent = bad; }
+    } frame?.saving('saved', inApp()); if (lost) { show(); font.paint(); } // its drawings came with the file
+  } catch (e) { console.error(e); $('#saved').textContent = bad; frame?.saving('save', true); }
   saving = false;
 };
 
@@ -198,8 +206,16 @@ say.addEventListener('input', font.paint);
 for (const e of $$('[data-t]')) e.addEventListener('input', () => { write(e.dataset.t!, e.textContent); font.paint(); });
 for (const e of $$('.dark [data-t]')) write(e.dataset.t!, e.textContent);
 $('#version').textContent = `letters ${VERSION}`; 
+if (LOOK.rows) {
+  frame = LOOK.rows({
+    now: () => all.now, version: VERSION, deco: group.e,
+    sliders: [...rows.map(({ k, row }) => ({ id: k as string, name: label[k], more: isMore(k), e: row.e })), { id: 'shape', name: 'Shape', more: false, e: pick.e }, { id: 'intensity', name: 'Intensity', more: false, e: much.e }].sort((a, b) => a.e.compareDocumentPosition(b.e) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1), // as they stand on the page
+    form: { at: k => form(k, all.now.s), rests: k => rest(k, all.now.s), to: setForm }, rename: (x, name) => { all.rename(x, name); show(); },
+  });
+  document.querySelectorAll<HTMLMetaElement>('meta[name=theme-color]').forEach(m => { m.content = LOOK.bar[m.media.includes('light') ? 'light' : 'dark']; });
+}
 recall(); arrive(); addEventListener('resize', fit); DESK.addEventListener('change', near); show(); font.paint(); document.fonts.ready.then(near); // the names get another width when the font of the page is there
 
 // Not in the Android app: all files are in it, and a copy of them in the web view could show the page of an older app
-if (import.meta.env.PROD && 'serviceWorker' in navigator && !inApp()) navigator.serviceWorker.register('./sw.js').catch(() => {});
+if (LOOK.offline && import.meta.env.PROD && 'serviceWorker' in navigator && !inApp()) navigator.serviceWorker.register('./sw.js').catch(() => {});
 console.log('release: page ready'); // the emulator smoke waits for this line: keep it where the first screen is drawn
