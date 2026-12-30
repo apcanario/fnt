@@ -400,6 +400,10 @@ Paste: "yes to the desktop", or what is wrong, in a session on fnt
 You see: the page at 1440 px two times, left as it was, right as it is now
 Minutes: about 1
 
+### 50-a-themed-build-in-safari-and-firefox · A themed build in Safari and in Firefox (S)
+
+The named places (HK-59, `docs/themes.md`) were tried in Chromium only. Three things can differ: how large the text gets, for `fit()` in `src/ui/rows.ts` reads the scroll width of a text field; the focus in a door that moves; and the arrows of a row that scrolls to the side.
+
 ## Done
 
 ### 48-two-blocks-are-cut-at-the-margins · Two blocks are cut at the margins (S · closed 2026-12-28)

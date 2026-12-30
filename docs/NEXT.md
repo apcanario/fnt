@@ -15,6 +15,7 @@ On a desktop the letters stay on the left while the sliders scroll beside them (
 Fonts stay on the device now, with names, and one can be sent as a link (FN-7, `backlog/14`). His look, before the merge: `docs/pictures/fn7-many-fonts.png`. The privacy page says it: two sentences and the date changed, for his eye. A link opens in the browser, not in the Android app (`backlog/45`).
 A finger on the way to a drawn style waits less, with the same letters (FN-43, `backlog/43`): `docs/record.md`, "The step on its way to a style".
 The contrast check "/ dark" is steady (FN-47): the page has no guessed heights any more. The sample page and the ten letters go from edge to edge now, as Pedro chose (FN-48, `backlog/48`): `docs/pictures/fn48-phone-390.png`.
+The app can take a second theme (HK-59, `docs/themes.md`): another home, such as hikite, builds it with `tools/themed.mjs`. The page of fnt is equal to before in 198 pictures. The theme of hikite itself is a row there (HK-42.3). Not seen: a themed build on a real phone, in Safari and in Firefox (`backlog/50`).
 The privacy page has Pedro's promise on data and AI, and a part Copyright (PV-13). A change of the app that gathers data or trains AI breaks it.
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
 The installed app is called ks fnt now, in small letters, and the store title starts with it; the page, the tab and the pictures say fnt (`backlog/38`, `backlog/39`).
