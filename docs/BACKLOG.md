@@ -3,63 +3,6 @@
 
 ## Ready
 
-### 05-slice-0-the-letter-test · Slice 0: the letter test (M · needs Pedro · blocked by 25-letters-version-4-proportions)
-
-The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
-
-The page has letters 10d: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
-
-**Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
-
-**Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
-
-**State, 25 December 2026:** parts 1 and 2 passed, part 3 open. So the test is not passed, and slice 2 waits.
-- Part 1: Pedro opened Test 1 to 6 with letters 10b and marked no letter.
-- Part 2: he found one setting that he would really use, with letters 10c. It is Mine 1 below.
-- Part 3: does it still look right to him the next day, 26 December? Only he can say it.
-
-**His setting, Mine 1:** weight 33, width 50, contrast 0, serifs 0, shape 24, smooth to square 25, corners 76, old print 0, spacing 36, serif thickness 50, serif curve 80, aperture 89, end cut 50, x-height 50, ascenders 45, descenders 38, capital height 29, capital widths 50, ink traps 100, sharp points 0, a with one storey, g with one storey. The numbers are the ones of the copied line. It is a fixed case of the tests (`src/engine/mine.ts`), and a picture shows it: `docs/plans/fnt-night/mine-1.png`.
-
-Slice 1 started before part 2 on Pedro's yes.
-
-**Serves:** `docs/idea.md` headings 7 and 8.
-
-#### For Pedro
-Device: phone
-App: the browser, https://github.com/apcanario/fnt/blob/main/docs/plans/fnt-night/mine-1.png
-Button: none. Look at the picture on 26 December
-Paste: "still right", or the letters that are wrong, in a session on fnt
-You see: your setting: the alphabet, the figures and three lines of text
-Minutes: about 2
-
-### 06-slice-1-all-letters-figures-punctuation · Slice 1: the rest of the keyboard (M · blocked by 05-slice-0-the-letter-test)
-
-**Built on 25 December 2026; nothing is left to build here.** All of "done when" is met (`docs/record.md`, "Slice 1"). It started before the letter test was passed, on Pedro's yes. The item stays open because the board closes nothing behind an open test, and so slice 2 stays shut too. Close it when `backlog/05` is done.
-
-**After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today each form is two buttons.
-
-**There already:** a to z, A to Z, 0 to 9, and 18 signs. **New:** `# $ % & * + < = > @ [ \ ] ^ _ { | } ~` and the backtick. The second form of g is there since version 4.
-
-**Repair in the same slice:** the letters that the reviews called weak: those that are left after version 4.
-
-**Test:** the random settings of `src/engine/hold.ts` with the new characters and both forms of g; in the page, all 95 characters give no "Not drawn yet". The type reviewer sees only pictures, does not know the settings, and judges the ten letters, the 20 new signs, the second g, and the letters that were repaired.
-
-**Serves:** `docs/idea.md` heading 4, the typeface.
-
-### 07-slice-2-spacing-and-kerning · Slice 2: spacing and kerning for a large font (M · blocked by 06-slice-1-all-letters-figures-punctuation)
-
-**Built on 27 December 2026 (FN-3); nothing is left to build here.** "Done when" is met, and how each part was tested is in `docs/record.md`, "FN-3". Open: Pedro's look at the pictures `docs/pictures/kerning-weights.jpg`, `kerning-styles.jpg` and `kerning-other-styles.jpg`. The item stays open because the board closes nothing behind an open test: close it with `backlog/05` and `backlog/06`.
-
-**After it, a person can** read a paragraph with figures, quotes and brackets in it, and nothing stands apart or touches.
-
-**Why groups:** today each pair stands alone in the file. With 575 characters that is 330,000 pairs. Letters with the same side share one group.
-
-**The rule itself** (`spacing.ts`) comes from the letters stream. **Look at first:** the right side of n in the slab is tight ("um" clots); quotes and figures were seen in one picture only.
-
-**Test:** read the pairs back from the file and compare each one with the rule; the nearest pair in random settings; the size of the file. A blind comparison, before and after, in the fixed settings.
-
-**Serves:** `docs/idea.md` heading 4, calculated spacing and kerning. No person sets a pair by hand.
-
 ### 08-slice-3-writer-and-export · Slice 3: one file that installs, with a name (M · needs Pedro · blocked by 07-slice-2-spacing-and-kerning, 27-no-crossings-in-the-saved-file)
 
 **After it, a person can** name their font, save it, and install it on a computer. This is the first usable font. RSTR takes the file as soon as its own upload of fonts is there; this slice does not wait for it.
@@ -71,6 +14,8 @@ Minutes: about 2
 **After this slice we stop and look again** (heading 6 of the idea). Then three slices can run beside each other: accents (5a), the advanced mode (4a) and the family of weights (6a). When one must wait, accents come first.
 
 **Serves:** `docs/idea.md` headings 3 and 4, the use from the first day.
+
+**State, 1 January 2027, half built.** There: a font has a name, and the file has it too, as `Letter <name> <code>` (`src/main.ts`, `family`); the code keeps two settings apart. Left: the weight class is always 400, also in a black font (`weight` in `src/font/ttf.ts`); nobody has seen the file install on a computer.
 
 #### For Pedro
 Device: laptop
@@ -96,6 +41,8 @@ Minutes: about 5
 
 **Serves:** `docs/idea.md` heading 4, the controls and the limits.
 
+**State, 1 January 2027, half built.** There: a fold "More sliders" on the page of fnt, and groups in a build with another theme (`src/ui/rows.ts`). The sliders and the text stand side by side on a desktop (DT-2). No slider stops another one since letters 10, so "At a limit" and its test wait for a limit that stops. Left: the two sliders for vertical and horizontal strokes, and the groups on the page of fnt.
+
 ### 10-slice-5-accents-money-special-letters · Slice 5a: letters with accents (M · blocked by 08-slice-3-writer-and-export)
 
 **After it, a person can** write Portuguese, and the other languages of western and central Europe.
@@ -106,9 +53,11 @@ Minutes: about 5
 
 **Test:** each character of the list exists; no accent touches its letter or leaves the height of the font, in random settings; í, ì, î and ï lose the dot; the page test types the sentence above.
 
-**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. Open: the rest of the list (º ª Ÿ, + = * ° # and more), and ç Ç Ä, which leave the line by up to 35 units at the far ends of the heights.
+**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. The signs of a basic keyboard, such as + = * #, came with slice 1. Open: the rest of the list (º ª Ÿ ° and more), and ç Ç Ä, which leave the line by up to 35 units at the far ends of the heights.
 
 **Serves:** `docs/idea.md` heading 4, full Latin; heading 11, which accents.
+
+**State, 1 January 2027, half built.** The note on the page, "Not in it yet", still names + = *, which are there since slice 1. That is a text of the page: put it right with this slice.
 
 ### 11-slice-6-weights-slant-names-zip-other-formats · Slice 6a: a family of weights in one zip (M · blocked by 08-slice-3-writer-and-export)
 
@@ -144,18 +93,6 @@ The capital is drawn again, lower, with nearly the same pen. It is not a smaller
 
 **Serves:** `docs/idea.md` heading 4, ink traps.
 
-### 14-slice-9-random-with-locks-fonts-on-the-device-li · Slice 9a: many fonts on the device, and a link (M · blocked by 03-design, 08-slice-3-writer-and-export)
-
-**Built on 27 December 2026 (FN-7); nothing is left to build here.** "Done when" is met. The item stays open because the board closes nothing behind an open test: close it with `backlog/08`. `src/ui/device.ts` keeps the fonts, `src/ui/link.ts` makes and reads the links, `src/ui/links.json` holds the real links of each version. A link in the Android app is `backlog/45`.
-
-**After it, a person can** keep their fonts, come back to them, and send one to somebody.
-
-No account. The link holds all slider values, one bit for each box, a version, a number for the wear and two characters that check it, and nothing else: not the name of the font, and not the text. Decision `0002` says what may never change in it.
-
-**Test:** 20,000 random links open the same setting, boxes too; links of an older version, kept in the repo as data, still open; a font is there after a restart of the browser; a full or refused storage says so and loses nothing on the page.
-
-**Serves:** `docs/idea.md` heading 4, keep and share.
-
 ### 15-the-nightly-full-run · The nightly full run (S · needs Pedro)
 
 **What it gives:** faults that a small number of random settings does not find.
@@ -172,6 +109,8 @@ No account. The link holds all slider values, one bit for each box, a version, a
 - GitHub starts the run about 7 hours after the time in the file (03:30 UTC).
 
 **In its place:** the full set ran in a cloud container on that main, `006a59f`: the numbers are in `docs/record.md`, "His setting, and the full set".
+
+**Since then, by the clock, read on 1 January 2027:** green on 27, 28, 30 and 31 December. Red on 29 December (`52511116982`): the page test `/ dark` saw the screen change between two pictures 600 ms apart, with less motion asked for. It was green in the two runs after it, and the cause is not known. Nobody has tried by hand again.
 
 **Left to do:** the reason why a start by hand fails, then one run by hand.
 
@@ -196,6 +135,8 @@ Minutes: about 1
 **Test:** random settings with all sliders; each slider at 0, 50 and 100 changes what its name says and nothing else, measured on the outlines; kerning 0 writes no pair.
 
 **Serves:** `docs/idea.md` heading 4, the controls.
+
+**State, 1 January 2027, half built.** End cut is there (`MORE` in `src/engine/sliders.ts`). Left: joins, made for, kerning, word space, figures.
 
 ### 17-slice-5b-money-mathematics-and-the-rest · Slice 5b: money, mathematics and the rest (M · blocked by 10-slice-5-accents-money-special-letters)
 
@@ -238,6 +179,8 @@ Twins has three steps: all equal, two forms, three forms. With Old print and Wav
 **Test:** in the browser, the two e in "ee" differ with Old print on and are equal at 0; random settings; the size of a whole font for each number of twins.
 
 **Serves:** `docs/idea.md` heading 4, waves; heading 4, old print.
+
+**State, 1 January 2027, half built.** Old print is there. Left: Waves, Wave length and Twins.
 
 ### 21-slice-9b-random-with-locks · Slice 9b: random, with locks (M · blocked by 09-slice-4-the-advanced-mode-and-the-messages-at-a)
 
@@ -384,10 +327,6 @@ The page has a new look since FN-2. The pictures for Google Play still show the 
 
 Found in FN-7. The app copies a link to the public page, https://apcanario.github.io/fnt/#font=..., so whoever gets it can open it in a browser. In the app itself no link can be opened: it has no address line, and Android sends the link to the browser. The font is then in the browser, not in the app. An App Link needs a file at the root of apcanario.github.io, which is another repo, and the key that signs the app.
 
-### 46-a-link-past-a-limit-names-its-slider · A link past a limit names its slider (S)
-
-Rule 5 of docs/decisions/0002-the-link.md. A link opens as it is today, also past an end. The page does not say so: no limit is narrower than a link yet. Build it with the first limit that gets narrower.
-
 ### 49-the-approved-picture-of-the-desktop · The approved picture of the desktop (S · needs Pedro)
 
 DT-2 gave the desktop a layout of its own: the letters stay on the left, the controls scroll on the right. A picture in `design/approved/` changes only when Pedro says yes to it, so `5-wide` still shows the old column in the middle.
@@ -402,7 +341,7 @@ Minutes: about 1
 
 ### 50-a-themed-build-in-safari-and-firefox · A themed build in Safari and in Firefox (S)
 
-The named places (HK-59, `docs/themes.md`) were tried in Chromium only. Three things can differ: how large the text gets, for `fit()` in `src/ui/rows.ts` reads the scroll width of a text field; the focus in a door that moves; and the arrows of a row that scrolls to the side.
+The theme of hikite is live at https://hikite.org/fonts/. The named places (HK-59, `docs/themes.md`) were tried in Chromium only. Three things can differ: how large the text gets, for `fit()` in `src/ui/rows.ts` reads the scroll width of a text field; the focus in a door that moves; and the arrows of a row that scrolls to the side.
 
 ## Done
 
@@ -599,6 +538,83 @@ It is a repair of the test page, so it does not wait for a pass. It must be ther
 
 **Serves:** `docs/idea.md` headings 4 and 7.
 
+### 14-slice-9-random-with-locks-fonts-on-the-device-li · Slice 9a: many fonts on the device, and a link (M · blocked by 03-design · closed 2027-01-01)
+
+**Built on 27 December 2026 (FN-7); nothing is left to build here.** "Done when" is met. `src/ui/device.ts` keeps the fonts, `src/ui/link.ts` makes and reads the links, `src/ui/links.json` holds the real links of each version. A link in the Android app is `backlog/45`.
+
+**After it, a person can** keep their fonts, come back to them, and send one to somebody.
+
+No account. The link holds all slider values, one bit for each box, a version, a number for the wear and two characters that check it, and nothing else: not the name of the font, and not the text. Decision `0002` says what may never change in it.
+
+**Test:** 20,000 random links open the same setting, boxes too; links of an older version, kept in the repo as data, still open; a font is there after a restart of the browser; a full or refused storage says so and loses nothing on the page.
+
+**Serves:** `docs/idea.md` heading 4, keep and share.
+
+**Closed, 1 January 2027.** `src/ui/device.ts` and `src/ui/link.ts` are on main with their tests. It was built without slice 3, so it does not wait for `backlog/08` any more.
+
+### 07-slice-2-spacing-and-kerning · Slice 2: spacing and kerning for a large font (M · blocked by 06-slice-1-all-letters-figures-punctuation · closed 2027-01-01)
+
+**Built on 27 December 2026 (FN-3); nothing is left to build here.** "Done when" is met, and how each part was tested is in `docs/record.md`, "FN-3". Pictures: `docs/pictures/kerning-weights.jpg`, `kerning-styles.jpg` and `kerning-other-styles.jpg`.
+
+**After it, a person can** read a paragraph with figures, quotes and brackets in it, and nothing stands apart or touches.
+
+**Why groups:** today each pair stands alone in the file. With 575 characters that is 330,000 pairs. Letters with the same side share one group.
+
+**The rule itself** (`spacing.ts`) comes from the letters stream. **Look at first:** the right side of n in the slab is tight ("um" clots); quotes and figures were seen in one picture only.
+
+**Test:** read the pairs back from the file and compare each one with the rule; the nearest pair in random settings; the size of the file. A blind comparison, before and after, in the fixed settings.
+
+**Serves:** `docs/idea.md` heading 4, calculated spacing and kerning. No person sets a pair by hand.
+
+**Closed, 1 January 2027.** `docs/record.md`, "FN-3", has the proof of each part, and `backlog/05` and `06` are done.
+
+### 06-slice-1-all-letters-figures-punctuation · Slice 1: the rest of the keyboard (M · blocked by 05-slice-0-the-letter-test · closed 2027-01-01)
+
+**Built on 25 December 2026; nothing is left to build here.** All of "done when" is met (`docs/record.md`, "Slice 1"). It started before the letter test was passed, on Pedro's yes.
+
+**After it, a person can** type any key of an English keyboard and see a letter, not a box. They can choose the form of a and of g with a slider that has two stops. Today each form is two buttons.
+
+**There already:** a to z, A to Z, 0 to 9, and 18 signs. **New:** `# $ % & * + < = > @ [ \ ] ^ _ { | } ~` and the backtick. The second form of g is there since version 4.
+
+**Repair in the same slice:** the letters that the reviews called weak: those that are left after version 4.
+
+**Test:** the random settings of `src/engine/hold.ts` with the new characters and both forms of g; in the page, all 95 characters give no "Not drawn yet". The type reviewer sees only pictures, does not know the settings, and judges the ten letters, the 20 new signs, the second g, and the letters that were repaired.
+
+**Serves:** `docs/idea.md` heading 4, the typeface.
+
+**Closed, 1 January 2027.** `docs/record.md`, "Slice 1", has the proof, and `backlog/05` is done.
+
+### 05-slice-0-the-letter-test · Slice 0: the letter test (M · blocked by 25-letters-version-4-proportions · closed 2027-01-01)
+
+The question: would Pedro set his own page in these letters? Ten letters stand for the rest: a e f g i n o s v R, in the fixed settings of the page.
+
+The page has letters 10d: most sliders go much farther, each still shows 0 to 100, and none stops another one. The page names its letters, and the copied line too. Looks before the final test do not count: Pedro marks what is wrong, and the next swap repairs it.
+
+**Pass, all three:** at most one letter is wrong in each fixed setting; he finds one setting of his own that he would use for a title and a text; it still looks right the next day.
+
+**Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
+
+**State, 26 December 2026:** all three parts passed.
+- Part 1: Pedro opened Test 1 to 6 with letters 10b and marked no letter.
+- Part 2: he found one setting that he would really use, with letters 10c. It is Mine 1 below.
+- Part 3: it still looked right to him the next day, 26 December.
+
+**His setting, Mine 1:** weight 33, width 50, contrast 0, serifs 0, shape 24, smooth to square 25, corners 76, old print 0, spacing 36, serif thickness 50, serif curve 80, aperture 89, end cut 50, x-height 50, ascenders 45, descenders 38, capital height 29, capital widths 50, ink traps 100, sharp points 0, a with one storey, g with one storey. The numbers are the ones of the copied line. It is a fixed case of the tests (`src/engine/mine.ts`), and a picture shows it: `docs/plans/fnt-night/mine-1.png`.
+
+Slice 1 started before part 2 on Pedro's yes.
+
+**Serves:** `docs/idea.md` headings 7 and 8.
+
+**Closed, 1 January 2027: passed.** Part 3 was answered on 26 December 2026: Pedro said that his setting, Mine 1, looks right. He added that it was a tryout and not a setting of his own. So the slices after it are no longer held back by this test.
+
+#### For Pedro
+Device: phone
+App: the browser, https://github.com/apcanario/fnt/blob/main/docs/plans/fnt-night/mine-1.png
+Button: none. Look at the picture on 26 December
+Paste: "still right", or the letters that are wrong, in a session on fnt
+You see: your setting: the alphabet, the figures and three lines of text
+Minutes: about 2
+
 ### 03-design · Choose the look (M · closed 2026-12-27)
 
 **Done (FN-2).** Three drawings, A, B and C, are in `design/directions/`. Pedro picked B on 27 December 2026, and the page has it, dark and light. The approved screens are in `design/approved/`, the rules of the look in `design/README.md`.
@@ -608,6 +624,12 @@ It is a repair of the test page, so it does not wait for a pass. It must be ther
 Done before this repo was made: the stage `idea.md` of the vault. The 12 headings are in `docs/idea.md`.
 
 ## Dropped
+
+### 46-a-link-past-a-limit-names-its-slider · A link past a limit names its slider (S · closed 2027-01-01)
+
+Rule 5 of docs/decisions/0002-the-link.md. A link opens as it is today, also past an end. The page does not say so: no limit is narrower than a link yet. Build it with the first limit that gets narrower.
+
+**Dropped, 1 January 2027.** No limit is narrower than a link, so there is nothing to build. The rule stays in `docs/decisions/0002-the-link.md`, rule 5: who makes a limit narrower builds it then.
 
 ### 04-slice-1 · Build slice 1 (M · blocked by 03-design · closed 2026-12-24)
 

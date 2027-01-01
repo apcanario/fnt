@@ -33,7 +33,7 @@ The slices are in `backlog/`: 20 after the letter test. A slice that did not fit
 - For the first version: italics with forms of their own. The italics are slanted.
 
 ## 6. Appetite
-After slice 3, the first font that installs, we stop and look again. The letter test has no date. The next slices start only after a pass of slice 0.
+After slice 3, the first font that installs, we stop and look again. The letter test was passed on 26 December 2026, so the next slices are open.
 
 ## 7. Riskiest assumption, and the cheapest test of it
 **Assumption:** Pedro would set his own page in these letters.
@@ -63,11 +63,11 @@ The test of heading 7 fails two times.
 Answered by the plan: OTF, WOFF and WOFF2 come after TTF (slice 6c). The characters are those of the public lists Latin Core and Latin Plus, 465 (slices 5a and 5b).
 
 ## 12. Status
-Go for slice 0. The page has letters 10d. A look at them is not the final test (`backlog/05`), and the early looks at versions 2 and 3 do not count. Slices 2 to 9 wait for a pass.
+Go. The letter test, slice 0, was passed on 26 December 2026 (`backlog/05`). The next one is slice 3, a saved font that installs (`backlog/08`).
 
-Results of the letter test, so far:
+Results of the letter test:
 - Part 1, at most one wrong letter in each fixed setting: passed on 25 December 2026. Pedro opened Test 1 to 6 with letters 10b and marked no letter. Letters 10c came after that look: they change only the dots, and in Tests 1 and 4 the square dots are narrower.
 - Part 2, one setting of his own that he would use: passed on 25 December 2026, with letters 10c. The setting is in `backlog/05`, and in `src/engine/mine.ts` for the tests.
-- Part 3, it still looks right the next day, 26 December: open. Only Pedro can say it.
+- Part 3, it still looks right the next day: passed on 26 December 2026. Pedro added that it was a tryout, not a setting of his own.
 
-So the test is not passed yet. Fails: 0 of 2. Slice 1 started before part 2 was passed, on Pedro's yes of 25 December. That is for slice 1 only: the rule stays, and slice 2 waits for the pass.
+Fails: 0 of 2. Slice 1 started before part 2 was passed, on Pedro's yes of 25 December. Slice 2 was built on 27 December, after the pass.

@@ -23,3 +23,5 @@ claim:
 **Test:** random settings with all sliders; each slider at 0, 50 and 100 changes what its name says and nothing else, measured on the outlines; kerning 0 writes no pair.
 
 **Serves:** `docs/idea.md` heading 4, the controls.
+
+**State, 1 January 2027, half built.** End cut is there (`MORE` in `src/engine/sliders.ts`). Left: joins, made for, kerning, word space, figures.

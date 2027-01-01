@@ -10,7 +10,7 @@ Everything that the store page needs, and what is missing. State of 27 December 
 | Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there, 26 December 2026: 5 for phones (1080 x 1920), 2 for 7 inch (1296 x 2304), 2 for 10 inch (1620 x 2880) |
 | Answers for the forms | `forms.md` | there |
 | Privacy page | `public/privacy.html` | https://apcanario.github.io/fnt/privacy.html, live. The last line of the app links to it |
-| Package name | `capacitor.config.json` and `android/app/` | `com.apcanario.fnt`, **proposed, Pedro's yes is open**. It can change until the first upload to Play and never after it. All places: `git grep -l com.apcanario.fnt`, and the folders `java/com/apcanario/fnt`; `tests/android.test.mjs` says when one was forgotten |
+| Package name | `capacitor.config.json` and `android/app/` | `com.apcanario.fnt`, Pedro said yes on 27 December 2026. It can change until the first upload to Play and never after it. All places: `git grep -l com.apcanario.fnt`, and the folders `java/com/apcanario/fnt`; `tests/android.test.mjs` says when one was forgotten |
 | Android project | `android/`, `capacitor.config.json` | there, see below; not seen on a real phone |
 | Signed bundle | | **missing**: it needs the four secrets (point 7) and a release |
 
@@ -18,11 +18,11 @@ The icon, the banner and the pictures again: `npm run store`, about a minute. `t
 
 ## Missing
 - The privacy page can say two things more, when its text is next read: a saved font stays in Downloads when the app is removed, and before Android 10 the app keeps a copy of a shared font for a day or until the next save after it.
-- **This page is still the letter test.** The pictures show only the parts that stay: the sliders, the decorative letters and the page of text. The page of the app comes later (`backlog/03`, `backlog/09`); after it the pictures are made again, and the text is read again. I would not upload fnt before that.
+- **The pictures show the old page.** The page has its new look since FN-2 (`backlog/03`); the pictures are made again with `backlog/44`, and then the text is read again. I would not upload fnt before that.
 - The fonts stay on the phone since FN-7 (`backlog/14`). The listing does not say it yet. A link to a font opens in the browser and not in the app: `backlog/45`.
 
 ## The Android project
-**Guarded, his yes is open:** `.github/workflows/apk.yml` and the lines `android` and `build` of `[release]` in `.agent/profile.toml`. Files under `.github/` and `.agent/` need a pull request with the label `guard-change`.
+**Guarded, merged on his yes of 27 December 2026:** `.github/workflows/apk.yml` and the lines `android` and `build` of `[release]` in `.agent/profile.toml`. Files under `.github/` and `.agent/` need a pull request with the label `guard-change`.
 
 The page of `dist/` in a web view (Capacitor 8.6.3), as in `apcanario/rstr`. To make the APK (Java 21, Android SDK 36, `ANDROID_HOME`):
 

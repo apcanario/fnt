@@ -24,6 +24,8 @@ claim:
 
 **Serves:** `docs/idea.md` headings 3 and 4, the use from the first day.
 
+**State, 1 January 2027, half built.** There: a font has a name, and the file has it too, as `Letter <name> <code>` (`src/main.ts`, `family`); the code keeps two settings apart. Left: the weight class is always 400, also in a black font (`weight` in `src/font/ttf.ts`); nobody has seen the file install on a computer.
+
 ## For Pedro
 Device: laptop
 App: the file manager, then any text program

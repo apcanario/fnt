@@ -2,14 +2,15 @@
 id: 05-slice-0-the-letter-test
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [25-letters-version-4-proportions]
 touches: docs/idea.md
-needs_pedro: Does your setting still look right to you today, 26 December?
+needs_pedro:
 place: C-cloud
 model:
 done_when: Pedro has judged the letters on his phone, and the answer, pass or fail, is written in docs/idea.md heading 12
 claim:
+closed: 2027-01-01
 ---
 
 # Slice 0: the letter test
@@ -22,16 +23,18 @@ The page has letters 10d: most sliders go much farther, each still shows 0 to 10
 
 **Fail:** one more round on the letters, then the same test again. Two fails stop the product. Slices 1 to 9 start only after a pass.
 
-**State, 25 December 2026:** parts 1 and 2 passed, part 3 open. So the test is not passed, and slice 2 waits.
+**State, 26 December 2026:** all three parts passed.
 - Part 1: Pedro opened Test 1 to 6 with letters 10b and marked no letter.
 - Part 2: he found one setting that he would really use, with letters 10c. It is Mine 1 below.
-- Part 3: does it still look right to him the next day, 26 December? Only he can say it.
+- Part 3: it still looked right to him the next day, 26 December.
 
 **His setting, Mine 1:** weight 33, width 50, contrast 0, serifs 0, shape 24, smooth to square 25, corners 76, old print 0, spacing 36, serif thickness 50, serif curve 80, aperture 89, end cut 50, x-height 50, ascenders 45, descenders 38, capital height 29, capital widths 50, ink traps 100, sharp points 0, a with one storey, g with one storey. The numbers are the ones of the copied line. It is a fixed case of the tests (`src/engine/mine.ts`), and a picture shows it: `docs/plans/fnt-night/mine-1.png`.
 
 Slice 1 started before part 2 on Pedro's yes.
 
 **Serves:** `docs/idea.md` headings 7 and 8.
+
+**Closed, 1 January 2027: passed.** Part 3 was answered on 26 December 2026: Pedro said that his setting, Mine 1, looks right. He added that it was a tryout and not a setting of his own. So the slices after it are no longer held back by this test.
 
 ## For Pedro
 Device: phone

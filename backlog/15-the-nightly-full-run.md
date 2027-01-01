@@ -29,6 +29,8 @@ claim:
 
 **In its place:** the full set ran in a cloud container on that main, `006a59f`: the numbers are in `docs/record.md`, "His setting, and the full set".
 
+**Since then, by the clock, read on 1 January 2027:** green on 27, 28, 30 and 31 December. Red on 29 December (`52511116982`): the page test `/ dark` saw the screen change between two pictures 600 ms apart, with less motion asked for. It was green in the two runs after it, and the cause is not known. Nobody has tried by hand again.
+
 **Left to do:** the reason why a start by hand fails, then one run by hand.
 
 **Test:** one run started by hand is green, and its log names the number of settings.

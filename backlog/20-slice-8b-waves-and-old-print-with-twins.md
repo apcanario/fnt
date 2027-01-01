@@ -23,3 +23,5 @@ Twins has three steps: all equal, two forms, three forms. With Old print and Wav
 **Test:** in the browser, the two e in "ee" differ with Old print on and are equal at 0; random settings; the size of a whole font for each number of twins.
 
 **Serves:** `docs/idea.md` heading 4, waves; heading 4, old print.
+
+**State, 1 January 2027, half built.** Old print is there. Left: Waves, Wave length and Twins.
