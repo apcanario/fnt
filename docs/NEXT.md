@@ -1,9 +1,9 @@
 # Next
 
-The letter test: parts 1 and 2 are PASSED, part 3 is open. Pedro found one setting that he would really use (Mine 1, letters 10c; the numbers are in `backlog/05`). It is a fixed case of the tests now, `src/engine/mine.ts`, and no letter in it has a fault that the tests know. The gate is Pedro's. Slice 2 was built before it (FN-3), on the order of the conductor.
+The letter test is PASSED, all three parts, on 26 December 2026 (`backlog/05`, `docs/idea.md` heading 12). The setting of parts 2 and 3 is Mine 1, letters 10c; Pedro called it a tryout. It is a fixed case of the tests now, `src/engine/mine.ts`, and no letter in it has a fault that the tests know. Slices 1 and 2 and the fonts on the device (9a) are built and closed: `backlog/06`, `07`, `14`.
 Did: the case, a picture of it (`docs/plans/fnt-night/mine-1.png`), the full set on main in the container: green. `backlog/30` is closed for now: he keeps the draft words of Decorative letters.
 Evidence: `docs/record.md`, "His setting, and the full set".
-The night run by the clock is green, on 25 and 26 December (`backlog/15`). A finger on the sliders is tried in WebKit, the engine of Safari, and two faults are repaired (`backlog/29`).
+The night run by the clock was green on six nights of seven to 31 December, and red on 29 December for a reason that is not known (`backlog/15`). A finger on the sliders is tried in WebKit, the engine of Safari, and two faults are repaired (`backlog/29`).
 The slider Serifs starts gradually now, letters 10d (`backlog/33`): nothing to see at 1, a hint at 10, half serifs at 20, full ones at 50. Letters without serifs are as before. Picture: `docs/pictures/serifs-old-new.png`.
 The g with two storeys is as heavy as the word now, letters 10f (FN-29b). His look, before the merge: `docs/pictures/g-weight-black.jpg`, `g-weight-text.jpg`, `g-weight-light.jpg`. His to decide: an a with one storey at Cut corners and Square, `docs/pictures/a-square.jpg`. g has one storey until a person chooses two, at every place of Serifs (FN-29a), and a kept setting keeps its form. His look, before the merge: `docs/pictures/g-serifs.jpg`. The suite is ready for it since its pull request 30.
 Shape has 22 stops now: None, Round (the old slider Shape) and 20 drawn styles, with a slider Intensity and two buttons to go one style at a time (FN-22, `docs/shape/engine.md`). With None nothing changed. His look, before the merge: `docs/pictures/shape-all-1.jpg` to `shape-all-3.jpg`, and `shape-control.png`. Next there: `backlog/35` (40 signs in 18 styles), `backlog/36`.
@@ -15,20 +15,18 @@ On a desktop the letters stay on the left while the sliders scroll beside them (
 Fonts stay on the device now, with names, and one can be sent as a link (FN-7, `backlog/14`). His look, before the merge: `docs/pictures/fn7-many-fonts.png`. The privacy page says it: two sentences and the date changed, for his eye. A link opens in the browser, not in the Android app (`backlog/45`).
 A finger on the way to a drawn style waits less, with the same letters (FN-43, `backlog/43`): `docs/record.md`, "The step on its way to a style".
 The contrast check "/ dark" is steady (FN-47): the page has no guessed heights any more. The sample page and the ten letters go from edge to edge now, as Pedro chose (FN-48, `backlog/48`): `docs/pictures/fn48-phone-390.png`.
-The app can take a second theme (HK-59, `docs/themes.md`): another home, such as hikite, builds it with `tools/themed.mjs`. The page of fnt is equal to before in 198 pictures. The theme of hikite itself is a row there (HK-42.3). Not seen: a themed build on a real phone, in Safari and in Firefox (`backlog/50`).
+The app can take a second theme (HK-59, `docs/themes.md`): another home, such as hikite, builds it with `tools/themed.mjs`. The page of fnt is equal to before in 198 pictures. hikite has it at https://hikite.org/fonts/. Not seen: a themed build on a real phone, in Safari and in Firefox (`backlog/50`).
 The privacy page has Pedro's promise on data and AI, and a part Copyright (PV-13). A change of the app that gathers data or trains AI breaks it.
 The page ends with a link, Privacy policy, that Google Play asks for (`backlog/32`).
 The installed app is called ks fnt now, in small letters, and the store title starts with it; the page, the tab and the pictures say fnt (`backlog/38`, `backlog/39`).
 The app has the icon that Pedro chose, made from `public/icon.svg` with `npm run icons` (`backlog/39`). Picture: `docs/pictures/icon-old-new.png`. The banner and nine pictures for Google Play are new too, all from `npm run store`; the captions are in `docs/play/listing.md`.
-The deploy to the live page was red since pull request 30, and has its missing line now (`backlog/40`). After the merge: look that "Deploy to GitHub Pages" is green on main. The test in `src/engine/serifs.test.ts` that ran out of its 5 seconds there is six short tests now (FN-27).
-The Android project is there (PL-20, `backlog/42`, `docs/play/README.md`): a test APK of each push to main, and Save TTF through a plugin. The package name `com.apcanario.fnt` is proposed; his yes is open. After the merge: look that the first run of `apk` on main is green, then the APK on a phone, with the list in `docs/play/README.md`, "The test APK". Picture: `docs/pictures/pl-20-android.jpg`.
+The deploy to the live page was red since pull request 30, and has its missing line now (`backlog/40`). "Deploy to GitHub Pages" is green on main. The test in `src/engine/serifs.test.ts` that ran out of its 5 seconds there is six short tests now (FN-27).
+The Android project is there (PL-20, `backlog/42`, `docs/play/README.md`): a test APK of each push to main, and Save TTF through a plugin. Pedro said yes to the package name `com.apcanario.fnt` on 27 December 2026, and `apk` is green on main. Open: the APK on a phone, with the list in `docs/play/README.md`, "The test APK". Picture: `docs/pictures/pl-20-android.jpg`.
 Not verified: the night run started by hand. It ends with "startup_failure" and no reason that a session can read. A real phone (the Android app too, and if its fonts are there after it was closed, and in light mode its bars on the dark frame), Safari itself, and Firefox (`backlog/29`), the installed font on a computer. OTF, WOFF and WOFF2 do not exist yet (`backlog/22`).
 
-NEXT: the letter test, part 3 (05-slice-0-the-letter-test).
-Where: phone, browser, on 26 December, about 2 minutes: https://github.com/apcanario/fnt/blob/main/docs/plans/fnt-night/mine-1.png
-Do: look at the picture. Say "still right", or name the letters that are wrong.
-Pass: `backlog/05`, "Pass, all three".
-You are done when the answer is in a session on fnt.
-Then, cloud session on fnt, any model: write the answer in `docs/idea.md` heading 12. Only on a pass, close `backlog/05`, `backlog/06` and `backlog/07`, and slice 3 opens.
+NEXT: a saved font that installs under its own name and weight (08-slice-3-writer-and-export). In the order of work of 1 January 2027 fnt comes later than the foundation and armory.
+Where: cloud session on fnt, any model. Then Pedro's laptop, about 5 minutes: install one saved font.
+Do: the weight class in the file follows the weight (`src/font/ttf.ts`, now always 400).
+You are done when "done_when" of `backlog/08` is met. After it we stop and look again.
 Beside it, cloud session on fnt, any model: a finger on the sliders in Firefox, when the container can get it, and the wait of 15 px in the library (`backlog/29`); the signs of the 18 other styles, and the other forms of Creatrio and Cassiopeia (`backlog/35`, `backlog/36`). When the letters stream names a head, take its letters and prove the swap equal: it must take over letters 10g, with `serifs.ts`, and the 17 new characters first (`letters.ts`, `bends.ts`, `finish.ts`, `glyphs.ts`), or a swap brings the old dots back and loses the new characters.
 Notes:

@@ -22,6 +22,8 @@ claim:
 
 **Test:** each character of the list exists; no accent touches its letter or leaves the height of the font, in random settings; í, ì, î and ï lose the dot; the page test types the sentence above.
 
-**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. Open: the rest of the list (º ª Ÿ, + = * ° # and more), and ç Ç Ä, which leave the line by up to 35 units at the far ends of the heights.
+**There since letters 6:** 53 letters with an accent and æ œ ß ø, for western Europe. The signs of a basic keyboard, such as + = * #, came with slice 1. Open: the rest of the list (º ª Ÿ ° and more), and ç Ç Ä, which leave the line by up to 35 units at the far ends of the heights.
 
 **Serves:** `docs/idea.md` heading 4, full Latin; heading 11, which accents.
+
+**State, 1 January 2027, half built.** The note on the page, "Not in it yet", still names + = *, which are there since slice 1. That is a text of the page: put it right with this slice.

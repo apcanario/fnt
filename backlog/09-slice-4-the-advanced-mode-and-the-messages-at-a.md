@@ -27,3 +27,5 @@ claim:
 **Test:** random settings with all sliders; for each rule: when A stops because of B, then B stops because of A. On the page at 360 px: each slider can be reached and moved with a thumb. At 1280 px the sliders and the text stand side by side.
 
 **Serves:** `docs/idea.md` heading 4, the controls and the limits.
+
+**State, 1 January 2027, half built.** There: a fold "More sliders" on the page of fnt, and groups in a build with another theme (`src/ui/rows.ts`). The sliders and the text stand side by side on a desktop (DT-2). No slider stops another one since letters 10, so "At a limit" and its test wait for a limit that stops. Left: the two sliders for vertical and horizontal strokes, and the groups on the page of fnt.
